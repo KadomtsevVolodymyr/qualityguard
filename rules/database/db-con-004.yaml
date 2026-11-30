@@ -1,0 +1,68 @@
+id: DB-CON-004
+version: 1.0.0
+title: Exact numeric types for money
+category: database
+subcategory: con
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - postgresql
+  - mysql
+  - sqlite
+  - mongodb
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  storesMonetaryValues: true
+intent: Floating point types introduce rounding errors in balances and totals.
+checks:
+  - Check currency amounts use decimal or integer minor units with a currency code.
+acceptanceCriteria:
+  - Sums and comparisons of monetary values are exact.
+exceptions:
+  - Analytics estimates not used for accounting.
+falsePositiveIndicators:
+  - Floats are used only for display after exact calculation.
+evidence:
+  required:
+    - fileLocation
+    - affectedQueryOrSchema
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: postgres-docs
+requires: []
+agentConditions:
+  - Project stores monetary amounts (prices, balances, payments, payouts, invoices) in a database
+audit:
+  mode: ai-assisted
+  discover:
+    - "Money columns and fields: price, amount, balance, total, cost, fee, *_cents, *_minor, currency, Decimal, BigDecimal, NUMERIC, DECIMAL, MONEY in migrations and models"
+    - "Float types: FLOAT, DOUBLE, REAL, float, double, number in JS for money fields, Dart double, Kotlin Double, Swift Double used for amounts"
+  procedure:
+    - List money-related columns and fields in migrations, models and DTOs.
+    - Check each uses DECIMAL/NUMERIC, Decimal/BigDecimal, or an integer minor-unit column, and that a currency code is stored with the amount.
+    - Check arithmetic and comparisons on these values run on exact types, not on floats.
+  validEquivalents:
+    - Integer minor units (amount_cents) with currency column
+    - DECIMAL with fixed scale and currency column
+    - Float values used only for display after an exact calculation
+  failSignals:
+    - price DOUBLE PRECISION or FLOAT column used for charges
+    - Sum of amounts computed in JavaScript Number with no decimal library
+    - Money amount stored without a currency code
+  passSignals:
+    - Amounts are stored as DECIMAL or integer minor units with currency
+    - Totals are computed with exact arithmetic

@@ -1,0 +1,63 @@
+id: DB-MIG-006
+version: 1.0.0
+title: Batched backfills
+category: database
+subcategory: mig
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - postgresql
+  - mysql
+  - mongodb
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  backfillsData: true
+intent: A single huge UPDATE locks rows, bloats the log and may time out.
+checks:
+  - Check data backfills run in bounded batches, outside the schema transaction, and are resumable.
+acceptanceCriteria:
+  - Backfill can pause and resume without long locks.
+exceptions:
+  - Tables of a few thousand rows.
+falsePositiveIndicators:
+  - Backfill runs as a throttled background job.
+evidence:
+  required:
+    - fileLocation
+    - affectedQueryOrSchema
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: expand-contract-fowler
+requires:
+  - schemaMigrations
+audit:
+  mode: ai-assisted
+  discover:
+    - "Data migrations: UPDATE statements inside migration files, data backfill scripts, updateMany in migrations, db.collection.updateMany in migration scripts, Python or Ruby loops that save all records in migrations"
+    - "Batch markers: LIMIT in update loops, batch_size, chunk, keyset iteration, WHERE id > last_id patterns"
+  procedure:
+    - List migrations or scripts that update many rows and estimate row counts from fixtures or schema notes.
+    - Check whether updates run in bounded batches with commits between batches and are outside the schema transaction.
+    - Check that the job records progress so it can resume after interruption.
+  validEquivalents:
+    - Backfill run as a throttled background job with progress tracking
+    - Backfill on tables documented as a few thousand rows
+  failSignals:
+    - UPDATE table SET col = ... with no WHERE batching inside a schema migration transaction
+    - Backfill loads all rows into memory and saves them in one loop with no checkpoint
+  passSignals:
+    - Backfill uses bounded batches, runs outside the schema transaction and can resume

@@ -1,0 +1,71 @@
+id: FRM-VAL-004
+version: 1.0.0
+title: Submit failure moves attention to the first error
+category: usability
+subcategory: validation
+status: active
+classification: recommendation
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  screenHasValidatedForm: true
+intent: Make sure a failed submit leads the user to the problem.
+checks:
+  - Trace the invalid-submit handler from the submit control to the validation call and the focus or scroll it performs
+  - Check the first invalid field is scrolled into view and focused
+  - Check the error is announced to assistive technology
+acceptanceCriteria:
+  - The first invalid field is scrolled into view and receives focus after a failed submit
+  - The error is announced to assistive technology
+exceptions:
+  - Single-field forms where the field is already visible
+falsePositiveIndicators:
+  - Form framework handles scroll-to-error and focus (for example shouldFocusError or equivalent)
+  - Error summary that receives focus and links to the first invalid field
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: wcag22
+  - sourceId: material-text-fields
+requires:
+  - validatedForm
+audit:
+  mode: ai-assisted
+  discover:
+    - "Dart: Form.validate returning false then no scroll or FocusNode.requestFocus, Scrollable.ensureVisible, GlobalKey currentContext ensureVisible"
+    - "Swift: ScrollViewReader scrollTo on error, @FocusState set to the first invalid field"
+    - "Kotlin/Compose: BringIntoViewRequester, FocusRequester.requestFocus on first error, LazyListState.animateScrollToItem"
+    - "Web/React: element.focus() and scrollIntoView on the first aria-invalid field, setFocus in react-hook-form, role alert or live region"
+  procedure:
+    - Find the handler that runs when submit validation fails
+    - Check it selects the first invalid field in visual order and scrolls it into view
+    - Check it moves focus to that field or to an error summary that links to it
+    - Check the error message is in a live region or alert so it is announced
+  validEquivalents:
+    - Form library option that focuses the first error
+    - Error summary receiving focus with links to each invalid field
+  failSignals:
+    - Submit with invalid fields at the bottom of a long form does nothing visible
+    - Focus remains on the submit button while the invalid field is off screen
+  passSignals:
+    - The first invalid field is scrolled into view and focused
+    - The error is announced

@@ -1,0 +1,58 @@
+id: APL-MET-009
+version: 1.0.0
+title: For Kids terms reserved for the Kids Category
+category: store-compliance
+subcategory: metadata
+status: active
+classification: mandatory
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+technologies:
+  - universal
+verificationMethods:
+  - manual
+implementationStatus: manual-only
+applicability:
+  appMetadataMentionsChildren: true
+intent: 2.3.8 requires metadata to meet a 4+ standard and reserves For Kids and For Children for the Kids Category.
+checks:
+  - Search metadata for reserved terms and mature references.
+acceptanceCriteria:
+  - Reserved terms appear only for Kids Category apps.
+exceptions:
+  - None.
+falsePositiveIndicators:
+  - Terms in a parental-guidance context.
+evidence:
+  required:
+    - metadataText
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-app-review-guidelines
+    section: 2.3.8
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+audit:
+  mode: manual
+  discover:
+    - "No source evidence; metadata is in App Store Connect. Triage: description and keyword strings in fastlane/metadata or store listing files, and 'kids' or 'children' strings in the app."
+  procedure:
+    - Search the store metadata and app strings for 'For Kids' or children-directed terms.
+    - A human checks whether such terms are used in metadata for an app outside the Kids Category.
+    - If the app is in the Kids Category, confirm the terms are used as required by the category.
+  validEquivalents:
+    - Children mentioned in neutral, non-promotional copy for an app not in the Kids Category.
+  failSignals:
+    - "'For Kids' or equivalent terms in metadata for an app outside the Kids Category."
+  passSignals:
+    - No reserved terms in metadata outside the Kids Category, or the app is in the Kids Category.
+  manualEvidence: "App Store Connect description, keyword and category fields for the version: the saved values and the Kids Category setting. A human checks them."

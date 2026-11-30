@@ -1,0 +1,32 @@
+name: github-actions
+title: GitHub Actions
+kind: infrastructure
+status: guidance
+detects:
+  files:
+    - ".github/workflows/*.yml"
+    - ".github/workflows/*.yaml"
+    - ".github/actions/**/action.yml"
+  dependencies: []
+  content:
+    - "on: push"
+    - "runs-on:"
+    - "uses: actions/checkout"
+capabilities:
+  detection: true
+  aiGuidance: true
+  staticValidators:
+    - CI-GHA-001
+    - CI-GHA-002
+    - CI-GHA-003
+    - CI-GHA-005
+  runtime: false
+limitations:
+  - "Covers workflow and composite action files in the repository; repository settings, environments and branch protection are not inspected."
+  - "Executable validators: CI-GHA-001, CI-GHA-002, CI-GHA-003, CI-GHA-005. Executable checks are pattern-based (no language parser is used) and are limited to the listed rules. Everything else is review-only."
+  - "Does not query the GitHub API for run history or secrets."
+versionNotes:
+  - "Pin third-party actions to a full commit SHA; tags are mutable."
+  - "Set the GITHUB_TOKEN permissions explicitly with a top-level or job-level permissions block."
+  - "pull_request_target runs with base-repository secrets; do not check out untrusted PR head code under it."
+guidance: guidance.md

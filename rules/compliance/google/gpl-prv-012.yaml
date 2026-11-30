@@ -1,0 +1,63 @@
+id: GPL-PRV-012
+version: 1.0.0
+title: Financial and government ID data not exposed publicly
+category: store-compliance
+subcategory: privacy
+status: active
+classification: mandatory
+severity: critical
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  androidAppHandlesFinancialOrGovernmentIds: true
+intent: The policy forbids publicly disclosing financial or payment information or government ID numbers.
+checks:
+  - Look for logging, sharing and public endpoints exposing such fields.
+acceptanceCriteria:
+  - No public disclosure.
+exceptions:
+  - None.
+falsePositiveIndicators:
+  - Masked values.
+evidence:
+  required:
+    - fileLocation
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: google-play-user-data-policy
+    section: Restrictions for Personal and Sensitive Data Access
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+agentConditions:
+  - App handles financial or government ID numbers
+audit:
+  mode: ai-assisted
+  discover:
+    - fields named card, cardNumber, iban, bank_account, ssn, passport, national_id, tax_id
+    - log calls or print statements near those fields
+    - public endpoints, share intents and exported content that include those fields
+  procedure:
+    - Find fields holding financial account or government ID numbers.
+    - Check logs, analytics events, share features and any public endpoint or page for those values.
+    - Confirm only masked values are shown or sent where they are exposed.
+  validEquivalents:
+    - Masked values such as the last four digits
+  failSignals:
+    - Full card or government ID number written to logs, analytics or a public endpoint
+    - Full number shared through a share intent or public page
+  passSignals:
+    - No public disclosure, or only masked values are exposed

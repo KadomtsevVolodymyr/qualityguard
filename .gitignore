@@ -1,0 +1,5 @@
+node_modules/
+dist/
+*.tsbuildinfo
+.qualityguard/
+.DS_Store

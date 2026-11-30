@@ -1,0 +1,64 @@
+id: DB-MIG-005
+version: 1.0.0
+title: Migration rollback or forward-fix plan
+category: database
+subcategory: mig
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - postgresql
+  - mysql
+  - sqlite
+  - mongodb
+verificationMethods:
+  - manual
+  - ai-assisted
+implementationStatus: ai-instructed
+applicability:
+  usesSchemaMigrations: true
+intent: Failed deployments need a known path back or forward.
+checks:
+  - Check each risky migration has a down script or documented forward-fix and a tested backup.
+acceptanceCriteria:
+  - Recovery steps are documented before release.
+exceptions:
+  - Additive nullable columns.
+falsePositiveIndicators:
+  - Team policy is forward-only with a written fix procedure.
+evidence:
+  required:
+    - fileLocation
+    - affectedQueryOrSchema
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: expand-contract-fowler
+requires:
+  - schemaMigrations
+audit:
+  mode: ai-assisted
+  discover:
+    - "Down or rollback files: *.down.sql, down() methods, reversible migrations, rollback scripts in migrations folder"
+    - "Runbooks: rollback, forward-fix, recovery notes, migration policy docs in docs/ or CONTRIBUTING"
+  procedure:
+    - List risky migrations (drops, renames, type changes, backfills) and check for a down path or a documented forward-fix.
+    - Check the repo documents the recovery steps before release.
+    - Skip additive nullable columns and rule out a written forward-only policy with a fix procedure.
+  validEquivalents:
+    - Reversible migration with a tested down step
+    - Documented forward-fix procedure for forward-only policy
+    - Additive nullable column with no rollback need
+  failSignals:
+    - Risky migration with no down file and no forward-fix note
+    - No recovery steps documented for a release that changes schema destructively
+  passSignals:
+    - Each risky migration has a down step or a written forward-fix before release

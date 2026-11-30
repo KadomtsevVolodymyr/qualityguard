@@ -1,0 +1,64 @@
+id: NET-TMO-003
+version: 1.0.0
+title: Overall request deadline
+category: networking
+subcategory: timeouts-cancellation
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  apiClient: true
+intent: Cap total time of a request including redirects and retries.
+checks:
+  - Check for a total deadline across attempts, not only per-attempt timeouts.
+acceptanceCriteria:
+  - Total time of a retried request never exceeds the deadline.
+exceptions:
+  - Background sync jobs with their own scheduler timeout.
+falsePositiveIndicators:
+  - The behavior 'Overall request deadline' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: rfc-http
+  - sourceId: rfc-http
+requires:
+  - httpClient
+audit:
+  mode: ai-assisted
+  discover:
+    - "Overall deadline helpers (identifiers: deadline, totalTimeout, withTimeout, timeout(, Future.timeout, AbortSignal.timeout, CancellationToken, withDeadline, Task.timeout, context.WithTimeout)"
+    - Retry loops that wrap a request (see NET-RTY-001 and NET-RTY-003)
+  procedure:
+    - Find the outer wrapper that encloses the whole operation including retries and redirects.
+    - Check that a total deadline exists across all attempts, not only a per-attempt timeout.
+    - Exclude background jobs that run under their own scheduler timeout.
+  validEquivalents:
+    - Per-operation deadline enforced by an outer timeout around the retry loop
+    - Background job with its own scheduler limit
+  failSignals:
+    - Only per-attempt timeouts exist and retries can run for minutes
+    - Retry loop has no outer time limit
+  passSignals:
+    - Outer timeout or deadline bounds the complete operation
+    - Deadline value passed into each attempt

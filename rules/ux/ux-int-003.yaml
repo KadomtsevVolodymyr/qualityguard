@@ -1,0 +1,73 @@
+id: UX-INT-003
+version: 1.0.0
+title: Focus and keyboard survive list rebuilds
+category: usability
+subcategory: interaction-quality
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appHasDynamicListsWithInputs: true
+intent: Keep focus and the on-screen keyboard where the user left them when a list rebuilds.
+checks:
+  - Find lists that contain text fields and that add, remove or reorder items
+  - Check whether item widgets have stable identity (keys, ids)
+  - Check whether a rebuild recreates the focused field
+acceptanceCriteria:
+  - After an item is added or removed elsewhere in the list, the focused field keeps focus
+  - Focus moves only to an intentional target such as an error or new item
+exceptions:
+  - Focus moved on purpose to a newly created item
+falsePositiveIndicators:
+  - The list is rebuilt only when the user leaves the screen
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+    - reproductionSteps
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: wcag22
+  - sourceId: android-accessibility
+requires: []
+agentConditions:
+  - The app shows lists with editable fields that change
+audit:
+  mode: ai-assisted
+  discover:
+    - "Flutter: ListView.builder with TextField children and no key, or key: UniqueKey(), or keys built from index in lib/**/*.dart"
+    - "SwiftUI: ForEach with id: \\.self on changing data holding TextField in **/*.swift"
+    - "Compose: LazyColumn items without key holding BasicTextField in **/*.kt"
+    - "React: key={index} or key from Math.random() on input rows in **/*.tsx"
+  procedure:
+    - List lists containing editable fields that can change
+    - Check item keys for stable identity
+    - Check whether rebuilds recreate the focused widget
+    - Rule out a rebuild that only happens on navigation
+  validEquivalents:
+    - Stable keys tied to item ids so focus survives inserts and removes
+    - Focus moved on purpose to a newly added item
+  failSignals:
+    - After an item is removed or added, the focused text field loses focus and the keyboard closes while the user is typing
+    - After an action refreshes a list, focus jumps to the top of the screen with no announcement
+  passSignals:
+    - Focus stays on the same field across list updates unless the user's action moved it
+  runtimeCheck: Open a screen with a text field inside a list. Type, then add or remove another row elsewhere in the list. Confirm the field keeps focus and the keyboard stays open.

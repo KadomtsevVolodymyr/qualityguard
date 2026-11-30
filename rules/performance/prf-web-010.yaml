@@ -1,0 +1,63 @@
+id: PRF-WEB-010
+version: 1.0.0
+title: Static assets cached with fingerprints
+category: performance
+subcategory: web-vitals-bundle
+status: active
+classification: recommendation
+severity: low
+fixRisk: trivial
+autofix: none
+owner: qualityguard-core
+platforms:
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  webApp: true
+intent: Enable long-lived caching safely.
+checks:
+  - Check hashed asset names with long Cache-Control and no-cache on HTML.
+acceptanceCriteria:
+  - Assets are cacheable while HTML updates promptly.
+exceptions:
+  - Dev builds.
+falsePositiveIndicators:
+  - The behavior 'Static assets cached with fingerprints' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: web-vitals
+  - sourceId: web-perf
+requires:
+  - webUi
+audit:
+  mode: ai-assisted
+  discover:
+    - Hosting header configuration (firebase.json headers, vercel.json headers, netlify.toml [[headers]], public/_headers, nginx.conf add_header Cache-Control or expires, CDN cache rules, next.config.js headers(), vite preview or server headers)
+    - "Build output file naming (content hashes: [contenthash], [hash], .[hash].js, Vite assets/ with hashed names, Next.js _next/static)"
+  procedure:
+    - Check build output file names contain a content hash.
+    - Check the hosting config sends long max-age with immutable for hashed assets.
+    - Check HTML (index.html or equivalent) is served with no-cache or a short max-age so new deployments are picked up.
+  validEquivalents:
+    - Platform default caching that the team has verified in response headers
+    - Dev builds that are not deployed
+  failSignals:
+    - index.html served with a long max-age
+    - Unhashed JS or CSS bundles served with a long max-age that outlives deployments
+    - No cache headers configured for hashed assets
+  passSignals:
+    - Hashed assets with long immutable cache and HTML with no-cache
+    - Config present in the repository and applied to the deployed host

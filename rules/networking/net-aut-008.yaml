@@ -1,0 +1,68 @@
+id: NET-AUT-008
+version: 1.0.0
+title: Auth headers not leaked to third-party hosts
+category: networking
+subcategory: token-refresh
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  tokenRefresh: true
+intent: Prevent bearer tokens going to foreign domains.
+checks:
+  - Check interceptors attach auth only to first-party hosts.
+acceptanceCriteria:
+  - Tokens are absent on third-party requests.
+exceptions:
+  - Documented partner hosts requiring the token.
+falsePositiveIndicators:
+  - The behavior 'Auth headers not leaked to third-party hosts' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: oauth-rfc6749
+  - sourceId: owasp-masvs
+requires:
+  - tokenSession
+  - httpClient
+audit:
+  mode: ai-assisted
+  discover:
+    - "HTTP client construction and default headers (identifiers: Authorization, Bearer, defaultHeaders, BaseOptions, baseUrl, headers:, addHeader, setRequestHeader)"
+    - Interceptors and redirect settings (followRedirects, redirect, CheckedRedirect, maxRedirects)
+  procedure:
+    - Find where the Authorization header or token cookie is attached to outgoing requests.
+    - Check whether attachment is limited to the first-party API host (base URL check, host allowlist, or a client instance per base URL).
+    - "Check redirect behavior: whether the client follows cross-origin redirects while keeping the Authorization header."
+    - Rule out an allowlist enforced in a shared client before reporting a leak.
+  validEquivalents:
+    - Header attached only when the request host matches the API host
+    - Documented partner host that receives the token by contract
+  failSignals:
+    - Bearer token added to every request regardless of target URL
+    - URL taken from remote config or user input receives the token
+    - Client follows cross-host redirects with Authorization kept
+  passSignals:
+    - Host check before attaching the token
+    - Separate client for third-party SDKs with no auth header

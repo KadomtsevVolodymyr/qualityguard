@@ -1,0 +1,63 @@
+id: GPL-PRV-005
+version: 1.0.0
+title: Consent requires affirmative user action
+category: store-compliance
+subcategory: privacy
+status: active
+classification: mandatory
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  androidAppCollectsDataOutsideUserExpectation: true
+intent: Consent must be affirmative; backing out, auto-dismiss or navigating away is not consent.
+checks:
+  - Test the disclosure with back, outside tap and timeout.
+acceptanceCriteria:
+  - Only an explicit accept proceeds.
+exceptions:
+  - None.
+falsePositiveIndicators:
+  - None.
+evidence:
+  required:
+    - flowObservation
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: google-play-user-data-policy
+    section: "Prominent Disclosure & Consent Requirement"
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+agentConditions:
+  - App shows a consent or disclosure dialog for data collection
+audit:
+  mode: runtime
+  discover:
+    - "consent and disclosure dialogs: AlertDialog, Dialog, showDialog, BottomSheet"
+    - "dismiss and cancel handlers: onBackPressed, setCancelable, setOnDismissListener, onCancel"
+    - timeouts on consent screens
+  procedure:
+    - Locate the disclosure and consent dialogs and the code that starts collection after them.
+    - Run the flow and try system back, a tap outside the dialog, and waiting for any timeout.
+    - Confirm only an explicit accept action starts collection.
+  failSignals:
+    - Back, outside tap or timeout starts collection
+    - Dismissing the dialog is treated as consent
+  passSignals:
+    - Only an explicit accept action proceeds to collection
+  runtimeCheck: On a device or emulator, trigger the disclosure, then use system back, tap outside the dialog, and wait out any timeout; each must leave collection off. Only the accept control may start collection.

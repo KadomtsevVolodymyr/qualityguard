@@ -1,0 +1,66 @@
+id: UI-OVL-008
+version: 1.0.0
+title: Tooltips and hints are not the sole information
+category: usability
+subcategory: overlays
+status: active
+classification: conditional
+severity: low
+fixRisk: low
+autofix: conditional
+owner: qualityguard-core
+platforms:
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  webApp: true
+intent: Make hover-only information available otherwise.
+checks:
+  - Find hover tooltips
+  - Check touch and keyboard
+acceptanceCriteria:
+  - Content is also available on focus and touch
+  - Tooltip is dismissible
+exceptions:
+  - Redundant hints
+falsePositiveIndicators:
+  - Library handles
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: wcag22
+  - sourceId: wai-aria-apg
+requires:
+  - webUi
+audit:
+  mode: ai-assisted
+  discover:
+    - "Hover-only content: title attributes, onMouseEnter, onMouseOver, :hover CSS rules that reveal text in **/*.tsx, **/*.jsx, **/*.vue, **/*.css"
+    - "Tooltip components: Tooltip, tooltip, data-tooltip, aria-describedby tooltip roles"
+    - "Keyboard and touch: onFocus, onTouchStart, onClick handlers on the same trigger"
+  procedure:
+    - Find content that is only shown on hover (tooltips, reveal-on-hover text, title attributes carrying meaning).
+    - Check that the same content is available on keyboard focus and on touch (tap or long press).
+    - Check that the tooltip can be dismissed without moving the pointer (Escape key or a close control) and does not hide the trigger.
+    - Rule out redundant hints where the same information is also visible elsewhere on the page.
+  validEquivalents:
+    - Tooltip that opens on focus and tap as well as hover and dismisses with Escape
+    - Redundant hint whose information is shown in visible text
+    - Native title attribute used only as an extra hint, when the information is also in visible text
+  failSignals:
+    - Information needed to use a control appears only on hover, with no focus or touch path
+    - A tooltip cannot be dismissed without moving the pointer, or it covers the control it describes
+  passSignals:
+    - Hover content is also available on focus and tap, and it can be dismissed

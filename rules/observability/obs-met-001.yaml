@@ -1,0 +1,67 @@
+id: OBS-MET-001
+version: 1.0.0
+title: Request rate, error and duration metrics
+category: observability
+subcategory: met
+status: active
+classification: recommendation
+severity: informational
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - ai-assisted
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  exposesServices: true
+intent: Basic RED metrics enable alerting and capacity analysis.
+checks:
+  - Check rate, errors and latency histograms exist for each service endpoint group.
+acceptanceCriteria:
+  - Dashboards or alerts can be built from emitted metrics.
+exceptions:
+  - Short-lived jobs reporting through logs.
+falsePositiveIndicators:
+  - Platform provides these metrics automatically.
+evidence:
+  required:
+    - fileLocation
+    - affectedComponent
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: opentelemetry-docs
+  - sourceId: google-sre-book
+requires:
+  - httpServer
+audit:
+  mode: ai-assisted
+  discover:
+    - "metrics libraries: prom-client, prometheus_client, micrometer, OpenTelemetry metrics, StatsD clients"
+    - "metric names: http_requests_total, http_request_duration_seconds, request_count, error_count, latency histograms"
+    - "metrics endpoints: /metrics, metrics exporters in server bootstrap"
+    - gateway or platform metrics configuration
+  procedure:
+    - Find HTTP metric registrations in middleware or instrumentation code.
+    - Confirm request count, error count (by status class) and a duration histogram exist for each endpoint group.
+    - Confirm the metrics are exposed on an endpoint or exported to a backend.
+  validEquivalents:
+    - Managed gateway or platform that provides these metrics automatically
+    - Short-lived jobs that report through logs (per exceptions)
+    - Absence of request metrics is OPTIONAL unless the repository states an operational requirement or SLO
+  failSignals:
+    - No request count, error or latency metric exists for the HTTP layer
+    - Only average latency is recorded, with no histogram or percentile
+  passSignals:
+    - Rate, error and duration metrics exist per endpoint group and are exported
+  runtimeCheck: Send requests to a test instance and confirm the metrics output contains the rate, error and duration series.

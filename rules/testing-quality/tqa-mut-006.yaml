@@ -1,0 +1,65 @@
+id: TQA-MUT-006
+version: 1.0.0
+title: Tests detect missing protection against duplicate operations
+category: testing
+subcategory: mutation-robustness
+status: active
+classification: conditional
+severity: high
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - runtime
+  - ai-assisted
+implementationStatus: ai-instructed
+applicability:
+  hasAutomatedTests: true
+requires:
+  - automatedTests
+audit:
+  mode: runtime
+  discover:
+    - Idempotency-Key, idempotencyKey, ON CONFLICT clauses, dedupe by message id in queue consumers, requestId checks, isLoading or disabled submit guards, Flutter onPressed set to null while loading, debounce, throttle, Lock or mutex around submits
+  procedure:
+    - List operations that create records, charge money, send messages or enqueue jobs.
+    - Find a test that invokes each twice (repeated request, double tap, retried job) and asserts one effect.
+    - Run the mutation that removes the guard (see runtimeCheck).
+    - Check for a database constraint that enforces the same rule with its own test.
+  validEquivalents:
+    - Unique constraint with a tested conflict path
+  failSignals:
+    - Second identical submit creates a second record and no test checks this
+    - Mutant removing the submit guard survives
+  passSignals:
+    - Repeat-call test asserts one effect
+    - Guard mutants killed
+  runtimeCheck: Run `qualityguard tests mutate <path> --cmd "<test command>" --allow-execute` on the submit or enqueue module and record surviving guard mutants.
+intent: Duplicate charges, duplicate records and duplicate messages reach users when the protection against repeats is removed and no test repeats the call.
+checks:
+  - List operations that create, charge, send or enqueue.
+  - Check for a test that repeats the call and asserts a single effect.
+acceptanceCriteria:
+  - Each repeatable side-effecting operation has a test that repeats the call and asserts one effect, and removing the guard is detected.
+exceptions:
+  - Operations that are naturally repeatable with no side effect
+falsePositiveIndicators:
+  - Duplicate prevention enforced by a unique constraint with a tested conflict path
+evidence:
+  required:
+    - fileLocation
+    - sideEffectOperation
+    - mutationResultOrHypothesis
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references: []

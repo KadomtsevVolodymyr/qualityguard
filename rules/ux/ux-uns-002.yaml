@@ -1,0 +1,70 @@
+id: UX-UNS-002
+version: 1.0.0
+title: Dirty state tracks real edits only
+category: usability
+subcategory: unsaved-changes
+status: active
+classification: conditional
+severity: low
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  screenHasMultiFieldEditForm: true
+intent: Avoid prompts for untouched forms and missed prompts for changed ones.
+checks:
+  - Inspect how dirty state is computed (comparison with the original snapshot or a flag set on any input event)
+  - Check reverting a value back to its original clears the dirty state
+  - Check a successful save clears the dirty state so no prompt appears afterwards
+acceptanceCriteria:
+  - Dirty state reflects real differences from the original values
+  - No prompt appears after a successful save
+exceptions:
+  - Forms that always prompt by policy, documented in the code
+falsePositiveIndicators:
+  - Dirty tracking provided by a form library such as react-hook-form isDirty or a FormBuilder dirty flag (verify it compares against the initial values)
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-hig-alerts
+  - sourceId: material-dialogs
+requires:
+  - editableTextInput
+audit:
+  mode: ai-assisted
+  discover:
+    - "Dart: bool dirty set in onChanged without comparison, initialValue comparisons, FormBuilder isDirty"
+    - "Swift: @State hasChanges, Equatable comparison with original model"
+    - "Kotlin/Compose: isDirty derived from state versus initial state"
+    - "Web/React: isDirty, dirtyFields, manual dirty flags set on change events"
+  procedure:
+    - Find where the dirty flag is set and cleared
+    - Check whether it is set on every input event (any change, even reverted) or computed by comparing to the original
+    - Check the save success path resets the baseline or clears the flag
+    - Check a revert to the original value clears the flag
+  validEquivalents:
+    - Dirty flag computed by comparing current and initial values
+    - Form library dirty state that compares with defaultValues
+  failSignals:
+    - Dirty flag is set on the first keystroke and stays set after the user reverts the value
+    - Dirty flag remains true after a successful save so the user is prompted with no changes
+  passSignals:
+    - Dirty state equals a comparison against the original snapshot
+    - Save clears the flag so the next exit has no prompt

@@ -1,0 +1,69 @@
+id: UX-DST-006
+version: 1.0.0
+title: Dangerous actions are visually separated
+category: usability
+subcategory: destructive
+status: active
+classification: recommendation
+severity: low
+fixRisk: low
+autofix: conditional
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appHasDestructiveActions: true
+intent: Reduce mis-taps next to destructive controls.
+checks:
+  - Inspect spacing and grouping between destructive controls and the frequent safe actions beside them
+  - Check the destructive control is not the nearest tap target to a frequent action
+  - Check destructive controls meet the platform minimum target size (44x44 pt on iOS, 48x48 dp on Android)
+acceptanceCriteria:
+  - Destructive control is separated from frequent safe actions by spacing, grouping or a divider
+  - Destructive controls meet the platform minimum touch target size
+exceptions:
+  - Swipe-action lists where a destructive swipe action is the platform-standard pattern
+  - Destructive actions placed in an overflow or menu that already separates them
+falsePositiveIndicators:
+  - Spacing applied by a design system component that groups actions
+  - Destructive control is the only control in its container
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: apple-hig
+  - sourceId: material-design
+audit:
+  mode: ai-assisted
+  discover:
+    - "Dart: Row or Wrap containing IconButton, TextButton or ElevatedButton with delete or remove icons; Padding, SizedBox, Spacer"
+    - "Swift/SwiftUI: HStack or ToolbarItem with Button(role: .destructive); Android/Compose: Row with IconButton delete, Modifier.size or minimumInteractiveComponentSize"
+    - "Web/CSS: flex or grid groups containing a delete button, gap and margin declarations"
+  procedure:
+    - List destructive controls and the controls directly next to them in the same container
+    - Read spacing, padding and grouping values or the design system spacing component that applies them
+    - Check whether a frequent safe action sits adjacent to the destructive one with no gap, divider or grouping
+    - Check the tap target size of the destructive control against platform minimums
+  validEquivalents:
+    - Destructive control inside an overflow menu, action sheet or separate section
+    - Swipe-action lists where the destructive swipe action is the expected pattern
+  failSignals:
+    - A destructive icon button sits directly next to a frequent safe button with no spacing or grouping
+    - Destructive control is smaller than 44x44 pt or 48x48 dp without an expanded hit area
+  passSignals:
+    - Destructive control is separated from the nearest safe action by spacing, a divider or a menu
+    - Destructive control meets the platform minimum target size or has an expanded hit area

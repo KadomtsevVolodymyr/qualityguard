@@ -1,0 +1,65 @@
+id: TQA-INT-005
+version: 1.0.0
+title: Coverage thresholds are not lowered to pass the gate
+category: testing
+subcategory: test-integrity
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - ai-assisted
+  - static
+implementationStatus: ai-instructed
+applicability:
+  hasAutomatedTests: true
+requires:
+  - automatedTests
+audit:
+  mode: ai-assisted
+  discover:
+    - jest.config coverageThreshold, vitest.config coverage.thresholds, .nycrc check-coverage, pytest --cov-fail-under and pyproject fail_under, go coverage script in Makefile or CI, Flutter lcov gate in tool/ or CI, codecov.yml, sonar-project.properties, jacocoTestCoverageVerification minimum in build.gradle
+  procedure:
+    - Read threshold values in the current and previous revision of each gate file.
+    - Check whether the change reduces coverage and whether the threshold was reduced in the same change.
+    - Check whether a gate changed from failing to warning mode.
+  validEquivalents:
+    - Threshold reset to a measured baseline after deliberate dead-code removal
+    - Gate moved to a narrower, documented scope
+  failSignals:
+    - Threshold reduced in the same change where coverage dropped
+    - Coverage gate switched from failing to warning-only without a reason
+  passSignals:
+    - Thresholds unchanged or raised
+    - Any reduction is documented with a measurement and a follow-up
+intent: A lowered threshold makes the coverage gate report success for code that lost its tests.
+checks:
+  - Compare coverage threshold values before and after the change.
+  - Check whether a coverage drop in the change was accepted by lowering the gate.
+acceptanceCriteria:
+  - Coverage thresholds are unchanged or raised, or any reduction has a documented reason and a follow-up.
+exceptions:
+  - Threshold reset after deliberate deletion of dead code, with the measurement shown
+falsePositiveIndicators:
+  - Threshold moved to a new measurement scope that covers the same code
+evidence:
+  required:
+    - fileLocation
+    - thresholdBefore
+    - thresholdAfter
+    - diffOrHistoryReference
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references: []

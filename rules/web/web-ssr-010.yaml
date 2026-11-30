@@ -1,0 +1,66 @@
+id: WEB-SSR-010
+version: 1.0.0
+title: Environment variables not leaking secrets to client
+category: web
+subcategory: ssr-routing
+status: active
+classification: conditional
+severity: critical
+fixRisk: high
+autofix: none
+owner: qualityguard-core
+platforms:
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  serverRendering: true
+intent: Protect secrets.
+checks:
+  - Check only intended public env variables are exposed to client bundles.
+acceptanceCriteria:
+  - Secrets not in bundle.
+exceptions:
+  - Public keys designed for client use.
+falsePositiveIndicators:
+  - The behavior 'Environment variables not leaking secrets to client' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: react-hydrate
+  - sourceId: web-perf
+  - sourceId: mdn-csp
+requires:
+  - webUi
+audit:
+  mode: ai-assisted
+  discover:
+    - "**/.env*, process.env, import.meta.env references in client-side files"
+    - "public-prefix variables: NEXT_PUBLIC_, VITE_, REACT_APP_, PUBLIC_, NUXT_PUBLIC, runtimeConfig.public"
+    - bundler define or DefinePlugin config
+    - "secret-like names: SECRET, PRIVATE_KEY, SERVICE_ROLE, DATABASE_URL, API_KEY used in client code"
+  procedure:
+    - List environment variables referenced from client-side files and from bundler define or public-prefix config.
+    - Flag secret-like names that are referenced in client code or carry a public prefix.
+    - Build the production bundle and search the output for the secret values and secret variable names.
+  validEquivalents:
+    - Publishable or public keys designed for client use (per exceptions)
+    - Server-only modules that never reach the client bundle
+  failSignals:
+    - Secret-named variable is referenced in client code or given a public prefix
+    - Secret value appears in built client assets
+  passSignals:
+    - Only intended public variables reach the client, and secrets are read only in server code
+  runtimeCheck: Build the production bundle, search the output directory for known secret values and secret variable names, and confirm no matches.

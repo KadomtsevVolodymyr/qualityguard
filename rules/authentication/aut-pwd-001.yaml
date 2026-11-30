@@ -1,0 +1,69 @@
+id: AUT-PWD-001
+version: 1.0.0
+title: Passwords hashed with a modern password hash
+category: authentication
+subcategory: passwords
+status: active
+classification: conditional
+severity: critical
+fixRisk: high
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: static-validator
+applicability:
+  storesPasswords: true
+intent: Fast or unsalted hashes allow rapid cracking after a breach.
+checks:
+  - Check use of Argon2id, scrypt, bcrypt, or PBKDF2 with sound parameters
+  - Flag MD5, SHA1, plain SHA256
+acceptanceCriteria:
+  - Passwords use an adaptive salted hash with documented parameters
+  - No reversible encryption of passwords
+exceptions:
+  - Delegated identity providers
+falsePositiveIndicators:
+  - Provider-managed credentials
+evidence:
+  required:
+    - fileLocation
+    - hashAlgorithm
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-top10
+  - sourceId: owasp-cheatsheets
+  - sourceId: owasp-asvs
+requires:
+  - userAuthentication
+agentConditions:
+  - Application stores user passwords itself rather than delegating to an identity provider
+audit:
+  mode: ai-assisted
+  discover:
+    - "Hashing calls: bcrypt, argon2, Argon2id, scrypt, PBKDF2, pbkdf2_hmac, passlib, password_hash, hashpw, BCrypt.hashpw, createHash('md5'), createHash('sha1'), createHash('sha256'), hashlib.md5, MessageDigest"
+    - "Password columns: password, passwordHash, password_hash, hashed_password, reversible-encrypted password fields"
+  procedure:
+    - Find every place a password is stored or compared
+    - Identify the hash function and parameters (cost factor, memory, iterations)
+    - Flag MD5, SHA-1, plain SHA-256 or reversible encryption used for passwords
+    - Rule out identity provider storage where credentials never reach this codebase
+  validEquivalents:
+    - Argon2id, scrypt, bcrypt or PBKDF2 with documented parameters, including a framework default whose value is evidenced
+    - Managed identity provider holding the credentials
+  failSignals:
+    - Password hashed with MD5, SHA-1 or unsalted SHA-256
+    - Passwords stored with reversible encryption
+  passSignals:
+    - Adaptive salted hash with documented parameters
+    - Verification uses the library's compare function

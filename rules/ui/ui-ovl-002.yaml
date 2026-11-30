@@ -1,0 +1,67 @@
+id: UI-OVL-002
+version: 1.0.0
+title: Snackbars are not the only channel for critical errors
+category: usability
+subcategory: overlays
+status: active
+classification: conditional
+severity: medium
+fixRisk: low
+autofix: conditional
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appUsesSnackbars: true
+intent: Persist important errors beyond transient toasts.
+checks:
+  - Find snackbar errors
+  - Check duration
+acceptanceCriteria:
+  - Critical errors remain visible or recoverable
+  - Snackbars are announced to assistive tech
+exceptions:
+  - Non-critical info
+falsePositiveIndicators:
+  - Persistent banner exists
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: material-snackbar
+  - sourceId: wcag22
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "Flutter: ScaffoldMessenger.showSnackBar, SnackBar in lib/**/*.dart"
+    - "Android: Snackbar.make, Toast.makeText in **/*.kt, **/*.java"
+    - "SwiftUI or UIKit: custom toast or banner views in **/*.swift"
+    - "Web: toast or notification helpers (toast., notify, snackbar) in **/*.tsx, **/*.ts"
+  procedure:
+    - Find every snackbar or toast that displays an error, a failed payment, a failed save or a data-loss warning.
+    - For each, check whether the same information is also shown persistently (inline banner, field error, error state on screen) or can be retried.
+    - Check that the message is announced to assistive technology (live region, Semantics liveRegion, accessibility announcement).
+    - Rule out a shared error component that already persists the state before reporting.
+  validEquivalents:
+    - Critical error also shown in an inline banner, field error or error screen with a retry control
+    - Non-critical information messages listed as an exception
+  failSignals:
+    - A critical error (failed save, failed payment, data loss) is shown only in a transient snackbar or toast with no persistent state or retry
+    - Transient error messages are not announced to assistive technology
+  passSignals:
+    - Critical errors remain visible, or the screen offers a retry or recovery, and the message is announced

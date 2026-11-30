@@ -1,0 +1,65 @@
+id: SEC-BAS-009
+version: 1.0.0
+title: Cloud storage buckets are not publicly listable
+category: security
+subcategory: backend-as-a-service
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  usesCloudStorage: true
+intent: Public buckets leak user files and backups.
+checks:
+  - Check bucket ACLs and policies for public access and listing
+acceptanceCriteria:
+  - Only intended assets are public
+  - Listing is disabled
+exceptions:
+  - CDN assets by design
+falsePositiveIndicators:
+  - Separate public asset bucket
+evidence:
+  required:
+    - policyLocation
+    - bucket
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-top10
+  - sourceId: owasp-cheatsheets
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - 'Bucket policies in Terraform or CloudFormation: aws_s3_bucket_policy, aws_s3_bucket_public_access_block, Principal "*"'
+    - "Storage ACL config: acl = public-read, allUsers, allAuthenticatedUsers"
+    - "GCS and Azure configs: uniform bucket-level access, allUsers objectViewer, public container access"
+  procedure:
+    - Enumerate bucket definitions from infrastructure code and SDK calls that set ACLs
+    - Check each bucket for public access block settings and a policy granting s3:ListBucket or storage.objects.list to public principals
+    - Check whether public buckets hold only the intended asset set and no user uploads or backups
+    - Confirm that a separate private bucket exists for user data
+  validEquivalents:
+    - Public CDN bucket for static assets without listing permission
+    - Public read on objects with listing denied, served through a CDN
+  failSignals:
+    - Principal "*" with s3:ListBucket
+    - allUsers granted objectViewer on a bucket that holds user uploads or backups
+    - PublicAccessBlock disabled on a bucket with private data
+  passSignals:
+    - Block public access enabled on private buckets
+    - Public bucket contains only assets and listing is denied

@@ -1,0 +1,71 @@
+id: ACC-TXT-002
+version: 1.0.0
+title: Text over images and video stays readable
+category: accessibility
+subcategory: visual
+status: active
+classification: conditional
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appTextOverMedia: true
+intent: Keep titles, prices and labels placed over images, video or gradients readable on every frame.
+checks:
+  - Find text overlaid on images, video or gradient backgrounds
+  - Check for a scrim, gradient overlay, shadow or solid panel behind the text
+  - Check contrast on the brightest part of the media
+acceptanceCriteria:
+  - Overlaid text keeps 4.5 to 1 contrast against the brightest area it covers
+  - Text over video or changing media has a scrim or solid backing
+exceptions:
+  - Large bold text at 3 to 1 minimum where the size qualifies
+falsePositiveIndicators:
+  - A shared overlay component applies a scrim (trace it before reporting)
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: wcag22
+requires: []
+agentConditions:
+  - The app places text over images, video or gradients
+audit:
+  mode: ai-assisted
+  discover:
+    - "Flutter: Stack with Image or network image and Positioned Text without DecoratedBox, gradient or ColoredBox in lib/**/*.dart"
+    - "SwiftUI: ZStack with Image or VideoPlayer and Text without a material or gradient in **/*.swift"
+    - "Compose: Box with painter or AsyncImage and Text without a scrim Surface in **/*.kt"
+    - "Web: background-image with colored text and no overlay, video element with text overlay in **/*.css, **/*.tsx"
+  procedure:
+    - List text placed over media
+    - Check for a scrim, gradient or solid backing
+    - Assess contrast over the brightest region, or over a video frame
+    - Rule out large text qualifying for the 3 to 1 threshold
+  validEquivalents:
+    - Text on a gradient scrim with measured contrast
+    - Text placed in a solid panel below the image
+  failSignals:
+    - A title or price sits on an image, video or gradient with no scrim, shadow or solid background, and contrast falls below 4.5 to 1 over part of the image
+    - Text overlaid on a background video becomes unreadable on bright frames
+  passSignals:
+    - Overlaid text stays readable across every part of the media it covers
+  runtimeCheck: Open the screen with the brightest hero image or video. Confirm overlaid text remains readable across the whole area it covers.

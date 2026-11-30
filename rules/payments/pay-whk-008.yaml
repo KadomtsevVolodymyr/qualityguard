@@ -1,0 +1,67 @@
+id: PAY-WHK-008
+version: 1.0.0
+title: Payment failure states reconciled
+category: payments
+subcategory: webhooks-server
+status: active
+classification: recommendation
+severity: low
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - web
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  paymentWebhooks: true
+intent: Avoid ghost entitlements.
+checks:
+  - Check failed and refunded events revoke or adjust access.
+acceptanceCriteria:
+  - Refunds update entitlement.
+exceptions:
+  - Non-refundable goods.
+falsePositiveIndicators:
+  - The behavior 'Payment failure states reconciled' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: stripe-webhooks
+  - sourceId: stripe-idempotency
+  - sourceId: owasp-masvs
+requires:
+  - webhookReceiver
+audit:
+  mode: ai-assisted
+  discover:
+    - "**/*.{ts,js,py,go,rb,php,java,kt,cs}"
+    - charge.refunded, charge.failed, payment_intent.payment_failed, invoice.payment_failed, refund.created, dispute.created
+    - switch or if-chains over event.type in webhook handlers
+    - entitlement revoke, downgrade, order status update functions
+  procedure:
+    - List the event types handled by the webhook switch.
+    - Confirm refund, failed payment and dispute events are handled.
+    - Confirm those handlers revoke or adjust entitlement or order status.
+    - Check the default branch to see whether unhandled types are logged or silently dropped.
+    - Report only when the application grants access, credit or entitlement based on the payment event; a webhook that updates a status field with no access consequence is not a finding
+  validEquivalents:
+    - Non-refundable goods where refunds do not change access (per exceptions)
+    - Access that is re-read from current provider subscription status instead of event handling
+  failSignals:
+    - Only success events are handled and refund or failure events fall through to a no-op default
+    - Access remains granted after a refund event for the same order
+  passSignals:
+    - Refund, failure and dispute events revoke or adjust entitlement and record the new status

@@ -1,0 +1,62 @@
+id: GPL-DSF-009
+version: 1.0.0
+title: Ephemeral-processing claims exclude ad and profile data
+category: store-compliance
+subcategory: data-safety
+status: active
+classification: mandatory
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  androidAppClaimsEphemeralProcessing: true
+intent: Data used to build advertising or user profiles cannot be treated as ephemeral.
+checks:
+  - Verify data marked ephemeral is not persisted or used for profiles.
+acceptanceCriteria:
+  - Ephemeral claims hold.
+exceptions:
+  - None.
+falsePositiveIndicators:
+  - Real-time transcoding discarded immediately.
+evidence:
+  required:
+    - flowDescription
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: google-play-data-safety
+    section: Data collection
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+agentConditions:
+  - App claims that data is processed ephemerally or not stored
+audit:
+  mode: ai-assisted
+  discover:
+    - ephemeral, transient, in-memory, not stored, discard, deleteAfter, processed locally in code and text
+    - "storage writes for the same data: databases, files, preferences, logs, analytics events"
+  procedure:
+    - Find claims in app copy, listing or policy that data is processed ephemerally or not stored.
+    - Trace the claimed data through storage, logs, analytics and ad or profile code.
+    - Confirm none is persisted or used to build advertising or user profiles.
+  validEquivalents:
+    - Real-time processing whose output is discarded immediately (source false-positive indicator)
+  failSignals:
+    - Data claimed as ephemeral is persisted, logged or used for ads or profiles
+  passSignals:
+    - Trace shows no persistence and no profile or ad use
+  manualEvidence: "Play Console: Data safety answers for the data concerned, and the listing or policy text that makes the ephemeral claim (verify menu path)."

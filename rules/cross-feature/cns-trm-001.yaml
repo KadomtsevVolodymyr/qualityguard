@@ -1,0 +1,61 @@
+id: CNS-TRM-001
+version: 1.0.0
+title: "Same action or status name means the same outcome on every screen"
+category: usability
+subcategory: cross-feature-consistency
+status: active
+classification: conditional
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - "universal"
+technologies:
+  - "universal"
+verificationMethods:
+  - "static"
+  - "manual"
+implementationStatus: ai-instructed
+applicability:
+  hasActionsAndStatuses: true
+intent: "One word used for different outcomes, such as Remove meaning delete on one screen and hide on another, makes users trigger the wrong action."
+checks:
+  - "List action labels and status labels across screens: buttons, menu items, swipe actions, badges, tab titles and dialog titles"
+  - "Group labels by the operation or state they trigger"
+  - "Flag a label that triggers different effects in different places, or a status word that means different things"
+acceptanceCriteria:
+  - "Each state-changing operation has one label wherever it appears, and each status word has one meaning across screens"
+exceptions:
+  - "Synonyms that trigger exactly the same effect, such as Sign in and Log in, when the product uses them consistently"
+falsePositiveIndicators:
+  - "Labels generated from one shared action definition"
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references: []
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "\"**/*.{dart,ts,tsx,js,jsx,swift,kt,vue,arb,json,strings,xml}\""
+    - "Localization resource files and literal strings in button, menu and badge widgets"
+  procedure:
+    - "Collect the user-visible labels for each operation and status"
+    - "Trace each label to its handler or state value"
+    - "Check identical labels do the same thing and identical effects use the same label"
+    - "Report only when the difference changes what the user will get"
+  validEquivalents:
+    - "Synonyms with identical effects"
+    - "Status word reused only within one state machine's documented meaning"
+  failSignals:
+    - "Remove deletes the item permanently on the detail screen but only hides it on the list screen"
+    - "Status Pending means awaiting payment on one screen and awaiting review on another"
+  passSignals:
+    - "Each label maps to exactly one effect and each effect carries one label across screens"

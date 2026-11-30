@@ -1,0 +1,68 @@
+id: SEC-BAS-003
+version: 1.0.0
+title: Firebase rules validate data and ownership fields
+category: security
+subcategory: backend-as-a-service
+status: active
+classification: recommendation
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  usesFirebase: true
+intent: Rules should enforce schema and ownership, not just authentication.
+checks:
+  - Check request.resource.data validation and uid checks on writes
+  - Review role claims use
+acceptanceCriteria:
+  - Writes verify ownership and field types
+  - Clients cannot set privileged fields
+exceptions:
+  - Server-only writes via Admin SDK
+falsePositiveIndicators:
+  - Cloud Functions as sole writers
+evidence:
+  required:
+    - rulesFile
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: firebase-rules
+requires:
+  - backendAsAService
+audit:
+  mode: ai-assisted
+  discover:
+    - firestore.rules and database.rules.json write expressions
+    - "Privileged fields: role, isAdmin, plan, balance, ownerId, verified, credits"
+    - "Custom claims checks: request.auth.token.role and related helpers"
+  procedure:
+    - For each client write rule, check that it validates request.resource.data field types and required keys
+    - Check that ownership fields on create and update equal request.auth.uid
+    - Check that privileged fields cannot be set or changed by the client, using diff checks such as request.resource.data.role == resource.data.role
+    - Verify role claims are only set by trusted server code
+  validEquivalents:
+    - Writes exclusively performed by Cloud Functions or Admin SDK with rules that deny client writes
+    - Field validation delegated to a documented helper function
+  failSignals:
+    - Client can write role, isAdmin, or balance fields
+    - Create rule does not check ownerId equals auth uid
+    - No type or key validation on a client-writable collection
+  passSignals:
+    - Update rule compares unchanged privileged fields with resource.data
+    - Create rule checks owner and field types

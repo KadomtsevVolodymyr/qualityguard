@@ -1,0 +1,65 @@
+id: OBS-HLT-002
+version: 1.0.0
+title: Readiness reflects critical dependencies carefully
+category: observability
+subcategory: hlt
+status: active
+classification: recommendation
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - ai-assisted
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  runsBehindOrchestrator: true
+intent: Readiness that checks every optional dependency can take the whole fleet out of service at once.
+checks:
+  - Check readiness verifies only dependencies required to serve and uses timeouts.
+acceptanceCriteria:
+  - A partial dependency failure degrades rather than removes all instances.
+exceptions:
+  - Services useless without a single dependency.
+falsePositiveIndicators:
+  - Readiness is shallow by documented decision.
+evidence:
+  required:
+    - fileLocation
+    - affectedComponent
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: opentelemetry-docs
+  - sourceId: google-sre-book
+requires:
+  - httpServer
+audit:
+  mode: ai-assisted
+  discover:
+    - "readiness handler code and its dependency checks: db ping, SELECT 1, redis PING, broker connection checks"
+    - "timeouts around checks: Promise.race, context.WithTimeout, asyncio.wait_for, withTimeout"
+    - status values such as degraded, partial or ok in health responses
+  procedure:
+    - List every dependency the readiness handler checks.
+    - Classify each as required to serve requests or optional.
+    - Confirm every check has a timeout, and that failure of an optional dependency is reported as degraded rather than not-ready.
+  validEquivalents:
+    - Service that cannot serve any request without a single dependency (per exceptions)
+    - Shallow readiness by documented decision
+  failSignals:
+    - Readiness fails when an optional third-party or analytics dependency is down
+    - A dependency check in readiness has no timeout
+  passSignals:
+    - Readiness checks only required dependencies with timeouts, and optional failures are reported as degraded
+  runtimeCheck: Make an optional dependency unreachable in a test environment and confirm readiness still returns 200 with a degraded status.

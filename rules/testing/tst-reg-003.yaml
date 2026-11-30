@@ -1,0 +1,62 @@
+id: TST-REG-003
+version: 1.0.0
+title: Coverage data used to find untested risk, not as a fixed quota
+category: testing
+subcategory: reg
+status: active
+classification: optional
+severity: informational
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - manual
+  - ai-assisted
+implementationStatus: ai-instructed
+applicability:
+  measuresCoverage: true
+intent: Coverage reports are useful for locating gaps, but arbitrary universal percentages encourage low-value tests.
+checks:
+  - Check whether coverage output is reviewed for untested critical code rather than enforced as one fixed number for all code.
+acceptanceCriteria:
+  - Gaps in high-risk code are tracked; thresholds, if any, are project-chosen and justified.
+exceptions:
+  - Teams with an agreed, evidence-based threshold.
+falsePositiveIndicators:
+  - A threshold exists per module for risk reasons.
+evidence:
+  required:
+    - fileLocation
+    - affectedTestOrFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: martin-fowler-testing
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "coverage config: coverageThreshold in jest config, --cov-fail-under in pytest config, .coveragerc, codecov.yml, lcov or coverage output steps in CI"
+    - coverage gates in CI workflow files
+    - risk-critical module folders such as payments, auth or permissions
+  procedure:
+    - Find coverage tooling and any global threshold enforced in CI.
+    - Check whether coverage output is reviewed for untested code in high-risk modules, not only as a single global number.
+    - Report only when a fixed global threshold gates merges without a documented, risk-based rationale.
+  validEquivalents:
+    - Team-chosen threshold with a documented risk rationale
+    - Per-module thresholds tied to risk
+  failSignals:
+    - A global coverage percentage blocks merges with no documented rationale, and high-risk modules have no tests
+  passSignals:
+    - Coverage is reviewed for untested risky code, and any threshold has a justification in the repository

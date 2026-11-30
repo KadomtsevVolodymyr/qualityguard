@@ -1,0 +1,65 @@
+id: MOB-PLT-002
+version: 1.0.0
+title: Permission denial handled gracefully
+category: mobile
+subcategory: platform-lifecycle
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  runtimePermissions: true
+intent: Avoid crashes and dead ends.
+checks:
+  - Check denied and permanently denied states disable the feature with guidance.
+acceptanceCriteria:
+  - Denial never crashes.
+exceptions:
+  - Permissions required for the whole app by design.
+falsePositiveIndicators:
+  - The behavior 'Permission denial handled gracefully' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: android-permissions
+  - sourceId: android-saved-state
+  - sourceId: apple-perf
+requires:
+  - runtimePermissions
+audit:
+  mode: ai-assisted
+  discover:
+    - "Permission result handling (identifiers: isGranted, isDenied, isPermanentlyDenied, permanentlyDenied, shouldShowRequestPermissionRationale, PermissionStatus, authorizationStatus, .denied, .restricted, openAppSettings, ACTION_APPLICATION_DETAILS_SETTINGS, UIApplication.openSettingsURLString)"
+  procedure:
+    - Find the code that receives the permission result for each request.
+    - Check that denied, permanently denied and restricted states are each handled, not only the granted branch.
+    - Check that a permanently denied state leads to a Settings path or an explanation and does not re-request in a loop.
+  validEquivalents:
+    - Shared permission helper that handles all states and is used by the call site
+    - Feature that is disabled entirely when the permission is absent, with a message
+  failSignals:
+    - Only the granted branch is coded and the result is ignored otherwise
+    - Null or force unwrap on the result object
+    - Permanently denied state re-requests on each screen open
+  passSignals:
+    - Each non-granted state disables the feature and shows guidance
+    - Settings link offered for permanently denied

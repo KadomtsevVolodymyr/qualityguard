@@ -1,0 +1,64 @@
+id: PRV-RTN-003
+version: 1.0.0
+title: Retention periods defined and enforced
+category: privacy
+subcategory: retention-deletion
+status: active
+classification: recommendation
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - ai-assisted
+implementationStatus: ai-instructed
+applicability:
+  storesPersonalData: true
+intent: Indefinite storage increases risk.
+checks:
+  - Check TTLs and purge jobs for logs, sessions, and inactive accounts
+acceptanceCriteria:
+  - Retention schedule exists
+  - Purge jobs run
+exceptions:
+  - Legal holds
+falsePositiveIndicators:
+  - Retention in data platform
+evidence:
+  required:
+    - retentionPolicy
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: gdpr
+requires: []
+agentConditions:
+  - Project stores personal data in accounts, logs, sessions or analytics
+audit:
+  mode: ai-assisted
+  discover:
+    - "TTL and expiry fields: expires_at, ttl, expireAfterSeconds, retention_days, purge, cleanup, deleteOlderThan"
+    - "Scheduled jobs: cron, schedule, @Scheduled, celery beat, cron.yaml, pg_cron, lifecycle rules"
+  procedure:
+    - Find retention settings for logs, sessions, inactive accounts and analytics
+    - Check that a retention period is written in code, configuration or documentation
+    - Check that a TTL or scheduled purge job actually enforces that period
+    - Rule out data platforms whose own documented retention policy is configured and enforced
+  validEquivalents:
+    - Log or warehouse vendor retention configured and documented
+    - TTL indexes on session collections
+  failSignals:
+    - Session or log tables grow with no TTL or purge job
+    - No retention period defined for any personal data store
+  passSignals:
+    - Retention schedule exists and matches configuration
+    - Purge jobs or TTLs present and scheduled

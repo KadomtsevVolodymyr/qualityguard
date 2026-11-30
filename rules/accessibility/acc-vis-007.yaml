@@ -1,0 +1,66 @@
+id: ACC-VIS-007
+version: 1.0.0
+title: Zoom and reflow on web
+category: accessibility
+subcategory: visual
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - runtime
+implementationStatus: ai-instructed
+applicability:
+  webApp: true
+intent: Allow zoom and reflow at 400 percent.
+checks:
+  - Zoom browser
+  - Check horizontal scroll
+acceptanceCriteria:
+  - No two-dimensional scrolling at 320 css px
+exceptions:
+  - Maps and tables
+falsePositiveIndicators:
+  - Alternative provided
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+    - reproductionSteps
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: wcag22
+requires:
+  - webUi
+audit:
+  mode: runtime
+  discover:
+    - 'Viewport: meta name="viewport" with user-scalable=no or maximum-scale=1 in **/*.html, layout files, next/head, metadata in **/*.tsx'
+    - "Layout: fixed widths in px on containers, min-width, overflow-x hidden, tables and wide blocks in **/*.css, **/*.tsx"
+    - "Units: px font sizes and fixed heights on text containers in **/*.css"
+  procedure:
+    - Check the viewport meta tag for zoom-blocking attributes (user-scalable=no, maximum-scale below 2). These are a finding by themselves.
+    - Find fixed-width containers and min-width rules that exceed 320 CSS px.
+    - Check whether content is placed in a single column at narrow width and whether two-dimensional scrolling is needed for normal reading.
+    - Confirm with the 400 percent zoom test. Maps, data tables and similar content are excluded.
+  validEquivalents:
+    - Viewport meta without zoom restrictions and a responsive single-column layout
+    - Maps, data tables and diagrams listed as an exception, when an alternative is provided
+  failSignals:
+    - The viewport meta tag disables zoom or limits it below 2x
+    - At 320 CSS px width (400 percent zoom), content requires horizontal scrolling for normal reading
+  passSignals:
+    - Zoom is not blocked and content reflows to one column at 320 CSS px
+  runtimeCheck: In a desktop browser, set the page to 400 percent zoom (or a 1280 px window to 320 CSS px). Open each main page and confirm no horizontal scrolling is needed for text and controls, and that pinch or browser zoom is not blocked.

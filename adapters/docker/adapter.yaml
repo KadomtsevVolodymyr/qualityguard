@@ -1,0 +1,33 @@
+name: docker
+title: Docker (container images and Compose)
+kind: infrastructure
+status: guidance
+detects:
+  files:
+    - Dockerfile
+    - "Dockerfile.*"
+    - "docker-compose*.yml"
+    - "compose*.yaml"
+    - .dockerignore
+  dependencies: []
+  content:
+    - "FROM "
+    - "USER "
+    - "HEALTHCHECK"
+capabilities:
+  detection: true
+  aiGuidance: true
+  staticValidators:
+    - INF-DOC-001
+    - INF-DOC-002
+    - INF-DOC-005
+    - PRD-DBG-001
+  runtime: false
+limitations:
+  - "Covers Dockerfiles and Compose files; registry and runtime policy are out of scope."
+  - "Executable validators: INF-DOC-001, INF-DOC-002, INF-DOC-005, PRD-DBG-001. Executable checks are pattern-based (no language parser is used) and are limited to the listed rules. Everything else is review-only."
+  - "Does not pull or scan images."
+versionNotes:
+  - "BuildKit is the default builder; secret mounts (RUN --mount=type=secret) and cache mounts require BuildKit syntax."
+  - "Compose v2 uses the compose.yaml name and the top-level version key is obsolete."
+guidance: guidance.md

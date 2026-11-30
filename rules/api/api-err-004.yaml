@@ -1,0 +1,64 @@
+id: API-ERR-004
+version: 1.0.0
+title: Field-level validation error detail
+category: api
+subcategory: err
+status: active
+classification: recommendation
+severity: low
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  exposesHttpApi: true
+intent: Clients need to know which field failed and why to correct input.
+checks:
+  - Check validation errors list field paths and reasons without echoing sensitive values.
+acceptanceCriteria:
+  - Each invalid field is individually reported.
+exceptions:
+  - Authentication endpoints where detail would aid enumeration.
+falsePositiveIndicators:
+  - Generic error is intentional for security-sensitive flows.
+evidence:
+  required:
+    - fileLocation
+    - affectedEndpoint
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: rfc-9457
+  - sourceId: rfc-9110
+requires:
+  - httpServer
+audit:
+  mode: ai-assisted
+  discover:
+    - "Validation error builders: zod error issues mapping, pydantic ValidationError handling, class-validator constraints in exception filters, Joi details, Bean Validation ConstraintViolation mapping, FluentValidation error dictionaries"
+    - Error responses containing field, path, loc or errors arrays
+  procedure:
+    - Find where validation errors are converted into the response body.
+    - Check that each invalid field appears with its path and a reason, and that all failures are reported, not just the first.
+    - Check that submitted values are not echoed back for sensitive fields (passwords, tokens, card numbers).
+  validEquivalents:
+    - Field path and code per error with no value echo
+    - Generic error on authentication endpoints where detail would aid account enumeration
+  failSignals:
+    - 400 response with only a top-level message and no field information
+    - Validation response echoes a password or token value
+    - Only the first invalid field is reported
+  passSignals:
+    - Every invalid field is listed with path and reason
+    - Sensitive values are never echoed

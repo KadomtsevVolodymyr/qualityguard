@@ -1,0 +1,65 @@
+id: OBS-ERR-001
+version: 1.0.0
+title: Error reporting with release and environment tags
+category: observability
+subcategory: err
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - ai-assisted
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  shipsToProduction: true
+intent: Unreleased-tagged errors cannot be linked to the build that introduced them.
+checks:
+  - Check the error tracker receives release version, environment and symbol or source map upload.
+acceptanceCriteria:
+  - Errors identify release, environment and readable stack frames.
+exceptions:
+  - Internal tools with log-based monitoring.
+falsePositiveIndicators:
+  - Provider auto-tags from build metadata.
+evidence:
+  required:
+    - fileLocation
+    - affectedComponent
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: opentelemetry-docs
+  - sourceId: google-sre-book
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "error tracker init: Sentry.init, sentry_flutter, Bugsnag.start, Rollbar, Datadog error tracking, Crashlytics setup"
+    - "release and environment options: release:, environment:, dist, SENTRY_RELEASE, APP_VERSION, GIT_SHA"
+    - "release pipeline steps: sentry-cli releases, source map upload, dSYM or mapping upload"
+    - build metadata injected at build time (commit SHA, version)
+  procedure:
+    - Find the error tracker initialization in each service or app entry point.
+    - Confirm release and environment are set from build metadata or environment variables.
+    - Confirm the release pipeline uploads source maps or symbols for the same release identifier.
+  validEquivalents:
+    - Provider that auto-tags release and environment from build metadata
+    - Internal tools that rely on log-based monitoring (per exceptions)
+  failSignals:
+    - Error tracker is initialized with no release or environment value
+    - Deployed service has no source map or symbol upload in the release pipeline
+  passSignals:
+    - Release and environment are set at initialization, and symbols or source maps are uploaded for each release
+  runtimeCheck: Trigger a test error in a deployed build and confirm the event shows the release version, the environment and readable stack frames.

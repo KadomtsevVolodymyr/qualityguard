@@ -1,0 +1,68 @@
+id: ACC-SRD-005
+version: 1.0.0
+title: Dynamic content changes are announced
+category: accessibility
+subcategory: screen-reader
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appHasDynamicStatus: true
+intent: Announce loading results, errors and toasts.
+checks:
+  - Find live updates
+  - Check live region or announcement API
+acceptanceCriteria:
+  - Important updates are announced without moving focus
+  - No duplicate announcements
+exceptions:
+  - Silent decorative updates
+falsePositiveIndicators:
+  - Library announces
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: wcag22
+  - sourceId: wai-aria-apg
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "Web: aria-live, role=status, role=alert, aria-atomic in **/*.tsx, **/*.html"
+    - "Flutter: Semantics(liveRegion: true), SemanticsService.announce in lib/**/*.dart"
+    - "iOS: UIAccessibility.post(notification: .announcement), AccessibilityNotification.Announcement in **/*.swift"
+    - "Android: announceForAccessibility, View.setAccessibilityLiveRegion, AccessibilityEvent in **/*.kt, **/*.java"
+  procedure:
+    - "Find dynamic updates users must notice: loading finished, errors, save confirmations, toasts, counters and background results."
+    - Check whether each is announced via a live region, an announcement call or an alert role, without moving focus.
+    - Check for duplicate announcements (the same message in a live region and a toast, or repeated polling).
+    - Rule out library snackbars or toasts that already announce, after confirming the library version and its behavior.
+  validEquivalents:
+    - Live region or alert role on the status area
+    - Explicit announcement call for a transient result
+    - Library snackbar that announces its own content
+  failSignals:
+    - A save error or result appears on screen with no live region, alert or announcement
+    - The same message is announced twice, or background polling announces every tick
+  passSignals:
+    - Important dynamic updates are announced once and focus is not moved

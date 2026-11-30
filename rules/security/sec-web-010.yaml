@@ -1,0 +1,69 @@
+id: SEC-WEB-010
+version: 1.0.0
+title: Third-party scripts use Subresource Integrity or are self-hosted
+category: security
+subcategory: web
+status: active
+classification: recommendation
+severity: low
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  loadsThirdPartyScripts: true
+intent: Compromised CDN scripts execute with full page privileges.
+checks:
+  - List externally loaded scripts and styles
+  - Check integrity attributes with fixed versions
+acceptanceCriteria:
+  - Static third-party assets have SRI hashes and pinned versions
+  - Dynamic tag managers are governed
+exceptions:
+  - Vendor scripts that change by design
+falsePositiveIndicators:
+  - Self-hosted copies
+evidence:
+  required:
+    - fileLocation
+    - scriptUrl
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-cheatsheets
+  - sourceId: mdn-csp
+requires:
+  - webUi
+audit:
+  mode: ai-assisted
+  discover:
+    - "script and link tags with src or href pointing to external hosts: cdn., unpkg, jsdelivr, googleapis, cdnjs, third-party analytics and widget domains"
+    - "Tag manager containers: GTM, Segment, Tealium config and dynamic script injection"
+    - integrity attributes on script and link tags, and package lock entries for self-hosted assets
+  procedure:
+    - List external script and stylesheet references in HTML templates and layout files
+    - Check each has an integrity attribute with a hash and a pinned version in the URL
+    - Check dynamically injected third-party scripts through tag managers and whether their container is governed by an owner
+    - Accept self-hosting as an alternative and confirm the copied asset is in the repo or the build
+  validEquivalents:
+    - Self-hosted or bundled asset from the lockfile
+    - Tag manager with an approved container list and change control documented
+  failSignals:
+    - External script without integrity attribute
+    - Floating version such as latest or a major-only URL with no hash
+    - Dynamic tag injected with no owner or review
+  passSignals:
+    - Each external asset has SRI hash and pinned version
+    - Assets bundled from lockfile
+agentConditions: []

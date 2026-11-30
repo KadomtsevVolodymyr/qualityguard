@@ -1,0 +1,65 @@
+id: MOB-PLT-004
+version: 1.0.0
+title: Only needed permissions declared
+category: mobile
+subcategory: platform-lifecycle
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  runtimePermissions: true
+intent: Reduce review risk and trust cost.
+checks:
+  - Check manifests and plists declare only permissions actually used.
+acceptanceCriteria:
+  - No unused sensitive permission.
+exceptions:
+  - Library-required permissions reviewed.
+falsePositiveIndicators:
+  - The behavior 'Only needed permissions declared' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: android-permissions
+  - sourceId: android-saved-state
+  - sourceId: apple-perf
+requires:
+  - mobileApp
+audit:
+  mode: ai-assisted
+  discover:
+    - android/app/src/main/AndroidManifest.xml and the merged manifest (uses-permission, uses-feature)
+    - iOS Info.plist usage keys and entitlements
+    - Flutter pubspec.yaml plugins, React Native and Expo app config plugins
+  procedure:
+    - List every declared permission and usage description key.
+    - For each, search the code and plugins for the API that needs it (for example CAMERA with camera APIs, ACCESS_FINE_LOCATION with location APIs).
+    - Report only permissions with no matching usage, after checking that the merged manifest or a plugin does not require it (tools:node="remove" and library manifests included).
+  validEquivalents:
+    - Permission required by a bundled library that documents the need
+    - Permission used indirectly through a platform feature the app uses
+  failSignals:
+    - Permission declared with no code path that needs it
+    - Sensitive permission such as location or contacts declared but never used
+  passSignals:
+    - Each declared permission maps to a used API
+    - Unused permissions removed from manifest and plist

@@ -1,0 +1,34 @@
+name: websocket
+title: WebSocket
+kind: protocol
+status: guidance
+detects:
+  files:
+    - "**/*ws*.ts"
+    - "**/*socket*.ts"
+  dependencies:
+    - ws
+    - socket.io
+    - socket.io-client
+    - "@fastify/websocket"
+    - "@nestjs/websockets"
+    - gorilla/websocket
+    - "django-channels"
+    - channels
+  content:
+    - "new WebSocket.Server("
+    - "new Server("
+    - "Upgrade: websocket"
+capabilities:
+  detection: true
+  aiGuidance: true
+  staticValidators: []
+  runtime: false
+limitations:
+  - "Protocol-level guidance; framework specifics live in the framework adapters."
+  - "No registered validator applies to this adapter; findings come from AI-assisted reading only (documentation-only adapter)."
+  - "Does not open live connections."
+versionNotes:
+  - "The ws library (Node) requires explicit verifyClient or handleProtocols options for origin and auth checks in some versions; verify current behavior."
+  - "Socket.IO has its own auth middleware (io.use) and CORS options separate from HTTP."
+guidance: guidance.md

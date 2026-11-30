@@ -1,0 +1,64 @@
+id: TQA-INT-009
+version: 1.0.0
+title: Production code has no test-only bypass of checks
+category: testing
+subcategory: test-integrity
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - ai-assisted
+  - static
+implementationStatus: ai-instructed
+applicability:
+  hasAutomatedTests: true
+requires:
+  - automatedTests
+audit:
+  mode: ai-assisted
+  discover:
+    - "NODE_ENV === 'test', process.env.TEST_MODE, isTest flags, kDebugMode or BuildConfig.DEBUG branches that skip auth or validation, #if DEBUG blocks skipping checks, ENV == 'test' in Ruby, settings.TESTING or os.environ.get('TESTING') in auth or payment code, @VisibleForTesting methods that skip verification"
+  procedure:
+    - Search production source outside test directories for test, debug and environment flags.
+    - Read each branch and list which checks it skips.
+    - Check whether the flag can be set in a release build (build config, environment variable, remote config).
+    - Rule out branches that only swap endpoints, clocks or logging.
+  validEquivalents:
+    - Debug flag that switches the API base URL only
+    - Test seam that injects a fake clock with verification still active
+  failSignals:
+    - Signature, auth or payment verification skipped when a test flag is set and the flag is reachable in release builds
+  passSignals:
+    - Flags only change endpoints, clocks or logging
+    - Release builds cannot enable the flag
+intent: A test or debug flag that skips authentication, validation or signature checks can ship to release builds and disable the protection.
+checks:
+  - Find test, debug or environment branches in production source.
+  - Check whether a skipped branch disables a security or validation check and whether release builds can reach it.
+acceptanceCriteria:
+  - No test or debug flag disables authentication, signature, payment or validation checks in a release-reachable path.
+exceptions:
+  - Debug-only logging, dev overlays or banners that do not change protection
+falsePositiveIndicators:
+  - Test-only code located in test directories or excluded from release targets
+evidence:
+  required:
+    - fileLocation
+    - bypassedCheck
+    - releaseReachability
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references: []

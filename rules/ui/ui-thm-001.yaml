@@ -1,0 +1,71 @@
+id: UI-THM-001
+version: 1.0.0
+title: Dark mode is complete when supported
+category: usability
+subcategory: theming
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - runtime
+implementationStatus: ai-instructed
+applicability:
+  appSupportsDarkMode: true
+intent: Avoid mixed light and dark surfaces and unreadable text.
+checks:
+  - Switch theme and walk screens
+  - Check hard-coded colors
+acceptanceCriteria:
+  - All screens are legible in both themes
+  - No hard-coded colors conflict
+exceptions:
+  - Apps without dark support
+falsePositiveIndicators:
+  - Theme tokens used
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+    - reproductionSteps
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-hig-dark-mode
+  - sourceId: material-design
+requires:
+  - darkModeSupport
+audit:
+  mode: runtime
+  discover:
+    - "Hard-coded colours: Color(0x, Colors.white, Colors.black, Color.fromRGBO in lib/**/*.dart; UIColor.white, Color.white, hex literals in **/*.swift; Color(0xFF in **/*.kt; #fff, #000, rgb( in **/*.css, **/*.tsx"
+    - "Theme tokens: ThemeData, ColorScheme, Theme.of, Asset catalogue colours, MaterialTheme.colorScheme, CSS custom properties"
+    - "Dark theme setup: darkTheme, ThemeMode.dark, UIUserInterfaceStyle, isSystemInDarkTheme, prefers-color-scheme"
+  procedure:
+    - Confirm the app declares dark support (darkTheme, dark asset variants, prefers-color-scheme) so the rule applies.
+    - List hard-coded colours in screens and components and check whether they are theme tokens or literals.
+    - Flag literal text, icon or surface colours that would clash on the dark background, and confirm with the dark-mode walkthrough.
+    - Rule out colours inside images, brand marks or fixed-colour components that are documented as intentionally theme-independent.
+  validEquivalents:
+    - Colours taken from ColorScheme, theme tokens or CSS custom properties with a dark variant
+    - Brand marks or media that are intentionally fixed in both themes
+    - Apps without dark support, which the rule excludes
+  failSignals:
+    - A literal colour renders light text or a light surface on a dark background, or dark text on a dark surface, and makes text unreadable
+    - A screen mixes light surfaces in a dark theme with no theme token
+  passSignals:
+    - Every screen reviewed is legible in both themes and uses theme tokens for surfaces and text
+  runtimeCheck: Switch the system to dark mode and walk through every main screen and dialog. Confirm text, icons and surfaces stay legible and no literal light colour remains on a dark surface. Record screen names and colours found.

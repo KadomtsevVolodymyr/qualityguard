@@ -1,0 +1,67 @@
+id: NTF-RTG-004
+version: 1.0.0
+title: Navigation waits for auth and readiness
+category: notifications
+subcategory: routing-states
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  pushNotifications: true
+intent: Avoid routing before session load.
+checks:
+  - Check notification routing is deferred until auth state and router are ready.
+acceptanceCriteria:
+  - Routing is not lost during startup.
+exceptions:
+  - Public content targets.
+falsePositiveIndicators:
+  - The behavior 'Navigation waits for auth and readiness' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: fcm-docs
+  - sourceId: apns-docs
+  - sourceId: android-app-links
+requires:
+  - pushNotifications
+  - userAuthentication
+audit:
+  mode: ai-assisted
+  discover:
+    - "Routing from notifications: handlers that call navigator, router.push, context.go, Navigator.pushNamed, NavigationStack path in the same files as NTF-RTG-002 and NTF-RTG-003"
+    - "Readiness: auth state listeners, isLoggedIn checks, splash or bootstrap flags, navigatorKey.currentState null checks, pending route variables"
+    - "Startup: main, App, AppDelegate, MainActivity initialization order"
+  procedure:
+    - Find each code path that routes from a notification.
+    - Check whether it waits for the auth state and the router to be ready (a pending route stored and applied later).
+    - Check a notification received while signed out either routes after sign-in or falls back safely.
+    - Rule out public content targets, which the rule lists as an exception.
+  validEquivalents:
+    - Pending route stored and applied after auth and router readiness
+    - Notification route resolved by the router's redirect after sign-in
+    - Public content targets listed as an exception
+  failSignals:
+    - Routing from a notification runs before the router or auth state is ready, so the route is lost or throws
+    - A notification route for a protected screen is applied while signed out and no redirect occurs
+  passSignals:
+    - Routing waits for readiness and a signed-out user is redirected safely

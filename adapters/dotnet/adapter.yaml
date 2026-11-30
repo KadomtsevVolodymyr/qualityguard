@@ -1,0 +1,33 @@
+name: dotnet
+title: ASP.NET Core (.NET)
+kind: framework
+status: guidance
+detects:
+  files:
+    - "*.csproj"
+    - "*.sln"
+    - Program.cs
+    - appsettings*.json
+  dependencies:
+    - Microsoft.AspNetCore.App
+    - Microsoft.EntityFrameworkCore
+    - Microsoft.AspNetCore.Authentication.JwtBearer
+    - AspNetCore.HealthChecks.UI
+  content:
+    - "WebApplication.CreateBuilder"
+    - "AddAuthentication("
+    - "MapHealthChecks("
+capabilities:
+  detection: true
+  aiGuidance: true
+  staticValidators: []
+  runtime: false
+limitations:
+  - "Covers ASP.NET Core minimal APIs and MVC controllers; legacy .NET Framework (System.Web) is out of scope."
+  - "No registered validator applies to this adapter; findings come from AI-assisted reading only (documentation-only adapter)."
+  - "Does not evaluate appsettings values per environment beyond what the repo contains."
+versionNotes:
+  - "ASP.NET Core and .NET 8 LTS and .NET 9 STS are the current supported lines; check the .NET support policy for the target."
+  - "The built-in rate limiter is in Microsoft.AspNetCore.RateLimiting (.NET 7+)."
+  - "Built-in output and request validation for minimal APIs is not automatic; DataAnnotations require explicit validation in .NET 8 (.NET 10 adds built-in minimal API validation; verify)."
+guidance: guidance.md

@@ -1,0 +1,54 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
+      - run: npm run validate
+      - run: node scripts/release-check.mjs
+      - name: Skill references are up to date
+        run: |
+          node apps/cli/dist/src/main.js skills build
+          git diff --exit-code -- skills
+      - name: Dependency audit
+        run: npm audit --omit=dev --audit-level=high
+
+  clean-install:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: bash scripts/verify-clean-install.sh
+
+  self-audit:
+    runs-on: ubuntu-latest
+    needs: verify
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci && npm run build
+      - run: node apps/cli/dist/src/main.js audit . --reports-dir "$RUNNER_TEMP/qg" --format sarif --out "$RUNNER_TEMP/qg-out"

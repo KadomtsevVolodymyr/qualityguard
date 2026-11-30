@@ -1,0 +1,265 @@
+{
+ "round": 4,
+ "complete": false,
+ "notRun": [
+  "store-release-flawed",
+  "all clean variants"
+ ],
+ "model": "haiku",
+ "rows": [
+  {
+   "run": "flutter-notes",
+   "holdout": false,
+   "seeded": 19,
+   "truePositives": 16,
+   "recall": 0.842,
+   "reported": 77,
+   "confirmedUnseeded": 12,
+   "questionable": 3,
+   "unmatched": 46,
+   "sample": {
+    "VALID": 7,
+    "FALSE_POSITIVE": 1,
+    "LOW_VALUE": 2
+   },
+   "precisionStrictEstimate": 0.814,
+   "precisionLenientEstimate": 0.938,
+   "nearMissFalsePositives": 0,
+   "missed": [
+    "UX-UNS-004",
+    "MOB-PLT-002",
+    "NTF-PRM-001"
+   ],
+   "topicCoverage": {
+    "applicableTopics": 65,
+    "complete": 50,
+    "partial": 13,
+    "notInspected": 0,
+    "runtimeOrManualOnly": 1,
+    "declaredSkipped": 0,
+    "declaredBlocked": 0,
+    "claimedWithoutEvidence": 1,
+    "followUpTopics": 9
+   }
+  },
+  {
+   "run": "react-shop",
+   "holdout": false,
+   "seeded": 17,
+   "truePositives": 12,
+   "recall": 0.706,
+   "reported": 79,
+   "confirmedUnseeded": 4,
+   "questionable": 3,
+   "unmatched": 60,
+   "sample": {
+    "VALID": 7,
+    "LOW_VALUE": 3
+   },
+   "precisionStrictEstimate": 0.763,
+   "precisionLenientEstimate": 1.0,
+   "nearMissFalsePositives": 0,
+   "missed": [
+    "ACC-SRD-001",
+    "ACC-VIS-001",
+    "UX-STA-002",
+    "NET-TMO-005",
+    "NAV-STR-004"
+   ],
+   "topicCoverage": {
+    "applicableTopics": 55,
+    "complete": 32,
+    "partial": 19,
+    "notInspected": 0,
+    "runtimeOrManualOnly": 1,
+    "declaredSkipped": 2,
+    "declaredBlocked": 0,
+    "claimedWithoutEvidence": 1,
+    "followUpTopics": 10
+   }
+  },
+  {
+   "run": "express-orders",
+   "holdout": false,
+   "seeded": 17,
+   "truePositives": 14,
+   "recall": 0.824,
+   "reported": 64,
+   "confirmedUnseeded": 7,
+   "questionable": 3,
+   "unmatched": 40,
+   "sample": {
+    "VALID": 8,
+    "LOW_VALUE": 2
+   },
+   "precisionStrictEstimate": 0.869,
+   "precisionLenientEstimate": 1.0,
+   "nearMissFalsePositives": 0,
+   "missed": [
+    "SEC-SCR-001",
+    "API-WHK-001",
+    "OBS-HLT-001"
+   ],
+   "topicCoverage": {
+    "applicableTopics": 41,
+    "complete": 20,
+    "partial": 17,
+    "notInspected": 0,
+    "runtimeOrManualOnly": 3,
+    "declaredSkipped": 1,
+    "declaredBlocked": 0,
+    "claimedWithoutEvidence": 0,
+    "followUpTopics": 12
+   }
+  },
+  {
+   "run": "flutter-fitness",
+   "holdout": true,
+   "seeded": 16,
+   "truePositives": 12,
+   "recall": 0.75,
+   "reported": 70,
+   "confirmedUnseeded": 0,
+   "questionable": 0,
+   "unmatched": 58,
+   "sample": {
+    "FALSE_POSITIVE": 1,
+    "LOW_VALUE": 5,
+    "VALID": 4
+   },
+   "precisionStrictEstimate": 0.503,
+   "precisionLenientEstimate": 0.917,
+   "nearMissFalsePositives": 0,
+   "missed": [
+    "MOB-REL-003",
+    "MOB-PLT-005",
+    "LOC-INT-002",
+    "NET-TMO-002"
+   ],
+   "topicCoverage": {
+    "applicableTopics": 68,
+    "complete": 50,
+    "partial": 15,
+    "notInspected": 0,
+    "runtimeOrManualOnly": 1,
+    "declaredSkipped": 1,
+    "declaredBlocked": 0,
+    "claimedWithoutEvidence": 1,
+    "followUpTopics": 10
+   }
+  },
+  {
+   "run": "nextjs-blog",
+   "holdout": true,
+   "seeded": 17,
+   "truePositives": 11,
+   "recall": 0.647,
+   "reported": 52,
+   "confirmedUnseeded": 0,
+   "questionable": 0,
+   "unmatched": 41,
+   "sample": {
+    "VALID": 6,
+    "LOW_VALUE": 4
+   },
+   "precisionStrictEstimate": 0.685,
+   "precisionLenientEstimate": 1.0,
+   "nearMissFalsePositives": 0,
+   "missed": [
+    "ATZ-OBJ-001",
+    "BE-VAL-004",
+    "BE-ERR-001",
+    "SEC-API-002",
+    "DB-QRY-001",
+    "SEC-SCR-005"
+   ],
+   "topicCoverage": {
+    "applicableTopics": 54,
+    "complete": 35,
+    "partial": 18,
+    "notInspected": 0,
+    "runtimeOrManualOnly": 0,
+    "declaredSkipped": 0,
+    "declaredBlocked": 0,
+    "claimedWithoutEvidence": 1,
+    "followUpTopics": 12
+   }
+  },
+  {
+   "run": "fastapi-tickets",
+   "holdout": true,
+   "seeded": 15,
+   "truePositives": 11,
+   "recall": 0.733,
+   "reported": 40,
+   "confirmedUnseeded": 0,
+   "questionable": 0,
+   "unmatched": 29,
+   "sample": {
+    "VALID": 8,
+    "LOW_VALUE": 2
+   },
+   "precisionStrictEstimate": 0.855,
+   "precisionLenientEstimate": 1.0,
+   "nearMissFalsePositives": 0,
+   "missed": [
+    "BE-TMO-001",
+    "OBS-LOG-002",
+    "BE-JOB-001",
+    "PRD-DBG-001"
+   ],
+   "topicCoverage": {
+    "applicableTopics": 40,
+    "complete": 26,
+    "partial": 10,
+    "notInspected": 0,
+    "runtimeOrManualOnly": 2,
+    "declaredSkipped": 2,
+    "declaredBlocked": 0,
+    "claimedWithoutEvidence": 0,
+    "followUpTopics": 10
+   }
+  }
+ ],
+ "aggregate": {
+  "fixtures": {
+   "recall": 0.792,
+   "tp": 42,
+   "seeded": 53,
+   "precisionStrictEstimate": 0.811,
+   "precisionLenientEstimate": 0.978
+  },
+  "holdout": {
+   "recall": 0.708,
+   "tp": 34,
+   "seeded": 48,
+   "precisionStrictEstimate": 0.648,
+   "precisionLenientEstimate": 0.964
+  },
+  "all": {
+   "recall": 0.752,
+   "tp": 76,
+   "seeded": 101,
+   "precisionStrictEstimate": 0.74,
+   "precisionLenientEstimate": 0.972
+  }
+ },
+ "tokenUsage": {
+  "flutter-notes": "not available (batches ended by usage limit after writing output)",
+  "react-shop": "b1 157005 tok 219s; b3 157960 tok 217s",
+  "express-orders": "b0 145353 tok 179s; b1 157398 tok 188s; b2 142093 tok 148s; b3 164581 tok 183s",
+  "holdouts": "flutter-fitness 4 batches 202k-237k tokens, 227-304s each; fastapi-tickets 2 batches 137k and 169k, 224s and 260s; nextjs-blog 2 batches 316k and 313k, 297s and 330s"
+ },
+ "adjudication": {
+  "model": "haiku",
+  "sampleSize": 60,
+  "perApp": 10,
+  "seed": 20261130,
+  "verdicts": {
+   "VALID": 40,
+   "FALSE_POSITIVE": 2,
+   "LOW_VALUE": 18
+  },
+  "missing": []
+ }
+}

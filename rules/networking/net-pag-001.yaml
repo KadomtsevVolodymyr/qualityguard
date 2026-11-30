@@ -1,0 +1,67 @@
+id: NET-PAG-001
+version: 1.0.0
+title: Large lists are paginated
+category: networking
+subcategory: pagination-realtime-cache
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  remoteData: true
+intent: Avoid downloading unbounded collections.
+checks:
+  - Check list endpoints are requested with page size or cursor.
+acceptanceCriteria:
+  - No screen loads an unbounded list in one call.
+exceptions:
+  - Small bounded reference data.
+falsePositiveIndicators:
+  - The behavior 'Large lists are paginated' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: rfc-http-cache
+  - sourceId: rfc6455
+  - sourceId: rfc-http
+requires:
+  - httpClient
+audit:
+  mode: ai-assisted
+  discover:
+    - "Screens, view models and repositories that fetch lists (identifiers: fetchAll, getAll, list(, findAll, loadMore, hasNext, nextPage, limit:, per_page, pageSize, page=)"
+    - Loops that accumulate pages (while, do-while, for await, reduce, Future.wait over pages)
+  procedure:
+    - Find each list request and check for a page size, limit or cursor parameter.
+    - Find loops that request pages until the end and check whether they run on screen load for an unbounded collection.
+    - Confirm whether the endpoint has a server-enforced bounded size before reporting an unpaginated call.
+    - Rule out a shared pagination helper that is already used by the call site before reporting.
+  validEquivalents:
+    - Server-enforced default page size documented in the API
+    - Small bounded reference lists such as countries or enum values
+    - Explicit full export or sync job that runs in the background
+  failSignals:
+    - List GET has no limit or cursor and the screen renders all items
+    - Loop fetches every page before the first render on an unbounded collection
+  passSignals:
+    - List requests carry page size and load more on scroll or user action
+    - Bounded reference data fetched once and cached

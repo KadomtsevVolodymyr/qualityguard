@@ -1,0 +1,69 @@
+id: UI-OVL-009
+version: 1.0.0
+title: Toast messages are readable and in context
+category: usability
+subcategory: overlays
+status: active
+classification: recommendation
+severity: informational
+fixRisk: low
+autofix: conditional
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - runtime
+implementationStatus: ai-instructed
+applicability:
+  appUsesSnackbars: true
+intent: Keep messages short and non-overlapping.
+checks:
+  - Check message length
+  - Test stacking
+acceptanceCriteria:
+  - Messages are concise
+  - They do not cover primary controls
+exceptions:
+  - Platform prompts
+falsePositiveIndicators:
+  - Queue provided
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+    - reproductionSteps
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: material-snackbar
+  - sourceId: apple-hig
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "Toast and snackbar text: Toast.makeText, SnackBar content, toast(, notify( calls in **/*.kt, **/*.dart, **/*.swift, **/*.tsx"
+    - "Stacking and placement: SnackBarBehavior, gravity, position, offset, queue or limit options in the toast library configuration"
+  procedure:
+    - Find toast and snackbar messages and read their text length and typical content.
+    - "Check placement: whether they sit over bottom navigation, floating action buttons or primary controls."
+    - "Check stacking: whether several can be shown at once and whether the library limits or queues them."
+    - Rule out a library that already queues or limits toasts before reporting.
+  validEquivalents:
+    - Short toast that names the outcome, with a link or detail screen for the full error text
+    - Toast whose message fits on one or two lines at the largest supported text size
+    - Confirmation toast for a successful action with no failure reason to convey
+  failSignals:
+    - Toast text is long enough to need scrolling or is truncated
+    - A toast covers a primary control and blocks its use
+    - Toast text hides the reason for a failure (cut off or too brief to read) and no persistent copy of the message exists
+  passSignals:
+    - Messages are short, do not cover primary controls and do not stack without limit

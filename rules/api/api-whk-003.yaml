@@ -1,0 +1,62 @@
+id: API-WHK-003
+version: 1.0.0
+title: Acknowledge webhooks quickly and process asynchronously
+category: api
+subcategory: whk
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  receivesWebhooks: true
+intent: Slow handlers cause provider timeouts and retry floods.
+checks:
+  - Check the endpoint returns 2xx after verification and persistence, with heavy work queued.
+acceptanceCriteria:
+  - Acknowledgement latency stays well below the provider timeout.
+exceptions:
+  - Providers requiring synchronous results.
+falsePositiveIndicators:
+  - Processing is trivially fast.
+evidence:
+  required:
+    - fileLocation
+    - affectedEndpoint
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: standard-webhooks
+requires:
+  - httpServer
+  - webhookReceiver
+audit:
+  mode: ai-assisted
+  discover:
+    - "Webhook handlers: routes receiving provider events, handlers calling external APIs, email sends or heavy processing inside the request"
+    - "Queue producers invoked from handlers: queue.add, sendMessage, publish, enqueue, Celery delay, Sidekiq perform_async"
+  procedure:
+    - In each webhook handler, list the work done before the response is returned.
+    - Check verification and persistence happen first and heavy work is queued or deferred.
+    - Check the response is 2xx after persistence rather than after long external calls.
+  validEquivalents:
+    - Handler persists the event and returns 200 before enqueueing processing
+    - Provider requires a synchronous result, documented
+  failSignals:
+    - Handler calls third-party APIs or sends email before returning 200
+    - Handler performs multi-second database work inline
+  passSignals:
+    - Handler returns 2xx after verification and persistence with heavy work queued

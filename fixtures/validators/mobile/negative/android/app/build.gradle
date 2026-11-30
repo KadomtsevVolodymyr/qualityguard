@@ -1,0 +1,19 @@
+plugins {
+    id "com.android.application"
+}
+
+android {
+    namespace "com.example.clean"
+    compileSdk 34
+    defaultConfig {
+        applicationId "com.example.clean"
+        targetSdk 34
+    }
+    buildTypes {
+        release {
+            minifyEnabled true
+            // signingConfig signingConfigs.debug
+            signingConfig signingConfigs.release
+        }
+    }
+}

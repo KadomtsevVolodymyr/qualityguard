@@ -1,0 +1,68 @@
+id: ACC-FOC-003
+version: 1.0.0
+title: Focus moves into dialogs and returns
+category: accessibility
+subcategory: focus
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - runtime
+implementationStatus: ai-instructed
+applicability:
+  appUsesDialogs: true
+intent: Manage focus at open and close of overlays.
+checks:
+  - Open dialog with assistive tech
+  - Close
+acceptanceCriteria:
+  - Focus moves in, is contained, and returns on close
+exceptions:
+  - Non-modal popovers
+falsePositiveIndicators:
+  - Library handles
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+    - reproductionSteps
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: wcag22
+  - sourceId: wai-aria-apg
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "Flutter: showDialog, showModalBottomSheet, FocusScope, autofocus:, FocusNode.requestFocus in lib/**/*.dart"
+    - "SwiftUI: .sheet, .alert, @FocusState, accessibility focus in **/*.swift"
+    - "Compose: Dialog, ModalBottomSheet, LaunchedEffect with requestFocus in **/*.kt"
+    - 'Web: role="dialog", aria-modal, focus trap libraries, showModal() in **/*.tsx, **/*.html'
+  procedure:
+    - List dialogs, sheets and popovers that are modal (block the screen).
+    - Check that focus moves into the overlay on open (autofocus, requestFocus, accessibility focus, showModal).
+    - Check that focus is contained while the overlay is open (FocusScope, focus trap, modal behavior).
+    - Check that focus returns to the element that opened the overlay on close.
+  validEquivalents:
+    - Framework dialog or sheet that manages focus by default, verified in the library version used
+    - Non-modal popovers listed as an exception
+  failSignals:
+    - Focus stays on the screen behind an open modal, so keyboard or assistive focus lands outside the dialog
+    - Closing a dialog drops focus to the top of the page or to nothing
+  passSignals:
+    - Focus moves into the overlay on open, stays inside while open, and returns to the trigger on close

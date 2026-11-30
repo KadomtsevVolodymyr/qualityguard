@@ -1,0 +1,65 @@
+id: BE-STRM-001
+version: 1.0.0
+title: Stream large responses instead of buffering
+category: backend
+subcategory: strm
+status: active
+classification: recommendation
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  returnsLargeResponses: true
+intent: Buffering large files or result sets in memory raises latency and risks out-of-memory crashes.
+checks:
+  - Check file downloads and large exports use streaming with backpressure.
+acceptanceCriteria:
+  - Memory use stays flat as response size grows.
+exceptions:
+  - Responses with a small bounded size.
+falsePositiveIndicators:
+  - A pre-signed storage URL is returned instead.
+evidence:
+  required:
+    - fileLocation
+    - affectedHandler
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: google-sre-book
+requires:
+  - httpServer
+agentConditions:
+  - Endpoints return files, exports or result sets that can exceed a few megabytes
+audit:
+  mode: ai-assisted
+  discover:
+    - "File responses: res.sendFile, res.download, fs.readFile before send, StreamingResponse, FileResponse, send_file, Response with bytes, ResponseEntity<byte[]>, http.ServeContent, io.ReadAll in handlers"
+    - "Streaming primitives: createReadStream piped to response, StreamingResponse with generator, Flux, Readable pipe, io.Copy to response writer"
+  procedure:
+    - Find handlers that return files, exports or large query results.
+    - Check whether the body is produced from a stream or generator with backpressure, or buffered fully into memory first.
+    - Rule out pre-signed URL redirects and bounded small responses.
+  validEquivalents:
+    - Pre-signed storage URL returned to the client
+    - Streaming response with pipe or generator
+    - Response with a documented small maximum size
+  failSignals:
+    - readFile or read() of a large file into a buffer followed by a single send
+    - Export builds the full CSV string in memory before responding
+  passSignals:
+    - Large bodies use streams or generators so memory stays flat
+    - Downloads are served from storage through pre-signed URLs

@@ -1,0 +1,66 @@
+id: NET-RTY-006
+version: 1.0.0
+title: Non-idempotent requests not blindly retried
+category: networking
+subcategory: retry-backoff
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  apiClient: true
+intent: Prevent duplicate orders, charges or posts.
+checks:
+  - Check POST and PATCH retries require an idempotency mechanism.
+acceptanceCriteria:
+  - A retried mutation cannot execute twice server-side.
+exceptions:
+  - Server endpoints documented as naturally idempotent.
+falsePositiveIndicators:
+  - The behavior 'Non-idempotent requests not blindly retried' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: rfc-http
+  - sourceId: idempotency-key
+  - sourceId: rfc-http-cache
+requires:
+  - httpClient
+audit:
+  mode: ai-assisted
+  discover:
+    - "Retry policies that include POST, PATCH or PUT (identifiers: method: 'POST', post(, .post, retryMethods, retryOn, idempotent, safeMethods)"
+    - Mutation service and repository files (create, submit, checkout, pay, order, send)
+  procedure:
+    - Find retry logic that applies to non-GET requests.
+    - Check whether POST and PATCH requests are retried only when they carry an idempotency mechanism (NET-RTY-007) or the endpoint is documented as idempotent.
+    - Check that the server-side endpoint is documented as idempotent before accepting a retry without a key.
+  validEquivalents:
+    - Endpoints documented as naturally idempotent (PUT with full replacement, DELETE by id)
+    - Retry limited to GET and HEAD requests
+  failSignals:
+    - POST or PATCH retried on timeout or 5xx without an idempotency key
+    - Generic retry interceptor applied to all methods
+  passSignals:
+    - Mutations retried only with a stable idempotency key
+    - Non-idempotent mutations fail once and surface the error

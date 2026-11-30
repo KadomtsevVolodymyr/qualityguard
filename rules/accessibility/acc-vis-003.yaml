@@ -1,0 +1,68 @@
+id: ACC-VIS-003
+version: 1.0.0
+title: Information is not conveyed by color alone
+category: accessibility
+subcategory: visual
+status: active
+classification: conditional
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appUsesColorForMeaning: true
+intent: Add text, icon or shape to color cues.
+checks:
+  - Find status colors
+  - Grayscale view
+acceptanceCriteria:
+  - Status has secondary cue
+  - Charts distinguishable
+exceptions:
+  - Decorative color
+falsePositiveIndicators:
+  - Icon accompanies color
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: wcag22
+  - sourceId: apple-hig-accessibility
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "Status colours: error, success, warning, red, green, amber colours used for state in **/*.dart, **/*.swift, **/*.kt, **/*.tsx, **/*.css"
+    - "Charts: series colour mapping in chart configuration (fl_chart, Charts, MPAndroidChart, recharts, chart.js)"
+    - "Validation and badges: error colour on fields, status chips, dot indicators"
+  procedure:
+    - Find places where colour is the only signal for a status, error, selection or data series.
+    - For each, check whether there is also text, an icon, a shape, a pattern or a label that carries the same meaning.
+    - For charts, check that series have labels, markers, dash patterns or a legend in addition to colour.
+    - Rule out decorative colour, which the rule excludes, and cases where an adjacent icon already carries the meaning.
+  validEquivalents:
+    - Error state with an icon or text message as well as a colour
+    - Status chip with text, and a colour accent
+    - Chart with a legend plus distinct markers or dash patterns
+    - Decorative colour listed as an exception
+  failSignals:
+    - A status or error is indicated only by a red or green colour with no text, icon or shape
+    - Chart series are distinguishable only by colour, with no legend, marker or label
+  passSignals:
+    - Each status, error, selection and chart series has a non-colour cue

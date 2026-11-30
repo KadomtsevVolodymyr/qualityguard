@@ -1,0 +1,64 @@
+id: PRF-RND-006
+version: 1.0.0
+title: Rebuild scope minimized
+category: performance
+subcategory: rendering-main-thread
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  uiScreens: true
+intent: Prevent whole-screen rebuilds for small state changes.
+checks:
+  - Check state listeners are scoped to the widgets or components that use them.
+acceptanceCriteria:
+  - Local state changes rebuild only affected subtree.
+exceptions:
+  - Small screens.
+falsePositiveIndicators:
+  - The behavior 'Rebuild scope minimized' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: flutter-perf
+  - sourceId: android-perf
+  - sourceId: apple-perf
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - Global state listeners (Flutter setState at screen root, Provider context.watch at top, ChangeNotifier listeners, Compose state hoisted to screen root, SwiftUI @ObservedObject on large root views, React context providers with frequent updates, Redux useSelector with whole-state selectors)
+  procedure:
+    - Find state updates that rebuild the whole screen for a small change.
+    - Check whether listeners are placed in the smallest widget or component that uses the value.
+    - Check selectors and watchers read only the fields they need.
+  validEquivalents:
+    - Small screen where a full rebuild is cheap
+    - Whole-screen update that is required by the change
+  failSignals:
+    - setState on the screen root for a single text field or toggle
+    - Watch on the root of a large tree for a single counter
+    - Selector returns the whole state object
+  passSignals:
+    - State listeners scoped to the affected subtree
+    - Selectors read specific fields

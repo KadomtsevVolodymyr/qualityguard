@@ -1,0 +1,67 @@
+id: PRV-CNS-002
+version: 1.0.0
+title: Consent can be withdrawn as easily as given
+category: privacy
+subcategory: consent
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - ai-assisted
+implementationStatus: ai-instructed
+applicability:
+  collectsConsent: true
+intent: Withdrawal friction invalidates consent.
+checks:
+  - Check settings for withdrawal and that withdrawal stops processing
+acceptanceCriteria:
+  - Settings expose revocation
+  - Withdrawal takes effect immediately
+exceptions:
+  - Strictly necessary processing
+falsePositiveIndicators:
+  - Consent platform supplies UI
+evidence:
+  required:
+    - uiLocation
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: gdpr
+requires: []
+agentConditions:
+  - App collects consent for non-essential processing
+audit:
+  mode: ai-assisted
+  discover:
+    - "Settings or privacy screens: privacy, consent, preferences, tracking, analytics toggles"
+    - "Consent writes: setConsent, optIn, optOut, withdraw, revoke, consent_given"
+  procedure:
+    - Find the user-facing control that changes non-essential consent after onboarding
+    - Trace the withdraw action to the code that stops the related SDK or processing
+    - Confirm withdrawal takes effect without an app restart or re-login
+    - Compare the number of steps to withdraw with the steps to grant; they should be comparable
+  validEquivalents:
+    - CMP-provided preference centre offering an equivalent revoke control
+    - Opt-out toggle whose handler disables collection immediately
+  failSignals:
+    - No UI path to change or withdraw non-essential consent after it was given
+    - Withdraw action sets a flag but the SDK or collection keeps running
+  passSignals:
+    - Settings control revokes consent and its handler disables the related SDK or processing
+    - Withdrawal reachable in about the same steps as granting
+  runtimeCheck: Grant consent, then revoke it in settings; confirm tracker requests stop without restarting the app.

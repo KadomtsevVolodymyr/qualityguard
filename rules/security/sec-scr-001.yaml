@@ -1,0 +1,71 @@
+id: SEC-SCR-001
+version: 1.0.0
+title: No hardcoded secrets in source
+category: security
+subcategory: secrets
+status: active
+classification: conditional
+severity: critical
+fixRisk: high
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: static-validator
+applicability:
+  hasSourceCode: true
+intent: Prevent credentials from living in version-controlled source where anyone with repo access can extract them.
+checks:
+  - Scan source and config for API keys, private keys, passwords, and tokens assigned to string literals
+  - Check for high-entropy strings and well-known key prefixes in non-test code
+acceptanceCriteria:
+  - No live secret literal exists in tracked source
+  - Secrets are read from environment, a secret manager, or runtime injection
+exceptions:
+  - Public identifiers designed to be shipped, such as publishable analytics keys
+falsePositiveIndicators:
+  - Placeholder values like YOUR_API_KEY or obviously fake test fixtures
+evidence:
+  required:
+    - fileLocation
+    - secretType
+    - redactedMatch
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-top10
+  - sourceId: owasp-cheatsheets
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "Tracked source and config: grep for api_key, apiKey, secret, password, token, private_key, BEGIN PRIVATE KEY, AKIA, sk_live_, sk_test_, ghp_, xox, AIza"
+    - "Config files: .env.example, config/*.yml, appsettings.json, application.properties, Info.plist, strings.xml, firebase config"
+    - Test fixtures and CI files that may contain real values
+  procedure:
+    - Search tracked files (use git ls-files or ripgrep excluding node_modules, build, and vendor) for the key patterns in discover
+    - For each match, check whether it is a placeholder, a test fixture with a fake value, or a live secret
+    - Check whether a high-entropy string is a public identifier designed to ship (publishable key, Firebase web config, analytics ID)
+    - Record file location and a redacted match (first 4 characters only) in the finding
+  validEquivalents:
+    - Public identifiers documented as client-safe by the vendor
+    - Placeholder values such as YOUR_API_KEY or fixtures marked fake
+  failSignals:
+    - Live private key or sk_live_ key literal in tracked source
+    - Password literal assigned in a config file used in production
+  passSignals:
+    - Secrets read from env, secret manager, or runtime injection
+    - Only placeholders and documented public identifiers in source
+agentConditions:
+  - Matched value is confirmed as an active credential, not a placeholder or public identifier

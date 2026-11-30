@@ -1,0 +1,65 @@
+id: TQA-GLD-006
+version: 1.0.0
+title: Golden suites cover loading, empty, error and disabled states
+category: testing
+subcategory: golden-snapshot
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - ai-assisted
+  - static
+implementationStatus: ai-instructed
+applicability:
+  hasAutomatedTests: true
+requires:
+  - automatedTests
+audit:
+  mode: ai-assisted
+  discover:
+    - "Golden and screenshot test files: *golden*_test.dart, *.visual.spec.ts, *.stories.tsx with a storybook test runner, Compose screenshot tests"
+    - "State branches in code: loading, empty, error, disabled, selected, focused, long localized text, dark theme"
+  procedure:
+    - List screens and components under golden coverage.
+    - From the code, list the state branches each one renders.
+    - Match each branch to a golden or screenshot case and record the gaps.
+  validEquivalents:
+    - States covered by a widget or component test that asserts structure
+    - Trivial states that do not change layout
+  failSignals:
+    - Screen with loading and error branches has a golden only for success
+    - Empty-list layout has no golden although the code renders a distinct placeholder
+  passSignals:
+    - Each layout-changing state has a golden
+    - Gaps recorded with the reason they are acceptable
+intent: A visual suite that only captures the success state never shows the layouts users see while loading, empty or failing.
+checks:
+  - List the states each screen or component handles in code.
+  - Check which states have a golden or screenshot.
+acceptanceCriteria:
+  - Each screen with distinct loading, empty or error branches has a golden for each branch that changes the layout.
+exceptions:
+  - States covered by a structural test that asserts content rather than pixels
+falsePositiveIndicators:
+  - Screens with no alternative layouts
+evidence:
+  required:
+    - fileLocation
+    - statesInCode
+    - statesCovered
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references: []

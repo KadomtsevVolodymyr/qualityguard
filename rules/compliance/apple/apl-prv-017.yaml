@@ -1,0 +1,58 @@
+id: APL-PRV-017
+version: 1.0.0
+title: Data not repurposed beyond the consented purpose
+category: store-compliance
+subcategory: privacy
+status: active
+classification: mandatory
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+technologies:
+  - universal
+verificationMethods:
+  - manual
+implementationStatus: manual-only
+applicability:
+  appCollectsOrProcessesUserData: true
+intent: 5.1.2(ii) prohibits repurposing collected data without further consent.
+checks:
+  - Compare declared collection purposes with every downstream use of the same data in analytics, ads and personalization.
+acceptanceCriteria:
+  - Each downstream use maps to a consented purpose.
+exceptions:
+  - Uses required by law.
+falsePositiveIndicators:
+  - Reuse is within the same disclosed purpose.
+evidence:
+  required:
+    - purposeMap
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-app-review-guidelines
+    section: 5.1.2(ii)
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+audit:
+  mode: manual
+  discover:
+    - "No reliable source signal; judgment about data use against the consent text. Triage: analytics events, data exports to partners, reuse of user data in marketing."
+  procedure:
+    - List each purpose the user consented to (consent screens, privacy policy, permission strings).
+    - List each use of the collected data in code and backend jobs, including analytics, marketing and model training.
+    - A human checks that each use stays within a consented purpose and records any use that is not covered.
+  validEquivalents:
+    - Data used only for the consented purpose, with a documented purpose-limitation review.
+  failSignals:
+    - Data collected for account functions reused for marketing or resale with no consent.
+  passSignals:
+    - Each data use maps to a consented purpose.
+  manualEvidence: A purpose-to-use map written and signed off by a human, linked to the consent text and the backend data jobs that use the data.

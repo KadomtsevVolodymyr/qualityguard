@@ -1,0 +1,71 @@
+id: NAV-STR-002
+version: 1.0.0
+title: Tab state preserved on switching
+category: usability
+subcategory: structure
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - runtime
+implementationStatus: ai-instructed
+applicability:
+  appHasTabsOrBottomNav: true
+intent: Keep scroll position and sub-stack when switching tabs.
+checks:
+  - Find the tab container and how each tab's navigation stack and scroll state are kept (IndexedStack, keepAlive, StatefulShellRoute, TabView, bottom nav routes)
+  - Check a tab that was scrolled or navigated keeps its position and stack when another tab is selected and then reselected
+  - Check reselecting the active tab scrolls to top or pops to the tab root
+acceptanceCriteria:
+  - Tab content keeps its scroll position and its navigation stack when switching tabs
+  - Reselecting the active tab scrolls to the top or pops to the tab root
+exceptions:
+  - Tabs that reset by design, documented in the code
+falsePositiveIndicators:
+  - Tab stacks kept by the navigation library (StatefulShellRoute, NavigationStack per tab, nested navigation graphs)
+  - Tab content rebuilt from a cache that restores the position
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+    - reproductionSteps
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-hig
+  - sourceId: material-design
+audit:
+  mode: ai-assisted
+  discover:
+    - "Flutter: IndexedStack, StatefulShellRoute, PageStorageKey, AutomaticKeepAliveClientMixin, BottomNavigationBar onTap handling"
+    - "Swift: TabView with NavigationStack per tab, selection binding, scrollToTop on reselect"
+    - "Kotlin/Compose: NavigationBar with saveState and restoreState, nested NavHost per tab, launchSingleTop"
+    - "Web: nested routes per tab, tab components unmounted on switch, scroll restoration"
+  procedure:
+    - Find the tab container and the mechanism that keeps each tab's stack and scroll state
+    - Check the tab switch path does not recreate the tab content (unmounted widgets lose state)
+    - Check the reselect handler scrolls to top or pops to root
+    - Skip apps where the tabs are documented to reset
+  validEquivalents:
+    - IndexedStack or StatefulShellRoute that keeps each branch alive
+    - Navigation bar with saveState and restoreState
+  failSignals:
+    - Switching tabs and back returns the list to the top and clears the detail stack
+    - Reselecting the active tab does nothing
+  passSignals:
+    - Tab switching keeps position and stack
+    - Reselect scrolls to top or pops to root

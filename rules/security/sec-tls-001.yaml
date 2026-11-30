@@ -1,0 +1,72 @@
+id: SEC-TLS-001
+version: 1.0.0
+title: All network traffic uses TLS
+category: security
+subcategory: transport
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: static-validator
+applicability:
+  makesNetworkRequests: true
+intent: Plain HTTP exposes data and tokens to interception and modification.
+checks:
+  - Search for http:// endpoints in client and server config
+  - Check that HTTP requests redirect to HTTPS
+acceptanceCriteria:
+  - Production endpoints use https
+  - Cleartext fallbacks are disabled
+exceptions:
+  - Localhost development endpoints
+falsePositiveIndicators:
+  - Loopback addresses only in debug builds
+evidence:
+  required:
+    - fileLocation
+    - endpoint
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-top10
+  - sourceId: owasp-masvs
+  - sourceId: owasp-api-top10
+requires:
+  - httpClient
+audit:
+  mode: ai-assisted
+  discover:
+    - "Literal URLs: grep for http:// in source, config, .env, Info.plist, strings.xml, Dart and TS constants, Terraform and Helm values"
+    - Client base URL configuration and environment-specific endpoints
+    - Redirect configuration for HTTP to HTTPS on servers and load balancers
+  procedure:
+    - Search tracked source and config for http:// URLs, excluding comments, documentation, and XML namespace identifiers
+    - For each hit, check whether it is a production endpoint, a loopback address in a debug build, or a namespace identifier
+    - Check that the HTTP entrypoint redirects to HTTPS in the server or proxy config
+    - Check that cleartext fallbacks are disabled in client code
+  validEquivalents:
+    - XML namespace URIs and schema identifiers that are not network endpoints
+    - Loopback http://localhost used only in debug builds
+  failSignals:
+    - Production API base URL set to http://
+    - Client falls back to http when https fails
+  passSignals:
+    - All production endpoints use https://
+    - HTTP redirects to HTTPS at the edge
+agentConditions: []

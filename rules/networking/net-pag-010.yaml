@@ -1,0 +1,65 @@
+id: NET-PAG-010
+version: 1.0.0
+title: Cache has expiry or revalidation
+category: networking
+subcategory: pagination-realtime-cache
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  remoteData: true
+intent: Prevent indefinitely stale data.
+checks:
+  - Check cached responses use TTL, ETag or revalidation.
+acceptanceCriteria:
+  - Stale entries are refreshed or flagged.
+exceptions:
+  - Immutable content-addressed assets.
+falsePositiveIndicators:
+  - The behavior 'Cache has expiry or revalidation' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: rfc-http-cache
+  - sourceId: rfc6455
+  - sourceId: rfc-http
+requires:
+  - httpClient
+audit:
+  mode: ai-assisted
+  discover:
+    - "HTTP cache and data cache setup (identifiers: Cache-Control, max-age, ETag, If-None-Match, Last-Modified, URLCache, CacheInterceptor, dio_cache, OkHttp Cache, staleTime, cacheTime, SWR, fetchPolicy, cache-first, stale)"
+    - Local cache stores with timestamps (Hive, Room, Core Data, IndexedDB)
+  procedure:
+    - Find the caching layer for network responses and check whether entries carry a TTL, max-age, staleTime or ETag.
+    - Check whether revalidation (conditional request or background refetch) happens after expiry.
+    - Check for cache-first policies that never refetch.
+  validEquivalents:
+    - Content-addressed or versioned URLs that never change (immutable assets)
+    - Explicit offline snapshot that shows a sync status to the user
+  failSignals:
+    - Cached responses stored with no expiry and never invalidated
+    - Cache-first policy with no staleness limit on mutable data
+  passSignals:
+    - TTL or staleTime defined per resource
+    - ETag or Last-Modified revalidation on use

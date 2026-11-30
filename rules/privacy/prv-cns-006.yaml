@@ -1,0 +1,65 @@
+id: PRV-CNS-006
+version: 1.0.0
+title: Third-party SDK data practices inventoried
+category: privacy
+subcategory: consent
+status: active
+classification: recommendation
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - ai-assisted
+implementationStatus: ai-instructed
+applicability:
+  usesThirdPartySdks: true
+intent: Teams must know what each SDK collects.
+checks:
+  - Check inventory of SDKs with data types and processors
+acceptanceCriteria:
+  - Each SDK has recorded purpose
+  - Store privacy labels match behaviour
+exceptions:
+  - Platform-only libraries
+falsePositiveIndicators:
+  - SBOM annotated
+evidence:
+  required:
+    - sdkInventory
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: gdpr
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "Dependency manifests: pubspec.yaml, package.json, Podfile, build.gradle, build.gradle.kts, Package.swift"
+    - "Inventory or declaration files: sbom*, third-party*, PrivacyInfo.xcprivacy, data safety notes"
+  procedure:
+    - List third-party SDK dependencies from each dependency manifest
+    - Look for an inventory entry for each SDK with its purpose and the data types it touches
+    - Check PrivacyInfo.xcprivacy and any Android data safety declaration against the SDK list
+    - Flag SDKs that have no recorded purpose
+  validEquivalents:
+    - Inventory kept in a documented SBOM or processor register that covers every SDK
+    - Platform-only libraries with no data collection (e.g. UI widget packages)
+  failSignals:
+    - Data-collecting SDKs present with no inventory entry
+    - Inventory data types disagree with the declared privacy details
+  passSignals:
+    - Every data-collecting SDK has a recorded purpose and data types
+    - Privacy declarations match the SDK list
+  manualEvidence: App Store privacy details and Google Play Data safety form compared with the SDK inventory, provided by the account owner.

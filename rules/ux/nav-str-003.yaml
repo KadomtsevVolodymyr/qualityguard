@@ -1,0 +1,68 @@
+id: NAV-STR-003
+version: 1.0.0
+title: Selected tab and destination are indicated
+category: usability
+subcategory: structure
+status: active
+classification: conditional
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appHasTabsOrBottomNav: true
+intent: Make the current location obvious.
+checks:
+  - Inspect the selected-state styling of each tab or navigation item
+  - Check the selected state is conveyed by something other than color alone (icon fill, label weight, indicator shape)
+  - Check the selected state is exposed to assistive technology (selected, aria-current, isSelected)
+acceptanceCriteria:
+  - The selected item is distinguishable without relying on color alone
+  - The selected state is announced to assistive technology
+exceptions:
+  - Apps with a single destination
+falsePositiveIndicators:
+  - Selected state provided by the platform navigation bar component, which sets accessibility traits
+  - Component from the design system that exposes selected state
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: apple-hig
+  - sourceId: material-a11y
+audit:
+  mode: ai-assisted
+  discover:
+    - "Flutter: BottomNavigationBar currentIndex with selectedLabelStyle, NavigationBar selectedIndex, custom tab items with color-only selection"
+    - "Swift: TabView selection, tabItem with symbolVariant, UITabBarItem selectedImage"
+    - "Kotlin/Compose: NavigationBarItem selected parameter, NavigationRailItem, Tab selected"
+    - "Web: nav links with aria-current=page, active class styles, role tab with aria-selected"
+  procedure:
+    - List the navigation items and the code that styles the selected item
+    - Check the selected style differs in shape, weight, icon fill or indicator, not color alone
+    - Check the selected state is set through the platform or an accessible attribute
+    - Skip single-destination apps
+  validEquivalents:
+    - Platform navigation bar that shows a filled icon and an indicator for the selected item
+    - Custom tab with aria-selected and a visible underline
+  failSignals:
+    - Selected tab differs only in color and no accessible selected state is set
+    - Custom tab bar item has no selected attribute or semantics
+  passSignals:
+    - Selected item has a non-color indicator and an accessible selected state

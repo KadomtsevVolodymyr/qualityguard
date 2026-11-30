@@ -1,0 +1,62 @@
+id: GPL-PAY-002
+version: 1.0.0
+title: Paid app downloads use Google Play billing
+category: store-compliance
+subcategory: payments
+status: active
+classification: mandatory
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - manual
+implementationStatus: manual-only
+applicability:
+  androidAppIsPaidDownload: true
+intent: Section 1 requires Play billing for charging for app downloads.
+checks:
+  - Confirm pricing is set in Play Console rather than outside.
+acceptanceCriteria:
+  - Downloads priced through Play.
+exceptions:
+  - None.
+falsePositiveIndicators:
+  - Free apps.
+evidence:
+  required:
+    - consolePricing
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: google-play-payments-policy
+    section: Section 1 (Digital app downloads)
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+agentConditions:
+  - App is a paid download
+audit:
+  mode: manual
+  discover:
+    - no source discovery; the price is set in Play Console
+    - first-launch paywall or purchase screens that charge for the app itself
+  procedure:
+    - Confirm in Play Console whether the app is free or paid (human step).
+    - If paid, confirm the price is set in Play Console and not charged through any other mechanism.
+    - Confirm no screen in the app charges separately for the app download.
+  validEquivalents:
+    - Free app with no charge for the download
+  failSignals:
+    - Paid download charged outside Play
+    - Price shown in app differs from the Play Console price
+  passSignals:
+    - Download priced in Play Console and no separate charge
+  manualEvidence: "Play Console: app pricing (Monetize or pricing setting for the app; verify menu path). Supply a screenshot of the price setting and whether the app is free or paid."

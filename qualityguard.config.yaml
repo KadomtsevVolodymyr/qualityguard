@@ -1,0 +1,15 @@
+version: 1
+audit:
+  profiles: []
+  minimumSeverity: informational
+  excludePaths:
+    - "fixtures/*"
+    - "rules/*"
+    - "skills/*"
+    - "docs/*"
+    - "packages/core/src/validators/*"
+reporting:
+  outputDirectory: .qualityguard/reports
+compliance:
+  requireFreshPolicies: true
+  maxPolicyAgeDays: 90

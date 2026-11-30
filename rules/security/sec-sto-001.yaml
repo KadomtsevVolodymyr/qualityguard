@@ -1,0 +1,70 @@
+id: SEC-STO-001
+version: 1.0.0
+title: Tokens stored in platform secure storage
+category: security
+subcategory: secure-storage
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - ai-assisted
+implementationStatus: ai-instructed
+applicability:
+  storesAuthTokensOnDevice: true
+intent: Auth tokens on mobile must live in Keychain or Keystore-backed storage rather than readable plain storage.
+checks:
+  - Check where access and refresh tokens are persisted
+  - Flag SharedPreferences, UserDefaults, plain files, or unencrypted DB for tokens
+acceptanceCriteria:
+  - Tokens are stored via Keychain, Keystore, or an equivalent secure store
+  - No token appears in plain preferences
+exceptions:
+  - Short-lived in-memory-only tokens
+falsePositiveIndicators:
+  - Wrapper library that delegates to Keychain or Keystore
+evidence:
+  required:
+    - fileLocation
+    - storageMechanism
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-masvs
+  - sourceId: owasp-cheatsheets
+requires:
+  - mobileApp
+audit:
+  mode: ai-assisted
+  discover:
+    - "Android: SharedPreferences putString with token keys, DataStore, Room or SQLite tables with token columns, files in filesDir with token content"
+    - "iOS: UserDefaults set for token keys, plain files in Documents, Core Data without encryption holding tokens"
+    - Flutter shared_preferences with token keys; React Native AsyncStorage holding tokens; secure wrappers such as flutter_secure_storage, EncryptedSharedPreferences, Keychain wrappers
+  procedure:
+    - Find where access, refresh, or session tokens are written to local storage
+    - "Check the storage target: Keychain, Android Keystore-backed EncryptedSharedPreferences, or a secure storage wrapper is acceptable"
+    - Flag writes to SharedPreferences, UserDefaults, AsyncStorage, plain files, or unencrypted databases
+    - Confirm the wrapper library delegates to Keychain or Keystore before accepting it
+  validEquivalents:
+    - flutter_secure_storage, react-native-keychain, or EncryptedSharedPreferences used for tokens
+    - Tokens held only in memory and re-fetched by a secure login flow
+  failSignals:
+    - accessToken written to SharedPreferences or UserDefaults
+    - refresh token in AsyncStorage
+    - Token saved to a plain JSON file in the app documents directory
+  passSignals:
+    - Tokens written only through Keychain or Keystore-backed storage
+    - No token key in plain preferences
+agentConditions: []

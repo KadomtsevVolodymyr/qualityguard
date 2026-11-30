@@ -1,0 +1,35 @@
+name: mysql
+title: MySQL and MariaDB
+kind: database
+status: guidance
+detects:
+  files:
+    - "**/migrations/**/*.sql"
+    - "**/docker-compose*.yml"
+  dependencies:
+    - mysql
+    - mysql2
+    - "@prisma/client"
+    - knex
+    - PyMySQL
+    - mysqlclient
+    - gorm.io/driver/mysql
+  content:
+    - "mysql://"
+    - "ENGINE=InnoDB"
+    - "utf8mb4"
+capabilities:
+  detection: true
+  aiGuidance: true
+  staticValidators:
+    - SEC-INJ-001
+  runtime: false
+limitations:
+  - "Covers MySQL and MariaDB together; behavior that differs between them is called out."
+  - "Executable validators: SEC-INJ-001. Executable checks are pattern-based (no language parser is used) and are limited to the listed rules. Everything else is review-only."
+  - "Does not verify live server configuration."
+versionNotes:
+  - "MySQL 5.7 is EOL; MySQL 8.0 defaults to caching_sha2_password and utf8mb4."
+  - "MySQL 8.0 uses the sql_mode ONLY_FULL_GROUP_BY and STRICT_TRANS_TABLES by default; disabling strict mode silently truncates data."
+  - "MariaDB diverges from MySQL on some JSON and authentication behavior; verify the target server."
+guidance: guidance.md

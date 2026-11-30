@@ -1,0 +1,67 @@
+id: SEC-INJ-006
+version: 1.0.0
+title: Untrusted data is not deserialized into arbitrary objects
+category: security
+subcategory: injection
+status: active
+classification: conditional
+severity: critical
+fixRisk: high
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: static-validator
+applicability:
+  deserializesExternalData: true
+intent: Unsafe deserialization can yield remote code execution or logic tampering.
+checks:
+  - Search for native object deserializers, pickle, ObjectInputStream, and yaml.load on external input
+  - Check type allowlists
+acceptanceCriteria:
+  - Untrusted input uses data-only formats with schema validation
+  - Polymorphic type resolution is restricted
+exceptions:
+  - Deserialization of internally signed trusted blobs
+falsePositiveIndicators:
+  - Safe loaders such as safe_load
+evidence:
+  required:
+    - fileLocation
+    - deserializerCall
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-top10
+  - sourceId: owasp-cheatsheets
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "Python: pickle.load, pickle.loads, yaml.load without SafeLoader, marshal.loads, shelve.open on external data"
+    - "Java: ObjectInputStream.readObject, XMLDecoder, XStream fromXML, Jackson enableDefaultTyping"
+    - PHP unserialize(, Ruby Marshal.load and YAML.load, .NET BinaryFormatter, Node node-serialize unserialize, eval of JSON-like input
+  procedure:
+    - Grep for the deserializer calls listed in discover and list each call site
+    - Trace the input source; if it comes from requests, queues, cookies, files, or third-party data, flag it
+    - Check whether a safe loader is used (yaml.safe_load, SafeLoader, JSON with schema) or type allowlist restricts polymorphic types
+    - Exclude blobs signed or encrypted with a server secret that the app itself produced, after verifying the signature is checked before deserializing
+  validEquivalents:
+    - yaml.safe_load or SafeLoader on external YAML
+    - JSON parsed into a typed schema with no class resolution
+    - Deserialization of an internally signed blob verified before parsing
+  failSignals:
+    - pickle.loads on request body or cookie
+    - yaml.load without a safe loader on uploaded or external content
+    - ObjectInputStream over a socket or HTTP body
+  passSignals:
+    - Only JSON or protobuf parsed from external input
+    - Signature verified before any native deserialization

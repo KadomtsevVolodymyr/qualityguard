@@ -1,0 +1,72 @@
+id: UX-UNS-004
+version: 1.0.0
+title: Draft preservation for long compose flows
+category: usability
+subcategory: unsaved-changes
+status: active
+classification: optional
+severity: low
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  screenHasLongComposeForm: true
+intent: Preserve drafts across interruptions for lengthy input.
+checks:
+  - Check whether long compose or multi-step input persists its draft on exit, backgrounding or process death
+  - Check drafts are restored with a visible indication that a draft was loaded
+  - Check the user can discard a stale draft
+acceptanceCriteria:
+  - Drafts survive app backgrounding and restart
+  - Restored drafts are indicated and can be discarded
+exceptions:
+  - Short forms or sensitive fields that must not persist
+  - Drafts that exist only as an explicit save-draft action the user chose
+falsePositiveIndicators:
+  - Server-side draft sync exists and is restored on open
+  - Draft persisted by the framework state restoration (verify it restores the text, not only the screen)
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-state-restoration
+  - sourceId: android-saving-state
+requires:
+  - editableTextInput
+audit:
+  mode: ai-assisted
+  discover:
+    - "Dart: RestorationMixin, RestorableTextEditingController, drafts in sqflite, Hive or shared_preferences keyed by screen"
+    - "Swift: @SceneStorage, @AppStorage, NSUserActivity state restoration, draft models in Core Data"
+    - "Kotlin/Android: rememberSaveable, SavedStateHandle, DataStore draft keys, Room draft entities"
+    - "Web: localStorage or IndexedDB draft keys, URL-based state for long forms"
+  procedure:
+    - Identify long compose or multi-step forms and check whether their text is written to storage on change or on exit
+    - Check the draft is read back on screen open and shown with an indication
+    - Check the user can discard a draft from the form or its restore prompt
+    - Exclude sensitive fields listed in exceptions
+  validEquivalents:
+    - Draft saved on each change and restored with a banner saying a draft was restored
+    - Server-side draft sync that is restored on open
+  failSignals:
+    - A long compose form loses all text after the app is killed or the screen is closed without an explicit save
+    - Drafts are saved but never restored on reopen
+  passSignals:
+    - Text survives backgrounding and restart and is restored with an indication
+    - Restored drafts can be discarded

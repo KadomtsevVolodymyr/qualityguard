@@ -1,0 +1,70 @@
+id: UI-MED-002
+version: 1.0.0
+title: Image placeholders while loading
+category: usability
+subcategory: media-motion
+status: active
+classification: conditional
+severity: low
+fixRisk: low
+autofix: conditional
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - runtime
+implementationStatus: ai-instructed
+applicability:
+  appLoadsRemoteImages: true
+intent: Reserve space and signal loading.
+checks:
+  - Check placeholder and size reservation
+  - Throttle network
+acceptanceCriteria:
+  - Placeholder displays with fixed dimensions
+  - No layout jump
+exceptions:
+  - Cached assets
+falsePositiveIndicators:
+  - Library default
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+    - reproductionSteps
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: apple-hig-loading
+  - sourceId: material-design
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "Flutter: Image.network loadingBuilder, placeholder:, CachedNetworkImage placeholder, width and height on images in lib/**/*.dart"
+    - "SwiftUI: AsyncImage phase .empty, frame modifiers on images in **/*.swift"
+    - "Compose: AsyncImage placeholder, Modifier.aspectRatio in **/*.kt"
+    - "Web: img width and height attributes, aspect-ratio CSS, loading=lazy in **/*.tsx, **/*.css"
+  procedure:
+    - Find remote image widgets in list rows, cards and hero areas.
+    - Check whether a placeholder is shown while loading (placeholder, loadingBuilder, empty phase, skeleton).
+    - Check whether the image box has a fixed size or aspect ratio before the image arrives.
+    - Rule out cached or bundled assets, which the rule excludes, before reporting.
+  validEquivalents:
+    - Placeholder with a fixed aspect ratio or explicit width and height
+    - Library placeholder configured at the call site
+    - Cached or bundled assets listed as an exception
+  failSignals:
+    - A remote image has no placeholder and no reserved size, so the layout jumps when it loads
+    - Loading state shows nothing where the image will appear
+  passSignals:
+    - Placeholder or skeleton shows at the final image dimensions while the image loads

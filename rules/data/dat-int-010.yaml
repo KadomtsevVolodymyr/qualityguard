@@ -1,0 +1,64 @@
+id: DAT-INT-010
+version: 1.0.0
+title: Encryption of sensitive local databases
+category: data
+subcategory: data-integrity
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  persistedUserData: true
+intent: Protect data on lost devices.
+checks:
+  - Check databases with sensitive records use encryption or OS file protection.
+acceptanceCriteria:
+  - Sensitive data is protected at rest.
+exceptions:
+  - Non-sensitive caches.
+falsePositiveIndicators:
+  - The behavior 'Encryption of sensitive local databases' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-masvs
+  - sourceId: rfc-http
+requires:
+  - localPersistence
+audit:
+  mode: ai-assisted
+  discover:
+    - Database open calls (sqflite openDatabase, Drift NativeDatabase, Room.databaseBuilder, SQLCipher, Realm Configuration encryptionKey, Isar open, Core Data NSPersistentContainer, IndexedDB open)
+    - File protection and key storage (SQLCipher passphrase, NSFileProtectionComplete, Keychain key, Keystore key, encryptionKey, flutter_secure_storage key)
+  procedure:
+    - Identify local databases and which of them hold sensitive records (personal data, financial data, health data, credentials).
+    - Check each sensitive database is encrypted (SQLCipher, Realm encryption, encrypted executor) or stored with OS file protection.
+    - Check the encryption key is held in Keychain or Keystore, not in code or plain preferences.
+  validEquivalents:
+    - Non-sensitive caches with no encryption
+    - Default iOS data protection that is verified in the entitlements or file attributes
+  failSignals:
+    - Sensitive records in an unencrypted database
+    - Encryption key hardcoded or stored next to the database
+  passSignals:
+    - Sensitive database encrypted with a key from secure storage
+    - Only non-sensitive data in unencrypted stores

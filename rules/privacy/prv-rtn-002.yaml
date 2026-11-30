@@ -1,0 +1,64 @@
+id: PRV-RTN-002
+version: 1.0.0
+title: Deletion removes or anonymises data across systems
+category: privacy
+subcategory: retention-deletion
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - ai-assisted
+implementationStatus: ai-instructed
+applicability:
+  supportsAccountDeletion: true
+intent: Soft delete flags leave data lingering in replicas and third parties.
+checks:
+  - Check cascade across DB, files, search, analytics, and processors
+acceptanceCriteria:
+  - Data is deleted or irreversibly anonymised
+  - Processors notified
+exceptions:
+  - Records retained by legal obligation
+falsePositiveIndicators:
+  - Retention documented
+evidence:
+  required:
+    - deletionJob
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: gdpr
+requires:
+  - userAuthentication
+audit:
+  mode: ai-assisted
+  discover:
+    - "Deletion handlers and jobs: deleteUser, purgeUser, anonymize, deletion job, onDelete cascade, ON DELETE CASCADE, deleted_at, is_deleted"
+    - "Processor and store calls on deletion: storage delete, search index remove, analytics delete, SDK user delete"
+  procedure:
+    - Locate the account deletion handler or job
+    - Trace which tables, files, search indexes, caches and processors it reaches
+    - Check for soft-delete flags (deleted_at, is_deleted) that have no later hard delete or anonymisation
+    - Check that processors and external stores receive a deletion request or are covered by a scheduled purge
+  validEquivalents:
+    - Hard delete or irreversible anonymisation across all stores
+    - Soft delete followed by a scheduled purge job with a documented window
+  failSignals:
+    - Deletion sets deleted_at and no purge job exists
+    - Files, search index or analytics store keep the user's data after deletion
+  passSignals:
+    - Deletion cascades to every store holding personal data
+    - Scheduled purge removes soft-deleted records
+  runtimeCheck: Delete a test account, then search the database, object storage, search index and analytics export for its identifier and email.

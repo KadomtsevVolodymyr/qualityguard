@@ -1,0 +1,63 @@
+id: MEM-LCY-010
+version: 1.0.0
+title: Native resources closed
+category: performance
+subcategory: memory-lifecycle
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: conditional
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  lifecycleObjects: true
+intent: Prevent file, socket and database handle leaks.
+checks:
+  - Check files, cursors, sockets and database handles are closed in finally or use blocks.
+acceptanceCriteria:
+  - Resources are closed on all paths.
+exceptions:
+  - Handles with managed lifetime.
+falsePositiveIndicators:
+  - The behavior 'Native resources closed' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: flutter-dispose
+  - sourceId: android-perf
+  - sourceId: apple-perf
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "File and stream opens (identifiers: File(, FileInputStream, FileOutputStream, openRead, openWrite, BufferedReader, use {, .use(, try-with-resources, FileHandle, NSFileHandle, Sqlite, sqflite.open, Database(, Cursor, fs.open, createReadStream, WebSocket, Socket, HttpClient.close)"
+  procedure:
+    - Find each file, socket, cursor, database connection or stream that is opened.
+    - "Check it is closed on all paths: finally, use or using blocks, defer, try-with-resources, or a teardown method."
+    - Rule out a managed wrapper that closes the handle itself (Kotlin use, Swift defer, Dart RandomAccessFile with a close in finally).
+  validEquivalents:
+    - Resource opened in a block that closes it automatically
+    - Shared database connection that lives for the app session by design
+  failSignals:
+    - Cursor or stream opened and not closed on the error path
+    - Socket or file handle stored in a field and never closed in teardown
+  passSignals:
+    - Close in finally, defer, use or try-with-resources
+    - Handles closed in teardown when stored

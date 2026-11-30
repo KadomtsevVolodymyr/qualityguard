@@ -1,0 +1,72 @@
+id: NAV-STR-007
+version: 1.0.0
+title: Same screen is not pushed repeatedly
+category: usability
+subcategory: structure
+status: active
+classification: conditional
+severity: low
+fixRisk: low
+autofix: conditional
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - runtime
+implementationStatus: ai-instructed
+applicability:
+  appHasNavigation: true
+intent: Prevent duplicate stack entries from double taps.
+checks:
+  - Find tap handlers that push or navigate on a row, card or button (navigator push, router.push, navigate, NavigationLink)
+  - Check navigation guards or in-flight flags prevent a second push from a rapid double tap
+  - Check the navigation library deduplicates same-route pushes where it does so by default
+acceptanceCriteria:
+  - A rapid double tap pushes the screen once
+  - The back stack depth matches the number of forward actions taken
+exceptions:
+  - Intentionally nested screens of the same type, such as a folder inside a folder
+falsePositiveIndicators:
+  - Navigation library ignores duplicate pushes of the same route
+  - Tap handler gated by a shared navigation helper that sets a busy flag
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+    - reproductionSteps
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: apple-hig
+  - sourceId: material-design
+audit:
+  mode: runtime
+  discover:
+    - "Flutter: Navigator.push in onTap without a guard, context.push with go_router, InkWell onTap navigation"
+    - "Swift: NavigationLink or path.append in tap handlers, Button action pushing a destination without a guard"
+    - "Kotlin/Compose: navController.navigate in onClick without launchSingleTop, row onClick navigation"
+    - "Web: router.push in onClick without a pending flag, anchor elements with navigation handlers"
+  procedure:
+    - List tap handlers that navigate forward
+    - Check each for a busy guard, a launchSingleTop or duplicate-route setting, or library deduplication
+    - Run the runtime check on one list row and one card
+    - Report only when the runtime check shows duplicate screens on the stack
+  validEquivalents:
+    - Navigation call guarded by an isNavigating flag reset after the transition
+    - Navigation library with single-top or duplicate-route protection
+  failSignals:
+    - A rapid double tap on a list row pushes the same detail screen twice
+    - The back stack shows the same screen twice after one tap sequence
+  passSignals:
+    - A rapid double tap leaves one screen on the stack
+    - Back depth equals the forward actions taken
+  runtimeCheck: On a list screen, double-tap a row quickly (within 200 ms) and then press back. Pass when the detail screen appears once and back returns to the list in one step. Repeat on a card or button that navigates.

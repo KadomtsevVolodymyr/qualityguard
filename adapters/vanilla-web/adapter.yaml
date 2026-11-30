@@ -1,0 +1,24 @@
+name: vanilla-web
+title: Vanilla Web (HTML, CSS, JavaScript, TypeScript, PWA)
+kind: platform
+status: guidance
+detects:
+  files: ["**/*.html", "**/service-worker.{js,ts}", "**/sw.{js,ts}", "**/manifest.webmanifest", "**/manifest.json"]
+  dependencies: []
+  content: ["navigator.serviceWorker", "addEventListener('fetch'", "history.pushState", "document.cookie", "showModal("]
+capabilities:
+  detection: true
+  aiGuidance: true
+  staticValidators:
+    - SEC-STO-006
+    - SEC-WEB-001
+  runtime: false
+limitations:
+  - "Executable validators: SEC-STO-006, SEC-WEB-001. JavaScript, TypeScript, JSX and TSX are parsed with the TypeScript compiler AST for part of these checks; HTML, Vue and Svelte templates and other languages are matched by patterns. Everything else is review-only."
+  - "Matches any HTML file. When a framework adapter (react, vue, angular, svelte, nextjs) also matches, prefer that adapter and use this one only for the parts without a framework."
+  - "Covers browser-side code and static hosting headers. Does not cover backend APIs (see backend adapters) or hosting-platform configuration beyond files in the repository."
+versionNotes:
+  - "Service workers require a secure context (HTTPS or localhost). Verify current caching and update behavior against current docs."
+  - "Trusted Types (trusted-types and require-trusted-types-for 'script') is supported in Chromium-based browsers only. Do not require it as the sole defense."
+  - "<dialog> with showModal() is supported in all current evergreen browsers. Verify before reporting a missing polyfill for older targets."
+guidance: guidance.md

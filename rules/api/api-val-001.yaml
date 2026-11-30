@@ -1,0 +1,64 @@
+id: API-VAL-001
+version: 1.0.0
+title: Validate requests against the declared schema
+category: api
+subcategory: val
+status: active
+classification: conditional
+severity: high
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  exposesHttpApi: true
+intent: Requests that deviate from the published schema should be rejected consistently.
+checks:
+  - Verify routes validate payloads against the OpenAPI or typed schema used for documentation.
+acceptanceCriteria:
+  - Schema violations return a 4xx error identifying the offending field.
+exceptions:
+  - Webhook receivers that must tolerate vendor payload drift.
+falsePositiveIndicators:
+  - Validation is generated from the schema at the framework level.
+evidence:
+  required:
+    - fileLocation
+    - affectedEndpoint
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: openapi-spec
+requires:
+  - httpServer
+audit:
+  mode: ai-assisted
+  discover:
+    - "OpenAPI or typed schema usage: openapi.yaml, express-openapi-validator, FastAPI pydantic request models, NestJS ValidationPipe, springdoc with @Valid, oapi-codegen middleware, Zod schemas on routes"
+    - "Validation calls in handlers: schema.parse(, validate(, Validator.validate, ajv.compile, @Valid, model_validate"
+  procedure:
+    - Locate the published schema and the route definitions for each documented operation.
+    - Check each route validates body, query and params against the same schema or types used for documentation.
+    - Check that a schema violation returns 4xx with the offending field, and note endpoints intentionally tolerant of vendor drift (webhook receivers).
+  validEquivalents:
+    - Framework validation generated from the OpenAPI schema
+    - Typed request models that validate at the framework level
+    - Webhook receiver with documented tolerance for extra fields, where signature is verified (see API-WHK-001)
+    - Server ignores unknown extra fields where the contract allows additional properties (see API-CTR-003)
+  failSignals:
+    - Route documented with a required field that the handler never validates
+    - Handler accepts a body with a wrong type (string for integer) and passes it to business logic
+    - Violations return 500 or are silently coerced
+  passSignals:
+    - Each route validates against the documented schema and returns 4xx naming the offending field

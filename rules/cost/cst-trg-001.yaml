@@ -1,0 +1,65 @@
+id: CST-TRG-001
+version: 1.0.0
+title: "Serverless triggers cannot re-invoke themselves in a loop"
+category: backend
+subcategory: resource-cost
+status: active
+classification: recommendation
+severity: high
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - "universal"
+technologies:
+  - "backend"
+verificationMethods:
+  - "static"
+  - "runtime"
+implementationStatus: ai-instructed
+applicability:
+  hasCloudFunctions: true
+intent: "A trigger that writes to its own source produces an invocation loop that multiplies cost and load."
+checks:
+  - "Find functions triggered on document write, storage upload or table change"
+  - "Check whether the function writes to the same path, collection or bucket that triggers it"
+  - "Check a guard exists such as a field comparison, an idempotency check or a separate output location"
+acceptanceCriteria:
+  - "No trigger can invoke itself indefinitely, and each write path has a guard or separate output"
+exceptions:
+  - "Triggers with a documented termination condition tested in staging"
+falsePositiveIndicators:
+  - "Output written to a separate collection"
+  - "Write guarded by a changed-field check"
+evidence:
+  required:
+    - fileLocation
+    - affectedConfiguration
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references: []
+requires:
+  - "backendAsAService"
+agentConditions:
+  - "Serverless functions or database triggers write back to the collection or bucket that triggers them"
+audit:
+  mode: ai-assisted
+  discover:
+    - "\"**/*.{ts,js,py,go,dart}\""
+    - "Identifiers: onDocumentWritten, onDocumentUpdated, onObjectFinalized, onCreate, onUpdate, Firestore triggers, Cloud Functions, @OnChange, pg_notify, after insert trigger"
+  procedure:
+    - "List triggers and the paths they watch"
+    - "Find writes inside each trigger and whether they target the watched path"
+    - "Check for a guard that stops the chain"
+    - "Report only when the write-back has no guard and can re-trigger the function"
+  validEquivalents:
+    - "Output to a derived collection"
+    - "Guard comparing before and after values"
+  failSignals:
+    - "onDocumentUpdated writes an updatedAt field on every update, which triggers the same function again forever"
+    - "Storage trigger writes a thumbnail into the same bucket path that triggers it"
+  passSignals:
+    - "Triggers write to separate outputs or are guarded against re-entry"

@@ -1,0 +1,66 @@
+id: NTF-RTG-001
+version: 1.0.0
+title: Foreground notification display handled
+category: notifications
+subcategory: routing-states
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  pushNotifications: true
+intent: Avoid silently dropped foreground messages.
+checks:
+  - Check foreground messages are displayed or handled in-app deliberately.
+acceptanceCriteria:
+  - Foreground message produces visible or in-app behavior.
+exceptions:
+  - Silent data messages.
+falsePositiveIndicators:
+  - The behavior 'Foreground notification display handled' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: fcm-docs
+  - sourceId: apns-docs
+  - sourceId: android-app-links
+requires:
+  - pushNotifications
+audit:
+  mode: ai-assisted
+  discover:
+    - "Foreground handlers: FirebaseMessaging.onMessage in lib/**/*.dart, FirebaseMessagingService onMessageReceived in **/*.kt, userNotificationCenter(_:willPresent:withCompletionHandler:) in **/*.swift"
+    - "Presentation options: completionHandler options (.banner, .sound), foreground presentation settings"
+    - "Local display: flutter_local_notifications show, NotificationManagerCompat notify called from foreground handlers"
+  procedure:
+    - Find each handler that receives a push while the app is in the foreground.
+    - Check that the handler either shows a visible notification (banner or local notification) or updates in-app UI deliberately.
+    - Check the handler does not silently discard messages that have user-visible content.
+    - Rule out silent data messages, which the rule lists as an exception, and frameworks that present foreground messages by default (verify the configuration).
+  validEquivalents:
+    - Foreground presentation enabled through the platform or framework API
+    - Deliberate in-app banner or screen update for the message
+    - Silent data messages listed as an exception
+  failSignals:
+    - A visible push received in the foreground is dropped with no banner, in-app update or log entry that a user can see
+    - The foreground handler is missing, so the platform default hides the notification without a deliberate choice
+  passSignals:
+    - Foreground messages produce a visible notification or an in-app update

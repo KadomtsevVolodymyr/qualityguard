@@ -1,0 +1,66 @@
+id: PAY-WHK-005
+version: 1.0.0
+title: Webhook secrets stored securely
+category: payments
+subcategory: webhooks-server
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - web
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  paymentWebhooks: true
+intent: Avoid secret leakage.
+checks:
+  - Check signing secrets are loaded from secrets management, not source.
+acceptanceCriteria:
+  - No secret in repository.
+exceptions:
+  - Test-mode placeholders.
+falsePositiveIndicators:
+  - The behavior 'Webhook secrets stored securely' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: stripe-webhooks
+  - sourceId: stripe-idempotency
+  - sourceId: owasp-masvs
+requires:
+  - webhookReceiver
+audit:
+  mode: ai-assisted
+  discover:
+    - "**/*.{ts,js,py,go,rb,php,java,kt,cs,json,yaml,yml,env,toml,properties}"
+    - whsec_, webhook_secret, WEBHOOK_SECRET, STRIPE_WEBHOOK_SECRET, signing_secret
+    - process.env, os.environ, getenv, secret manager client calls
+    - .env files, CI workflow files and config committed to the repository
+  procedure:
+    - Grep the repository for whsec_ literals and for assignments to webhook secret variables.
+    - Confirm the secret is read at runtime from environment variables or a secret manager.
+    - Check tracked .env files and CI configuration for real secret values.
+  validEquivalents:
+    - Obvious placeholder values in test fixtures, such as whsec_test_placeholder
+    - Secrets injected at deploy time from a managed secret store
+  failSignals:
+    - A live webhook signing secret literal is committed in source, config or a tracked .env file
+    - The secret is written to logs or returned in an API response
+  passSignals:
+    - Secret is read from an environment variable or secret manager and no real value is in the repository

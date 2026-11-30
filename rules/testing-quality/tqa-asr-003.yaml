@@ -1,0 +1,62 @@
+id: TQA-ASR-003
+version: 1.0.0
+title: Over-broad assertions are narrowed to the expected value
+category: testing
+subcategory: assertion-quality
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - ai-assisted
+  - static
+implementationStatus: ai-instructed
+applicability:
+  hasAutomatedTests: true
+requires:
+  - automatedTests
+audit:
+  mode: ai-assisted
+  discover:
+    - toBeTruthy, toBeDefined, not.toBeNull, findsWidgets, findsOneWidget alone, assertNotNil, XCTAssertNotNil, assertNotNull, expect(res.status).toBeLessThan(500), status_code < 500, assert_response :success alone, toThrow() without error type, assertRaises(Exception), XCTAssertThrowsError without type
+  procedure:
+    - List assertions that only check existence, truthiness or a broad range.
+    - Determine whether the test has a more specific expectation available from the setup data.
+    - For error assertions, check whether they name a specific type or message.
+  validEquivalents:
+    - Existence check used as a precondition before a specific assertion
+  failSignals:
+    - Status assertion uses less-than 500 for a create endpoint that should return 201
+    - Error test uses toThrow() with no type or message
+  passSignals:
+    - Assertions check specific values, shapes or error types
+intent: A matcher that accepts almost any value, such as truthy or a status below 500, lets wrong results through while the test stays green.
+checks:
+  - Find truthiness, existence and range matchers used as the only check on a value.
+  - Find error assertions that accept any error.
+acceptanceCriteria:
+  - Each assertion on a result checks the expected value, shape or specific error type, not only existence.
+exceptions:
+  - Existence checks used as a precondition before a precise assertion
+falsePositiveIndicators:
+  - Generated ids where only the format is specified
+evidence:
+  required:
+    - fileLocation
+    - assertionLine
+    - expectedValue
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references: []

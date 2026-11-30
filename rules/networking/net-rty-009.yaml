@@ -1,0 +1,65 @@
+id: NET-RTY-009
+version: 1.0.0
+title: Retry layers not stacked
+category: networking
+subcategory: retry-backoff
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  apiClient: true
+intent: Avoid multiplicative retries across client layers.
+checks:
+  - Check interceptors, SDKs and wrappers do not each retry the same call.
+acceptanceCriteria:
+  - Effective total attempts match the intended policy.
+exceptions:
+  - Layers with documented disjoint failure scopes.
+falsePositiveIndicators:
+  - The behavior 'Retry layers not stacked' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: rfc-http
+  - sourceId: idempotency-key
+  - sourceId: rfc-http-cache
+requires:
+  - httpClient
+audit:
+  mode: ai-assisted
+  discover:
+    - HTTP client construction and interceptor lists (Dio interceptors, OkHttp addInterceptor/retryOnConnectionFailure, Alamofire RequestInterceptor, axios interceptors, fetch wrappers)
+    - SDK wrappers around HTTP calls and retry options in generated API clients
+  procedure:
+    - "List every layer that can retry a request: interceptors, client options, SDK settings, and application retry wrappers."
+    - Check whether two or more of these layers retry the same call, which multiplies attempts.
+    - Check whether the effective attempts match the intended policy (for example 3 attempts total).
+  validEquivalents:
+    - Layers with disjoint failure scopes, such as an SDK retrying only its own internal socket reconnect
+    - Single retry layer documented as the owner of the policy
+  failSignals:
+    - Interceptor retries and a repository-level retry both wrap the same request
+    - Generated client retry plus application retry for one call
+  passSignals:
+    - Exactly one layer owns retry for each request type
+    - Other layers set to no retry

@@ -1,0 +1,35 @@
+name: deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+
+  deploy:
+    needs: test
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      AWS_REGION: eu-central-1
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      SLACK_WEBHOOK_URL: https://hooks.slack.com/services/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
+    steps:
+      - uses: actions/checkout@v4
+      - uses: blogtools/preview-deploy@main
+        with:
+          project: nextjs-blog
+          region: ${{ env.AWS_REGION }}
+      - run: npx vercel deploy --prod --token "$VERCEL_TOKEN"

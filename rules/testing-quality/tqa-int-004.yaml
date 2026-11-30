@@ -1,0 +1,64 @@
+id: TQA-INT-004
+version: 1.0.0
+title: Timeouts are not raised to hide slow or hung tests
+category: testing
+subcategory: test-integrity
+status: active
+classification: recommendation
+severity: low
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - ai-assisted
+  - static
+implementationStatus: ai-instructed
+applicability:
+  hasAutomatedTests: true
+requires:
+  - automatedTests
+audit:
+  mode: ai-assisted
+  discover:
+    - "jest.setTimeout, Jest testTimeout, vitest testTimeout and hookTimeout, playwright.config timeout and expect.timeout, pytest-timeout markers, go test -timeout in Makefile or CI, Flutter test(..., timeout: Timeout(...)), XCTest wait(for:timeout:), JUnit @Timeout, RSpec Timeout.timeout, Espresso idling timeouts"
+  procedure:
+    - List timeout values changed in the change and their previous values.
+    - Check the PR or commit for a reason tied to a measured environment change.
+    - Check whether the test waits for a fixed duration that an explicit state wait would replace (see TST-FLK-001).
+  validEquivalents:
+    - Timeout raised for a documented slower runner with a measured baseline
+    - Timeout set per test for an inherently long operation
+  failSignals:
+    - A timeout was raised after a CI failure with no measurement or explanation
+    - A raised timeout is combined with an added fixed sleep
+  passSignals:
+    - Timeouts unchanged, or changed with a measured reason
+    - Waits use explicit conditions
+intent: A larger timeout turns a hang into a slow pass and hides the performance or ordering defect behind it.
+checks:
+  - Find timeout values raised in the change.
+  - Check whether the raised value compensates for a missing explicit wait or a real slowdown.
+acceptanceCriteria:
+  - A raised timeout is backed by a measured environment reason, and the wait uses an explicit condition where one exists.
+exceptions:
+  - Cold-start containers or emulators with a documented measured startup time
+falsePositiveIndicators:
+  - Timeout changed for a new, slower CI runner class documented in the pipeline
+evidence:
+  required:
+    - fileLocation
+    - timeoutValueBefore
+    - timeoutValueAfter
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references: []

@@ -1,0 +1,73 @@
+id: UX-INT-001
+version: 1.0.0
+title: Adjacent tap areas do not steal each other's taps
+category: usability
+subcategory: interaction-quality
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appHasNestedTapTargets: true
+intent: Keep each tap on the control the user aimed at when a row and a button both respond to taps.
+checks:
+  - Find rows or cards with a tap handler that contain an inner button, switch or chip
+  - Find transparent or absolutely positioned layers that overlap a control
+  - Check which handler receives taps in the overlap
+acceptanceCriteria:
+  - A tap on an inner control runs only that control's action
+  - No transparent layer absorbs taps meant for a control beneath it
+exceptions:
+  - Overlaps where the inner control intentionally sits on top and has its own hit handling
+falsePositiveIndicators:
+  - The inner control uses its own InkWell, GestureDetector or button that absorbs the tap
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+    - reproductionSteps
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: apple-hig-gestures
+  - sourceId: material-design
+requires: []
+agentConditions:
+  - The app has rows or cards that contain their own buttons
+audit:
+  mode: ai-assisted
+  discover:
+    - "Flutter: InkWell or GestureDetector wrapping a Row that contains IconButton, Switch or Chip in lib/**/*.dart; Stack with Positioned; AbsorbPointer or IgnorePointer"
+    - "SwiftUI: onTapGesture on a container with a Button inside; ZStack with contentShape overlays in **/*.swift"
+    - "Compose: Modifier.clickable on a Row containing IconButton; Box with pointerInput above controls in **/*.kt"
+    - "Web: onClick on li or card containing button without stopPropagation; absolutely positioned overlay with z-index in **/*.tsx, **/*.css"
+  procedure:
+    - List rows and cards with a tap handler that contain interactive children
+    - Check for overlays or absolute positioning that covers a control
+    - Check which handler wins for taps inside the overlap
+    - Rule out inner controls that absorb their own taps
+  validEquivalents:
+    - Inner button that uses its own tap handler, so the row handler does not run for taps on the button
+    - Overlay that is intentionally above a control and handles its own taps
+  failSignals:
+    - A row's tap handler and an inner delete or favourite button overlap so a tap on the button also opens the row
+    - A transparent layer above a list absorbs taps meant for a button beneath it
+  passSignals:
+    - Taps on inner controls run only the control's action and taps on the rest of the row run the row action
+  runtimeCheck: Tap the inner button of a row at its centre and at its edges. Confirm only the button's action runs.

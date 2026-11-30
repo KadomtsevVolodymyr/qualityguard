@@ -1,0 +1,67 @@
+id: APL-IAP-006
+version: 1.0.0
+title: Free trial duration and subsequent charges disclosed
+category: store-compliance
+subcategory: payments
+status: active
+classification: mandatory
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appOffersTrials: true
+intent: 3.1.1 requires non-subscription trials to disclose duration, content that stops being accessible and downstream charges before the trial starts, using the prescribed trial model.
+checks:
+  - Inspect trial UI copy for duration and post-trial price.
+acceptanceCriteria:
+  - Duration and later charge are stated before the user commits.
+exceptions:
+  - None.
+falsePositiveIndicators:
+  - Copy supplied from StoreKit product metadata.
+evidence:
+  required:
+    - screenLocation
+    - copy
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-app-review-guidelines
+    section: 3.1.1
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+  - purchases
+audit:
+  mode: ai-assisted
+  discover:
+    - "**/*.swift"
+    - "**/*.dart"
+    - "**/*.kt"
+    - "**/*.tsx"
+    - "**/*paywall*"
+    - "**/*trial*"
+    - "**/*intro*"
+  procedure:
+    - "Search for trial and introductory offer handling: trial, freeTrial, introductoryPrice, introOffer, isTrial, trialPeriod."
+    - On each paywall that shows a trial, confirm the on-screen text states the trial length and the price charged afterward.
+    - Confirm the text is derived from product data (not hard-coded) or matches the configured offer.
+  validEquivalents:
+    - Trial terms rendered by a paywall SDK template that includes duration and post-trial price.
+  failSignals:
+    - Trial offered with no duration or post-trial price text on the paywall.
+  passSignals:
+    - Trial duration and post-trial price displayed next to the trial call to action.
+  manualEvidence: Compare the paywall copy with the introductory offer configured for the subscription in App Store Connect. A human checks the App Store Connect side.

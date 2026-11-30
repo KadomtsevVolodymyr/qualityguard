@@ -1,0 +1,65 @@
+id: GPL-DSF-006
+version: 1.0.0
+title: Per-type collection, optionality, purposes and encryption in transit declared
+category: store-compliance
+subcategory: data-safety
+status: active
+classification: mandatory
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  androidAppPublishedToGooglePlay: true
+intent: For each data type the form needs collected or shared, required or optional, purposes and whether data is encrypted in transit.
+checks:
+  - Check that network traffic uses TLS and compare optional-versus-required behavior with the form.
+acceptanceCriteria:
+  - Answers match behavior and transport protection.
+exceptions:
+  - None.
+falsePositiveIndicators:
+  - Pinned HTTP localhost.
+evidence:
+  required:
+    - networkConfig
+    - formAnswers
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: google-play-data-safety
+    section: Complete and submit your form
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+agentConditions:
+  - App collects personal data from users
+audit:
+  mode: ai-assisted
+  discover:
+    - "cleartext config: usesCleartextTraffic, network_security_config.xml, NSAllowsArbitraryLoads"
+    - http:// URLs in code and config
+    - required or optional fields in forms and registration UI
+  procedure:
+    - Check production endpoints use https and that cleartext traffic is not permitted for production hosts.
+    - For each collected data type, decide from UI and API validation whether collection is required or optional.
+    - Compare the findings with the per-type required or optional, purpose and in-transit answers.
+  validEquivalents:
+    - Localhost or development hosts in debug builds
+  failSignals:
+    - Personal data sent over http or cleartext is allowed for a production host
+    - Optional field declared as required or the reverse
+  passSignals:
+    - Production traffic is TLS and per-type answers match the UI
+  manualEvidence: "Play Console: Data safety per-type answers (collected or shared, required or optional, purposes, encrypted in transit) (verify menu path). Supply the saved answers."

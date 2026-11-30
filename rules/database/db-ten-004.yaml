@@ -1,0 +1,63 @@
+id: DB-TEN-004
+version: 1.0.0
+title: Tenant-prefixed cache and key names
+category: database
+subcategory: ten
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - redis
+  - universal
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  isMultiTenant: true
+intent: Shared cache keys without tenant identifiers can serve one tenant another's data.
+checks:
+  - Check cache keys and queue names include tenant identity wherever content differs per tenant.
+acceptanceCriteria:
+  - Keys for different tenants never collide.
+exceptions:
+  - Truly global content.
+falsePositiveIndicators:
+  - Tenant is part of a hashed key namespace.
+evidence:
+  required:
+    - fileLocation
+    - affectedQueryOrSchema
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: postgres-docs
+requires:
+  - multiTenant
+audit:
+  mode: ai-assisted
+  discover:
+    - "Cache keys: cache.get(, redis.get(, set(, key templates containing ids, cache key builders, memoize keys"
+    - "Queue names and topics: queue names, topic names, job names built from entity names, pub/sub channels"
+  procedure:
+    - List cache keys and queue or channel names that hold per-tenant content.
+    - Check each includes the tenant identifier (or a hashed namespace that includes it).
+    - Rule out keys holding global content that is identical for all tenants.
+  validEquivalents:
+    - Tenant id in every key prefix
+    - Hashed key namespace that includes tenant identity
+    - Truly global content with a documented shared key
+  failSignals:
+    - Cache key 'user:profile:' + userId where the user id is not tenant-scoped and ids can repeat across tenants
+    - Shared 'dashboard' key holding per-tenant data
+  passSignals:
+    - Per-tenant cache keys and queue names include the tenant identity

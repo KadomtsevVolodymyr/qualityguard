@@ -1,0 +1,70 @@
+id: ACC-VIS-008
+version: 1.0.0
+title: Orientation is not locked without need
+category: accessibility
+subcategory: visual
+status: active
+classification: conditional
+severity: low
+fixRisk: low
+autofix: conditional
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - runtime
+implementationStatus: ai-instructed
+applicability:
+  appSupportsRotation: true
+intent: Allow users to use their preferred orientation.
+checks:
+  - Check for orientation locks in manifests and configuration
+  - Test rotating each screen
+acceptanceCriteria:
+  - Orientation not restricted unless essential
+exceptions:
+  - Camera and games
+falsePositiveIndicators:
+  - Documented lock
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+    - reproductionSteps
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: wcag22
+  - sourceId: android-accessibility
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "Android: android:screenOrientation, android:resizeableActivity in AndroidManifest.xml, setRequestedOrientation in **/*.kt"
+    - "iOS: UISupportedInterfaceOrientations in Info.plist, supportedInterfaceOrientations and orientation masks in **/*.swift"
+    - "Flutter: SystemChrome.setPreferredOrientations in lib/**/*.dart"
+    - "Web: screen.orientation.lock in **/*.ts, **/*.tsx"
+  procedure:
+    - Read every orientation configuration (manifest, Info.plist, Flutter or native calls, web lock) and record which orientations are locked.
+    - Check whether each lock has a stated reason in code, docs or comments (camera, game, video playback, a true portrait-only flow).
+    - Flag locks for screens that have no such reason.
+    - Verify by rotating the device on the flagged screens (runtimeCheck) before reporting the lock as needless.
+  validEquivalents:
+    - Orientation lock for camera, games or media playback with a documented reason
+    - Portrait-only app with a documented product decision
+    - Orientation that is open and the layout adapts (see UI-LAY-006 for layout)
+  failSignals:
+    - An orientation lock applies to ordinary screens with no documented reason
+    - The lock prevents a user from reading or using content in their preferred orientation
+  passSignals:
+    - Orientation is restricted only where essential and each lock has a documented reason
+  runtimeCheck: Rotate the device on each screen that has a lock and confirm the lock is needed for that screen. Record any screen that could work in another orientation.

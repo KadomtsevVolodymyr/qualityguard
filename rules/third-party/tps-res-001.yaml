@@ -1,0 +1,67 @@
+id: TPS-RES-001
+version: 1.0.0
+title: "Third-party SDK initialization failure does not stop app startup"
+category: production
+subcategory: third-party-resilience
+status: active
+classification: conditional
+severity: high
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - "ios"
+  - "android"
+  - "web"
+technologies:
+  - "universal"
+verificationMethods:
+  - "static"
+  - "runtime"
+implementationStatus: ai-instructed
+applicability:
+  usesThirdPartySdk: true
+intent: "An analytics, ads, crash or attribution SDK that fails to initialize must not crash or block the first screen."
+checks:
+  - "Find SDK initialization calls at app start: Firebase.initializeApp, Sentry.init, Mixpanel, Amplitude, Adjust, AppsFlyer, RevenueCat.configure, MobileAds.initialize"
+  - "Check each call is wrapped so a thrown error or a failed config does not propagate to the root of the app"
+  - "Check the first screen does not await an SDK init that can hang"
+acceptanceCriteria:
+  - "The app starts and reaches its first screen when any optional SDK fails to initialize"
+exceptions:
+  - "SDKs whose initialization is a hard requirement for the app to run, documented as such"
+falsePositiveIndicators:
+  - "Initialization in an isolated try with a fallback"
+  - "SDK initialized in the background after first frame"
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references: []
+requires:
+  - "analyticsSdk"
+audit:
+  mode: ai-assisted
+  discover:
+    - "\"**/main.{dart}\""
+    - "\"**/{main,App,Application,AppDelegate,SceneDelegate,index,_app,root}.{dart,kt,java,swift,ts,tsx,js}\""
+    - "Identifiers: initializeApp, Sentry.init, configure(, MobileAds.initialize, Mixpanel.initialize, Amplitude, runApp"
+  procedure:
+    - "Find all SDK initialization calls executed before or during the first screen"
+    - "Check each is inside an error boundary or try and does not rethrow"
+    - "Check whether the first screen waits for any of them"
+    - "Report only when an optional SDK failure would crash or block startup"
+  validEquivalents:
+    - "Optional SDK initialized after the first frame with try and logging"
+    - "Hard requirement SDK documented as required"
+  failSignals:
+    - "An analytics init throws on a missing config and the app exits before the splash screen"
+    - "The first screen awaits an ads SDK init that never completes on a restricted network"
+  passSignals:
+    - "Optional SDK failures are caught and logged, and startup continues to the first screen"
+  runtimeCheck: "Launch the app with the SDK configuration removed or blocked at the network layer and confirm the first screen still appears."

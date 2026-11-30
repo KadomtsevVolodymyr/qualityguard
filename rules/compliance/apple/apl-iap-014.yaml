@@ -1,0 +1,65 @@
+id: APL-IAP-014
+version: 1.0.0
+title: Promoted in-app purchases handled via transaction observer
+category: store-compliance
+subcategory: payments
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+technologies:
+  - universal
+verificationMethods:
+  - static
+implementationStatus: ai-instructed
+applicability:
+  appUsesPromotedIap: true
+intent: 2.3.2 requires promoted IAPs to handle the SKPaymentTransactionObserver method so purchases complete on launch.
+checks:
+  - Find the observer registration and the promoted-purchase delegate method.
+acceptanceCriteria:
+  - Observer is registered at launch and handles promoted purchases.
+exceptions:
+  - StoreKit 2-only apps use equivalent Transaction listeners.
+falsePositiveIndicators:
+  - Observer registered in an app delegate.
+evidence:
+  required:
+    - fileLocation
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-app-review-guidelines
+    section: 2.3.2
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+  - purchases
+audit:
+  mode: ai-assisted
+  discover:
+    - "**/*.swift"
+    - "**/*.m"
+    - "**/*.dart"
+    - "**/*.kt"
+    - "**/*Promot*"
+    - "**/*AppDelegate*"
+    - "**/*.swift"
+  procedure:
+    - "Search for promoted purchase handling: SKPaymentTransactionObserver, shouldAddStorePayment, SKProductStorePromotionController, promotedPurchase, Transaction.updates."
+    - Confirm a transaction observer is registered at app start, so a purchase started from the App Store is handled.
+    - Confirm the promoted purchase is applied without requiring a second in-app tap.
+  validEquivalents:
+    - Promoted purchase handled by an IAP SDK observer registered at launch.
+  failSignals:
+    - No observer for promoted purchases while promotions are enabled in App Store Connect.
+  passSignals:
+    - Observer registered at launch and promoted purchases completed in-app.
+  runtimeCheck: Start a promoted purchase from the App Store page on a sandbox device and confirm the app completes it on launch.

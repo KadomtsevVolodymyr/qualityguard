@@ -1,0 +1,72 @@
+id: FRM-STR-001
+version: 1.0.0
+title: Persistent labels for inputs
+category: usability
+subcategory: structure
+status: active
+classification: conditional
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  screenHasFormFields: true
+intent: Keep field purpose visible after typing starts.
+checks:
+  - Check each input has a visible label that stays visible while the user types
+  - Check placeholders are used only as examples or hints, not as the only label
+  - Check the label is programmatically associated with the field
+acceptanceCriteria:
+  - Every field has a persistent visible label
+  - Placeholders are used only as examples
+exceptions:
+  - Search fields that have a search icon and an accessible name
+  - Single-purpose inline inputs in a table or chat composer where the column header or context provides the label
+falsePositiveIndicators:
+  - Floating label provided by the design system field component (verify it stays visible after entry)
+  - Accessible name provided by aria-label on a field whose visual label is in an adjacent element
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: material-text-fields
+  - sourceId: wcag22
+requires:
+  - editableTextInput
+audit:
+  mode: ai-assisted
+  discover:
+    - "Dart: InputDecoration labelText, hintText used alone, Semantics label on TextField"
+    - "Swift: TextField with title or label parameter, Form Section labels, accessibilityLabel"
+    - "Kotlin/Compose: OutlinedTextField label parameter versus placeholder, contentDescription"
+    - "Web: label elements with for=, aria-label, aria-labelledby, placeholder-only inputs"
+  procedure:
+    - List inputs in each form and check each has a label property or a label element
+    - Flag inputs where only hintText, placeholder or a hint is set and no label exists
+    - Check the label is shown while the field has a value (not removed on focus or entry)
+    - Accept the design system component when its floating label behavior is confirmed
+  validEquivalents:
+    - Floating label that moves above the field and remains visible with text entered
+    - Visible label above or beside the field associated with the input
+  failSignals:
+    - Input shows only a placeholder that disappears on entry
+    - Input has no label and no accessible name
+  passSignals:
+    - Every input has a visible label that persists while typing
+    - Placeholder text is an example only

@@ -1,0 +1,59 @@
+id: APL-TEC-020
+version: 1.0.0
+title: Not a beta or demo distributed through the App Store
+category: store-compliance
+subcategory: technical
+status: active
+classification: mandatory
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+technologies:
+  - universal
+verificationMethods:
+  - manual
+implementationStatus: manual-only
+applicability:
+  appSubmittedToAppStore: true
+intent: 2.2 says demos, betas and trials belong in TestFlight, not the App Store.
+checks:
+  - Review release channel and labels.
+acceptanceCriteria:
+  - Store builds are final.
+exceptions:
+  - None.
+falsePositiveIndicators:
+  - Free trial of a final subscription app.
+evidence:
+  required:
+    - buildChannel
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-app-review-guidelines
+    section: "2.2"
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+audit:
+  mode: manual
+  discover:
+    - "Triage only: version strings containing beta, alpha, demo, sample, or preview in pubspec.yaml, Info.plist, and build flavors."
+  procedure:
+    - Check the build being submitted is the production release and not a beta, demo or trial build.
+    - A human confirms the App Store listing describes the full product and not a limited preview.
+    - Record the version and flavor submitted.
+  validEquivalents:
+    - Production release marked with a version number and no beta label.
+  failSignals:
+    - Build labeled beta or demo submitted to the store.
+    - Listing describes a trial or preview build.
+  passSignals:
+    - Production build with a full listing.
+  manualEvidence: The submitted build's version and flavor, plus the App Store Connect version page with a human check that it is a production release (not beta or demo). Do not automate App Store Connect.

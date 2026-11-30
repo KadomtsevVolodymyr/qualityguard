@@ -1,0 +1,35 @@
+name: redis
+title: Redis
+kind: database
+status: guidance
+detects:
+  files:
+    - "**/docker-compose*.yml"
+  dependencies:
+    - redis
+    - ioredis
+    - "@redis/client"
+    - redis-py
+    - "github.com/redis/go-redis"
+    - Jedis
+    - Lettuce
+    - StackExchange.Redis
+    - predis/predis
+  content:
+    - "redis://"
+    - "rediss://"
+    - "createClient("
+capabilities:
+  detection: true
+  aiGuidance: true
+  staticValidators: []
+  runtime: false
+limitations:
+  - "Covers Redis and Redis-compatible servers as used for cache, sessions, rate limits and queues."
+  - "No registered validator applies to this adapter; findings come from AI-assisted reading only (documentation-only adapter)."
+  - "Does not inspect live server configuration."
+versionNotes:
+  - "Redis 7.x supports ACL users; the default user should be disabled or restricted in production."
+  - "Redis licensing changed in 7.4 and 8.0; forks such as Valkey are protocol compatible. Check the deployed server."
+  - "Redis Cluster does not support multi-key operations across slots unless keys share a hash tag."
+guidance: guidance.md

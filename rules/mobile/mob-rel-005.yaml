@@ -1,0 +1,67 @@
+id: MOB-REL-005
+version: 1.0.0
+title: Release signing configured safely
+category: mobile
+subcategory: release-config
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: static-validator
+applicability:
+  mobileRelease: true
+intent: Protect release integrity.
+checks:
+  - Check signing keys are not committed and release config uses managed secrets.
+acceptanceCriteria:
+  - No keystore in repository.
+exceptions:
+  - Debug keystore.
+falsePositiveIndicators:
+  - The behavior 'Release signing configured safely' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: android-manifest
+  - sourceId: app-store-review
+  - sourceId: owasp-masvs
+requires:
+  - mobileApp
+audit:
+  mode: ai-assisted
+  discover:
+    - Signing files (*.jks, *.keystore, key.properties, *.p12, *.mobileprovision, *.cer, *.p8)
+    - Signing config in build.gradle(.kts) (signingConfigs, storePassword, keyPassword, keyAlias), ios signing settings and Fastlane match configuration
+    - .gitignore entries for signing material and CI secret usage
+  procedure:
+    - Search the repository for keystore and provisioning files and for plaintext passwords in signing configs.
+    - Check .gitignore excludes signing material and key.properties.
+    - Check CI or local config reads passwords from environment variables, a secrets store or an encrypted match repository.
+  validEquivalents:
+    - Debug keystore that ships with the template and is used only for debug builds
+    - Encrypted signing repository (Fastlane match) with credentials provided at build time
+  failSignals:
+    - Release keystore or key.properties committed with passwords
+    - Plaintext storePassword or keyPassword in build.gradle
+    - Provisioning profile or p12 committed to the repository
+  passSignals:
+    - Signing secrets read from environment or CI secrets
+    - Signing material gitignored and not present in history

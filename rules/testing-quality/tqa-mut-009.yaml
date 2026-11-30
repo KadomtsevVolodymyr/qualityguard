@@ -1,0 +1,68 @@
+id: TQA-MUT-009
+version: 1.0.0
+title: Tests detect broken UI interaction wiring
+category: testing
+subcategory: mutation-robustness
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+  - backend
+technologies:
+  - universal
+  - flutter
+  - jest
+  - playwright
+verificationMethods:
+  - runtime
+  - ai-assisted
+implementationStatus: ai-instructed
+applicability:
+  hasAutomatedTests: true
+requires:
+  - automatedTests
+audit:
+  mode: runtime
+  discover:
+    - "Flutter: tester.tap, find.byKey, onPressed and onTap in widget tests, expect(...) after tap; React Testing Library fireEvent and userEvent.click; Playwright getByRole(...).click(); Cypress cy.get().click(); XCUITest app.buttons[...].tap(); Espresso perform(click()); Compose performClick()"
+  procedure:
+    - List the actions each screen exposes.
+    - For each action, find a test that triggers it and asserts the effect rather than the presence of the control.
+    - Run the mutation that removes the handler call (see runtimeCheck).
+    - Rule out actions covered by an end-to-end test that asserts the outcome.
+  validEquivalents:
+    - End-to-end test asserting the outcome of the action
+  failSignals:
+    - Tap test asserts only that the button exists
+    - Mutant removing the callback survives
+  passSignals:
+    - Each action asserts its effect
+    - Handler-removal mutants killed
+  runtimeCheck: Run `qualityguard tests mutate <path> --cmd "<test command>" --allow-execute` on the screen or component module and record surviving handler mutants.
+intent: A tap test that checks only that a button exists keeps passing after its callback is unwired, so the action silently stops working.
+checks:
+  - List user actions on each screen (submit, delete, navigate, toggle).
+  - Check that each interaction test asserts the effect.
+acceptanceCriteria:
+  - Each user action has a test asserting its effect (callback arguments, navigation, request, visible result), and unwiring the handler is detected.
+exceptions:
+  - Actions covered by an end-to-end test that asserts the outcome
+falsePositiveIndicators:
+  - Purely decorative controls with no action
+evidence:
+  required:
+    - fileLocation
+    - userAction
+    - mutationResultOrHypothesis
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references: []

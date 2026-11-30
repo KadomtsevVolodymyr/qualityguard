@@ -1,0 +1,66 @@
+id: NET-PAG-009
+version: 1.0.0
+title: Resubscribe and resync after reconnect
+category: networking
+subcategory: pagination-realtime-cache
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  remoteData: true
+intent: Avoid missed events during disconnects.
+checks:
+  - Check subscriptions are restored and missed state fetched via last event ID or refetch.
+acceptanceCriteria:
+  - State after reconnect matches server state.
+exceptions:
+  - Ephemeral presence-only events.
+falsePositiveIndicators:
+  - The behavior 'Resubscribe and resync after reconnect' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: rfc-http-cache
+  - sourceId: rfc6455
+  - sourceId: rfc-http
+requires:
+  - websockets
+audit:
+  mode: ai-assisted
+  discover:
+    - "Socket open or reconnect handlers (identifiers: onOpen, onConnect, onReconnect, subscribe, resubscribe, lastEventId, last_id, since, sequence, version)"
+    - Data refetch calls made after connect
+  procedure:
+    - Find the code that runs after a reconnect and check that channel or topic subscriptions are sent again.
+    - "Check how missed changes are recovered: replay from last event id or sequence, or a refetch of the affected data."
+    - Rule out resubscription done by the socket library before reporting a missing one.
+  validEquivalents:
+    - Library that restores rooms or subscriptions on reconnect and the app refetches on connect
+    - Presence-only ephemeral events where missed events are acceptable
+  failSignals:
+    - Subscriptions are not restored after reconnect
+    - Missed updates are never fetched and the UI stays stale
+  passSignals:
+    - Subscriptions re-sent on connect
+    - Replay from last id or refetch after reconnect
+  runtimeCheck: Disconnect the client, change server data, reconnect. The UI should show the changed data and receive subsequent events.

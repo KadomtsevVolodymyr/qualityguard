@@ -1,0 +1,65 @@
+id: NET-PAG-008
+version: 1.0.0
+title: WebSocket heartbeat and dead-link detection
+category: networking
+subcategory: pagination-realtime-cache
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  remoteData: true
+intent: Detect half-open connections.
+checks:
+  - Check ping or application heartbeat with timeout triggers reconnect.
+acceptanceCriteria:
+  - Silent disconnects are detected within a bounded time.
+exceptions:
+  - Servers sending guaranteed frequent traffic.
+falsePositiveIndicators:
+  - The behavior 'WebSocket heartbeat and dead-link detection' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: rfc-http-cache
+  - sourceId: rfc6455
+  - sourceId: rfc-http
+requires:
+  - websockets
+audit:
+  mode: runtime
+  discover:
+    - "Socket setup (identifiers: pingInterval, pingTimeout, heartbeat, keepAlive, ping, pong, PING, setPingInterval, idleTimeout, lastMessageAt)"
+  procedure:
+    - Find ping or pong configuration in the socket library or in application code.
+    - Check that a missing pong or an inactivity timeout closes the socket and triggers reconnect.
+    - Check that message receipt resets the inactivity timer where an application heartbeat is used.
+  validEquivalents:
+    - Library-level keepalive with ping interval and timeout configured
+    - Server sends traffic on a guaranteed schedule and the client has a timeout on silence
+  failSignals:
+    - No ping, no pong check and no inactivity timeout
+    - Dead connection stays open with no detection path
+  passSignals:
+    - Heartbeat with timeout that forces reconnect
+    - Inactivity timer reset on each received message
+  runtimeCheck: Drop network traffic to the socket without closing TCP (proxy or firewall rule). The client should detect the dead link within the configured timeout and reconnect.

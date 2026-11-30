@@ -1,0 +1,70 @@
+id: SEC-WEB-008
+version: 1.0.0
+title: Redirect targets are validated
+category: security
+subcategory: web
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - web
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  redirectsToUserSuppliedUrl: true
+intent: Open redirects enable phishing and token theft through trusted domains.
+checks:
+  - Trace redirect parameters such as next and returnUrl
+  - Check allowlist or relative-path-only enforcement
+acceptanceCriteria:
+  - Redirect targets are relative paths or allowlisted hosts
+  - Parsing differentials are handled
+exceptions:
+  - Fixed redirects
+falsePositiveIndicators:
+  - Allowlist enforced in shared helper
+evidence:
+  required:
+    - fileLocation
+    - redirectParam
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-top10
+  - sourceId: owasp-cheatsheets
+requires:
+  - httpServer
+audit:
+  mode: ai-assisted
+  discover:
+    - "Redirect calls: res.redirect, redirect(, HttpResponseRedirect, Location headers, return_to, next, returnUrl, redirect_uri, continue, RelayState query parameters"
+    - Login and logout flows that carry a return URL
+    - Shared redirect helpers and allowlist utilities
+  procedure:
+    - Find every redirect whose target comes from a request parameter or stored value
+    - Check whether the value is restricted to a relative path (starts with a single slash and no backslash or protocol-relative //) or to an allowlisted host
+    - "Check for parsing differentials: backslash, encoded slashes, @ in authority, and userinfo tricks, which can bypass naive checks"
+    - Confirm the check is applied in the shared helper if one exists
+  validEquivalents:
+    - Redirect to a fixed internal route
+    - Relative-path-only check after normalization
+  failSignals:
+    - res.redirect(req.query.next) with no check
+    - Check uses startsWith('/') only, which allows //evil.com
+    - Allowlist compared on an unparsed string containing user info
+  passSignals:
+    - Target parsed and host compared with allowlist
+    - Relative path validated to reject protocol-relative and scheme forms
+agentConditions: []

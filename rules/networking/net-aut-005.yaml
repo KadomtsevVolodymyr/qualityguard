@@ -1,0 +1,67 @@
+id: NET-AUT-005
+version: 1.0.0
+title: Proactive expiry handling
+category: networking
+subcategory: token-refresh
+status: active
+classification: recommendation
+severity: low
+fixRisk: trivial
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  tokenRefresh: true
+intent: Reduce avoidable 401 round trips.
+checks:
+  - Check token expiry is tracked and refresh triggered shortly before expiry with clock skew tolerance.
+acceptanceCriteria:
+  - Requests rarely fail with expired tokens.
+exceptions:
+  - Opaque tokens without readable expiry.
+falsePositiveIndicators:
+  - The behavior 'Proactive expiry handling' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: oauth-rfc6749
+  - sourceId: owasp-masvs
+requires:
+  - tokenSession
+  - httpClient
+audit:
+  mode: ai-assisted
+  discover:
+    - "Token storage and model files (identifiers: expiresAt, expires_in, exp, jwtDecode, decodeJwt, JWT.decode, expiry, isExpired, shouldRefresh)"
+    - Refresh scheduling code (Timer, setTimeout, Future.delayed, scheduled, proactive)
+  procedure:
+    - Locate where token expiry is read (expires_in plus stored issue time, or the exp claim of a JWT).
+    - Check that a refresh is triggered before expiry, using a margin and a clock-skew tolerance rather than comparing to exact expiry.
+    - Check that proactive refresh goes through the same single-flight guard as reactive refresh (NET-AUT-001).
+    - If tokens are opaque and expiry is not readable, mark the rule not applicable.
+  validEquivalents:
+    - Expiry handled reactively only when tokens are opaque and expiry is unknown
+    - Server-provided refresh hints used instead of local expiry
+  failSignals:
+    - Expiry is ignored and every request waits for a 401
+    - Expiry compared to now without a margin, so requests fail in the last seconds
+    - Proactive refresh bypasses the single-flight guard
+  passSignals:
+    - Expiry tracked with a margin of seconds before exp and skew tolerance
+    - Proactive refresh shares the reactive refresh path

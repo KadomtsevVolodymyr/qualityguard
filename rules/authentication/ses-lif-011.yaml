@@ -1,0 +1,64 @@
+id: SES-LIF-011
+version: 1.0.0
+title: Concurrent session and token binding policy defined
+category: authentication
+subcategory: session-lifecycle
+status: active
+classification: optional
+severity: low
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  usesSessions: true
+intent: Binding tokens to devices reduces replay value.
+checks:
+  - Check device binding, DPoP, or concurrency policy for high-risk apps
+acceptanceCriteria:
+  - Policy is documented and enforced where required
+exceptions:
+  - Low-risk apps
+falsePositiveIndicators:
+  - Binding provided by identity provider
+evidence:
+  required:
+    - policyDoc
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-asvs
+requires:
+  - tokenSession
+audit:
+  mode: ai-assisted
+  discover:
+    - "Device binding: DPoP, dpop, cnf claim, deviceId, device_id, sender-constrained, token binding, mTLS client certificates"
+    - "Concurrency policy: maxSessions, max_sessions, concurrent session limit, single-session policy"
+  procedure:
+    - Check whether tokens are bound to a device or key (DPoP, cnf claim, device identifier)
+    - Check for a concurrent-session limit or single-session policy
+    - Check whether a policy document describes the chosen approach for high-risk apps
+    - Rule out binding provided by the identity provider when its configuration is evidenced
+  validEquivalents:
+    - DPoP or mTLS sender-constrained tokens
+    - Documented concurrent-session limit enforced server-side
+  failSignals:
+    - High-risk app with unbound bearer tokens, unlimited concurrent sessions and no documented policy
+  passSignals:
+    - Binding or concurrency limit enforced where the policy requires it
+    - Policy documented

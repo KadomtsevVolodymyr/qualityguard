@@ -1,0 +1,65 @@
+id: DLK-LNK-009
+version: 1.0.0
+title: Web fallback for links
+category: deep-links
+subcategory: link-handling
+status: active
+classification: recommendation
+severity: low
+fixRisk: trivial
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  deepLinks: true
+intent: Support users without the app.
+checks:
+  - Check link URLs resolve to a web page or store page when the app is absent.
+acceptanceCriteria:
+  - Link works on devices without the app.
+exceptions:
+  - Internal-only schemes.
+falsePositiveIndicators:
+  - The behavior 'Web fallback for links' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: android-app-links
+  - sourceId: apple-universal-links
+  - sourceId: owasp-masvs
+requires:
+  - deepLinks
+audit:
+  mode: runtime
+  discover:
+    - "Web hosting or routes for the link host (identifiers: public/, pages/, app/, .well-known, landing, redirect rules, firebase.json hosting rewrites, vercel.json, netlify.toml)"
+    - Store fallback URLs (apps.apple.com, play.google.com/store/apps/details)
+  procedure:
+    - List the link paths the app handles and the web host that serves them.
+    - Check that each path resolves to a web page or redirects to the App Store or Play listing when the app is not installed.
+    - Verify the fallback by requesting the URL, not by reading only the config.
+  validEquivalents:
+    - Internal-only schemes that are never shared (exception)
+    - Web page that shows the content and an install prompt
+  failSignals:
+    - Shared link returns 404 on the web host
+    - No store or web destination for a path that users can open without the app
+  passSignals:
+    - Each shared path returns a page or redirects to the store listing
+  runtimeCheck: For each shared path run curl -sIL on the https URL and expect HTTP 200 or a redirect to a web page or the App Store or Play listing.

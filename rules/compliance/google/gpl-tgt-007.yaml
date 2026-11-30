@@ -1,0 +1,61 @@
+id: GPL-TGT-007
+version: 1.0.0
+title: Behaviour changes for the targeted level reviewed
+category: store-compliance
+subcategory: target-api
+status: active
+classification: recommendation
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - manual
+implementationStatus: manual-only
+applicability:
+  androidAppUpgradingTargetApi: true
+intent: The target-API page links per-version behaviour change lists to read when migrating.
+checks:
+  - Confirm the team reviewed the behavior-changes page for each skipped level and tested core flows.
+acceptanceCriteria:
+  - Review recorded with test results.
+exceptions:
+  - None.
+falsePositiveIndicators:
+  - No code uses affected APIs.
+evidence:
+  required:
+    - reviewNotes
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: google-play-target-sdk
+    section: Migrate from Android 12 and higher (API level 31) to a more recent version
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+agentConditions:
+  - App is migrating its targetSdk across one or more releases
+audit:
+  mode: manual
+  discover:
+    - none in source; the migration record and test results are team artifacts
+  procedure:
+    - Identify the target levels skipped in the migration from the targetSdk history.
+    - Read the behavior-changes page for each skipped level (human step) and note the changes that affect the app.
+    - Confirm the team tested core flows against those changes and recorded the results.
+  validEquivalents:
+    - No code uses the APIs affected by the behavior changes (source false-positive indicator)
+  failSignals:
+    - No record that behavior changes were reviewed for a skipped level
+    - Core flows not tested after the migration
+  passSignals:
+    - Review of each skipped level is recorded with test results
+  manualEvidence: "Team migration record: the behavior-changes pages reviewed for each skipped level, the review date, and the core-flow test results. The behavior-changes pages were not read for this audit."

@@ -1,0 +1,67 @@
+id: UI-MED-006
+version: 1.0.0
+title: No flashing content
+category: usability
+subcategory: media-motion
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appUsesAnimations: true
+intent: Avoid seizure risk from rapid flashes.
+checks:
+  - Inspect animations
+  - Check flash frequency
+acceptanceCriteria:
+  - No more than three flashes per second
+  - No large saturated red flashes
+exceptions:
+  - Content with no flashing elements
+falsePositiveIndicators:
+  - Library enforces limit
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: wcag22
+  - sourceId: apple-hig-motion
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "Flashing or strobe effects: repeat animations with alternating colours, AnimationController repeat(reverse: true) on colour or opacity in **/*.dart, **/*.swift, **/*.kt"
+    - "Web: @keyframes with colour or opacity alternation and animation-iteration-count:infinite in **/*.css"
+    - "Video content: user-supplied video (cannot be verified statically)"
+  procedure:
+    - Find animations that alternate colour, brightness or opacity repeatedly, particularly full-screen or large areas.
+    - Estimate the flash frequency from the duration and cycle count in code (more than three flashes per second is a fail).
+    - Check for large saturated red flashes in the animated colours.
+    - Note that user-supplied video and rendering frame rate cannot be proven from code; report those as NEEDS_RUNTIME_TEST rather than PASS.
+  validEquivalents:
+    - Slow fades or pulses of at most three cycles per second
+    - Animations that change position or size but not brightness or saturated red
+    - Content with no flashing elements, as listed in the exception
+  failSignals:
+    - Code alternates a large area between high-contrast or saturated red and another state faster than three times per second
+    - Infinite repeating flash with no way to stop it
+  passSignals:
+    - No animation in the reviewed code alternates a large area more than three times per second or uses saturated red flashes

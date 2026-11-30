@@ -1,0 +1,64 @@
+id: SUP-DEP-008
+version: 1.0.0
+title: Build provenance and artifact signing
+category: security
+subcategory: dependencies
+status: active
+classification: optional
+severity: low
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  publishesArtifacts: true
+intent: Provenance proves what built an artifact.
+checks:
+  - Check attestations or signing
+acceptanceCriteria:
+  - Release artifacts signed or attested
+exceptions:
+  - Internal builds
+falsePositiveIndicators:
+  - Platform signing
+evidence:
+  required:
+    - releasePipeline
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: slsa
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "Release workflows: .github/workflows release or publish jobs, Fastlane lanes, codemagic and bitrise deploy steps, npm publish, docker push, goreleaser config"
+    - "Attestation steps: actions/attest-build-provenance, slsa-github-generator, cosign sign, sigstore, npm provenance flag"
+    - "Platform signing config: App Store signing, Play App Signing, Apple notarization steps in CI"
+  procedure:
+    - Identify the release pipelines that publish artifacts to a registry, store, or download location
+    - Check whether the pipeline generates build provenance or signs the artifact (cosign, SLSA attestation, npm --provenance)
+    - Check that platform code signing is done in the release pipeline with keys from a secret store
+    - Report optional gaps as low-priority recommendations
+  validEquivalents:
+    - Platform-managed signing such as Play App Signing or Apple code signing
+    - Provenance produced by the hosting platform's native build attestation
+  failSignals:
+    - Container or package published with no signature and no provenance in the release job
+  passSignals:
+    - Release job attests or signs artifacts
+    - Provenance verifiable against the source repository
+agentConditions: []

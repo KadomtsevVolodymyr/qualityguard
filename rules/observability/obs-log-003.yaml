@@ -1,0 +1,64 @@
+id: OBS-LOG-003
+version: 1.0.0
+title: Appropriate log levels and production default
+category: observability
+subcategory: log
+status: active
+classification: recommendation
+severity: low
+fixRisk: trivial
+autofix: conditional
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - ai-assisted
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  emitsLogs: true
+intent: Debug-level production logs inflate cost and bury important events.
+checks:
+  - Check production defaults to info or above and levels match event severity.
+acceptanceCriteria:
+  - Error level is reserved for actionable failures.
+exceptions:
+  - Temporary documented debugging windows.
+falsePositiveIndicators:
+  - Level is controlled by environment configuration.
+evidence:
+  required:
+    - fileLocation
+    - affectedComponent
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: opentelemetry-docs
+  - sourceId: google-sre-book
+requires:
+  - structuredLogging
+audit:
+  mode: ai-assisted
+  discover:
+    - "level settings: LOG_LEVEL, log.level, logging.level, level: 'debug', logLevel in config files per environment"
+    - debug or trace calls in request paths
+    - error-level calls in code paths that handle expected client errors such as validation failures or 404s
+  procedure:
+    - Find the log level configuration and its production default.
+    - Confirm the production default is info or above.
+    - Sample logger calls to check that error level is used only for actionable failures and that routine events are not logged at error or warn.
+  validEquivalents:
+    - Temporary, documented debugging window (per exceptions)
+    - Level set by an environment variable that production sets to info
+  failSignals:
+    - Production default level is debug or trace
+    - Expected client errors such as validation failures are logged at error level on every request
+  passSignals:
+    - Production default is info or above, and log levels match event severity

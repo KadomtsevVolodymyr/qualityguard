@@ -1,0 +1,69 @@
+id: UX-STA-004
+version: 1.0.0
+title: Distinct loading, empty and error states
+category: usability
+subcategory: async-states
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  screenLoadsRemoteData: true
+intent: Prevent an error or loading phase from being displayed as an empty result.
+checks:
+  - Check the screen state is modeled as distinct cases (loading, empty, error, content) rather than one nullable or empty list
+  - Check an error or initial null never falls through to the empty message
+  - Check each state renders different UI
+acceptanceCriteria:
+  - Loading, empty, error and content each render distinct UI
+  - An initial null or failure never shows the empty message
+exceptions:
+  - Trivial screens with a single source that cannot fail
+falsePositiveIndicators:
+  - State modeled in a shared view-model base class or sealed union that forces the distinct cases (verify the cases)
+  - Null is never used for loading in the screen state type
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-hig
+  - sourceId: material-design
+audit:
+  mode: ai-assisted
+  discover:
+    - "Dart: sealed UiState or Freezed union types, AsyncValue (loading, data, error), Bloc states, nullable List? fields used as state"
+    - "Swift: enum LoadState with cases, Result<[T], Error>, optional array state"
+    - "Kotlin: sealed UiState classes, StateFlow with nullable list, Resource or Result wrappers"
+    - "Web/React: status fields with idle, loading, error, success, or data && data.length checks"
+  procedure:
+    - Read the screen's state type and check it has separate cases for loading, empty, error and content
+    - Trace the render code and check the empty view is reached only from a successful, zero-item result
+    - Check initial state (before the first request) renders the loading state, not the empty state
+    - Skip screens that cannot fail and have one source by construction
+  validEquivalents:
+    - AsyncValue or sealed union with loading, data and error cases rendered separately
+    - Explicit status enum with an empty flag set only on successful zero-item results
+  failSignals:
+    - Screen state is a nullable list where null means both loading and error, and the UI shows empty text for null
+    - Error sets the list to empty and the screen shows the empty message
+  passSignals:
+    - Each state renders a different view and error never produces the empty view
+    - Initial state renders loading

@@ -1,0 +1,72 @@
+id: APL-PRV-003
+version: 1.0.0
+title: Consent obtained before collecting user or usage data
+category: store-compliance
+subcategory: privacy
+status: active
+classification: mandatory
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appCollectsOrProcessesUserData: true
+intent: Apple requires consent before collecting user or usage data, even when data is anonymous (5.1.1(ii)).
+checks:
+  - Trace analytics, crash-reporting and identifier initialisation to see whether they run before any consent decision.
+  - Confirm runtime that no network call carrying user or usage data fires before consent.
+acceptanceCriteria:
+  - Collection starts only after an affirmative consent state, or the data is not user or usage data.
+exceptions:
+  - Data strictly necessary to deliver a user-requested function.
+falsePositiveIndicators:
+  - SDK initialised but with collection disabled until consent.
+evidence:
+  required:
+    - fileLocation
+    - initialisationOrder
+    - networkTraceOptional
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-app-review-guidelines
+    section: 5.1.1(ii)
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+audit:
+  mode: ai-assisted
+  discover:
+    - lib/main.dart
+    - ios/Runner/AppDelegate.swift
+    - "**/*AppDelegate*"
+    - "**/*.swift"
+    - "**/*.dart"
+    - "**/*consent*"
+    - "**/*analytics*"
+    - "**/*tracking*"
+  procedure:
+    - Find where analytics, crash reporting and ad or attribution SDKs are initialized (app start or AppDelegate).
+    - Check whether initialization or event sending happens before a consent step.
+    - Check that consent gating covers every data collection path, not only the first SDK.
+    - Rule out SDKs that only collect data strictly needed for the core function and are documented as such.
+  validEquivalents:
+    - Collection deferred until the user accepts in a consent step.
+    - Only strictly necessary technical data collected before consent.
+  failSignals:
+    - Analytics or ad SDK sends events before any consent prompt is shown or accepted.
+  passSignals:
+    - Data collection is gated behind the consent decision.
+  runtimeCheck: On a fresh install, before accepting any consent prompt, capture outgoing network traffic and confirm no analytics or ad endpoints are contacted.

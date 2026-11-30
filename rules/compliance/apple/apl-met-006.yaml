@@ -1,0 +1,58 @@
+id: APL-MET-006
+version: 1.0.0
+title: App previews use screen captures of the app itself
+category: store-compliance
+subcategory: metadata
+status: active
+classification: mandatory
+severity: low
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+technologies:
+  - universal
+verificationMethods:
+  - manual
+implementationStatus: manual-only
+applicability:
+  appHasAppPreview: true
+intent: 2.3.4 limits previews to video screen captures of the app, optionally with narration or overlays.
+checks:
+  - Review preview videos.
+acceptanceCriteria:
+  - Previews contain only in-app footage plus allowed overlays.
+exceptions:
+  - None.
+falsePositiveIndicators:
+  - Short branded intro overlays.
+evidence:
+  required:
+    - previewVideo
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-app-review-guidelines
+    section: 2.3.4
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+audit:
+  mode: manual
+  discover:
+    - No source evidence; app previews are uploaded in App Store Connect.
+  procedure:
+    - Check whether the app has app preview videos uploaded for the version.
+    - A human watches each preview and confirms it uses screen captures of the app itself, not live-action footage or animation that is not the app.
+    - Confirm the preview matches the current version.
+  validEquivalents:
+    - Previews recorded from the app with an overlay of text or captions.
+  failSignals:
+    - Preview contains footage that is not captured from the app.
+  passSignals:
+    - Preview content is captured from the app and matches the current version.
+  manualEvidence: "App Store Connect app preview videos for the version: list of uploaded videos and a human's check of the source of each recording."

@@ -1,0 +1,63 @@
+id: API-GQL-002
+version: 1.0.0
+title: Introspection and debug tooling restricted in production
+category: api
+subcategory: gql
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - graphql
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  exposesGraphql: true
+intent: Open introspection and playgrounds expose the whole schema to unauthenticated callers.
+checks:
+  - Check production config disables or protects introspection and GraphQL IDE tools unless the API is public by design.
+acceptanceCriteria:
+  - Production does not expose schema exploration to anonymous users.
+exceptions:
+  - Public developer APIs that intentionally document their schema.
+falsePositiveIndicators:
+  - Access is restricted by authentication on the endpoint.
+evidence:
+  required:
+    - fileLocation
+    - affectedEndpoint
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: graphql-spec
+  - sourceId: graphql-best-practices
+requires:
+  - graphql
+audit:
+  mode: ai-assisted
+  discover:
+    - "Introspection config: introspection: true or false, NoSchemaIntrospectionCustomRule, disableIntrospection, graphql-depth-limit introspection checks, Apollo introspection env flags"
+    - "Playground and IDE tools: playground: true, GraphiQL enabled, Apollo Sandbox, graphql-playground-middleware, /graphiql or /playground routes"
+  procedure:
+    - Find the GraphQL server options for introspection and playground or IDE tools.
+    - Check how these options depend on environment (NODE_ENV, APP_ENV, debug flags) and what the production default is.
+    - Check whether the endpoint requires authentication before serving introspection.
+  validEquivalents:
+    - Introspection enabled for a public API that documents its schema by design
+    - Introspection and IDE behind authentication on the endpoint
+  failSignals:
+    - Introspection enabled in production config with no auth
+    - GraphQL playground served on the production endpoint for anonymous users
+  passSignals:
+    - Introspection and IDE tools are disabled or gated in production
+    - Public-by-design schema is documented as intentional

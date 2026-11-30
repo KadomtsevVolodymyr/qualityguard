@@ -1,0 +1,62 @@
+id: CNS-ERR-001
+version: 1.0.0
+title: "Same operation reports failure the same way on every entry point"
+category: usability
+subcategory: cross-feature-consistency
+status: active
+classification: conditional
+severity: high
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - "universal"
+technologies:
+  - "universal"
+verificationMethods:
+  - "static"
+  - "manual"
+  - "runtime"
+implementationStatus: ai-instructed
+applicability:
+  hasStateChangingActions: true
+intent: "The same save failing silently from one screen and visibly from another makes users believe their data was stored when it was not."
+checks:
+  - "Find each entry point that calls the same use case, repository method or endpoint"
+  - "Compare failure branches: visible message, retry control, silent logging only, or no handling"
+  - "Check no entry point drops a failed state change silently"
+acceptanceCriteria:
+  - "Each entry point surfaces a failed state change with a visible message and a retry or preserved input; none is silent"
+exceptions:
+  - "Best-effort background operations such as prefetch or analytics documented as non-critical"
+falsePositiveIndicators:
+  - "Single shared error handler used by all entry points"
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references: []
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "\"**/*.{dart,ts,tsx,js,jsx,swift,kt,vue}\""
+    - "catch blocks around repository or service calls, empty catch, .catch(() => {}), try? in Swift, runCatching without handling"
+  procedure:
+    - "Find the shared operation and every call site"
+    - "For each call site, read the failure branch and the UI it updates"
+    - "Check whether a failed state change is shown to the user or retried"
+    - "Report only when one entry point hides a failure that another entry point reports"
+  validEquivalents:
+    - "Shared error mapper used by all call sites"
+    - "Best-effort operation documented as silent"
+  failSignals:
+    - "Save from the detail screen shows an error snackbar, but the inline editor catches the error and logs it, so edits appear saved and are lost"
+    - "A toggle that sends a preference change fails silently on one screen and reverts with an error on another"
+  passSignals:
+    - "Every entry point shows the failure and keeps the user input or offers retry"

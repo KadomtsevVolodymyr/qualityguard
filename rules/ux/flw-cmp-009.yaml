@@ -1,0 +1,68 @@
+id: FLW-CMP-009
+version: 1.0.0
+title: Feature flags do not leave empty UI
+category: usability
+subcategory: flow-completeness
+status: active
+classification: conditional
+severity: low
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appUsesFeatureFlags: true
+intent: Remove entry points when a feature is off.
+checks:
+  - Find flag-controlled screens, tabs, buttons and menu entries (feature flags from Remote Config, LaunchDarkly, Unleash, Statsig, or local booleans)
+  - Check entry points are removed or hidden when the flag is off
+  - Check no empty container, section header or empty list remains when the feature is disabled
+acceptanceCriteria:
+  - Disabled features expose no entry point
+  - No empty containers, headers or dead tabs remain
+exceptions:
+  - Flags with a documented placeholder state that is intentionally shown to users
+falsePositiveIndicators:
+  - Flag applied at the route level so the screen is never reachable
+  - Container removed by a shared layout that collapses empty sections
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-hig
+  - sourceId: material-design
+audit:
+  mode: ai-assisted
+  discover:
+    - "SDKs: FirebaseRemoteConfig getBool, LaunchDarkly variation, Unleash isEnabled, Statsig checkGate, feature_flags or featureFlags helpers"
+    - "Conditions: if (flag) around widgets, isFeatureEnabled, showFeature, ternaries rendering empty Column or SizedBox"
+    - "Navigation: tabs or menu entries built from a list filtered by flags"
+  procedure:
+    - List flag checks that gate UI and the entry points they control
+    - For each flag off path, check the entry point is absent from navigation, menus and home screens
+    - Check the containers around the gated item (section headers, dividers, empty lists) are also omitted
+    - Check the route is guarded so a deep link to the disabled feature does not show an empty screen
+  validEquivalents:
+    - Entry point filtered out of the list before rendering
+    - Flag applied at route level that redirects when off
+  failSignals:
+    - Tab or menu entry is visible when the flag is off and opens an empty screen
+    - Section header remains with no items when the flag hides its content
+  passSignals:
+    - Flag-off state removes the entry point and its container
+    - Deep link to a disabled feature redirects rather than rendering an empty screen

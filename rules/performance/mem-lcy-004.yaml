@@ -1,0 +1,67 @@
+id: MEM-LCY-004
+version: 1.0.0
+title: Event listeners removed
+category: performance
+subcategory: memory-lifecycle
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: conditional
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: static-validator
+applicability:
+  lifecycleObjects: true
+intent: Prevent web and native listener leaks.
+checks:
+  - Check addEventListener, observers and notification registrations have matching removal.
+acceptanceCriteria:
+  - Listeners are removed on unmount or teardown.
+exceptions:
+  - Listeners on the document intended for app lifetime.
+falsePositiveIndicators:
+  - The behavior 'Event listeners removed' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: flutter-dispose
+  - sourceId: android-perf
+  - sourceId: apple-perf
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "Web: addEventListener, window.on, document.addEventListener, ResizeObserver, IntersectionObserver, MutationObserver"
+    - "Android: registerReceiver, addOnLayoutChangeListener, addObserver on lifecycle, SensorManager.registerListener"
+    - "iOS: NotificationCenter addObserver with selector, addTarget on controls, CADisplayLink"
+    - "Flutter: WidgetsBinding.instance.addObserver, ChangeNotifier.addListener"
+  procedure:
+    - Find each listener or observer registration made inside a component, view or screen.
+    - Check a matching removal (removeEventListener, unregisterReceiver, removeObserver, removeListener, disconnect) runs at teardown with the same callback reference.
+    - Check that anonymous callbacks are not registered in a way that makes removal impossible.
+  validEquivalents:
+    - Listener registered on the app-lifetime document or application object by design
+    - Observer removed automatically by a lifecycle-aware API
+  failSignals:
+    - addEventListener with an inline arrow function and no removal
+    - registerReceiver in onResume without unregisterReceiver in onPause or onDestroy
+    - ResizeObserver or MutationObserver created and never disconnected
+  passSignals:
+    - Removal or disconnect in the teardown using the same reference
+    - Listener scoped to the component lifetime by the framework

@@ -1,0 +1,70 @@
+id: UX-OFF-005
+version: 1.0.0
+title: Offline-disabled actions explain why
+category: usability
+subcategory: offline
+status: active
+classification: conditional
+severity: low
+fixRisk: low
+autofix: conditional
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appDisablesActionsOffline: true
+intent: Avoid unexplained disabled controls when offline.
+checks:
+  - Find controls disabled or hidden because of connectivity state (isOnline checks, connectivity flags, disabled attributes tied to network)
+  - Check an explanation is visible to the user near the control or on a banner
+  - Check the control re-enables when connectivity returns
+acceptanceCriteria:
+  - User can learn why the control is unavailable while offline
+  - Control re-enables when connectivity returns
+exceptions:
+  - Controls that are removed from the screen with an obvious offline banner explaining the absence
+falsePositiveIndicators:
+  - Explanation shown in a global connectivity banner that is visible on the same screen (verify it is shown there)
+  - Control disabled by a feature flag rather than connectivity
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: apple-hig
+  - sourceId: material-design
+requires:
+  - httpClient
+audit:
+  mode: ai-assisted
+  discover:
+    - "Flags: isOnline, isConnected, hasNetwork, offline, navigator.onLine, connectivity state providers or stream builders"
+    - "Controls: onPressed: isOnline ? ... : null, disabled={!isOnline}, .disabled(!isOnline), enabled: isOnline on buttons"
+    - "Explanations: Tooltip, helper text, banner or snackbar text tied to offline state"
+  procedure:
+    - Find controls whose enabled state or action depends on a connectivity value
+    - Check for visible text, tooltip or banner on the same screen that explains the unavailability
+    - Check the control's enabled state is recomputed when connectivity changes
+    - Trace the global banner before accepting it as the explanation
+  validEquivalents:
+    - Button disabled while offline with helper text Available when you are back online
+    - Control hidden while offline with a banner on the screen explaining why
+  failSignals:
+    - Button is disabled while offline with no text, tooltip or banner explaining why
+    - Disabled offline state is cached and does not update when connectivity returns
+  passSignals:
+    - Disabled or hidden offline controls have a visible explanation
+    - Enabled state is derived from the live connectivity value

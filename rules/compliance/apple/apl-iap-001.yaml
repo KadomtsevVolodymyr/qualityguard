@@ -1,0 +1,74 @@
+id: APL-IAP-001
+version: 1.0.0
+title: Digital features unlocked through in-app purchase
+category: store-compliance
+subcategory: payments
+status: active
+classification: mandatory
+severity: critical
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appUnlocksDigitalFeatures: true
+intent: Guideline 3.1.1 requires in-app purchase to unlock features or functionality within the app.
+checks:
+  - Find every feature gated by a premium or entitlement flag and trace the flag back to its source.
+  - Confirm the source of the grant is an in-app purchase or subscription verified through StoreKit or an IAP provider.
+acceptanceCriteria:
+  - Every digital unlock is purchased via IAP unless a documented 3.1.3 exception applies.
+exceptions:
+  - "3.1.3 exceptions: reader apps, enterprise, person-to-person, physical goods and others."
+falsePositiveIndicators:
+  - Payment SDK used only for physical goods.
+evidence:
+  required:
+    - fileLocation
+    - paywallEvidence
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-app-review-guidelines
+    section: 3.1.1
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+  - purchases
+audit:
+  mode: ai-assisted
+  discover:
+    - "**/*.swift"
+    - "**/*.dart"
+    - "**/*.kt"
+    - "**/*.ts"
+    - "**/*.tsx"
+    - pubspec.yaml
+    - package.json
+    - "**/*entitlement*"
+    - "**/*premium*"
+    - "**/*paywall*"
+  procedure:
+    - "Search for gating identifiers: isPremium, hasEntitlement, unlock, paywall, subscriptionActive, purchased."
+    - Trace each gate back to the value that sets it (StoreKit transaction, RevenueCat or IAP SDK customer info, or server state).
+    - Check whether any gate is set from a non-IAP source such as a web checkout, a license key or a promo code.
+    - Report only gates that unlock digital content without an IAP path, and note whether the non-IAP path is a physical good or service.
+  validEquivalents:
+    - Entitlement derived from StoreKit or an IAP SDK's verified customer info.
+    - Physical goods or services that are not digital features.
+  failSignals:
+    - A digital feature unlocked by a web payment or a manually entered key.
+    - A gate hard-coded to true for paying users without a verified source.
+  passSignals:
+    - Every digital unlock traces to a verified IAP or subscription source.
+  runtimeCheck: On a clean install with a sandbox account that has no purchase, confirm premium features stay locked, then buy in the sandbox and confirm they unlock.

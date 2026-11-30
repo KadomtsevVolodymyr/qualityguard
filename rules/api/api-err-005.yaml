@@ -1,0 +1,63 @@
+id: API-ERR-005
+version: 1.0.0
+title: 429 responses carry Retry-After
+category: api
+subcategory: err
+status: active
+classification: recommendation
+severity: low
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  rateLimitsRequests: true
+intent: Without guidance clients retry immediately and worsen overload.
+checks:
+  - Check throttled responses include Retry-After or documented rate-limit headers.
+acceptanceCriteria:
+  - Clients can compute when to retry.
+exceptions:
+  - Internal APIs with fixed client behavior.
+falsePositiveIndicators:
+  - Gateway adds the header.
+evidence:
+  required:
+    - fileLocation
+    - affectedEndpoint
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: rfc-9457
+  - sourceId: rfc-9110
+requires:
+  - httpServer
+audit:
+  mode: ai-assisted
+  discover:
+    - "Rate limiters: express-rate-limit, rate-limiter-flexible, slowapi, django-ratelimit, Bucket4j, rack-attack, Upstash ratelimit, token bucket or sliding window code, 429 status literals"
+    - "Header settings: Retry-After, RateLimit-Limit, RateLimit-Remaining, X-RateLimit-Reset, standardHeaders, legacyHeaders options"
+  procedure:
+    - Locate the rate limiter and the response it returns when a client is throttled.
+    - Check the 429 response includes Retry-After (seconds or HTTP date) or documented RateLimit headers.
+    - Check whether a gateway or proxy in the repo adds the header before reporting.
+  validEquivalents:
+    - Gateway or proxy config in the repo that adds Retry-After
+    - Limiter library defaults that set standardHeaders with the reset value
+    - Internal API with fixed client retry behavior
+  failSignals:
+    - 429 response with no Retry-After and no RateLimit headers
+    - Limiter rejects requests with a bare 429 and empty body
+  passSignals:
+    - 429 responses include Retry-After or documented rate-limit headers

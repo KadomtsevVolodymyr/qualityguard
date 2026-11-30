@@ -1,0 +1,65 @@
+id: WEB-SSR-004
+version: 1.0.0
+title: Client-side routing handles 404
+category: web
+subcategory: ssr-routing
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  serverRendering: true
+intent: Avoid blank pages.
+checks:
+  - Check unknown routes render not-found with correct status.
+acceptanceCriteria:
+  - Unknown URL returns 404.
+exceptions:
+  - Single-page tools with one route.
+falsePositiveIndicators:
+  - The behavior 'Client-side routing handles 404' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: react-hydrate
+  - sourceId: web-perf
+  - sourceId: mdn-csp
+requires:
+  - webUi
+audit:
+  mode: runtime
+  discover:
+    - "catch-all route definitions: path '*', path '/*', [...slug] or [[...slug]] segments, catch-all in router config"
+    - not-found components and notFound() calls
+    - status code configuration for not-found responses
+    - static host rewrite rules for SPA fallbacks
+  procedure:
+    - Find the catch-all route or not-found component in the router or framework routes.
+    - Confirm unknown URLs render that not-found view and not a blank page or a silent redirect to home.
+    - Check the HTTP status for an unknown URL. Server-rendered or server-configured responses must return 404; a client-only SPA can only show the view with status 200.
+  validEquivalents:
+    - Single-route tools with no router
+    - Client-only SPA on a static host that rewrites unknown paths to index.html, when the not-found view is still rendered
+  failSignals:
+    - Unknown URL renders a blank page or silently redirects to the home page
+    - Server-rendered response returns 200 for an unknown URL
+  passSignals:
+    - Unknown URL renders a not-found view and server-rendered responses return status 404
+  runtimeCheck: Request a random nonexistent path, confirm the not-found view renders, and check the HTTP status code with curl.

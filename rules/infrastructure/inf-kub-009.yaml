@@ -1,0 +1,64 @@
+id: INF-KUB-009
+version: 1.0.0
+title: Autoscaling configured with sane bounds
+category: infrastructure
+subcategory: kub
+status: active
+classification: optional
+severity: low
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - infrastructure
+technologies:
+  - kubernetes
+verificationMethods:
+  - static
+  - ai-assisted
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  deploysToKubernetes: true
+intent: Autoscalers without min and max bounds can scale to zero or to cost spikes.
+checks:
+  - Check HPA targets, min and max replicas and metrics fit the workload.
+acceptanceCriteria:
+  - Scaling stays within capacity and budget limits.
+exceptions:
+  - Fixed-size workloads.
+falsePositiveIndicators:
+  - KEDA or cloud autoscaler manages scale externally.
+evidence:
+  required:
+    - fileLocation
+    - affectedResource
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: k8s-docs
+requires:
+  - kubernetes
+audit:
+  mode: ai-assisted
+  discover:
+    - "kind: HorizontalPodAutoscaler and autoscaling/v2 manifests, minReplicas and maxReplicas fields"
+    - KEDA ScaledObject resources, Cloud Run or cloud autoscaler settings in infrastructure code
+  procedure:
+    - List autoscalers and their minReplicas, maxReplicas and metrics.
+    - Check minReplicas is at least one (or the availability target) and maxReplicas is set to a bounded value consistent with capacity and budget.
+    - Rule out fixed-size workloads and autoscalers managed externally by KEDA or a cloud autoscaler configured in the repo.
+  validEquivalents:
+    - HPA with minReplicas, maxReplicas and CPU or custom metric targets
+    - KEDA ScaledObject with bounds
+    - Fixed-size workload with no autoscaler
+  failSignals:
+    - "HPA with minReplicas: 0 for a service that receives traffic"
+    - HPA with no maxReplicas (required by the API, so verify the manifest)
+    - maxReplicas set far above cluster capacity
+  passSignals:
+    - Autoscalers have bounded min and max replicas and metrics suited to the workload

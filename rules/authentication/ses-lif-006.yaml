@@ -1,0 +1,66 @@
+id: SES-LIF-006
+version: 1.0.0
+title: Idle and absolute session timeouts defined
+category: authentication
+subcategory: session-lifecycle
+status: active
+classification: recommendation
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - web
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  usesSessions: true
+intent: Sessions without limits stay valid on shared or stolen devices.
+checks:
+  - Check idle and absolute timeout configuration
+acceptanceCriteria:
+  - Both timeouts exist and match data sensitivity
+  - Users reauthenticate after expiry
+exceptions:
+  - Consumer apps with deliberate long-lived mobile sessions and device binding
+falsePositiveIndicators:
+  - Timeout enforced at identity provider
+evidence:
+  required:
+    - sessionConfig
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-cheatsheets
+  - sourceId: owasp-asvs
+requires:
+  - tokenSession
+audit:
+  mode: ai-assisted
+  discover:
+    - "Timeout configuration: idleTimeout, inactivityTimeout, absoluteTimeout, maxAge, session_timeout, SESSION_IDLE, rolling: true"
+    - "Expiry checks: lastActivity, last_seen_at, expiresAt on session rows"
+  procedure:
+    - Find idle and absolute session timeout settings
+    - Check that both are enforced server-side, not only as a cookie Max-Age
+    - Check that an expired session forces reauthentication
+    - Rule out timeouts enforced by an identity provider when its configuration is evidenced
+  validEquivalents:
+    - Idle and absolute limits enforced server-side
+    - Device-bound long-lived mobile sessions under a documented policy
+  failSignals:
+    - Rolling renewal with no absolute limit, so the session never expires
+    - Only cookie Max-Age set and the server accepts an expired session ID
+  passSignals:
+    - Idle and absolute timeouts both enforced
+    - Expired session requires login
+  runtimeCheck: Log in, wait past the idle timeout (or use a short test value), then call a protected endpoint; expect reauthentication.

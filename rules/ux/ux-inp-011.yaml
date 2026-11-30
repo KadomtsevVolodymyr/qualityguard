@@ -1,0 +1,69 @@
+id: UX-INP-011
+version: 1.0.0
+title: Search input is debounced and shows state
+category: usability
+subcategory: input
+status: active
+classification: conditional
+severity: low
+fixRisk: low
+autofix: conditional
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  screenHasSearch: true
+intent: Avoid flicker and request flood.
+checks:
+  - Find search inputs that trigger a request or filter on every keystroke
+  - Check requests are debounced or throttled and stale responses are discarded
+  - Check a visible loading or empty indicator appears while the search runs
+acceptanceCriteria:
+  - Search input is debounced or throttled before issuing requests
+  - A visible loading indicator shows while results are pending
+  - A slower earlier response does not overwrite the results of a newer query
+exceptions:
+  - Local search over an in-memory list that completes synchronously
+falsePositiveIndicators:
+  - Debounce applied by a shared search hook or by a library such as a search widget with built-in debounce
+  - Results filtered locally without a network request
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: apple-hig-loading
+  - sourceId: material-design
+audit:
+  mode: ai-assisted
+  discover:
+    - "Dart: onChanged on a search TextField calling a repository, Timer debounce, rxdart debounceTime, stream switchMap"
+    - "Swift: .searchable with onChange of text, Combine debounce, Task cancellation on new query"
+    - "Kotlin/Compose: snapshotFlow with debounce, LaunchedEffect keyed on query, Flow.debounce"
+    - "Web/React: useDebounce, lodash debounce, onChange with fetch, AbortController on new query, react-query keepPreviousData"
+  procedure:
+    - Find the search input handler and the request it triggers
+    - Check for debounce or throttle, and for cancellation of the previous request or a query-id check on response
+    - Check a loading state is set while the request is in flight and cleared on completion or error
+    - Skip local-only search or search provided by a library that already debounces
+  validEquivalents:
+    - Search that submits only on Enter or a search button
+    - Debounce interval set in a shared search hook
+  failSignals:
+    - A network request is sent on each keystroke with no debounce
+    - Earlier responses can overwrite results from a newer query
+  passSignals:
+    - Requests are debounced or throttled, the previous request is cancelled or ignored, and a loading state is shown

@@ -1,0 +1,64 @@
+id: DB-FST-002
+version: 1.0.0
+title: Bounded Firestore reads and listeners
+category: database
+subcategory: fst
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - firestore
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  usesFirestore: true
+intent: Unbounded queries and long-lived listeners drive cost and latency.
+checks:
+  - Check queries use limit, listeners are detached and read-heavy lists are paginated.
+acceptanceCriteria:
+  - Reads per screen are bounded and listeners are cleaned up.
+exceptions:
+  - Small fixed collections.
+falsePositiveIndicators:
+  - Listener lifecycle is managed by a state library.
+evidence:
+  required:
+    - fileLocation
+    - affectedQueryOrSchema
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: firestore-docs
+requires:
+  - nosqlDatabase
+audit:
+  mode: ai-assisted
+  discover:
+    - "Firestore queries: collection(...).get(), .where(, .orderBy(, .snapshots(, onSnapshot(, addSnapshotListener, streams from Firestore, Flutter StreamBuilder over Firestore streams"
+    - "Limits and cleanup: .limit(, startAfter, pagination helpers, listener unsubscribe calls, dispose or cancel of subscriptions"
+  procedure:
+    - List Firestore read paths that return lists and whether they call limit() and paginate with startAfter or cursors.
+    - List listeners (onSnapshot, snapshots) and confirm each is unsubscribed on screen dispose, component unmount, or logout.
+    - Rule out a state library that manages listener lifecycle and small fixed collections.
+  validEquivalents:
+    - Paginated query with limit and cursor
+    - Listener cancelled in dispose or useEffect cleanup
+    - State management library that owns subscription lifecycle
+  failSignals:
+    - Collection get() with no limit on a growing collection
+    - onSnapshot subscription in a widget or component with no cancel or unsubscribe
+    - Listener attached on every screen visit and never removed
+  passSignals:
+    - Lists use limit and pagination
+    - Every listener has a matching detach on lifecycle end

@@ -1,0 +1,72 @@
+id: UX-INT-016
+version: 1.0.0
+title: Icon-only actions show what they do
+category: usability
+subcategory: interaction-quality
+status: active
+classification: conditional
+severity: medium
+fixRisk: low
+autofix: conditional
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appHasIconOnlyActions: true
+intent: Let sighted users tell what an icon-only button does before they tap it, especially a destructive one.
+checks:
+  - Find icon-only buttons in app bars, list rows, cards and toolbars
+  - Check whether each has a tooltip, long-press label or visible caption
+  - Check that destructive icons (trash, remove, clear, sign out) have an explicit meaning
+acceptanceCriteria:
+  - Every icon-only action shows its meaning on long press, hover or as a visible label
+  - A destructive icon-only action has a visible label or a confirmation step
+exceptions:
+  - Universally understood, non-destructive icons such as back, close or menu with a tooltip
+falsePositiveIndicators:
+  - The icon sits next to a visible text label that explains it
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: material-design
+  - sourceId: apple-hig
+requires: []
+agentConditions:
+  - The app uses icon-only buttons for actions
+audit:
+  mode: ai-assisted
+  discover:
+    - "Flutter: IconButton(icon: Icon(Icons.delete)) with no tooltip argument, or Icon inside GestureDetector in lib/**/*.dart"
+    - 'SwiftUI: Button { Image(systemName: "trash") } with no .help modifier or label in **/*.swift'
+    - "Compose: IconButton with Icon(Icons.Default.Delete) and no tooltip wrapper in **/*.kt"
+    - "Web: button containing only svg or i element with no title, aria-label or tooltip in **/*.tsx"
+  procedure:
+    - List icon-only buttons and their actions
+    - Check for a tooltip, long-press label or visible caption
+    - Identify which icons are destructive or irreversible
+    - Rule out icons with a visible text label or a standard, non-destructive meaning
+  validEquivalents:
+    - Icon-only button with a tooltip shown on long press or hover
+    - Destructive icon followed by a confirmation dialog that names the item
+  failSignals:
+    - A trash, remove or clear icon with no tooltip, long-press label or caption triggers deletion directly, so sighted users cannot learn what it does before tapping
+    - An ambiguous icon controls a destructive action with no label, such as a close icon that deletes
+  passSignals:
+    - Each icon-only action shows its name on long press or hover, and destructive icons are labelled or confirmed
+  runtimeCheck: Long-press each icon-only button in the app bar, list rows and cards. Confirm each shows a label, and that a destructive icon is labelled or confirmed.

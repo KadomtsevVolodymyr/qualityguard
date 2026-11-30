@@ -1,0 +1,72 @@
+id: UX-TXT-009
+version: 1.0.0
+title: Long unbroken strings stay readable and actionable
+category: usability
+subcategory: text-readability
+status: active
+classification: conditional
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appShowsUserEnteredOrLinkText: true
+intent: Make sure long URLs, emails, addresses and identifiers are shown in full or can be verified, not cut or pushed off-screen.
+checks:
+  - Find widgets that render URLs, emails, addresses or identifiers inside rows or confirmation screens
+  - Check for break opportunities and an overflow policy (wrap, scroll, or full value shown elsewhere)
+  - Check whether the trailing actions stay visible when the string is long
+acceptanceCriteria:
+  - A long email, URL or address is fully visible or copyable before the user confirms it
+  - A long unbroken string never pushes trailing actions off-screen
+exceptions:
+  - Identifiers shown in a list with a full value on the detail screen
+falsePositiveIndicators:
+  - A shared text component applies overflow-wrap or break handling (trace it before reporting)
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+    - reproductionSteps
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: wcag22
+requires: []
+agentConditions:
+  - The app shows or accepts URLs, email addresses, postal addresses or long identifiers
+audit:
+  mode: ai-assisted
+  discover:
+    - "Flutter: Text or SelectableText of URLs, emails or ids inside Row without Flexible or Expanded in lib/**/*.dart"
+    - "SwiftUI: Text(url) or Text(email) without fixedSize or lineLimit adjustments in **/*.swift"
+    - "Compose: Text of email or url inside Row without weight in **/*.kt"
+    - "Web/CSS: word-break, overflow-wrap, white-space: nowrap or text-overflow on links, code or email elements in **/*.css, **/*.tsx"
+  procedure:
+    - List every widget that renders a URL, email, address or long identifier
+    - Check for a wrap or break policy and for a flexible width
+    - Check whether a confirmation screen shows the full value before the user acts on it
+    - Check that trailing buttons remain visible with the longest realistic input
+  validEquivalents:
+    - String that wraps with a break policy and keeps its full value visible
+    - Truncated value in a list row with the full value on the detail screen or a copy action
+  failSignals:
+    - A long URL, email, address or identifier runs past its container, cutting its end or pushing trailing actions off-screen
+    - A long email or URL is ellipsized on a confirmation screen so the user cannot verify the recipient or the link
+  passSignals:
+    - Long values are fully visible or copyable and trailing actions stay reachable
+  runtimeCheck: Enter an 80-character email and a 200-character URL on a confirmation or detail screen at the smallest width. Confirm the full value is visible or copyable and the trailing buttons are reachable.

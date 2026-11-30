@@ -1,0 +1,63 @@
+id: GPL-PRV-009
+version: 1.0.0
+title: Persistent device identifiers not linked to personal data
+category: store-compliance
+subcategory: privacy
+status: active
+classification: mandatory
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+implementationStatus: ai-instructed
+applicability:
+  androidAppReadsDeviceIdentifiers: true
+intent: Persistent identifiers such as IMEI, IMSI and SIM serial must not be linked to personal data or resettable identifiers.
+checks:
+  - Find reads of persistent identifiers and their joins.
+acceptanceCriteria:
+  - No linking.
+exceptions:
+  - Telephony tied to SIM identity and enterprise device owner mode with disclosure.
+falsePositiveIndicators:
+  - Hash used only for local debugging.
+evidence:
+  required:
+    - fileLocation
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: google-play-user-data-policy
+    section: Restrictions for Personal and Sensitive Data Access
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+agentConditions:
+  - App reads device identifiers
+audit:
+  mode: ai-assisted
+  discover:
+    - getImei, getDeviceId, getImeiOrMeid
+    - getSubscriberId (IMSI), getSimSerialNumber
+    - Build.SERIAL, getSerial, getMacAddress
+  procedure:
+    - Find every read of a persistent device identifier such as IMEI, IMSI, SIM serial or device serial.
+    - Trace whether the value is stored or sent together with personal data or resettable identifiers.
+    - Check whether the telephony or enterprise exceptions apply and are disclosed.
+  validEquivalents:
+    - Hash used only for local debugging (source false-positive indicator)
+    - Telephony tied to SIM identity (source exception)
+    - Enterprise device owner mode with disclosure (source exception)
+  failSignals:
+    - Persistent identifier linked to personal data or resettable identifiers
+  passSignals:
+    - No link between persistent identifiers and personal or resettable data, or an exception applies

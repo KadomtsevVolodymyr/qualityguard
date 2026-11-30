@@ -1,0 +1,69 @@
+id: UX-INP-009
+version: 1.0.0
+title: Paste and selection not disabled
+category: usability
+subcategory: input
+status: active
+classification: conditional
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  screenHasEditableInput: true
+intent: Do not block paste or selection.
+checks:
+  - Search for input handlers that block paste, selection or context menus (onPaste preventDefault, canPaste false, disabled context menu, enableInteractiveSelection false, custom key handlers)
+  - Check blocking is limited to fields that genuinely require it
+  - Check selection of existing text still works
+acceptanceCriteria:
+  - Paste works in every field except those with a documented restriction
+  - Text selection and the context menu work on editable fields
+exceptions:
+  - Regulated fields where paste is restricted by policy, documented in the code
+falsePositiveIndicators:
+  - Behavior provided by a shared component or framework default outside the inspected file (trace it before reporting)
+  - Paste blocked only for a one-time code field by design
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: wcag22
+  - sourceId: apple-hig-entering-data
+audit:
+  mode: ai-assisted
+  discover:
+    - "Web: onPaste with preventDefault, oncopy and oncut blockers, user-select none on inputs, pattern-based restrictions in onKeyDown"
+    - "Dart: enableInteractiveSelection: false, contextMenuBuilder overrides, onPaste handling in custom text widgets"
+    - "Swift: .disableAutocorrection, textField paste overrides, canPerformAction returning false for paste"
+    - "Kotlin/Android: setCustomSelectionActionModeCallback that removes paste, inputType textVisiblePassword overrides, OnLongClickListener blocking selection"
+  procedure:
+    - Search for paste, copy, cut, selection and context-menu blockers in editable fields
+    - Check which fields they apply to and whether the field is one of the documented exceptions
+    - Trace shared input components to confirm the blocker is not applied elsewhere
+    - Report only blockers on general-purpose fields
+  validEquivalents:
+    - Paste blocked on a one-time code field that is designed for typed entry
+    - Input that restricts characters after paste rather than blocking paste
+  failSignals:
+    - onPaste calls preventDefault on a general text or email field
+    - enableInteractiveSelection false on a general editable field
+  passSignals:
+    - Paste, selection and context menu work on general editable fields
+    - Any blocker is limited to a documented restricted field

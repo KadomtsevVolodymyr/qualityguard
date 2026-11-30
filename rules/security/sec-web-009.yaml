@@ -1,0 +1,68 @@
+id: SEC-WEB-009
+version: 1.0.0
+title: postMessage origin verified
+category: security
+subcategory: web
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  usesPostMessage: true
+intent: Handlers that trust any message origin let other windows inject commands.
+checks:
+  - Check message event listeners for origin comparison
+  - Check targetOrigin on postMessage sends
+acceptanceCriteria:
+  - Receivers verify event.origin against an exact allowlist
+  - Senders specify a concrete targetOrigin
+exceptions:
+  - Messages with non-sensitive payload and no side effects
+falsePositiveIndicators:
+  - Origin check in wrapper function
+evidence:
+  required:
+    - fileLocation
+    - listener
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-cheatsheets
+requires:
+  - webUi
+audit:
+  mode: ai-assisted
+  discover:
+    - "Message listeners: addEventListener('message', ...), window.onmessage, Angular fromEvent message, iframe communication helpers"
+    - "postMessage calls: window.postMessage, frame.contentWindow.postMessage with '*' or missing targetOrigin"
+    - Wrapper functions for cross-window messaging
+  procedure:
+    - Find each message event listener and check whether it compares event.origin against an exact allowlist before acting on event.data
+    - "Find each postMessage send and check the targetOrigin argument: a wildcard is a finding when the data is sensitive"
+    - Confirm origin checks in wrapper functions cover every listener
+    - Exclude listeners that only handle non-sensitive UI events from the same origin
+  validEquivalents:
+    - Origin compared to exact string allowlist before handling
+    - Send with concrete targetOrigin set to a known origin
+  failSignals:
+    - Message listener acts on event.data with no origin check
+    - postMessage with '*' carrying tokens or user data
+    - Origin check uses indexOf or endsWith that allows lookalike domains
+  passSignals:
+    - Exact origin equality check at the top of the listener
+    - Sends specify concrete targetOrigin
+agentConditions: []

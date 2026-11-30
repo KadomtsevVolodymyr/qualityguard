@@ -1,0 +1,72 @@
+id: ACC-TXT-003
+version: 1.0.0
+title: Fixed line height and letter spacing do not overlap wrapped text
+category: accessibility
+subcategory: visual
+status: active
+classification: conditional
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appHasMultiLineText: true
+intent: Let multi-line text keep its spacing when users increase line spacing, letter spacing or text size.
+checks:
+  - Find text styles with a fixed line height in px, sp or pt on multi-line text
+  - Find fixed heights on paragraphs and !important letter-spacing or word-spacing overrides
+  - Check whether the wrapped lines overlap or clip at larger settings
+acceptanceCriteria:
+  - Multi-line text uses relative line height and its container grows with its content
+  - Text stays readable when letter spacing and word spacing are increased
+exceptions:
+  - Single-line labels where line height does not affect wrapping
+falsePositiveIndicators:
+  - A line height multiplier of 1.4 or more is applied and the container has no fixed height
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: wcag22
+  - sourceId: apple-hig-typography
+requires: []
+agentConditions:
+  - The app displays multi-line paragraphs or descriptions
+audit:
+  mode: ai-assisted
+  discover:
+    - "Flutter: TextStyle(height: 1.0) or fixed height on multi-line Text in lib/**/*.dart"
+    - "SwiftUI: fixed .lineSpacing or frame(height:) on multi-line Text in **/*.swift"
+    - "Compose: TextStyle lineHeight = 16.sp (fixed) on multi-line Text in **/*.kt"
+    - "Web/CSS: line-height in px on p or div, letter-spacing or word-spacing with !important in **/*.css"
+  procedure:
+    - List multi-line text styles and their line-height values
+    - Check whether line height is fixed in absolute units
+    - Check whether the containers have fixed heights
+    - Check for !important spacing overrides that block user settings
+  validEquivalents:
+    - Line height expressed as a multiplier of 1.4 or more with flexible containers
+    - Single-line text where line height is irrelevant to wrapping
+  failSignals:
+    - A fixed line height in px causes lines of a paragraph to overlap when the user increases text size or line spacing
+    - A fixed height on a multi-line paragraph clips lines when spacing settings grow
+  passSignals:
+    - Multi-line paragraphs remain readable with increased spacing and size
+  runtimeCheck: Increase the text size and the line and letter spacing settings on each multi-line paragraph screen. Confirm no lines overlap or are cut.

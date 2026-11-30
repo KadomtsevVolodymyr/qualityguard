@@ -1,0 +1,71 @@
+id: LCY-RST-009
+version: 1.0.0
+title: Multi-window and split-screen resilience
+category: usability
+subcategory: state-restoration
+status: active
+classification: optional
+severity: low
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - runtime
+implementationStatus: ai-instructed
+applicability:
+  appSupportsMultiWindow: true
+intent: Layout adapts when window size changes.
+checks:
+  - Resize the window (iPad Split View or Slide Over, Android multi-window, desktop web window) to a narrow width
+  - Check the layout adapts without clipped or overflowing content
+  - Check the state of the screen is kept when the window size changes
+acceptanceCriteria:
+  - UI adapts to narrow and wide windows without cut-off or overflow
+  - Screen state is preserved when the window size changes
+exceptions:
+  - Phone-only apps locked to a single orientation and size class by documented design
+falsePositiveIndicators:
+  - Adaptive layout provided by a library or a responsive grid
+  - Window size fixed by the platform configuration with a documented reason
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+    - reproductionSteps
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-hig-layout
+  - sourceId: android-activity-lifecycle
+audit:
+  mode: ai-assisted
+  discover:
+    - "Flutter: MediaQuery.size fixed widths, LayoutBuilder, Expanded versus fixed SizedBox widths, UIRequiresFullScreen in Info.plist"
+    - "SwiftUI: horizontalSizeClass checks, fixed .frame(width:), UIRequiresFullScreen, supportsMultipleWindows"
+    - "Android: android:resizeableActivity, WindowSizeClass, fixed dp widths, ConstraintLayout versus absolute sizes"
+    - "Web: fixed px widths, media queries, container queries"
+  procedure:
+    - Check the app's declared window support (resizeableActivity, UIRequiresFullScreen, supportsMultipleWindows)
+    - Find fixed-width containers and layouts without breakpoints
+    - Check size-dependent layout reacts to size changes rather than only at launch
+    - Run a resize check where the platform supports it
+  validEquivalents:
+    - Responsive layout that uses size classes or constraint-based sizing
+    - App that declares full-screen only with a documented reason
+  failSignals:
+    - Fixed 400 px wide layout is clipped in a narrow window
+    - Resizing resets the screen state
+  passSignals:
+    - Layout adapts to narrow and wide sizes
+    - State survives a resize

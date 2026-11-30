@@ -1,0 +1,66 @@
+id: SEC-WHK-004
+version: 1.0.0
+title: Webhook secrets stored securely and rotatable
+category: security
+subcategory: webhooks
+status: active
+classification: recommendation
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - ai-assisted
+implementationStatus: ai-instructed
+applicability:
+  receivesWebhooks: true
+intent: Shared signing secrets are credentials and need rotation capability.
+checks:
+  - Check secret source and support for multiple active secrets
+  - Verify per-endpoint secrets
+acceptanceCriteria:
+  - Secrets are in a secret store
+  - Rotation without downtime is possible
+exceptions:
+  - Single short-lived test endpoints
+falsePositiveIndicators:
+  - Provider dashboard managing rotation
+evidence:
+  required:
+    - configLocation
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-cheatsheets
+requires:
+  - webhookReceiver
+audit:
+  mode: ai-assisted
+  discover:
+    - "Webhook secret config: WEBHOOK_SECRET, STRIPE_WEBHOOK_SECRET, signing secret env names, secrets in database columns for endpoint secrets"
+    - "Secret rotation code: multiple secrets accepted in verification, versioned secret lists, rotation endpoints"
+    - Hardcoded secret literals in source or test config
+  procedure:
+    - Find where webhook signing secrets are read from and confirm they come from a secret store or environment, not source
+    - Check whether verification accepts more than one active secret to allow rotation without downtime
+    - Check whether each endpoint or subscriber has its own secret where the design allows it
+    - Flag hardcoded secret literals in tracked files
+  validEquivalents:
+    - Provider dashboard managing rotation with secret read from environment
+    - Single secret rotated with a documented maintenance window if the provider supports only one
+  failSignals:
+    - Webhook secret literal in source
+    - Secret rotation requires a code change or downtime with no overlap
+  passSignals:
+    - Secret read from secret store and rotated with overlap
+    - Per-endpoint secrets stored securely
+agentConditions: []

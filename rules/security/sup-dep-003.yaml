@@ -1,0 +1,67 @@
+id: SUP-DEP-003
+version: 1.0.0
+title: Dependencies pinned and updates reviewed
+category: security
+subcategory: dependencies
+status: active
+classification: recommendation
+severity: low
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: static-validator
+applicability:
+  usesPackageManager: true
+intent: Floating ranges and blind updates widen risk.
+checks:
+  - Check version ranges and automated update PR review
+acceptanceCriteria:
+  - Ranges bounded
+  - Updates reviewed
+exceptions:
+  - Dev tools
+falsePositiveIndicators:
+  - Lockfile pins
+evidence:
+  required:
+    - manifest
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: slsa
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "Manifest version ranges: package.json caret and tilde ranges, * or latest, pyproject and requirements without pins, pubspec ^ ranges, Gemfile without pessimistic operator, go.mod, Cargo.toml"
+    - "Automated update config: dependabot.yml, renovate.json, auto-merge rules"
+    - Lockfile pins for the resolved versions
+  procedure:
+    - List direct dependency ranges from each manifest and flag wildcard, latest, or unbounded ranges for runtime dependencies
+    - Confirm a lockfile pins the resolved versions (see SUP-DEP-001)
+    - Check the automated update tool opens grouped PRs that CI tests, and that auto-merge is limited to patch updates with passing tests
+    - Check that dependency update PRs are reviewed by a person for major or security-relevant changes
+  validEquivalents:
+    - Caret or tilde range pinned by a committed lockfile
+    - Exact pins for critical build tools with documented reason
+  failSignals:
+    - Runtime dependency with version set to latest or *
+    - Auto-merge enabled for major version updates
+    - No lockfile to pin resolved versions
+  passSignals:
+    - Ranges bounded and resolved versions locked
+    - Update PRs run CI and are reviewed
+agentConditions: []

@@ -1,0 +1,68 @@
+id: FLW-CMP-002
+version: 1.0.0
+title: No placeholder or lorem content in shipped UI
+category: usability
+subcategory: flow-completeness
+status: active
+classification: conditional
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appShipsToUsers: true
+intent: Keep placeholder text and test data out of production screens.
+checks:
+  - Search UI strings and widget text for lorem ipsum, placeholder, TODO, test, sample, dummy and John Doe style data
+  - "Check debug menus, test-data seeders and developer screens are gated by a build flag or kDebugMode or #if DEBUG"
+  - Check placeholder images or mock data are not reachable in release builds
+acceptanceCriteria:
+  - No placeholder copy is reachable in release builds
+  - Debug tools are gated by a build flag
+exceptions:
+  - Documentation fixtures and sample content that is meant to be shown to users, such as a documented example
+falsePositiveIndicators:
+  - Strings found only in test directories or fixtures never compiled into release builds
+  - Text provided by a localization resource whose release value is final (resolve the key)
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: apple-hig
+  - sourceId: material-design
+audit:
+  mode: ai-assisted
+  discover:
+    - "Text literals: lorem, ipsum, placeholder, TODO, sample, dummy, test user, example.com in UI strings (lib, src, app, Views, res/values)"
+    - "Gating: kDebugMode, assert, --dart-define flags, #if DEBUG, BuildConfig.DEBUG, import.meta.env.DEV, process.env.NODE_ENV checks"
+    - "Debug screens: debug, dev menu, seed, mock, fake, FakeData, sampleData, mockData identifiers"
+  procedure:
+    - Search UI string literals and widget text for placeholder and sample markers
+    - For each hit, check whether it is in a file compiled into release builds or a test or fixture directory
+    - For debug menus and seed data, confirm they are reachable only behind a build flag
+    - Resolve localization keys before reporting a placeholder string
+  validEquivalents:
+    - Mock data used only in test directories or behind a debug-only provider
+    - Sample content that is intended as shipped content, such as a documented onboarding example
+  failSignals:
+    - Lorem ipsum or TODO text appears in a release screen string
+    - Debug or seed menu is reachable in release builds with no flag
+  passSignals:
+    - No placeholder copy is compiled into release screens
+    - Debug tools are gated by a build flag or debug-only code path

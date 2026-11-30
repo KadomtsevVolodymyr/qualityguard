@@ -1,0 +1,66 @@
+id: APL-TEC-008
+version: 1.0.0
+title: Facial authentication uses LocalAuthentication where possible
+category: store-compliance
+subcategory: technical
+status: active
+classification: mandatory
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+technologies:
+  - universal
+verificationMethods:
+  - static
+implementationStatus: ai-instructed
+applicability:
+  appUsesFacialRecognitionForAuth: true
+intent: 2.5.13 requires LocalAuthentication where possible and an alternate method for users under 13.
+checks:
+  - Locate face-based login and check API and alternative.
+acceptanceCriteria:
+  - Platform API used and alternative exists.
+exceptions:
+  - None.
+falsePositiveIndicators:
+  - Server-side face verification justified by document.
+evidence:
+  required:
+    - fileLocation
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-app-review-guidelines
+    section: 2.5.13
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+  - userAuthentication
+audit:
+  mode: ai-assisted
+  discover:
+    - "**/*.swift"
+    - "**/*.dart"
+    - "**/*.kt"
+    - "**/*face*"
+    - "**/*biometric*"
+    - "**/*auth*"
+    - pubspec.yaml
+    - ios/Podfile.lock
+  procedure:
+    - "Find facial authentication code: LAContext with biometrics, Vision or ML face detection used for login, and face plugins."
+    - Check LocalAuthentication (LAContext) is used for Face ID or Touch ID wherever it can be.
+    - Report custom face matching used for login where LocalAuthentication would do.
+  validEquivalents:
+    - LAContext evaluatePolicy for Face ID or Touch ID.
+    - Face detection for non-authentication features.
+  failSignals:
+    - Custom face matching for login with LocalAuthentication unused.
+  passSignals:
+    - Biometric login uses LocalAuthentication.

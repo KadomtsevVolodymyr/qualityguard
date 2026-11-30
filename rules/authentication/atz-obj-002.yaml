@@ -1,0 +1,68 @@
+id: ATZ-OBJ-002
+version: 1.0.0
+title: Authorization applied to list, search, and export queries
+category: authentication
+subcategory: object-authorization
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  exposesListEndpoints: true
+intent: Collection endpoints often forget the per-user filter present on single-object routes.
+checks:
+  - Check list, search, report, and export handlers apply tenant or owner filters
+  - Review bulk and batch endpoints
+acceptanceCriteria:
+  - Collections only contain records the caller can access
+  - Counts and aggregates do not leak other users data
+exceptions:
+  - Admin endpoints with admin checks
+falsePositiveIndicators:
+  - Global default scopes on the data layer
+evidence:
+  required:
+    - fileLocation
+    - query
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-api-top10
+  - sourceId: owasp-top10
+requires:
+  - httpServer
+  - listEndpoints
+audit:
+  mode: ai-assisted
+  discover:
+    - "List and search handlers: findAll, find({}), .all(), objects.all(), paginate, limit, offset, cursor, search(, query("
+    - "Export, report and bulk endpoints: /export, /report, /bulk, /batch, csv, xlsx, /stats, count("
+  procedure:
+    - Enumerate list, search, export, report and bulk endpoints
+    - Check that each query applies the caller's owner or tenant filter before returning rows
+    - Check that counts and aggregates use the same filter
+    - Rule out admin endpoints that perform an explicit admin check
+  validEquivalents:
+    - Filter applied in a shared query builder or repository scope
+    - Row-level security enforcing ownership in the database
+  failSignals:
+    - List endpoint queries the whole table with no owner or tenant filter
+    - Count or stats endpoint counts records across all users
+  passSignals:
+    - Every list query is scoped to the caller
+    - Aggregates computed over the scoped set
+  runtimeCheck: As user A, call every list, search and export endpoint; confirm no records owned by user B appear, including in counts.

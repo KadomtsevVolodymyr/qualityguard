@@ -1,0 +1,65 @@
+id: NET-AUT-007
+version: 1.0.0
+title: Refresh coordinated across processes
+category: networking
+subcategory: token-refresh
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  tokenRefresh: true
+intent: Avoid races between app, extensions and background workers.
+checks:
+  - Check shared storage uses a lock or last-writer protection for token refresh.
+acceptanceCriteria:
+  - Extensions and main app do not invalidate each other.
+exceptions:
+  - Apps with a single process.
+falsePositiveIndicators:
+  - The behavior 'Refresh coordinated across processes' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: oauth-rfc6749
+  - sourceId: owasp-masvs
+requires:
+  - tokenSession
+  - mobileApp
+audit:
+  mode: ai-assisted
+  discover:
+    - "Extension and worker targets (iOS: *.appex, App Group identifiers, keychain access groups; Android: WorkManager, Service, ContentProvider, background isolates; Flutter: background_fetch, workmanager)"
+    - "Token storage used by more than one process (identifiers: sharedUserDefaults, suiteName, appGroup, accessGroup, SharedPreferences, MultiProcess)"
+  procedure:
+    - Identify every process or target that can read or write the same token store (app, extension, background worker).
+    - Check whether any of them refresh tokens, and whether refresh is guarded by a cross-process lock, a compare-and-set on the stored token, or a single owner.
+    - If the app has only one process that touches tokens, mark the rule not applicable.
+  validEquivalents:
+    - Single process app with no extensions or background refresh
+    - Only the main app refreshes tokens while extensions read the stored access token
+  failSignals:
+    - Extension and main app both call the refresh endpoint
+    - Shared store updated by two writers without a lock or version check
+  passSignals:
+    - One designated writer refreshes; others read
+    - File lock or compare-and-set before writing refreshed tokens

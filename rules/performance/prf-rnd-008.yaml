@@ -1,0 +1,65 @@
+id: PRF-RND-008
+version: 1.0.0
+title: Animations avoid layout thrash
+category: performance
+subcategory: rendering-main-thread
+status: active
+classification: recommendation
+severity: low
+fixRisk: trivial
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  uiScreens: true
+intent: Keep animations on the compositor.
+checks:
+  - Check animations avoid animating layout-affecting properties when cheaper alternatives exist.
+acceptanceCriteria:
+  - Animations hold frame rate on target devices.
+exceptions:
+  - Animations of short duration on simple layouts.
+falsePositiveIndicators:
+  - The behavior 'Animations avoid layout thrash' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: flutter-perf
+  - sourceId: android-perf
+  - sourceId: apple-perf
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - Animation code (AnimationController, Animated.timing, Animated.Value with layout props, TweenAnimationBuilder, animate(), ValueAnimator, ObjectAnimator, UIViewPropertyAnimator, CSS transition, animation, keyframes, requestAnimationFrame)
+    - Properties animated (width, height, top, left, margin, padding, frame, constraints)
+  procedure:
+    - Find animations and the properties they change.
+    - Check whether layout-affecting properties are animated when a transform or opacity alternative exists.
+    - Confirm with a frame profile before reporting a frame-rate problem.
+  validEquivalents:
+    - Short animation on a simple layout
+    - Layout animation that the framework optimizes (Android LayoutTransition, SwiftUI layout animation) and profiling confirms acceptable
+  failSignals:
+    - Width or height animated per frame on a large subtree
+    - Top or left animated with CSS instead of transform
+  passSignals:
+    - Transform and opacity used for motion
+    - Layout animation limited to small subtrees
+  runtimeCheck: Record the animation with a frame profiler on a mid-range device. Expect the frame rate to hold near the target refresh rate without long layout passes.

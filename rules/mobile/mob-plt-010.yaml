@@ -1,0 +1,65 @@
+id: MOB-PLT-010
+version: 1.0.0
+title: Location access minimal and justified
+category: mobile
+subcategory: platform-lifecycle
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  runtimePermissions: true
+intent: Respect privacy.
+checks:
+  - Check precise or background location is requested only when needed.
+acceptanceCriteria:
+  - Approximate location used where enough.
+exceptions:
+  - Navigation apps.
+  - Navigation apps and fitness tracking that need continuous precise location
+falsePositiveIndicators:
+  - The behavior 'Location access minimal and justified' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: android-permissions
+  - sourceId: android-saved-state
+  - sourceId: apple-perf
+requires:
+  - locationData
+audit:
+  mode: ai-assisted
+  discover:
+    - "Location requests (identifiers: requestLocation, LocationRequest, Priority.PRIORITY_HIGH_ACCURACY, FusedLocationProvider, desiredAccuracy, distanceFilter, allowsBackgroundLocationUpdates, requestAlwaysAuthorization, ACCESS_BACKGROUND_LOCATION, ACCESS_FINE_LOCATION, geolocator LocationSettings, navigator.geolocation)"
+  procedure:
+    - Find each location request and the accuracy, duration and background setting it uses.
+    - Check that background location is requested only where a background feature needs it.
+    - Check that precise location is requested only where approximate location is not enough for the feature.
+  validEquivalents:
+    - Navigation or fitness tracking that needs precise and continuous location
+    - Approximate location used for regional content
+  failSignals:
+    - Background location enabled for a feature that works in foreground
+    - High accuracy polling on a timer for a one-time need
+    - Always authorization requested with no background feature
+  passSignals:
+    - Accuracy level and background use match the feature
+    - One-time location requests for one-time needs

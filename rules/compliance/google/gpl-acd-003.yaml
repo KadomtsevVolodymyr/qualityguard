@@ -1,0 +1,69 @@
+id: GPL-ACD-003
+version: 1.0.0
+title: Deactivation is not presented as deletion
+category: store-compliance
+subcategory: account-deletion
+status: active
+classification: mandatory
+severity: high
+fixRisk: high
+autofix: none
+owner: qualityguard-core
+platforms:
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  androidAppSupportsAccountCreation: true
+intent: Temporary deactivation, disabling or freezing does not qualify as account deletion.
+checks:
+  - Inspect the backend call behind the delete action to confirm data removal.
+acceptanceCriteria:
+  - Action deletes data.
+exceptions:
+  - Legally required retention.
+falsePositiveIndicators:
+  - Soft delete followed by scheduled purge.
+evidence:
+  required:
+    - endpointLocation
+    - purgePolicy
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: google-play-user-data-policy
+    section: Account Deletion Requirement
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+  - userAuthentication
+agentConditions:
+  - App offers account creation or sign-up
+audit:
+  mode: ai-assisted
+  discover:
+    - delete-account handlers in app and backend
+    - "identifiers: deactivate, disable, freeze, soft_delete, is_deleted, deleted_at, deactivated"
+    - scheduled purge or cleanup jobs
+    - DELETE routes for accounts
+  procedure:
+    - From the delete-account action, follow the call into the backend handler or local storage code.
+    - Check whether the handler removes or irreversibly purges personal data, or only sets an active, disabled or frozen flag.
+    - If a soft delete is used, locate the scheduled job that hard-deletes flagged accounts and note its window.
+    - Record the result for GPL-ACD-004 (retained data) and GPL-ACD-005 (provider deletion).
+  validEquivalents:
+    - Soft delete followed by a documented scheduled purge of account data
+    - Hard delete of user rows with cascading removal of related records
+  failSignals:
+    - Delete action only sets a deactivated, disabled or frozen flag
+    - Soft-deleted data is never purged
+  passSignals:
+    - Delete action removes or irreversibly purges account data, or a purge job removes soft-deleted accounts
+  runtimeCheck: After deletion, query the backend or database for the test account's personal records and confirm they are removed or purged.

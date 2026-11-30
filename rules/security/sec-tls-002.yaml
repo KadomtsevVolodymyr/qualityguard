@@ -1,0 +1,71 @@
+id: SEC-TLS-002
+version: 1.0.0
+title: Cleartext traffic disabled on Android and iOS
+category: security
+subcategory: transport
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  makesNetworkRequests: true
+intent: Platform settings must not globally permit cleartext.
+checks:
+  - Check usesCleartextTraffic, network security config, and ATS exceptions
+  - Flag NSAllowsArbitraryLoads
+acceptanceCriteria:
+  - Cleartext is not globally enabled
+  - Any domain exceptions are narrow and justified
+exceptions:
+  - Debug-only configs excluded from release
+falsePositiveIndicators:
+  - Exceptions for local dev hosts in debug variants
+evidence:
+  required:
+    - manifestLocation
+    - exceptionList
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-masvs
+  - sourceId: android-network-security-config
+  - sourceId: apple-ats
+requires:
+  - mobileApp
+audit:
+  mode: ai-assisted
+  discover:
+    - "Android: android:usesCleartextTraffic in AndroidManifest.xml, res/xml/network_security_config.xml with cleartextTrafficPermitted, debug manifest overlays"
+    - "iOS: Info.plist NSAppTransportSecurity, NSAllowsArbitraryLoads, NSExceptionDomains entries with NSExceptionAllowsInsecureHTTPLoads"
+    - Flutter and React Native network config files that set cleartext permissions
+  procedure:
+    - Read the release manifest and Info.plist for global cleartext permissions
+    - Read network_security_config for cleartextTrafficPermitted and per-domain exceptions
+    - Check that any exception domain is narrow and justified, and that local development hosts appear only in debug variants
+    - Flag NSAllowsArbitraryLoads set to true in the release configuration
+  validEquivalents:
+    - Narrow domain exception for a legacy host with a documented reason
+    - Debug-only network security config for localhost
+  failSignals:
+    - usesCleartextTraffic="true" in the release manifest
+    - NSAllowsArbitraryLoads true in release Info.plist
+    - Cleartext permitted for base-config in network_security_config
+  passSignals:
+    - Cleartext disabled in release configuration
+    - Only narrow debug-variant exceptions remain
+agentConditions: []

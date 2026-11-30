@@ -1,0 +1,69 @@
+id: UI-OVL-004
+version: 1.0.0
+title: Bottom sheets are dismissible and accessible
+category: usability
+subcategory: overlays
+status: active
+classification: conditional
+severity: medium
+fixRisk: low
+autofix: conditional
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - runtime
+implementationStatus: ai-instructed
+applicability:
+  appUsesBottomSheets: true
+intent: Support drag, scrim and button dismissal.
+checks:
+  - Test dismiss
+  - Check semantics
+acceptanceCriteria:
+  - Sheets dismiss by scrim, drag or close
+  - Focus moves into sheet
+exceptions:
+  - Modal blocking flows
+falsePositiveIndicators:
+  - Library handles
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+    - reproductionSteps
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: apple-hig-sheets
+  - sourceId: material-bottom-sheets
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "Flutter: showModalBottomSheet, DraggableScrollableSheet, isDismissible, enableDrag in lib/**/*.dart"
+    - "SwiftUI: .sheet, presentationDetents, interactiveDismissDisabled in **/*.swift"
+    - "Compose: ModalBottomSheet, BottomSheetScaffold in **/*.kt"
+    - "Web: bottom-sheet or drawer components in **/*.tsx, **/*.vue"
+  procedure:
+    - List every bottom sheet and read its dismissal configuration (scrim tap, drag, close button, back gesture).
+    - Check that at least one dismissal path that is not a gesture (close button or a button inside the sheet) is available.
+    - Check that focus moves into the sheet when it opens (semantics or focus request).
+    - Rule out a framework sheet whose defaults already provide these, after reading the configuration.
+  validEquivalents:
+    - Framework sheet with default dismissal and focus handling
+    - Blocking flows that intentionally disable dismissal and offer an explicit completion button (listed exception)
+  failSignals:
+    - A sheet has no visible close control and dismissal works only by drag
+    - Dismissal is disabled with no explicit completion or cancel control
+  passSignals:
+    - The sheet can be dismissed by at least one non-gesture control and by scrim or drag, and focus moves into it

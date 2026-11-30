@@ -1,0 +1,66 @@
+id: PRV-LOG-004
+version: 1.0.0
+title: Session replay and screenshot capture mask sensitive input
+category: privacy
+subcategory: pii-leakage
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - ai-assisted
+implementationStatus: ai-instructed
+applicability:
+  usesSessionReplay: true
+intent: Replay tools can record passwords and card data.
+checks:
+  - Check masking configuration
+acceptanceCriteria:
+  - Sensitive fields masked by default
+exceptions:
+  - Internal testing
+falsePositiveIndicators:
+  - Allowlist reviewed
+evidence:
+  required:
+    - sdkConfig
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: gdpr
+requires: []
+agentConditions:
+  - App records user sessions with a session replay or screen recording SDK
+audit:
+  mode: ai-assisted
+  discover:
+    - "Replay SDK initialisation: sessionReplay, Hotjar, FullStory, LogRocket, Smartlook, rrweb, Clarity, Sentry replay, Datadog sessionReplay"
+    - "Masking configuration: maskAllInputs, maskAllText, maskTextInputs, data-private, data-sentry-mask, privacy options"
+  procedure:
+    - Find replay or screen recording SDK initialisation and its privacy or masking settings
+    - Check whether password, payment, email and personal-data inputs are masked by default
+    - Review any allowlist that unmasks screens and confirm the screens listed are not sensitive
+    - Rule out masking applied by a shared input component that wraps every sensitive field
+  validEquivalents:
+    - Mask-all default with an explicit allowlist of non-sensitive screens
+    - Replay SDK disabled in production builds
+  failSignals:
+    - Replay enabled with input masking off
+    - Password or payment screen not excluded from recording
+  passSignals:
+    - Inputs masked by default
+    - Sensitive screens excluded from recording
+  runtimeCheck: On a test build, enter a test card number and password on the sensitive screens and confirm the replay shows masked values.

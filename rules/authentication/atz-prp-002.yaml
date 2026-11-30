@@ -1,0 +1,66 @@
+id: ATZ-PRP-002
+version: 1.0.0
+title: Responses expose only necessary properties
+category: authentication
+subcategory: property-authorization
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - ai-assisted
+implementationStatus: ai-instructed
+applicability:
+  returnsModelData: true
+intent: Excessive data exposure leaks hashes, internal flags, and other users data.
+checks:
+  - Check serializers for explicit field selection
+  - Search for returning entire DB entities
+acceptanceCriteria:
+  - Response schemas list fields explicitly
+  - Sensitive columns are excluded
+exceptions:
+  - Endpoints for the owner viewing own full record
+falsePositiveIndicators:
+  - Serializer with allowlist
+evidence:
+  required:
+    - fileLocation
+    - serializer
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-api-top10
+requires:
+  - httpServer
+audit:
+  mode: ai-assisted
+  discover:
+    - "Response serialisation: res.json(user), return user, JsonResponse(model), serializers with fields '__all__', toJSON(), to_dict(), ORM entities returned directly"
+    - "Sensitive columns: password, passwordHash, password_hash, mfa_secret, internalNotes, is_admin, token, ssn"
+  procedure:
+    - Find handlers that return ORM entities or model objects directly
+    - Check whether the response uses an explicit field allowlist or serializer
+    - Check whether sensitive columns (hashes, secrets, internal flags, other users' data) can reach the response
+    - Rule out endpoints that return the full record only to its owner
+  validEquivalents:
+    - Explicit response DTO or serializer with allowlisted fields
+    - Full record returned only from owner-scoped endpoints
+  failSignals:
+    - Handler returns the full user entity including a password hash
+    - Serializer uses all fields on a model that holds secrets
+  passSignals:
+    - Response schema lists fields explicitly
+    - Sensitive columns excluded from responses
+  runtimeCheck: Call user and account endpoints and check the JSON for password hashes, tokens, internal flags and other users' fields.

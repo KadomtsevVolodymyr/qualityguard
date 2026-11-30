@@ -1,0 +1,66 @@
+id: API-IDM-002
+version: 1.0.0
+title: Idempotency key scope and payload binding
+category: api
+subcategory: idm
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  acceptsIdempotencyKeys: true
+intent: Keys reused with a different payload or by another user must not return unrelated results.
+checks:
+  - Check stored keys are scoped per caller and compared against a request fingerprint, with a retention window.
+acceptanceCriteria:
+  - Reuse with a different body yields a conflict error; keys expire after a documented period.
+exceptions:
+  - Keys generated server side only.
+falsePositiveIndicators:
+  - Fingerprinting is handled by a shared library.
+evidence:
+  required:
+    - fileLocation
+    - affectedEndpoint
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: ietf-idempotency-key
+  - sourceId: stripe-idempotent-requests
+requires:
+  - httpServer
+audit:
+  mode: ai-assisted
+  discover:
+    - "Idempotency storage: idempotency_keys table, Redis SETNX keys with idempotency prefix, stored response columns, request_hash or fingerprint columns"
+    - "Key comparison: hashing of body, comparison of stored method and path, caller scoping by user id or tenant id in the key"
+  procedure:
+    - Find where idempotency keys are stored and the key format used (caller-scoped or global).
+    - Check whether a request fingerprint (hash of method, path and body) is stored and compared when a key is reused.
+    - Check the retention window and the conflict response (422 or 409) for same key with different payload.
+  validEquivalents:
+    - Shared idempotency library that fingerprints requests
+    - Server-generated keys that are never accepted from clients
+  failSignals:
+    - Key stored without caller scope, so one user's key returns another user's response
+    - Reused key with a different body returns the first response with 200
+    - Keys stored with no expiry
+  passSignals:
+    - Keys are scoped per caller and fingerprinted
+    - Reuse with a different body returns a conflict and keys expire after a documented period
+dependsOn:
+  - API-IDM-001

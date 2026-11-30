@@ -1,0 +1,70 @@
+id: AUT-OAU-002
+version: 1.0.0
+title: OAuth state or nonce validated
+category: authentication
+subcategory: oauth
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - ai-assisted
+implementationStatus: ai-instructed
+applicability:
+  usesOauthLogin: true
+intent: Without state validation, login CSRF and code injection are possible.
+checks:
+  - Check state generation, binding to session, and validation on callback
+acceptanceCriteria:
+  - State is unguessable and verified
+  - OIDC nonce validated for ID tokens
+exceptions:
+  - Flows protected by PKCE alone as per current guidance
+falsePositiveIndicators:
+  - Library handling state
+evidence:
+  required:
+    - fileLocation
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: rfc-6749
+  - sourceId: rfc-9700
+requires:
+  - userAuthentication
+agentConditions:
+  - App implements OAuth or OIDC login redirects
+audit:
+  mode: ai-assisted
+  discover:
+    - "Authorisation request construction: state, nonce, redirect_uri, createAuthorizationUrl, oauth2 authorize, buildAuthUrl"
+    - "Callback handling: /auth/callback, handleRedirect, code exchange, state comparison, sessionStorage state, state cookie"
+  procedure:
+    - Find where state (and nonce for OIDC ID tokens) is generated
+    - Check that it is bound to the browser or session and compared on callback before the code is exchanged
+    - Check that the nonce in an ID token matches the value sent in the request
+    - Rule out library handling of state and nonce where the library version and configuration are evidenced
+  validEquivalents:
+    - Provider SDK that generates and validates state and nonce
+    - Flow using PKCE with state validation as the chosen flow requires
+  failSignals:
+    - Callback exchanges the code without comparing state
+    - State is a fixed or predictable value
+  passSignals:
+    - State random, bound to the session and validated on callback
+    - Nonce validated for ID tokens
+  runtimeCheck: Start a login, alter the state parameter in the callback URL, and confirm the app rejects the callback.

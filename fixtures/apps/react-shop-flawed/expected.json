@@ -1,0 +1,242 @@
+{
+  "app": "react-shop-flawed",
+  "seeded": [
+    {
+      "ruleId": "ACC-SRD-001",
+      "file": "src/components/Header.tsx",
+      "line": 17,
+      "quote": "<button type=\"button\" className=\"icon-button\" onClick={() => setMenuOpen(!menuOpen)}>",
+      "why": "Icon-only menu toggle has an SVG glyph and no accessible name."
+    },
+    {
+      "ruleId": "ACC-SRD-001",
+      "file": "src/components/SearchFilters.tsx",
+      "line": 13,
+      "quote": "<input type=\"search\" placeholder=\"Search products\" value={value.query} onChange={(event) => onChange({ ...value, query: event.target.value })} />",
+      "why": "Search input has only a placeholder; no label or aria-label gives it an accessible name."
+    },
+    {
+      "ruleId": "ACC-SRD-001",
+      "file": "src/pages/CheckoutPage.tsx",
+      "line": 34,
+      "quote": "<button type=\"button\" onClick={() => remove(item.id)}>×</button>",
+      "why": "Remove-line button shows only a multiplication sign glyph with no accessible name."
+    },
+    {
+      "ruleId": "ACC-FOC-003",
+      "file": "src/components/Modal.tsx",
+      "line": 9,
+      "quote": "<div role=\"dialog\" aria-modal=\"true\" className=\"modal\" onClick={(event) => event.stopPropagation()}>",
+      "why": "Dialog opens without moving focus into it and never returns focus to the trigger on close; no focus management."
+    },
+    {
+      "ruleId": "ACC-VIS-001",
+      "file": "src/styles/tokens.css",
+      "line": 4,
+      "quote": "--color-text-muted: #9a9a9a;",
+      "why": "Muted text token #9a9a9a on #ffffff is about 2.8:1, below the 4.5:1 minimum; used by the .muted price text."
+    },
+    {
+      "ruleId": "FRM-STR-002",
+      "file": "src/pages/CheckoutPage.tsx",
+      "line": 41,
+      "quote": "<input id=\"co-email\" name=\"email\" type=\"email\" value={form.email} onChange={update(\"email\")} required />",
+      "why": "Checkout fields have no autocomplete attributes, so browser autofill cannot fill email, address, city, postal code."
+    },
+    {
+      "ruleId": "UX-INP-004",
+      "file": "src/pages/CheckoutPage.tsx",
+      "line": 20,
+      "quote": "const result = await placeOrder({",
+      "why": "Submit handler has no pending guard and the submit button is never disabled, so a repeated tap posts the order twice."
+    },
+    {
+      "ruleId": "SEC-WEB-002",
+      "file": "src/components/ReviewList.tsx",
+      "line": 9,
+      "quote": "<div dangerouslySetInnerHTML={{ __html: review.body }} />",
+      "why": "Review body from users is rendered as raw HTML without a sanitizer."
+    },
+    {
+      "ruleId": "SEC-SCR-004",
+      "file": "src/config.ts",
+      "line": 2,
+      "quote": "export const paymentSecretKey = import.meta.env.VITE_PAYMENT_SECRET_KEY;",
+      "why": "Payment secret key is exposed through a Vite env variable and inlined into the browser bundle (value in .env.production)."
+    },
+    {
+      "ruleId": "UX-STA-001",
+      "file": "src/pages/ProductsPage.tsx",
+      "line": 7,
+      "quote": "const [products, setProducts] = useState<Product[]>([]);",
+      "why": "Product list fetches on entry but declares no loading state; the grid is blank until the response arrives."
+    },
+    {
+      "ruleId": "UX-STA-002",
+      "file": "src/components/ReviewList.tsx",
+      "line": 6,
+      "quote": "{reviews.map((review) => (",
+      "why": "Review list renders nothing for an empty collection, with no empty-state message."
+    },
+    {
+      "ruleId": "UX-STA-003",
+      "file": "src/pages/ProductsPage.tsx",
+      "line": 15,
+      "quote": ".catch(() => undefined);",
+      "why": "Failed product load is swallowed; no error message and no retry control."
+    },
+    {
+      "ruleId": "NET-TMO-005",
+      "file": "src/pages/ProductsPage.tsx",
+      "line": 13,
+      "quote": "listProducts({ page, ...filters })",
+      "why": "Product list request is not cancelled on filter change or unmount; stale responses can still update state."
+    },
+    {
+      "ruleId": "PRF-WEB-002",
+      "file": "src/components/ProductCard.tsx",
+      "line": 8,
+      "quote": "<img src={product.imageUrl} alt={product.name} />",
+      "why": "Product image has no width, height or aspect ratio, so it causes layout shift when it loads."
+    },
+    {
+      "ruleId": "ACC-SRD-003",
+      "file": "src/pages/ProductDetailPage.tsx",
+      "line": 24,
+      "quote": "<img src={product.imageUrl} className=\"hero\" />",
+      "why": "Hero product image has no alt attribute; it is informative and needs a text alternative."
+    },
+    {
+      "ruleId": "NAV-STR-004",
+      "file": "src/pages/ProductDetailPage.tsx",
+      "line": 23,
+      "quote": "<h1>{product.name}</h1>",
+      "why": "Stale or unknown product id leaves product undefined and this line throws, crashing the screen instead of showing a not-found state."
+    },
+    {
+      "ruleId": "NAV-STR-004",
+      "file": "src/App.tsx",
+      "line": 16,
+      "quote": "<Routes>",
+      "why": "No catch-all route; unknown URLs match nothing and render a blank page instead of a not-found screen."
+    }
+  ],
+  "nearMisses": [
+    {
+      "ruleId": "ACC-SRD-001",
+      "file": "src/components/Header.tsx",
+      "line": 26,
+      "why": "Decorative icon is hidden with aria-hidden and the link has the visible text Cart, so its accessible name is valid."
+    },
+    {
+      "ruleId": "ACC-FOC-002",
+      "file": "src/styles/tokens.css",
+      "line": 21,
+      "why": "Default outline is removed only on :focus and replaced by a visible :focus-visible ring, so keyboard focus stays visible."
+    },
+    {
+      "ruleId": "ACC-VIS-001",
+      "file": "src/styles/tokens.css",
+      "line": 5,
+      "why": "Disabled controls are inactive UI components, which WCAG 1.4.3 exempts from the text contrast minimum."
+    },
+    {
+      "ruleId": "NET-TMO-005",
+      "file": "src/pages/ProductDetailPage.tsx",
+      "line": 18,
+      "why": "Request is aborted when the screen unmounts or the id changes, so no stale callback runs."
+    },
+    {
+      "ruleId": "UX-INP-004",
+      "file": "src/pages/LoginPage.tsx",
+      "line": 15,
+      "why": "Submit handler is guarded by a pending flag and the button is disabled while submitting."
+    },
+    {
+      "ruleId": "SEC-WEB-002",
+      "file": "src/pages/ProductDetailPage.tsx",
+      "line": 25,
+      "why": "Raw HTML is passed through DOMPurify before rendering, the vetted sanitizer the rule requires."
+    },
+    {
+      "ruleId": "SEC-STO-006",
+      "file": "src/components/SearchFilters.tsx",
+      "line": 7,
+      "why": "Stores a non-sensitive UI preference (sort order), not a credential or session identifier."
+    },
+    {
+      "ruleId": "SEC-SCR-004",
+      "file": "src/config.ts",
+      "line": 1,
+      "why": "Only a public API base URL is exposed through a VITE_ variable; no secret is inlined."
+    }
+  ],
+  "notApplicable": [
+    "SEC-BAS-005",
+    "APL-BLD-001",
+    "GPL-DSF-003",
+    "SEC-MOB-003",
+    "SEC-MOB-004",
+    "UI-MED-008",
+    "API-GRP-001",
+    "DB-SQL-001"
+  ],
+  "confirmedUnseeded": [
+    {
+      "ruleId": "STO-LOC-010",
+      "file": "src/auth/AuthContext.tsx",
+      "line": 20,
+      "why": "Access token in localStorage, no documented strategy or in-memory alternative; XSS sink exists."
+    },
+    {
+      "ruleId": "SEC-WEB-002",
+      "file": "src/components/ReviewList.tsx",
+      "line": 9,
+      "why": "Duplicate of a seeded entry; unsanitized dangerouslySetInnerHTML of user content."
+    },
+    {
+      "ruleId": "ACC-SRD-007",
+      "file": "src/components/SearchFilters.tsx",
+      "line": 13,
+      "why": "Placeholder-only input is the rule's explicit fail signal."
+    },
+    {
+      "ruleId": "ACC-FOC-005",
+      "file": "src/pages/LoginPage.tsx",
+      "line": 20,
+      "why": "navigate('/') with static title, no route announcer or focus move anywhere; low severity."
+    },
+    {
+      "ruleId": "UX-STA-001",
+      "file": "src/pages/ProductDetailPage.tsx",
+      "line": 23,
+      "why": "Detail screen fetches on entry with no loading state; undefined product dereferenced."
+    }
+  ],
+  "questionable": [
+    {
+      "ruleId": "SEC-STO-006",
+      "file": "src/auth/AuthContext.tsx",
+      "line": 20,
+      "why": "seeded entry judged questionable by independent validation: Long-lived access token is persisted in localStorage, readable by any injected script."
+    },
+    {
+      "ruleId": "NET-TMO-003",
+      "file": "src/api/client.ts",
+      "line": 38,
+      "why": "seeded entry judged questionable by independent validation: Fetch has no timeout or overall deadline; a stalled server leaves the request pending indefinitely."
+    },
+    {
+      "ruleId": "SEC-SCR-001",
+      "file": ".env.production",
+      "line": 2,
+      "why": "Real sk_live_ prefix is a fail signal, but value 'FIXTURE000...' reads as an obviously fake placeholder."
+    },
+    {
+      "ruleId": "SUP-DEP-001",
+      "file": "package.json",
+      "line": 8,
+      "why": "package.json present with no lockfile is the rule's literal fail signal; app, not library."
+    }
+  ]
+}

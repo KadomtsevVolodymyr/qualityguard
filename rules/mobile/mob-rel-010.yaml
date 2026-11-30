@@ -1,0 +1,68 @@
+id: MOB-REL-010
+version: 1.0.0
+title: Privacy manifest and data safety declared
+category: mobile
+subcategory: release-config
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: static-validator
+applicability:
+  mobileRelease: true
+intent: Meet store privacy rules.
+checks:
+  - Check iOS privacy manifest and Play data safety match SDK usage.
+acceptanceCriteria:
+  - Declarations match actual data use.
+exceptions:
+  - Apps collecting no data and using no listed APIs.
+falsePositiveIndicators:
+  - The behavior 'Privacy manifest and data safety declared' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: android-manifest
+  - sourceId: app-store-review
+  - sourceId: owasp-masvs
+requires:
+  - mobileApp
+audit:
+  mode: ai-assisted
+  discover:
+    - "iOS: PrivacyInfo.xcprivacy in the app target, Podfile.lock and Package.resolved (SDK list), code using required-reason APIs (UserDefaults, file timestamps, system boot time, disk space, active keyboards)"
+    - "Android: dependency list (build.gradle, pubspec.lock, package.json lockfile) and SDKs that collect data, plus any data safety notes in the repository"
+  procedure:
+    - Check the iOS privacy manifest exists in the app target and declares the data types and required-reason API reasons the app and its SDKs use.
+    - Check SDKs in the lockfiles that ship their own privacy manifests and whether their declared data matches the app's own use.
+    - For Android, list SDKs that collect data and compare with the Data safety information the team maintains (the Play Console form itself is not in the repository).
+  validEquivalents:
+    - App that collects no data and uses no listed APIs, with a documented empty manifest
+    - SDK privacy manifest that covers the data and API use
+    - Flutter or React Native app whose own native code uses no required-reason API and whose plugins ship their own privacy manifests
+  failSignals:
+    - Required-reason API used with no declaration in the privacy manifest
+    - SDK collecting data with no matching declaration
+    - No privacy manifest in an app whose dependencies require one
+  passSignals:
+    - Privacy manifest lists the data types and API reasons that the code uses
+    - Data safety answers reviewed against SDK list
+  manualEvidence: Data safety form content from Google Play Console and privacy answers from App Store Connect, exported or copied by the team for comparison with the repository.

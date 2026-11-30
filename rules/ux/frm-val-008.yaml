@@ -1,0 +1,72 @@
+id: FRM-VAL-008
+version: 1.0.0
+title: Server validation errors are surfaced
+category: usability
+subcategory: validation
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  screenSubmitsToServer: true
+intent: Show server-side rejection reasons rather than failing silently.
+checks:
+  - "Trace the server response on submit: 400, 409, 422 and 4xx bodies with field-level or form-level messages"
+  - Check the response message reaches a visible UI element on the same screen
+  - Check 4xx responses do not end the flow silently
+acceptanceCriteria:
+  - A server rejection shows a message the user can act on
+  - No 4xx response fails silently
+exceptions:
+  - Error responses that expose sensitive internals, which must be replaced by a generic message instead of shown raw
+falsePositiveIndicators:
+  - Errors mapped by a repository or API client layer that returns typed field errors the screen renders (trace it)
+  - Server errors mapped to fields by a generic error handler that shows a banner
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-hig
+  - sourceId: material-text-fields
+requires:
+  - httpClient
+audit:
+  mode: ai-assisted
+  discover:
+    - "Dart: DioException response.data handling, catch blocks in submit methods that only log, status code checks on responses"
+    - "Swift: URLSession error decoding, HTTPURLResponse status checks, Result failure handling"
+    - "Kotlin/Android: HttpException error body parsing, Retrofit Response.isSuccessful branches"
+    - "Web/React: fetch response.ok checks, axios error.response.data, mutation onError handlers, setError from react-hook-form"
+  procedure:
+    - Find each submit request and its response branches
+    - Check a non-2xx branch sets a visible message or field error
+    - Check the message comes from a safe, actionable server message or a generic fallback, not a raw stack trace
+    - Trace the repository layer before reporting a missing message
+  validEquivalents:
+    - Repository that maps 422 field errors to the form and shows a general message for other 4xx responses
+    - Global error handler that shows a snackbar with a safe message for every failed submit
+    - Server errors caught and shown in an alert or banner region when the failing field cannot be identified reliably
+  failSignals:
+    - Submit returns a 4xx and the form resets with no message
+    - Catch branch only logs the error and the screen stays unchanged
+  passSignals:
+    - Every rejected submit shows a field error or a message the user can act on
+    - Raw server internals are not shown

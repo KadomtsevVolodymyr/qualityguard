@@ -1,0 +1,69 @@
+id: APL-MET-003
+version: 1.0.0
+title: Support URL and contact info let users reach the developer
+category: store-compliance
+subcategory: metadata
+status: active
+classification: mandatory
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appSubmittedToAppStore: true
+intent: 1.5 requires an easy way to contact the developer in the app and Support URL.
+checks:
+  - Find an in-app contact route; verify the Support URL manually.
+acceptanceCriteria:
+  - Contact route exists and Support URL resolves.
+exceptions:
+  - None.
+falsePositiveIndicators:
+  - Contact reached via a help center.
+evidence:
+  required:
+    - fileLocation
+    - supportUrl
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-app-review-guidelines
+    section: "1.5"
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+audit:
+  mode: ai-assisted
+  discover:
+    - lib/**/*.dart
+    - "**/*.swift"
+    - "**/*.arb"
+    - "**/*.strings"
+    - "**/*settings*"
+    - "**/*about*"
+    - "**/*support*"
+    - "**/*contact*"
+  procedure:
+    - "Search for support or contact entry points: support, help, contact, mailto:, support URL constants."
+    - Confirm at least one entry point is reachable from settings, about or help without a purchase or login.
+    - Confirm the contact target is a working channel owned by the developer (not an empty or placeholder address).
+    - Confirm the Support URL field in App Store Connect matches the in-app channel (human check, see manualEvidence).
+  validEquivalents:
+    - Contact through an in-app feedback form that delivers to a monitored inbox.
+  failSignals:
+    - No reachable contact or support channel anywhere in the app.
+    - Contact target is a placeholder address.
+  passSignals:
+    - A reachable, working support channel in the app.
+  manualEvidence: "App Store Connect Support URL and contact details for the app record: screenshot of the saved URL, and confirmation that it loads. A human performs this check."

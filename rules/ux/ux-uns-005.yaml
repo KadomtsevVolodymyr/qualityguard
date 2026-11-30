@@ -1,0 +1,70 @@
+id: UX-UNS-005
+version: 1.0.0
+title: Autosave failure is visible
+category: usability
+subcategory: unsaved-changes
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  screenAutosaves: true
+intent: Do not claim data is saved when saving failed.
+checks:
+  - Inspect autosave error handling on the write path
+  - Check a visible status indicator (saving, saved, failed) is shown
+  - Check pending edits are kept and retried after a failure
+acceptanceCriteria:
+  - An autosave failure is shown to the user
+  - Pending edits are retained and retried
+exceptions:
+  - Screens with explicit save only
+falsePositiveIndicators:
+  - Autosave status handled by a shared editor component that renders the status (trace the component)
+  - Autosave delegated to a sync engine that surfaces failures in a global status
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-hig
+  - sourceId: material-design
+requires:
+  - editableTextInput
+audit:
+  mode: ai-assisted
+  discover:
+    - "Identifiers: autosave, autoSave, debounce save, saveDraft, onChanged calling update, Timer or debounce before a write"
+    - "Status: saving, saved, syncStatus, lastSaved, SaveStatus indicators"
+    - "Failure handling: catch around autosave writes, Snackbar or banner on save failure, retry queues"
+  procedure:
+    - Find the autosave trigger and the write it calls
+    - "Read the failure branch: does it show a message, keep the pending edit and schedule a retry"
+    - Check a status indicator reflects saving, saved and failed states
+    - Trace shared editor components before reporting missing status UI
+  validEquivalents:
+    - Status label that changes to Not saved with a retry action on failure
+    - Autosave that queues the pending edit and retries on the next connectivity or timer event
+  failSignals:
+    - Autosave failure is caught and ignored while the screen still displays Saved
+    - Failed autosave drops the pending edit so the user's change is lost
+  passSignals:
+    - Failure changes the status to a failed state with a message or retry
+    - Pending edits are kept until a save succeeds

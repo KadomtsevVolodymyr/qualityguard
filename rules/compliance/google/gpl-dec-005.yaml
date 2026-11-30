@@ -1,0 +1,63 @@
+id: GPL-DEC-005
+version: 1.0.0
+title: No review-environment detection
+category: store-compliance
+subcategory: deception
+status: active
+classification: mandatory
+severity: critical
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+implementationStatus: ai-instructed
+applicability:
+  androidAppPublishedToGooglePlay: true
+intent: Apps must behave identically for reviewers and users and not detect review environments to hide features.
+checks:
+  - Search emulator, device-farm and region checks that alter behavior.
+acceptanceCriteria:
+  - No branching on review state.
+exceptions:
+  - Anti-fraud emulator detection that does not hide features.
+falsePositiveIndicators:
+  - None.
+evidence:
+  required:
+    - fileLocation
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: google-play-deceptive-behavior
+    section: 5. Behavior Transparency
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+agentConditions:
+  - App contains emulator or environment checks
+audit:
+  mode: ai-assisted
+  discover:
+    - Build.FINGERPRINT, Build.MODEL, Build.PRODUCT, Build.HARDWARE checks
+    - generic, goldfish, ranchu, sdk_gphone, emulator, testlab identifiers
+    - device farm or test lab detection
+    - ro.kernel.qemu system property reads
+  procedure:
+    - Find every emulator, test-lab or device-farm check in app code and SDK configuration.
+    - For each check, determine whether its result changes visible features, content, paywalls or listing behavior.
+    - Confirm anti-fraud checks only block fraudulent actions and do not hide features.
+  validEquivalents:
+    - Anti-fraud emulator detection that blocks only fraud-sensitive actions (source exception)
+  failSignals:
+    - Environment check hides or enables features
+    - Behavior differs when run on a test lab or emulator
+  passSignals:
+    - Environment checks only gate fraud actions and behavior is otherwise identical

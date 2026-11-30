@@ -1,0 +1,67 @@
+id: SUB-ENT-004
+version: 1.0.0
+title: Trial terms disclosed
+category: subscriptions
+subcategory: entitlements-disclosure
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  subscriptions: true
+intent: Avoid surprise charges.
+checks:
+  - Check free trial length and post-trial price are shown.
+acceptanceCriteria:
+  - Trial end and price are clear.
+exceptions:
+  - Apps without trials.
+falsePositiveIndicators:
+  - The behavior 'Trial terms disclosed' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: storekit-docs
+  - sourceId: play-billing
+  - sourceId: app-store-review
+agentConditions:
+  - App offers free trials or introductory prices
+audit:
+  mode: ai-assisted
+  discover:
+    - "**/*.{dart,kt,java,swift,ts,tsx,js,vue,html}"
+    - "trial and intro terms: freeTrial, trial, introductoryPrice, introOffer, trial_period_days, pricingPhases, offerType"
+    - "trial copy: 'free trial', 'days free', 'then', 'after trial'"
+    - paywall widgets that render trial details
+  procedure:
+    - Find the trial or introductory offer configuration and every place its copy is rendered.
+    - Confirm the paywall shows the trial length and the price that applies after the trial before purchase.
+    - Confirm the trial-end timing or cancellation notice is stated on the paywall or on the offer.
+  validEquivalents:
+    - Trial terms rendered by a store-provided or hosted paywall component
+    - Apps that offer no trial
+  failSignals:
+    - Trial is advertised as free but the post-trial price is absent from the paywall
+    - Trial length or end timing is not stated anywhere before purchase
+  passSignals:
+    - Paywall states the trial length and the post-trial price before purchase

@@ -1,0 +1,65 @@
+id: OBS-HLT-001
+version: 1.0.0
+title: Separate liveness and readiness endpoints
+category: observability
+subcategory: hlt
+status: active
+classification: conditional
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - ai-assisted
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  runsBehindOrchestrator: true
+intent: Using one check for both causes needless restarts or traffic to unready instances.
+checks:
+  - Check liveness reports process health and readiness reports ability to serve.
+acceptanceCriteria:
+  - Dependency outages do not cause restart loops.
+exceptions:
+  - Platforms with a single combined health concept.
+falsePositiveIndicators:
+  - Probes are distinct in the infrastructure files.
+evidence:
+  required:
+    - fileLocation
+    - affectedComponent
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: opentelemetry-docs
+  - sourceId: google-sre-book
+requires:
+  - httpServer
+audit:
+  mode: ai-assisted
+  discover:
+    - "health routes: /health, /healthz, /livez, /readyz, /ready, /status"
+    - "probe definitions in manifests: livenessProbe, readinessProbe, startupProbe in Kubernetes YAML, Helm templates, Cloud Run or ECS health check config"
+    - "health middleware: terminus, healthcheck packages, actuator health groups"
+  procedure:
+    - Find health route handlers and probe definitions in deployment manifests.
+    - Confirm the liveness check reports process health only and does not call databases or other dependencies.
+    - Confirm the readiness check reflects the ability to serve, and that manifests point each probe at the matching path.
+  validEquivalents:
+    - Platform with a single combined health concept (per exceptions)
+    - Managed platform health check configured by the platform itself
+  failSignals:
+    - Liveness probe calls a database or other dependency
+    - Same endpoint serves liveness and readiness with dependency checks in both
+  passSignals:
+    - Liveness reflects process health only, readiness reflects ability to serve, and manifests use the matching paths
+  runtimeCheck: In a test environment, stop the database and confirm liveness keeps returning 200 while readiness returns non-200, with no restart loop.

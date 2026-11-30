@@ -1,0 +1,31 @@
+name: flask
+title: Flask
+kind: framework
+status: guidance
+detects:
+  files:
+    - pyproject.toml
+    - requirements.txt
+  dependencies:
+    - Flask
+  content:
+    - "Flask(__name__)"
+    - "Blueprint("
+capabilities:
+  detection: true
+  aiGuidance: true
+  staticValidators:
+    - AUT-PWD-001
+    - PRD-DBG-001
+    - SEC-INJ-001
+    - SEC-INJ-006
+    - SEC-WEB-005
+    - SES-LIF-007
+  runtime: false
+limitations:
+  - "Executable validators: AUT-PWD-001, PRD-DBG-001, SEC-INJ-001, SEC-INJ-006, SEC-WEB-005, SES-LIF-007. Executable checks are pattern-based (no language parser is used) and are limited to the listed rules. Everything else is review-only."
+  - "Extension choices vary widely; examples are common ecosystem packages."
+versionNotes:
+  - "Flask 3.x is current; verify extension compatibility (Flask-Login, Flask-JWT-Extended, Flask-Limiter) with the installed version."
+  - "Flask's session cookie is signed, not encrypted; do not store secrets in it."
+guidance: guidance.md

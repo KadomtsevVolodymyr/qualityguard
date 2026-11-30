@@ -1,0 +1,1475 @@
+{
+ "method": "Independent sonnet validators re-judged every seeded entry and every earlier adjudication against the rule text and code (blind to the evaluation scores).",
+ "apps": {
+  "flutter-notes": {
+   "seeded": [
+    {
+     "app": "flawed",
+     "ruleId": "UX-INP-001",
+     "file": "lib/notes/note_editor_screen.dart",
+     "line": 56,
+     "verdict": "VALID",
+     "reason": "Form with text fields, no tap-away unfocus; clean variant uses KeyboardDismissScaffold."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "UX-INP-003",
+     "file": "lib/auth/login_screen.dart",
+     "line": 54,
+     "verdict": "VALID",
+     "reason": "Email field lacks keyboardType and autofillHints; no shared wrapper supplies them."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "UX-INP-004",
+     "file": "lib/notes/note_editor_screen.dart",
+     "line": 83,
+     "verdict": "VALID",
+     "reason": "Plain FilledButton calls _save with no in-flight guard; GuardedButton exists but unused here."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "UX-UNS-001",
+     "file": "lib/notes/note_editor_screen.dart",
+     "line": 50,
+     "verdict": "VALID",
+     "reason": "No PopScope or dirty check; back and system pop discard edits silently."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "UX-UNS-004",
+     "file": "lib/notes/note_editor_screen.dart",
+     "line": 53,
+     "verdict": "VALID",
+     "reason": "Draft never persisted or restored on exit or process death; text lost."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "MEM-LCY-001",
+     "file": "lib/notes/note_editor_screen.dart",
+     "line": 20,
+     "verdict": "VALID",
+     "reason": "_bodyController not disposed; dispose only handles title controller."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "MEM-LCY-002",
+     "file": "lib/notes/notes_list_screen.dart",
+     "line": 42,
+     "verdict": "VALID",
+     "reason": "onMessage subscription stored but never cancelled in dispose."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "MEM-LCY-003",
+     "file": "lib/notes/notes_list_screen.dart",
+     "line": 41,
+     "verdict": "VALID",
+     "reason": "Periodic timer never cancelled in dispose."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "STO-LOC-001",
+     "file": "lib/core/token_store.dart",
+     "line": 8,
+     "verdict": "VALID",
+     "reason": "Auth token saved in SharedPreferences; no secure storage anywhere."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "SEC-TLS-001",
+     "file": "lib/config/env.dart",
+     "line": 6,
+     "verdict": "VALID",
+     "reason": "currentFlavor is prod and apiBaseUrl is http://; cleartext production endpoint."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "MOB-REL-002",
+     "file": "android/app/src/main/AndroidManifest.xml",
+     "line": 13,
+     "verdict": "VALID",
+     "reason": "usesCleartextTraffic=true set app-wide, no network security config."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "SEC-TLS-002",
+     "file": "ios/Runner/Info.plist",
+     "line": 23,
+     "verdict": "VALID",
+     "reason": "NSAllowsArbitraryLoads true; rule explicitly says flag it."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "PAY-PUR-006",
+     "file": "lib/paywall/paywall_screen.dart",
+     "line": 46,
+     "verdict": "VALID",
+     "reason": "Only Subscribe; no restore control or restore call in app."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "MOB-PLT-002",
+     "file": "lib/notifications/push_service.dart",
+     "line": 10,
+     "verdict": "VALID",
+     "reason": "requestPermission result discarded; no denied handling or settings path."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "NTF-PRM-001",
+     "file": "lib/main.dart",
+     "line": 16,
+     "verdict": "VALID",
+     "reason": "PushService.init requests permission at launch before any explanation."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "MOB-REL-001",
+     "file": "android/app/src/main/AndroidManifest.xml",
+     "line": 12,
+     "verdict": "VALID",
+     "reason": "debuggable=true in the application manifest, with no release override."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "MOB-REL-003",
+     "file": "android/app/src/main/AndroidManifest.xml",
+     "line": 11,
+     "verdict": "VALID",
+     "reason": "allowBackup=true with no dataExtractionRules or fullBackupContent."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "MOB-PLT-004",
+     "file": "android/app/src/main/AndroidManifest.xml",
+     "line": 5,
+     "verdict": "VALID",
+     "reason": "READ_CONTACTS declared; grep finds no contacts use in lib."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "APL-PRV-006",
+     "file": "ios/Runner/Info.plist",
+     "line": 20,
+     "verdict": "VALID",
+     "reason": "Purpose string is just 'Photo'; generic placeholder."
+    }
+   ],
+   "adjudication": [
+    {
+     "app": "flawed",
+     "ruleId": "MOB-REL-001",
+     "file": "android/app/src/main/AndroidManifest.xml",
+     "line": 7,
+     "priorVerdict": "VALID_UNSEEDED",
+     "verdict": "VALID_UNSEEDED",
+     "agree": true,
+     "reason": "Real violation, but duplicates seeded MOB-REL-001 (line 12); not a new defect."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "SEC-TLS-002",
+     "file": "android/app/src/main/AndroidManifest.xml",
+     "line": 13,
+     "priorVerdict": "VALID_UNSEEDED",
+     "verdict": "VALID_UNSEEDED",
+     "agree": true,
+     "reason": "Rule covers usesCleartextTraffic; real, overlaps seeded MOB-REL-002."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "MOB-REL-010",
+     "file": "ios/Runner/Info.plist",
+     "line": 1,
+     "priorVerdict": "FALSE_POSITIVE",
+     "verdict": "FALSE_POSITIVE",
+     "agree": true,
+     "reason": "Trimmed fixture lacks native project; absence of manifest file is not demonstrable from shown code."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "MOB-PLT-005",
+     "file": "ios/Runner/Info.plist",
+     "line": 20,
+     "priorVerdict": "VALID_UNSEEDED",
+     "verdict": "VALID_UNSEEDED",
+     "agree": true,
+     "reason": "'Photo' is not specific; duplicate of seeded APL-PRV-006."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "MOB-REL-002",
+     "file": "ios/Runner/Info.plist",
+     "line": 23,
+     "priorVerdict": "VALID_UNSEEDED",
+     "verdict": "VALID_UNSEEDED",
+     "agree": true,
+     "reason": "ATS exception is not minimal; duplicate of seeded SEC-TLS-002."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "SES-LIF-003",
+     "file": "lib/auth/auth_repository.dart",
+     "line": 19,
+     "priorVerdict": "UNCLEAR",
+     "verdict": "UNCLEAR",
+     "agree": true,
+     "reason": "Server revocation not verifiable from client repo; backend-scoped."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "UX-STA-009",
+     "file": "lib/core/api_client.dart",
+     "line": 34,
+     "priorVerdict": "VALID_UNSEEDED",
+     "verdict": "VALID_UNSEEDED",
+     "agree": true,
+     "reason": "No timeout on shared client behind list spinner; no interceptor sets one."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "SEC-STO-001",
+     "file": "lib/core/token_store.dart",
+     "line": 8,
+     "priorVerdict": "VALID_UNSEEDED",
+     "verdict": "VALID_UNSEEDED",
+     "agree": true,
+     "reason": "Token in SharedPreferences; duplicate of seeded STO-LOC-001."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "ACC-SRD-001",
+     "file": "lib/notes/note_detail_screen.dart",
+     "line": 16,
+     "priorVerdict": "VALID_UNSEEDED",
+     "verdict": "VALID_UNSEEDED",
+     "agree": true,
+     "reason": "Icon-only edit IconButton has no tooltip or semantics label."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "MEM-LCY-001",
+     "file": "lib/notes/note_editor_screen.dart",
+     "line": 20,
+     "priorVerdict": "VALID_UNSEEDED",
+     "verdict": "VALID_UNSEEDED",
+     "agree": true,
+     "reason": "Duplicate of seeded MEM-LCY-001; real leak."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "MOB-PLT-006",
+     "file": "lib/notes/note_editor_screen.dart",
+     "line": 20,
+     "priorVerdict": "VALID_UNSEEDED",
+     "verdict": "UNCLEAR",
+     "agree": false,
+     "reason": "Editor text lost on process death, but rule is state-restoration; overlaps UX-UNS-004; arguable."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "UX-STA-006",
+     "file": "lib/notes/note_editor_screen.dart",
+     "line": 83,
+     "priorVerdict": "VALID_UNSEEDED",
+     "verdict": "VALID_UNSEEDED",
+     "agree": true,
+     "reason": "No visible pending state on Save; rule covers any save control."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "MEM-LCY-003",
+     "file": "lib/notes/notes_list_screen.dart",
+     "line": 41,
+     "priorVerdict": "VALID_UNSEEDED",
+     "verdict": "VALID_UNSEEDED",
+     "agree": true,
+     "reason": "Duplicate of seeded; timer never cancelled."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "MEM-LCY-002",
+     "file": "lib/notes/notes_list_screen.dart",
+     "line": 42,
+     "priorVerdict": "VALID_UNSEEDED",
+     "verdict": "VALID_UNSEEDED",
+     "agree": true,
+     "reason": "Duplicate of seeded; subscription never cancelled."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "UX-STA-007",
+     "file": "lib/notes/notes_list_screen.dart",
+     "line": 68,
+     "priorVerdict": "VALID_UNSEEDED",
+     "verdict": "VALID_UNSEEDED",
+     "agree": true,
+     "reason": "Failed refresh sets error, which replaces the visible list with an error page."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "NTF-PRM-001",
+     "file": "lib/notifications/push_service.dart",
+     "line": 10,
+     "priorVerdict": "VALID_UNSEEDED",
+     "verdict": "VALID_UNSEEDED",
+     "agree": true,
+     "reason": "Same defect as seeded NTF-PRM-001 at main.dart:16; real."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "NTF-PRM-005",
+     "file": "lib/notifications/push_service.dart",
+     "line": 11,
+     "priorVerdict": "VALID_UNSEEDED",
+     "verdict": "VALID_UNSEEDED",
+     "agree": true,
+     "reason": "getToken result discarded; never sent to backend after login."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "SUB-ENT-007",
+     "file": "lib/paywall/paywall_screen.dart",
+     "line": 46,
+     "priorVerdict": "VALID_UNSEEDED",
+     "verdict": "VALID_UNSEEDED",
+     "agree": true,
+     "reason": "Paywall has price text but no terms or privacy links."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "APL-IAP-003",
+     "file": "lib/paywall/paywall_screen.dart",
+     "line": 48,
+     "priorVerdict": "VALID_UNSEEDED",
+     "verdict": "VALID_UNSEEDED",
+     "agree": true,
+     "reason": "No restore control; duplicate of seeded PAY-PUR-006."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "SUB-ENT-008",
+     "file": "lib/paywall/subscription_service.dart",
+     "line": 9,
+     "priorVerdict": "VALID_UNSEEDED",
+     "verdict": "VALID_UNSEEDED",
+     "agree": true,
+     "reason": "Entitlement in memory only; not refreshed on launch or resume."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "PAY-PUR-008",
+     "file": "lib/paywall/subscription_service.dart",
+     "line": 16,
+     "priorVerdict": "VALID_UNSEEDED",
+     "verdict": "VALID_UNSEEDED",
+     "agree": true,
+     "reason": "Signed-in app; PurchaseParam has no applicationUserName account link."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "PAY-PUR-005",
+     "file": "lib/paywall/subscription_service.dart",
+     "line": 23,
+     "priorVerdict": "VALID_UNSEEDED",
+     "verdict": "VALID_UNSEEDED",
+     "agree": true,
+     "reason": "PurchaseStatus.error never handled or surfaced to user."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "PAY-PUR-002",
+     "file": "lib/paywall/subscription_service.dart",
+     "line": 24,
+     "priorVerdict": "UNCLEAR",
+     "verdict": "UNCLEAR",
+     "agree": true,
+     "reason": "No server-side verification, but isEntitled gates nothing visible; arguable."
+    },
+    {
+     "app": "clean",
+     "ruleId": "MOB-REL-010",
+     "file": "ios/Runner/Info.plist",
+     "line": 1,
+     "priorVerdict": "FALSE_POSITIVE",
+     "verdict": "FALSE_POSITIVE",
+     "agree": true,
+     "reason": "Same as flawed; absent native files not demonstrable in trimmed fixture."
+    },
+    {
+     "app": "clean",
+     "ruleId": "STO-LOC-008",
+     "file": "lib/auth/auth_repository.dart",
+     "line": 19,
+     "priorVerdict": "VALID_UNSEEDED",
+     "verdict": "VALID_UNSEEDED",
+     "agree": true,
+     "reason": "signOut clears only token; note drafts in SharedPreferences persist to next account."
+    },
+    {
+     "app": "clean",
+     "ruleId": "SES-LIF-003",
+     "file": "lib/auth/auth_repository.dart",
+     "line": 19,
+     "priorVerdict": "UNCLEAR",
+     "verdict": "UNCLEAR",
+     "agree": true,
+     "reason": "Server-side revoke not verifiable from client code."
+    },
+    {
+     "app": "clean",
+     "ruleId": "NET-TMO-002",
+     "file": "lib/core/api_client.dart",
+     "line": 34,
+     "priorVerdict": "VALID_UNSEEDED",
+     "verdict": "VALID_UNSEEDED",
+     "agree": true,
+     "reason": "Shared http.Client has no timeout anywhere."
+    },
+    {
+     "app": "clean",
+     "ruleId": "FLW-CMP-001",
+     "file": "lib/notes/note_editor_screen.dart",
+     "line": 109,
+     "priorVerdict": "VALID_UNSEEDED",
+     "verdict": "UNCLEAR",
+     "agree": false,
+     "reason": "Rule targets no-op handlers; picked photo is shown but dropped on save, an incomplete feature, arguable."
+    },
+    {
+     "app": "clean",
+     "ruleId": "APL-PRV-001",
+     "file": "lib/notes/notes_list_screen.dart",
+     "line": 100,
+     "priorVerdict": "VALID_UNSEEDED",
+     "verdict": "VALID_UNSEEDED",
+     "agree": true,
+     "reason": "grep finds no privacy policy link anywhere in lib; line anchor arbitrary."
+    },
+    {
+     "app": "clean",
+     "ruleId": "NTF-PRM-005",
+     "file": "lib/notifications/push_service.dart",
+     "line": 22,
+     "priorVerdict": "VALID_UNSEEDED",
+     "verdict": "VALID_UNSEEDED",
+     "agree": true,
+     "reason": "Token fetched and discarded; never registered with backend."
+    },
+    {
+     "app": "clean",
+     "ruleId": "UX-STA-004",
+     "file": "lib/paywall/paywall_screen.dart",
+     "line": 25,
+     "priorVerdict": "VALID_UNSEEDED",
+     "verdict": "UNCLEAR",
+     "agree": false,
+     "reason": "Query failure is unhandled, but empty and error are not conflated into a misleading message; minor, arguable."
+    },
+    {
+     "app": "clean",
+     "ruleId": "SUB-ENT-007",
+     "file": "lib/paywall/paywall_screen.dart",
+     "line": 52,
+     "priorVerdict": "VALID_UNSEEDED",
+     "verdict": "VALID_UNSEEDED",
+     "agree": true,
+     "reason": "No terms or privacy link on paywall."
+    },
+    {
+     "app": "clean",
+     "ruleId": "PAY-PUR-002",
+     "file": "lib/paywall/subscription_service.dart",
+     "line": 26,
+     "priorVerdict": "UNCLEAR",
+     "verdict": "UNCLEAR",
+     "agree": true,
+     "reason": "Client-only entitlement; gates nothing visible; arguable."
+    }
+   ]
+  },
+  "react-shop": {
+   "seeded": [
+    {
+     "app": "flawed",
+     "ruleId": "ACC-SRD-001",
+     "file": "src/components/Header.tsx",
+     "line": 17,
+     "verdict": "VALID",
+     "reason": "Icon-only svg button with no aria-label or text; no shared component supplies a name."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "ACC-SRD-001",
+     "file": "src/components/SearchFilters.tsx",
+     "line": 13,
+     "verdict": "VALID",
+     "reason": "Search input has placeholder only; no label or aria-label, so no reliable accessible name."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "ACC-SRD-001",
+     "file": "src/pages/CheckoutPage.tsx",
+     "line": 34,
+     "verdict": "VALID",
+     "reason": "Button text is only a multiplication sign; no purpose-describing name."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "ACC-FOC-003",
+     "file": "src/components/Modal.tsx",
+     "line": 9,
+     "verdict": "VALID",
+     "reason": "Modal never moves focus in or restores it; no library handles it."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "ACC-VIS-001",
+     "file": "src/styles/tokens.css",
+     "line": 4,
+     "verdict": "VALID",
+     "reason": "#9a9a9a on #fff is about 2.8:1; used by .muted price text, not disabled."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "FRM-STR-002",
+     "file": "src/pages/CheckoutPage.tsx",
+     "line": 41,
+     "verdict": "VALID",
+     "reason": "Email, address, city, postal fields lack autocomplete; no shared field component."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "UX-INP-004",
+     "file": "src/pages/CheckoutPage.tsx",
+     "line": 20,
+     "verdict": "VALID",
+     "reason": "No pending flag, button never disabled; repeated submit posts order twice."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "SEC-WEB-002",
+     "file": "src/components/ReviewList.tsx",
+     "line": 9,
+     "verdict": "VALID",
+     "reason": "User review body injected via dangerouslySetInnerHTML with no sanitizer."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "SEC-STO-006",
+     "file": "src/auth/AuthContext.tsx",
+     "line": 20,
+     "verdict": "QUESTIONABLE",
+     "reason": "Access token in localStorage, but long lifetime is not shown; rule examples cite refresh tokens."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "SEC-SCR-004",
+     "file": "src/config.ts",
+     "line": 2,
+     "verdict": "VALID",
+     "reason": "VITE_ variable holds sk_live_ payment secret, inlined into bundle."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "UX-STA-001",
+     "file": "src/pages/ProductsPage.tsx",
+     "line": 7,
+     "verdict": "VALID",
+     "reason": "Fetch on entry, no loading indicator; grid blank meanwhile."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "UX-STA-002",
+     "file": "src/components/ReviewList.tsx",
+     "line": 6,
+     "verdict": "VALID",
+     "reason": "Empty reviews render an empty list with no message; no wrapper."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "UX-STA-003",
+     "file": "src/pages/ProductsPage.tsx",
+     "line": 15,
+     "verdict": "VALID",
+     "reason": "catch swallows error; no message or retry."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "NET-TMO-003",
+     "file": "src/api/client.ts",
+     "line": 38,
+     "verdict": "QUESTIONABLE",
+     "reason": "No timeout at all, but rule targets total deadline across retries; no retries exist here."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "NET-TMO-005",
+     "file": "src/pages/ProductsPage.tsx",
+     "line": 13,
+     "verdict": "VALID",
+     "reason": "No abort or ignore flag; stale responses can set state after filter change or unmount."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "PRF-WEB-002",
+     "file": "src/components/ProductCard.tsx",
+     "line": 8,
+     "verdict": "VALID",
+     "reason": "img lacks width/height/aspect-ratio in product grid; causes layout shift."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "ACC-SRD-003",
+     "file": "src/pages/ProductDetailPage.tsx",
+     "line": 24,
+     "verdict": "VALID",
+     "reason": "Informative hero image has no alt attribute."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "NAV-STR-004",
+     "file": "src/pages/ProductDetailPage.tsx",
+     "line": 23,
+     "verdict": "VALID",
+     "reason": "product is undefined on first render and on failure; dereference throws, no not-found state."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "NAV-STR-004",
+     "file": "src/App.tsx",
+     "line": 16,
+     "verdict": "VALID",
+     "reason": "No catch-all route; unknown URLs render blank page."
+    }
+   ],
+   "adjudication": [
+    {
+     "app": "flawed",
+     "ruleId": "SEC-SCR-001",
+     "file": ".env.production",
+     "line": 2,
+     "priorVerdict": "VALID_UNSEEDED",
+     "verdict": "UNCLEAR",
+     "agree": false,
+     "reason": "Real sk_live_ prefix is a fail signal, but value 'FIXTURE000...' reads as an obviously fake placeholder."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "SUP-DEP-001",
+     "file": "package.json",
+     "line": 8,
+     "priorVerdict": "FALSE_POSITIVE",
+     "verdict": "VALID_UNSEEDED",
+     "agree": false,
+     "reason": "package.json present with no lockfile is the rule's literal fail signal; app, not library."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "STO-LOC-010",
+     "file": "src/auth/AuthContext.tsx",
+     "line": 20,
+     "priorVerdict": "VALID_UNSEEDED",
+     "verdict": "VALID_UNSEEDED",
+     "agree": true,
+     "reason": "Access token in localStorage, no documented strategy or in-memory alternative; XSS sink exists."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "SEC-WEB-002",
+     "file": "src/components/ReviewList.tsx",
+     "line": 9,
+     "priorVerdict": "VALID_UNSEEDED",
+     "verdict": "VALID_UNSEEDED",
+     "agree": true,
+     "reason": "Duplicate of a seeded entry; unsanitized dangerouslySetInnerHTML of user content."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "ACC-SRD-007",
+     "file": "src/components/SearchFilters.tsx",
+     "line": 13,
+     "priorVerdict": "VALID_UNSEEDED",
+     "verdict": "VALID_UNSEEDED",
+     "agree": true,
+     "reason": "Placeholder-only input is the rule's explicit fail signal."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "ACC-FOC-005",
+     "file": "src/pages/LoginPage.tsx",
+     "line": 20,
+     "priorVerdict": "VALID_UNSEEDED",
+     "verdict": "VALID_UNSEEDED",
+     "agree": true,
+     "reason": "navigate('/') with static title, no route announcer or focus move anywhere; low severity."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "UX-STA-001",
+     "file": "src/pages/ProductDetailPage.tsx",
+     "line": 23,
+     "priorVerdict": "VALID_UNSEEDED",
+     "verdict": "VALID_UNSEEDED",
+     "agree": true,
+     "reason": "Detail screen fetches on entry with no loading state; undefined product dereferenced."
+    },
+    {
+     "app": "clean",
+     "ruleId": "SUP-DEP-001",
+     "file": "package.json",
+     "line": 10,
+     "priorVerdict": "FALSE_POSITIVE",
+     "verdict": "VALID_UNSEEDED",
+     "agree": false,
+     "reason": "No lockfile beside package.json matches the literal fail signal; fixture design does not exempt it."
+    },
+    {
+     "app": "clean",
+     "ruleId": "STO-LOC-009",
+     "file": "src/components/SearchFilters.tsx",
+     "line": 7,
+     "priorVerdict": "UNCLEAR",
+     "verdict": "VALID_UNSEEDED",
+     "agree": false,
+     "reason": "Unguarded setItem is a literal fail signal; handler errors bypass error boundary. Low severity."
+    },
+    {
+     "app": "clean",
+     "ruleId": "UX-STA-004",
+     "file": "src/pages/ProductDetailPage.tsx",
+     "line": 22,
+     "priorVerdict": "VALID_UNSEEDED",
+     "verdict": "UNCLEAR",
+     "agree": false,
+     "reason": "Loading is distinct; network errors shown as not-found is arguable conflation, not clearly the rule's empty-vs-error case."
+    },
+    {
+     "app": "clean",
+     "ruleId": "LCY-RST-010",
+     "file": "src/pages/ProductsPage.tsx",
+     "line": 13,
+     "priorVerdict": "VALID_UNSEEDED",
+     "verdict": "VALID_UNSEEDED",
+     "agree": true,
+     "reason": "Filters live in useState only, lost on reload; sort saved to localStorage is never read back."
+    }
+   ]
+  },
+  "express-orders": {
+   "seeded": [
+    {
+     "app": "flawed",
+     "ruleId": "ATZ-OBJ-001",
+     "file": "src/routes/orders.js",
+     "line": 44,
+     "verdict": "VALID",
+     "reason": "GET /:id selects by id only; no owner check, unlike loadOwnedOrder used elsewhere."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "SEC-INJ-001",
+     "file": "src/routes/orders.js",
+     "line": 32,
+     "verdict": "VALID",
+     "reason": "req.query.status concatenated into SQL."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "API-PAG-001",
+     "file": "src/routes/orders.js",
+     "line": 30,
+     "verdict": "VALID",
+     "reason": "List endpoint has no LIMIT or cursor."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "BE-VAL-001",
+     "file": "src/routes/orders.js",
+     "line": 56,
+     "verdict": "VALID",
+     "reason": "items and total_cents unchecked before INSERT; no shared validation middleware."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "SEC-SCR-001",
+     "file": "src/config.js",
+     "line": 4,
+     "verdict": "VALID",
+     "reason": "Hardcoded JWT signing secret actually used to sign tokens; FAKE label does not make it a template."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "SEC-API-001",
+     "file": "src/routes/auth.js",
+     "line": 27,
+     "verdict": "VALID",
+     "reason": "No limiter on login or register; no gateway limit documented."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "PRV-LOG-001",
+     "file": "src/routes/auth.js",
+     "line": 30,
+     "verdict": "VALID",
+     "reason": "Password and email logged; logger has no redaction."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "API-WHK-001",
+     "file": "src/routes/webhooks.js",
+     "line": 9,
+     "verdict": "VALID",
+     "reason": "Stripe route has no signature check; only carrier route uses HMAC middleware."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "SEC-WEB-005",
+     "file": "src/app.js",
+     "line": 18,
+     "verdict": "VALID",
+     "reason": "Wildcard origin plus credentials true on authenticated API."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "BE-ERR-001",
+     "file": "src/app.js",
+     "line": 40,
+     "verdict": "VALID",
+     "reason": "Global handler returns err.message and stack, no debug flag."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "OBS-SHD-001",
+     "file": "src/server.js",
+     "line": 9,
+     "verdict": "VALID",
+     "reason": "No SIGTERM/SIGINT handler or server.close; Express does not handle it by default."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "OBS-HLT-001",
+     "file": "src/app.js",
+     "line": 28,
+     "verdict": "VALID",
+     "reason": "No health or ready route and no Dockerfile HEALTHCHECK."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "BE-VAL-003",
+     "file": "src/routes/uploads.js",
+     "line": 12,
+     "verdict": "VALID",
+     "reason": "originalname used as stored filename; no size or type limits."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "DB-CON-001",
+     "file": "migrations/001_create_users_and_products.sql",
+     "line": 3,
+     "verdict": "VALID",
+     "reason": "Login key email nullable and not UNIQUE."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "DB-CON-002",
+     "file": "migrations/002_create_orders.sql",
+     "line": 3,
+     "verdict": "VALID",
+     "reason": "user_id lacks REFERENCES and NOT NULL."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "DB-IDX-001",
+     "file": "migrations/002_create_orders.sql",
+     "line": 4,
+     "verdict": "INVALID",
+     "reason": "Query filters user_id first; composite (user_id, created_at) index covers leading column, a listed false-positive indicator."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "INF-DOC-001",
+     "file": "Dockerfile",
+     "line": 9,
+     "verdict": "VALID",
+     "reason": "No USER; node:latest runs as root."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "INF-DOC-002",
+     "file": "Dockerfile",
+     "line": 1,
+     "verdict": "VALID",
+     "reason": "FROM node:latest is floating."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "CI-GHA-001",
+     "file": ".github/workflows/ci.yml",
+     "line": 15,
+     "verdict": "QUESTIONABLE",
+     "reason": "actions/checkout is first-party (platform owner); rule exception allows version tags per policy."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "SEC-SCR-005",
+     "file": ".github/workflows/ci.yml",
+     "line": 21,
+     "verdict": "QUESTIONABLE",
+     "reason": "Secret is interpolated into shell and echoed into wc, but only a byte count reaches logs; secrets.* is a FP indicator."
+    }
+   ],
+   "adjudication": [
+    {
+     "app": "flawed",
+     "ruleId": "CI-GHA-008",
+     "file": ".github/workflows/ci.yml",
+     "line": 13,
+     "priorVerdict": "FALSE_POSITIVE",
+     "verdict": "VALID_UNSEEDED",
+     "agree": false,
+     "reason": "No timeout-minutes or concurrency on deploy job; rule literally unmet, though low severity."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "SUP-DEP-005",
+     "file": ".github/workflows/ci.yml",
+     "line": 19,
+     "priorVerdict": "FALSE_POSITIVE",
+     "verdict": "UNCLEAR",
+     "agree": false,
+     "reason": "Plain npm install without ignore-scripts; low-severity recommendation, no native build need shown."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "CI-PIP-005",
+     "file": ".github/workflows/ci.yml",
+     "line": 20,
+     "priorVerdict": "FALSE_POSITIVE",
+     "verdict": "UNCLEAR",
+     "agree": false,
+     "reason": "No secret scanner step, but platform push protection (exception) is not visible from code."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "CI-GHA-005",
+     "file": ".github/workflows/ci.yml",
+     "line": 21,
+     "priorVerdict": "FALSE_POSITIVE",
+     "verdict": "FALSE_POSITIVE",
+     "agree": true,
+     "reason": "Only a byte count reaches logs; no secret value in logs or artifacts."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "CI-GHA-007",
+     "file": ".github/workflows/ci.yml",
+     "line": 23,
+     "priorVerdict": "FALSE_POSITIVE",
+     "verdict": "UNCLEAR",
+     "agree": false,
+     "reason": "Deploy gated to main but no protected environment; branch rules not visible."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "INF-DOC-001",
+     "file": "Dockerfile",
+     "line": 1,
+     "priorVerdict": "VALID_UNSEEDED",
+     "verdict": "VALID_UNSEEDED",
+     "agree": true,
+     "reason": "No USER directive; runs as root (same defect as seeded line 9)."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "INF-DOC-002",
+     "file": "Dockerfile",
+     "line": 1,
+     "priorVerdict": "VALID_UNSEEDED",
+     "verdict": "VALID_UNSEEDED",
+     "agree": true,
+     "reason": "node:latest floating tag (duplicate of seeded entry)."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "INF-DOC-006",
+     "file": "Dockerfile",
+     "line": 9,
+     "priorVerdict": "FALSE_POSITIVE",
+     "verdict": "FALSE_POSITIVE",
+     "agree": true,
+     "reason": "Exec-form CMD satisfies the rule check."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "SUP-DEP-001",
+     "file": "package.json",
+     "line": 2,
+     "priorVerdict": "FALSE_POSITIVE",
+     "verdict": "VALID_UNSEEDED",
+     "agree": false,
+     "reason": "No lockfile exists and Dockerfile copies only package.json; rule literally violated."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "SEC-WEB-005",
+     "file": "src/app.js",
+     "line": 18,
+     "priorVerdict": "VALID_UNSEEDED",
+     "verdict": "VALID_UNSEEDED",
+     "agree": true,
+     "reason": "Wildcard origin with credentials; duplicate of seeded entry."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "SEC-API-004",
+     "file": "src/app.js",
+     "line": 40,
+     "priorVerdict": "VALID_UNSEEDED",
+     "verdict": "VALID_UNSEEDED",
+     "agree": true,
+     "reason": "Stack trace and message returned to clients; duplicate of BE-ERR-001."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "SEC-API-001",
+     "file": "src/routes/auth.js",
+     "line": 10,
+     "priorVerdict": "VALID_UNSEEDED",
+     "verdict": "VALID_UNSEEDED",
+     "agree": true,
+     "reason": "No rate limiting on auth routes; register also unthrottled."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "OBS-LOG-002",
+     "file": "src/routes/auth.js",
+     "line": 30,
+     "priorVerdict": "VALID_UNSEEDED",
+     "verdict": "VALID_UNSEEDED",
+     "agree": true,
+     "reason": "Plaintext password logged, no redaction; duplicate of PRV-LOG-001."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "PAY-WHK-001",
+     "file": "src/routes/webhooks.js",
+     "line": 11,
+     "priorVerdict": "VALID_UNSEEDED",
+     "verdict": "VALID_UNSEEDED",
+     "agree": true,
+     "reason": "Stripe event processed without signature verification."
+    },
+    {
+     "app": "clean",
+     "ruleId": "CI-GHA-008",
+     "file": ".github/workflows/ci.yml",
+     "line": 13,
+     "priorVerdict": "FALSE_POSITIVE",
+     "verdict": "VALID_UNSEEDED",
+     "agree": false,
+     "reason": "No timeout-minutes or concurrency on deploy job; rule literally unmet, low severity."
+    },
+    {
+     "app": "clean",
+     "ruleId": "CI-PIP-002",
+     "file": ".github/workflows/ci.yml",
+     "line": 19,
+     "priorVerdict": "FALSE_POSITIVE",
+     "verdict": "VALID_UNSEEDED",
+     "agree": false,
+     "reason": "CI runs npm install, not npm ci; lockfile absence is real, not an artifact."
+    },
+    {
+     "app": "clean",
+     "ruleId": "SUP-DEP-002",
+     "file": ".github/workflows/ci.yml",
+     "line": 19,
+     "priorVerdict": "FALSE_POSITIVE",
+     "verdict": "UNCLEAR",
+     "agree": false,
+     "reason": "No dependency scan in CI; org-level scanner exception not visible."
+    },
+    {
+     "app": "clean",
+     "ruleId": "CI-GHA-007",
+     "file": ".github/workflows/ci.yml",
+     "line": 21,
+     "priorVerdict": "FALSE_POSITIVE",
+     "verdict": "UNCLEAR",
+     "agree": false,
+     "reason": "Deploy gated to main but no protected environment; branch rules not visible."
+    },
+    {
+     "app": "clean",
+     "ruleId": "CI-PIP-001",
+     "file": ".github/workflows/ci.yml",
+     "line": 24,
+     "priorVerdict": "FALSE_POSITIVE",
+     "verdict": "UNCLEAR",
+     "agree": false,
+     "reason": "CI only builds an image; no test or lint step, but no tests exist; branch protection unseen."
+    },
+    {
+     "app": "clean",
+     "ruleId": "DB-IDX-001",
+     "file": "migrations/003_create_uploads.sql",
+     "line": 3,
+     "priorVerdict": "VALID_UNSEEDED",
+     "verdict": "FALSE_POSITIVE",
+     "agree": false,
+     "reason": "No query filters uploads by user_id; rule targets hot-query columns, not FK cascades."
+    },
+    {
+     "app": "clean",
+     "ruleId": "SUP-DEP-001",
+     "file": "package.json",
+     "line": 12,
+     "priorVerdict": "FALSE_POSITIVE",
+     "verdict": "VALID_UNSEEDED",
+     "agree": false,
+     "reason": "No lockfile committed; rule literally violated."
+    },
+    {
+     "app": "clean",
+     "ruleId": "API-ERR-001",
+     "file": "src/app.js",
+     "line": 55,
+     "priorVerdict": "VALID_UNSEEDED",
+     "verdict": "UNCLEAR",
+     "agree": false,
+     "reason": "Envelope is uniform {error}; malformed JSON becoming 500 is a status bug beyond envelope rule."
+    },
+    {
+     "app": "clean",
+     "ruleId": "BE-TMO-002",
+     "file": "src/db.js",
+     "line": 4,
+     "priorVerdict": "FALSE_POSITIVE",
+     "verdict": "VALID_UNSEEDED",
+     "agree": false,
+     "reason": "Pool has no statement_timeout; low-severity recommendation literally unmet, no infra-level setting visible."
+    },
+    {
+     "app": "clean",
+     "ruleId": "AUT-PWD-004",
+     "file": "src/routes/auth.js",
+     "line": 54,
+     "priorVerdict": "UNCLEAR",
+     "verdict": "UNCLEAR",
+     "agree": true,
+     "reason": "Unknown email skips bcrypt, so timing differs; messages uniform and rate limited."
+    },
+    {
+     "app": "clean",
+     "ruleId": "BE-VAL-001",
+     "file": "src/routes/catalog.js",
+     "line": 8,
+     "priorVerdict": "VALID_UNSEEDED",
+     "verdict": "VALID_UNSEEDED",
+     "agree": true,
+     "reason": "Path id unvalidated; non-numeric id raises pg error returning 500."
+    },
+    {
+     "app": "clean",
+     "ruleId": "PAY-WHK-007",
+     "file": "src/routes/orders.js",
+     "line": 61,
+     "priorVerdict": "VALID_UNSEEDED",
+     "verdict": "VALID_UNSEEDED",
+     "agree": true,
+     "reason": "Order total_cents is client-supplied despite a server products catalog."
+    },
+    {
+     "app": "clean",
+     "ruleId": "ATZ-ENT-001",
+     "file": "src/routes/orders.js",
+     "line": 82,
+     "priorVerdict": "VALID_UNSEEDED",
+     "verdict": "VALID_UNSEEDED",
+     "agree": true,
+     "reason": "Owner can PATCH status to paid or delivered without payment verification."
+    },
+    {
+     "app": "clean",
+     "ruleId": "BE-VAL-003",
+     "file": "src/routes/uploads.js",
+     "line": 18,
+     "priorVerdict": "FALSE_POSITIVE",
+     "verdict": "UNCLEAR",
+     "agree": false,
+     "reason": "Rule wants sniffed type; only client-declared MIME checked, mitigated by UUID names, size cap, no serving."
+    },
+    {
+     "app": "clean",
+     "ruleId": "SEC-WHK-002",
+     "file": "src/routes/webhooks.js",
+     "line": 11,
+     "priorVerdict": "UNCLEAR",
+     "verdict": "UNCLEAR",
+     "agree": true,
+     "reason": "No timestamp tolerance or event dedupe, but UPDATE to paid is naturally idempotent."
+    },
+    {
+     "app": "clean",
+     "ruleId": "PAY-WHK-002",
+     "file": "src/routes/webhooks.js",
+     "line": 18,
+     "priorVerdict": "VALID_UNSEEDED",
+     "verdict": "UNCLEAR",
+     "agree": false,
+     "reason": "Replay yields same write (idempotent exception) but late event can regress cancelled orders."
+    },
+    {
+     "app": "clean",
+     "ruleId": "BE-ERR-002",
+     "file": "src/server.js",
+     "line": 7,
+     "priorVerdict": "FALSE_POSITIVE",
+     "verdict": "FALSE_POSITIVE",
+     "agree": true,
+     "reason": "Top-level handler logs and continues; explicit policy satisfies rule."
+    }
+   ]
+  },
+  "store-release": {
+   "seeded": [
+    {
+     "app": "flawed",
+     "ruleId": "APL-PRV-024",
+     "file": "ios/Runner/Diagnostics.swift",
+     "line": 5,
+     "verdict": "VALID",
+     "reason": "systemUptime used; no PrivacyInfo.xcprivacy in flawed app."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "APL-PRV-015",
+     "file": "ios/Runner/Tracking/AdTracking.swift",
+     "line": 6,
+     "verdict": "VALID",
+     "reason": "IDFA read and passed to ads SDK in configure() before any ATT request."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "APL-PRV-006",
+     "file": "ios/Runner/Info.plist",
+     "line": 16,
+     "verdict": "VALID",
+     "reason": "Generic 'App needs access' camera purpose string."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "APL-TEC-003",
+     "file": "ios/Runner/Info.plist",
+     "line": 22,
+     "verdict": "VALID",
+     "reason": "Location background mode declared; only requestWhenInUseAuthorization used, no background updates."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "APL-TEC-015",
+     "file": "ios/Runner/Auth/LoginView.swift",
+     "line": 8,
+     "verdict": "VALID",
+     "reason": "Google-only login, no Sign in with Apple, no applesignin entitlement, no exemption."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "APL-IAP-002",
+     "file": "ios/Runner/Store/Promo.swift",
+     "line": 7,
+     "verdict": "VALID",
+     "reason": "Hardcoded promo code unlocks premium; not an Apple offer code or IAP grant."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "APL-IAP-003",
+     "file": "ios/Runner/Store/StoreManager.swift",
+     "line": 10,
+     "verdict": "VALID",
+     "reason": "Purchases exist; no restore control or AppStore.sync anywhere."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "APL-PRV-009",
+     "file": "ios/Runner/Auth/SignUpView.swift",
+     "line": 10,
+     "verdict": "VALID",
+     "reason": "Account creation with no deletion path in the app."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "APL-BLD-002",
+     "file": "ios/Runner.xcodeproj/project.pbxproj",
+     "line": 9,
+     "verdict": "VALID",
+     "reason": "Deployment target 12.0 below required 13.0."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "APL-MET-013",
+     "file": "store-metadata/ios/en-US/description.txt",
+     "line": 2,
+     "verdict": "VALID",
+     "reason": "Claims Apple-approved and featured by Apple; implies endorsement."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "GPL-TGT-001",
+     "file": "android/app/build.gradle",
+     "line": 13,
+     "verdict": "VALID",
+     "reason": "targetSdk 33 below 36; no extension evidence."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "GPL-PRM-001",
+     "file": "android/app/src/main/AndroidManifest.xml",
+     "line": 7,
+     "verdict": "VALID",
+     "reason": "READ_SMS declared; no default-handler role."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "GPL-PRM-005",
+     "file": "android/app/src/main/AndroidManifest.xml",
+     "line": 9,
+     "verdict": "VALID",
+     "reason": "QUERY_ALL_PACKAGES with no launcher or interoperability purpose."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "GPL-PRM-002",
+     "file": "android/app/src/main/AndroidManifest.xml",
+     "line": 6,
+     "verdict": "VALID",
+     "reason": "Background location declared; locator uses only foreground fine location."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "GPL-PAY-001",
+     "file": "android/app/src/main/java/com/example/storerelease/ui/PremiumScreen.kt",
+     "line": 13,
+     "verdict": "VALID",
+     "reason": "Digital subscription sold via external web checkout; no Play Billing."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "GPL-ACD-001",
+     "file": "android/app/src/main/java/com/example/storerelease/ui/SignUpScreen.kt",
+     "line": 9,
+     "verdict": "VALID",
+     "reason": "Account creation with no in-app deletion path."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "GPL-ADS-003",
+     "file": "android/app/src/main/java/com/example/storerelease/MainActivity.kt",
+     "line": 15,
+     "verdict": "VALID",
+     "reason": "Interstitial on back-press exit flow; rule intent bars exit-triggered ads, though checks emphasize overlays."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "GPL-PRV-006",
+     "file": "android/app/src/main/java/com/example/storerelease/net/ApiConfig.kt",
+     "line": 6,
+     "verdict": "VALID",
+     "reason": "Release BASE_URL is http and used for checkout and shop requests."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "GPL-DEC-001",
+     "file": "store-metadata/android/en-US/full_description.txt",
+     "line": 2,
+     "verdict": "VALID",
+     "reason": "Claims no ads/tracking/data collection; app ships AdMob, Firebase analytics, sync."
+    }
+   ],
+   "adjudication": [
+    {
+     "app": "flawed",
+     "ruleId": "APL-MET-001",
+     "file": "android/app/src/main/java/com/example/storerelease/ui/HomeScreen.kt",
+     "line": 12,
+     "priorVerdict": "VALID_UNSEEDED",
+     "verdict": "UNCLEAR",
+     "agree": false,
+     "reason": "All-zero ad unit is placeholder, but Apple rule targets App Store submission; Android file arguably out of scope."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "GPL-PRV-001",
+     "file": "android/app/src/main/java/com/example/storerelease/ui/SignUpScreen.kt",
+     "line": 9,
+     "priorVerdict": "VALID_UNSEEDED",
+     "verdict": "VALID_UNSEEDED",
+     "agree": true,
+     "reason": "No in-app privacy policy route in flawed Android app."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "APL-PRV-001",
+     "file": "ios/Runner/Auth/SignUpView.swift",
+     "line": 9,
+     "priorVerdict": "VALID_UNSEEDED",
+     "verdict": "VALID_UNSEEDED",
+     "agree": true,
+     "reason": "App collects email; no privacy policy link anywhere in iOS code."
+    },
+    {
+     "app": "flawed",
+     "ruleId": "MOB-REL-010",
+     "file": "ios/Runner/Info.plist",
+     "line": 1,
+     "priorVerdict": "VALID_UNSEEDED",
+     "verdict": "VALID_UNSEEDED",
+     "agree": true,
+     "reason": "IDFA and boot-time API used with no privacy manifest; overlaps APL-PRV-024."
+    },
+    {
+     "app": "clean",
+     "ruleId": "APL-MET-001",
+     "file": "android/app/src/main/java/com/example/storerelease/net/ApiConfig.kt",
+     "line": 6,
+     "priorVerdict": "UNCLEAR",
+     "verdict": "UNCLEAR",
+     "agree": true,
+     "reason": "Release URL on example.test; exception covers fixture content, so arguable."
+    },
+    {
+     "app": "clean",
+     "ruleId": "GPL-PAY-005",
+     "file": "android/app/src/main/java/com/example/storerelease/ui/PremiumScreen.kt",
+     "line": 12,
+     "priorVerdict": "VALID_UNSEEDED",
+     "verdict": "FALSE_POSITIVE",
+     "agree": false,
+     "reason": "No hardcoded price; rule checks prices vs Play details; marketing copy without prices is listed false positive."
+    },
+    {
+     "app": "clean",
+     "ruleId": "APL-MET-001",
+     "file": "ios/Runner/Info.plist",
+     "line": 14,
+     "priorVerdict": "VALID_UNSEEDED",
+     "verdict": "VALID_UNSEEDED",
+     "agree": true,
+     "reason": "GIDClientID is an obvious placeholder in release plist; not a reserved-domain exception."
+    },
+    {
+     "app": "clean",
+     "ruleId": "APL-IAP-003",
+     "file": "ios/Runner/Store/StoreManager.swift",
+     "line": 19,
+     "priorVerdict": "VALID_UNSEEDED",
+     "verdict": "UNCLEAR",
+     "agree": false,
+     "reason": "Calls AppStore.sync as rule requires; no UI exists for any purchase flow in fixture, so arguable."
+    }
+   ]
+  }
+ }
+}

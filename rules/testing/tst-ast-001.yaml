@@ -1,0 +1,70 @@
+id: TST-AST-001
+version: 1.0.0
+title: Tests contain meaningful assertions
+category: testing
+subcategory: ast
+status: active
+classification: conditional
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  hasAutomatedTests: true
+intent: Tests that execute code without asserting behavior give false confidence.
+checks:
+  - Search for tests with no assertions, tautological assertions or caught-and-ignored failures.
+acceptanceCriteria:
+  - Each test asserts an observable outcome.
+exceptions:
+  - Smoke tests that assert no exception by design.
+falsePositiveIndicators:
+  - Assertions live in shared helper functions.
+evidence:
+  required:
+    - fileLocation
+    - affectedTestOrFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: martin-fowler-testing
+requires:
+  - automatedTests
+audit:
+  mode: ai-assisted
+  discover:
+    - "**/*.{test,spec}.{ts,tsx,js,jsx}"
+    - "**/*_test.{dart,go}"
+    - "**/test_*.py"
+    - "**/*Test.{java,kt,swift}"
+    - "**/test/**, **/tests/**, **/__tests__/**"
+    - "assertion calls: expect, assert, should, XCTAssert, verify, Assert.that"
+  procedure:
+    - List test files and the individual test cases in each.
+    - Flag test cases whose body runs code but contains no assertion or verification call.
+    - Flag tautological assertions (a value compared with itself or with the same literal) and try/catch blocks around the code under test that swallow the failure.
+    - Before reporting, check whether the assertions sit in a shared helper or custom matcher that the test calls.
+  validEquivalents:
+    - Smoke tests that assert only that no exception is thrown, documented as the intent (per exceptions)
+    - Assertions inside shared helper functions or custom matchers called by the test
+  failSignals:
+    - Test body executes code and has no expect, assert or verify call
+    - Assertion is a tautology such as expect(true).toBe(true) or assert True
+    - Error is caught around the code under test and no assertion follows
+  passSignals:
+    - Each test asserts a concrete observable outcome such as a return value, a state change or a thrown error

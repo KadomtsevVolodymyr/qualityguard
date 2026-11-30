@@ -1,0 +1,72 @@
+id: ACC-TXT-001
+version: 1.0.0
+title: Fine print and disclosures meet minimum size and contrast
+category: accessibility
+subcategory: visual
+status: active
+classification: conditional
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appShowsFinePrint: true
+intent: Make disclosures, footnotes and price notes readable, since users skip text they cannot read.
+checks:
+  - Find text styles for footnotes, captions, price notes and legal lines
+  - Check their font size against the smallest readable size (about 12 px, pt or sp for essential text)
+  - Check the foreground and background contrast against 4.5 to 1 for normal text
+acceptanceCriteria:
+  - Essential disclosure text is at least the minimum size and meets 4.5 to 1 contrast
+  - Fine print is not made lighter with opacity or disabled colours
+exceptions:
+  - Decorative captions or photo credits that carry no essential information
+falsePositiveIndicators:
+  - The text is a shared caption style that is intentionally lower contrast and is not essential
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: wcag22
+  - sourceId: android-accessibility
+requires: []
+agentConditions:
+  - The app shows essential disclosures, price notes or legal fine print
+audit:
+  mode: ai-assisted
+  discover:
+    - "Flutter: TextStyle(fontSize: 9 to 11) with Colors.grey or withOpacity near price, legal or terms text in lib/**/*.dart"
+    - "SwiftUI: .font(.caption2) with .foregroundStyle(.secondary) on disclosure text in **/*.swift"
+    - "Compose: Text with fontSize below 12.sp and a light color near disclosures in **/*.kt"
+    - "Web/CSS: font-size: 10px, color: #999 or opacity below 0.7 on legal or price notes in **/*.css"
+  procedure:
+    - List text styles used for disclosures and fine print
+    - Read the font size and colour pair for each
+    - Compute the contrast ratio of the pair
+    - Rule out decorative captions that carry no essential information
+  validEquivalents:
+    - Decorative caption with lower contrast that repeats no essential information
+    - Disclosure at 12 px or more with 4.5 to 1 contrast
+  failSignals:
+    - Disclaimer, renewal or price footnote text is below about 11 px or sp, or uses a colour pair below 4.5 to 1, so essential information is hard to read
+    - Fine print uses opacity below about 0.7 or a disabled colour for essential terms
+  passSignals:
+    - Essential disclosures meet the minimum size and the contrast ratio
+  runtimeCheck: Measure the price note and legal line with a colour picker or contrast checker at default text size and confirm the ratio is at least 4.5 to 1 and the size meets the minimum.

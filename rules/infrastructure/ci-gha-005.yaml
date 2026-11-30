@@ -1,0 +1,64 @@
+id: CI-GHA-005
+version: 1.0.0
+title: Secrets not exposed to fork or untrusted contexts
+category: infrastructure
+subcategory: gha
+status: active
+classification: recommendation
+severity: low
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ci
+technologies:
+  - github-actions
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: static-validator
+applicability:
+  usesGithubActions: true
+intent: Secrets printed or passed to untrusted jobs leak through logs and artifacts.
+checks:
+  - Check secrets are not echoed, written to artifacts, or used in workflows triggered by forks.
+acceptanceCriteria:
+  - No secret value appears in logs or uploaded artifacts.
+exceptions:
+  - Public non-secret variables.
+falsePositiveIndicators:
+  - Secrets are scoped to protected environments.
+evidence:
+  required:
+    - fileLocation
+    - affectedWorkflowJob
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: github-actions-hardening
+requires:
+  - ciPipeline
+audit:
+  mode: ai-assisted
+  discover:
+    - "${{ secrets. references in .github/workflows/*.yml, env: blocks mapping secrets"
+    - "upload-artifact steps, cache steps and echo or printenv commands near secret references, if: conditions that run jobs on pull_request events with secrets"
+  procedure:
+    - List every workflow that references secrets and the trigger events for those workflows.
+    - Check that secret values are not printed (echo, set -x, printenv, cat of files written with secrets) and are not written to uploaded artifacts or caches.
+    - Check that jobs triggered by fork pull requests (pull_request from forks) do not receive secrets, and that secrets are scoped to protected environments.
+  validEquivalents:
+    - Secrets used only in steps that call an authenticated API without echoing the value
+    - Secrets scoped to a protected environment with required reviewers
+    - Public non-secret variables (vars context)
+  failSignals:
+    - "run: echo ${{ secrets.API_KEY }}"
+    - Secret written to a .env file that is then uploaded with upload-artifact
+    - Workflow on pull_request consuming secrets with no environment protection
+  passSignals:
+    - No secret value appears in logs, caches or artifacts
+    - Fork-triggered workflows have no secret access

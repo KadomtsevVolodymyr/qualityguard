@@ -1,0 +1,70 @@
+id: SUP-DEP-002
+version: 1.0.0
+title: Known vulnerable dependencies are scanned
+category: security
+subcategory: dependencies
+status: active
+classification: recommendation
+severity: low
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  usesPackageManager: true
+intent: Known CVEs in dependencies are a top breach path.
+checks:
+  - Check scanning in CI and triage of findings
+acceptanceCriteria:
+  - Scans run on PRs and schedule
+  - Critical findings resolved or excepted
+exceptions:
+  - Transitive issues with no fix and documented
+falsePositiveIndicators:
+  - Scanner at org level
+evidence:
+  required:
+    - scanReport
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-top10
+  - sourceId: owasp-cheatsheets
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "CI workflows: .github/workflows, .gitlab-ci.yml, bitrise.yml, codemagic.yaml with audit steps: npm audit, pip-audit, safety, bundler-audit, cargo audit, govulncheck, osv-scanner, snyk, dependabot, Renovate, Trivy"
+    - Dependabot config (.github/dependabot.yml) and security alert settings referenced in docs
+    - "Triage records: SECURITY.md, allowlist or ignore files such as .snyk, .osv-scanner.toml, audit-ci config, .trivyignore"
+  procedure:
+    - Check whether a dependency vulnerability scanner runs in CI or on a schedule for every package manager in the repo
+    - Check that the scanner fails the build or opens alerts above the agreed severity threshold
+    - Read the ignore or allowlist files and check each suppression has a reason and an expiry
+    - Accept an org-level scanner or the hosting platform's dependency alerts only if the repo or its docs reference them
+    - Report only with evidence that the missing practice causes a concrete delivery or security problem in this repository
+  validEquivalents:
+    - Dependabot security updates enabled on the repository
+    - Org-level scanner covering this repo, documented in the repo
+  failSignals:
+    - No vulnerability scanner step or alert configuration for any package manager
+    - Scanner step set to continue-on-error with no triage
+    - Suppressions with no reason or expiry
+  passSignals:
+    - Scanner runs on pull requests and on a schedule
+    - Findings above threshold block merges or open tracked issues
+agentConditions:
+  - Organization-level dependency scanning is configured outside this repo

@@ -1,0 +1,63 @@
+id: INF-KUB-001
+version: 1.0.0
+title: Resource requests and limits on workloads
+category: infrastructure
+subcategory: kub
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - infrastructure
+technologies:
+  - kubernetes
+verificationMethods:
+  - static
+  - ai-assisted
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  deploysToKubernetes: true
+intent: Pods without requests cause bad scheduling and no limits allow noisy neighbors.
+checks:
+  - Check containers set CPU and memory requests and memory limits.
+acceptanceCriteria:
+  - Scheduler can place pods predictably and memory is capped.
+exceptions:
+  - Namespaces with LimitRange defaults.
+falsePositiveIndicators:
+  - CPU limits intentionally omitted to avoid throttling.
+evidence:
+  required:
+    - fileLocation
+    - affectedResource
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: k8s-docs
+requires:
+  - kubernetes
+audit:
+  mode: ai-assisted
+  discover:
+    - "Workload manifests: kind: Deployment, StatefulSet, DaemonSet, Job, CronJob, Pod in *.yaml or Helm templates under templates/"
+    - "resources: blocks with requests and limits; LimitRange and ResourceQuota objects in the repo"
+  procedure:
+    - List each container in each workload and read its resources block.
+    - Check requests exist for cpu and memory, and memory limits are set.
+    - Rule out namespaces with LimitRange defaults and workloads where CPU limits are intentionally omitted.
+  validEquivalents:
+    - requests and memory limit set per container
+    - LimitRange providing defaults in the namespace
+    - CPU limit intentionally omitted with a documented reason
+  failSignals:
+    - Container with no resources block
+    - Memory request set with no memory limit on a workload that can leak
+  passSignals:
+    - Every container has cpu and memory requests and a memory limit or namespace default

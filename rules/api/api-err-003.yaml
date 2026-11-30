@@ -1,0 +1,64 @@
+id: API-ERR-003
+version: 1.0.0
+title: No HTTP 200 for failed operations
+category: api
+subcategory: err
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  exposesHttpApi: true
+intent: Returning 200 with an error body hides failures from monitoring, caches and retry logic.
+checks:
+  - Search handlers for success statuses paired with error payloads.
+acceptanceCriteria:
+  - Failed operations always use a 4xx or 5xx status.
+exceptions:
+  - GraphQL over HTTP, where partial errors are part of the protocol.
+falsePositiveIndicators:
+  - Batch endpoints that return per-item status inside a 207 response.
+evidence:
+  required:
+    - fileLocation
+    - affectedEndpoint
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: rfc-9457
+  - sourceId: rfc-9110
+requires:
+  - httpServer
+audit:
+  mode: ai-assisted
+  discover:
+    - "Responses with success status and error payload: res.status(200) or res.json({ success: false, error }), return Ok(new { error }), ResponseEntity.ok with error body, { ok: false } payloads"
+    - Error branches in handlers that return 200 after catch blocks
+  procedure:
+    - Find handler branches that return a failure payload (success false, error field) and check their HTTP status.
+    - Check catch blocks in handlers for responses that send 200 or omit a status.
+    - Rule out GraphQL over HTTP (partial errors are protocol-defined) and 207 multi-status batch endpoints.
+  validEquivalents:
+    - GraphQL over HTTP returning 200 with errors array
+    - Batch endpoint returning 207 with per-item status
+    - Webhook receiver acknowledging receipt before async processing, with the failure logged
+  failSignals:
+    - "Handler returns status 200 with { success: false } on a failed write"
+    - Catch block sends 200 with an error message
+  passSignals:
+    - Failed operations return a 4xx or 5xx status
+    - Per-item results in batch endpoints use 207 or a documented per-item status

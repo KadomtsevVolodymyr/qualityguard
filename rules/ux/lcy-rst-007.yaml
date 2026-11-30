@@ -1,0 +1,73 @@
+id: LCY-RST-007
+version: 1.0.0
+title: Resume refreshes stale data
+category: usability
+subcategory: state-restoration
+status: active
+classification: recommendation
+severity: low
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - runtime
+implementationStatus: ai-instructed
+applicability:
+  appShowsTimeSensitiveData: true
+intent: Refresh data when returning from long background periods.
+checks:
+  - Find resume observers (AppLifecycleState.resumed, scenePhase active, onResume, applicationDidBecomeActive, visibilitychange)
+  - Check time-sensitive data reloads when the app returns after a long idle period
+  - Check the reload does not clear entered input or the current scroll position
+acceptanceCriteria:
+  - Time-sensitive data is refreshed when the app returns after a long background period
+  - Refresh does not clear user input
+exceptions:
+  - Static content that does not change with time
+falsePositiveIndicators:
+  - Push notifications or realtime subscriptions deliver updates without a resume refresh
+  - Refresh triggered by the data layer on resume
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+    - reproductionSteps
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: android-activity-lifecycle
+  - sourceId: apple-hig-launching
+requires:
+  - httpClient
+audit:
+  mode: ai-assisted
+  discover:
+    - "Dart: WidgetsBindingObserver didChangeAppLifecycleState resumed, AppLifecycleListener, provider refresh on resume"
+    - "Swift: scenePhase .active handlers, NotificationCenter didBecomeActive, .onAppear reload"
+    - "Kotlin/Android: Lifecycle ON_RESUME observers, repeatOnLifecycle, Activity onResume refresh"
+    - "Web: document visibilitychange, window focus events, refetchOnWindowFocus in query libraries"
+  procedure:
+    - List resume observers and the refresh they trigger
+    - Check which screens show time-sensitive data and whether the resume path refreshes them
+    - Check the refresh keeps the current input and scroll state
+    - Skip static screens and screens updated by a live subscription
+  validEquivalents:
+    - Refresh on resume only when the last fetch is older than a threshold
+    - Realtime subscription that keeps the screen current
+  failSignals:
+    - Screen with time-sensitive data shows the data from before a long background period on resume
+    - Resume refresh clears a form the user was filling in
+  passSignals:
+    - Time-sensitive data refreshes on resume when stale
+    - Refresh keeps input and scroll state

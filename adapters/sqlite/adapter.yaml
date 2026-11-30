@@ -1,0 +1,36 @@
+name: sqlite
+title: SQLite
+kind: database
+status: guidance
+detects:
+  files:
+    - "**/*.db"
+    - "**/*.sqlite"
+    - "**/*.sqlite3"
+  dependencies:
+    - sqlite3
+    - better-sqlite3
+    - sqlite
+    - aiosqlite
+    - "@libsql/client"
+    - rusqlite
+    - GRDB
+  content:
+    - "sqlite3"
+    - "PRAGMA"
+    - "AUTOINCREMENT"
+capabilities:
+  detection: true
+  aiGuidance: true
+  staticValidators:
+    - SEC-INJ-001
+  runtime: false
+limitations:
+  - "Covers embedded SQLite databases in apps and services; not a network database."
+  - "Executable validators: SEC-INJ-001. Executable checks are pattern-based (no language parser is used) and are limited to the listed rules. Everything else is review-only."
+  - "Does not inspect database files themselves."
+versionNotes:
+  - "Foreign key enforcement is off by default per connection; PRAGMA foreign_keys = ON must be set on every connection."
+  - "WAL mode (PRAGMA journal_mode = WAL) is persistent per database file; busy_timeout is per connection."
+  - "CHECK constraints and STRICT tables (3.37+) enforce types; older defaults are dynamically typed."
+guidance: guidance.md

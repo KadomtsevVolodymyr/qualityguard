@@ -1,0 +1,64 @@
+id: PRF-WEB-007
+version: 1.0.0
+title: Bundle size budget defined
+category: performance
+subcategory: web-vitals-bundle
+status: active
+classification: recommendation
+severity: low
+fixRisk: trivial
+autofix: none
+owner: qualityguard-core
+platforms:
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  webApp: true
+intent: Detect regressions in shipped weight.
+checks:
+  - Check a bundle size budget or analysis step exists in build or CI.
+acceptanceCriteria:
+  - Budget breach is detectable.
+exceptions:
+  - Prototype projects.
+  - Prototype or throwaway projects
+  - Internal tools with no user-facing performance target
+falsePositiveIndicators:
+  - The behavior 'Bundle size budget defined' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: web-vitals
+  - sourceId: web-perf
+requires:
+  - webUi
+audit:
+  mode: ai-assisted
+  discover:
+    - package.json scripts and devDependencies (size-limit, bundlesize, bundlewatch, rollup-plugin-visualizer, webpack-bundle-analyzer, source-map-explorer)
+    - Budget files (.size-limit, size-limit config in package.json, budget.json, lighthouserc.*, bundlesize config)
+    - CI workflows that run the size or Lighthouse budget (.github/workflows, .gitlab-ci.yml)
+  procedure:
+    - Check for a bundle size budget or analysis step in the build scripts or CI.
+    - Check the budget covers the initial JavaScript and CSS, with a numeric limit.
+    - Check CI or the build fails when the budget is exceeded, not only prints the result.
+  validEquivalents:
+    - Lighthouse CI performance budget that fails the build
+    - Bundle analysis in CI with reviewed reports and no hard gate, documented
+  failSignals:
+    - No budget or size analysis configured anywhere
+    - Budget configured but the CI step is not run or is non-blocking without reason
+  passSignals:
+    - Size budget with numeric limits runs in CI and blocks on breach

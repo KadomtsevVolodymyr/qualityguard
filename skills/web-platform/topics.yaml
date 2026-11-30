@@ -1,0 +1,29 @@
+topics:
+  - name: web-ssr-hydration-routing
+    summary: ssr, hydration and routing in mobile and web projects against the linked QualityGuard rules
+    rules:
+      - WEB-SSR-001
+      - WEB-SSR-002
+      - WEB-SSR-003
+      - WEB-SSR-004
+      - WEB-SSR-005
+      - WEB-SSR-006
+      - WEB-SSR-007
+      - WEB-SSR-008
+      - WEB-SSR-009
+      - WEB-SSR-010
+  - name: web-csp-pwa-seo-errors
+    summary: csp, pwa, seo and error pages in mobile and web projects against the linked QualityGuard rules
+    rules:
+      - WEB-SEC-001
+      - WEB-SEC-002
+      - WEB-SEC-003
+      - WEB-SEC-004
+      - WEB-SEC-005
+      - WEB-SEC-006
+      - WEB-SEC-007
+      - WEB-SEC-008
+      - WEB-SEC-009
+      - WEB-SEC-010
+      - WEB-SEC-011
+      - TPS-RES-006

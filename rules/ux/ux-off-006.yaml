@@ -1,0 +1,71 @@
+id: UX-OFF-006
+version: 1.0.0
+title: Slow-network progress feedback
+category: usability
+subcategory: offline
+status: active
+classification: recommendation
+severity: low
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appUsesNetwork: true
+intent: Keep users informed during slow transfers like uploads and downloads.
+checks:
+  - "Find long transfers: uploads, downloads, large sync or export jobs"
+  - Check progress (determinate or indeterminate) or elapsed feedback is shown while they run
+  - Check large transfers can be cancelled
+acceptanceCriteria:
+  - Long transfers show progress or an indeterminate indicator
+  - User can cancel large transfers
+exceptions:
+  - Requests that complete in well under a second
+falsePositiveIndicators:
+  - Progress UI provided by a shared transfer manager or download service that the screen subscribes to
+  - Background transfer shown by a system notification with progress
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-hig-loading
+  - sourceId: material-design
+requires:
+  - httpClient
+audit:
+  mode: ai-assisted
+  discover:
+    - "Dart: Dio onSendProgress or onReceiveProgress, http StreamedRequest, LinearProgressIndicator, CancelToken"
+    - "Swift: URLSessionTask progress, ProgressView, URLSessionDownloadTask cancel"
+    - "Kotlin/Android: OkHttp progress interceptors, WorkManager progress, LinearProgressIndicator, call.cancel"
+    - "Web: XMLHttpRequest upload.onprogress, fetch streams, AbortController, progress elements"
+  procedure:
+    - Find upload, download and bulk-sync calls and the screen that starts each one
+    - Check the screen shows a progress or indeterminate indicator bound to the transfer state
+    - Check the transfer has a cancel path (AbortController, CancelToken, task cancel) reachable from the UI
+    - Skip requests that finish quickly and are not user-visible waits
+  validEquivalents:
+    - Progress shown by a shared transfer manager that the screen observes
+    - System background transfer with a visible progress notification
+  failSignals:
+    - Large upload or download shows only a spinner with no progress and no way to cancel
+    - Transfer runs with no visible state while it takes several seconds
+  passSignals:
+    - Long transfers show determinate or indeterminate progress and can be cancelled
+    - Progress reflects the transfer state bound to the request

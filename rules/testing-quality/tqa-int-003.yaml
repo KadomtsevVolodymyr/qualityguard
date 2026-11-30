@@ -1,0 +1,66 @@
+id: TQA-INT-003
+version: 1.0.0
+title: Golden and snapshot baselines are not regenerated blindly
+category: testing
+subcategory: test-integrity
+status: active
+classification: conditional
+severity: high
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - ai-assisted
+  - static
+implementationStatus: ai-instructed
+applicability:
+  hasAutomatedTests: true
+requires:
+  - automatedTests
+audit:
+  mode: ai-assisted
+  discover:
+    - "Update flags: jest -u or --updateSnapshot, vitest -u, flutter test --update-goldens, pytest --snapshot-update (syrupy), playwright test --update-snapshots, RECORD=1 or record mode in swift-snapshot-testing, UPDATE_SNAPSHOTS or UPDATE_GOLDENS environment variables"
+    - "Locations: package.json scripts, Makefile, tool/*.sh, fastlane lanes, .github/workflows/*.yml, .gitlab-ci.yml, pre-commit hooks, *.snap, goldens/**/*.png, __snapshots__/**"
+  procedure:
+    - Search scripts and CI definitions for update flags and check whether any run on every test invocation or pre-commit.
+    - Check whether CI commits regenerated baselines back to the branch or silently passes after updating them.
+    - For each baseline change in the change under review, check for a matching intentional UI or serialization change.
+  validEquivalents:
+    - Developer-run update command documented in the contributing guide and used with review
+    - Update flag used only in a dedicated, manually triggered job
+  failSignals:
+    - A CI step or test script regenerates baselines on every run and the job still passes
+    - Baseline images changed in a PR with no matching UI or output change
+  passSignals:
+    - Baselines change only through a documented, manual command reviewed in the PR
+    - CI compares baselines and never writes them
+intent: Auto-regenerated baselines accept whatever the code renders, so a visual or serialized regression gets committed as the new truth.
+checks:
+  - Find scripts, CI jobs and hooks that run baseline update flags.
+  - Check that baseline changes in a change are reviewed and explained.
+acceptanceCriteria:
+  - Baselines change only through an explicit, documented command, and each baseline change has a reviewed reason.
+exceptions:
+  - A one-off update commanded by a developer and explained in the PR
+falsePositiveIndicators:
+  - Update flags present in documentation only and never executed
+  - Baselines regenerated because the design system was intentionally changed
+evidence:
+  required:
+    - fileLocation
+    - goldenOrSnapshotFile
+    - updateCommandOrPipelineStep
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references: []

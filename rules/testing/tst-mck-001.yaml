@@ -1,0 +1,64 @@
+id: TST-MCK-001
+version: 1.0.0
+title: Mocks do not replace the behavior under test
+category: testing
+subcategory: mck
+status: active
+classification: recommendation
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  hasAutomatedTests: true
+intent: Over-mocked tests pass while the real integration is broken.
+checks:
+  - Check data-access and serialization logic is tested against real or faithful implementations at least once.
+acceptanceCriteria:
+  - At least one test exercises the real database or protocol path.
+exceptions:
+  - Pure unit logic with no I/O.
+falsePositiveIndicators:
+  - Contract tests verify mock fidelity.
+evidence:
+  required:
+    - fileLocation
+    - affectedTestOrFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: martin-fowler-testing
+requires:
+  - automatedTests
+audit:
+  mode: ai-assisted
+  discover:
+    - "mock frameworks: jest.mock, vi.mock, unittest.mock, mockito, mocktail, mockk, sinon stubs"
+    - modules for data access, serialization, parsing and API clients
+    - integration test folders or tags, and recorded HTTP fixtures
+  procedure:
+    - List data-access, serialization, parser and protocol modules and their tests.
+    - For each, check at least one test uses the real database, a faithful emulator, a recorded fixture or the real parser.
+    - Flag modules whose only tests mock the very boundary they exist to handle.
+  validEquivalents:
+    - Pure unit logic with no I/O
+    - Contract tests that verify the mock matches the real service
+  failSignals:
+    - A repository, serializer or parser is tested only with its own dependency mocked
+  passSignals:
+    - At least one test exercises the real database or protocol path for each such module

@@ -1,0 +1,71 @@
+id: APL-PRV-023
+version: 1.0.0
+title: User information protected with appropriate security
+category: store-compliance
+subcategory: privacy
+status: active
+classification: mandatory
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+technologies:
+  - universal
+verificationMethods:
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appStoresOrTransmitsUserInformation: true
+intent: Guideline 1.6 requires appropriate security to prevent unauthorized use, disclosure or access to user information.
+checks:
+  - Look for cleartext transport of user data, plaintext credential storage and hardcoded secrets; note this is not a full security audit.
+acceptanceCriteria:
+  - User data in transit and at rest uses platform-standard protection.
+exceptions:
+  - Public, non-sensitive data.
+falsePositiveIndicators:
+  - ATS exceptions limited to documented non-sensitive hosts.
+evidence:
+  required:
+    - fileLocation
+    - dataClass
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-app-review-guidelines
+    section: "1.6"
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+audit:
+  mode: ai-assisted
+  discover:
+    - "**/*.swift"
+    - "**/*.dart"
+    - "**/*.kt"
+    - ios/Runner/Info.plist
+    - "**/*.plist"
+    - "**/*secret*"
+    - "**/*token*"
+    - lib/**/*.dart
+    - "**/*config*"
+  procedure:
+    - "Check where session tokens and credentials are stored: Keychain or secure storage versus NSUserDefaults or SharedPreferences."
+    - Check Info.plist App Transport Security settings for NSAllowsArbitraryLoads and cleartext endpoints.
+    - Search for hard-coded secrets, API keys with privileges and private keys in source.
+    - Check logs do not print tokens, passwords or personal fields.
+  validEquivalents:
+    - Public client identifiers that are meant to ship in the app.
+    - Tokens kept in Keychain or flutter_secure_storage.
+  failSignals:
+    - Tokens or passwords in NSUserDefaults or plain preferences.
+    - NSAllowsArbitraryLoads enabled for production endpoints.
+    - Private keys or privileged secrets in source.
+  passSignals:
+    - Credentials in secure storage, TLS for all endpoints, and no secrets in source or logs.

@@ -1,0 +1,63 @@
+id: DLC-SFT-001
+version: 1.0.0
+title: "Soft-deleted records are excluded from reads and uniqueness rules"
+category: database
+subcategory: data-lifecycle
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - "universal"
+technologies:
+  - "backend"
+verificationMethods:
+  - "static"
+  - "runtime"
+implementationStatus: ai-instructed
+applicability:
+  usesSoftDelete: true
+intent: "Soft-deleted rows that remain in queries or unique indexes show deleted data or block re-creating a record with the same key."
+checks:
+  - "Find soft delete columns or flags such as deleted_at, is_deleted, archived, status = deleted"
+  - "Check list, search, detail and export queries filter them out"
+  - "Check unique constraints include the deleted flag or are partial so a deleted key can be reused"
+acceptanceCriteria:
+  - "Deleted records never appear in user-facing reads, and a deleted unique key can be reused by a new record"
+exceptions:
+  - "Audit tables where soft-deleted rows are intentionally retained and read only by admin tooling"
+falsePositiveIndicators:
+  - "Default scope filters deleted rows in the ORM or view"
+  - "Partial unique index with a deleted-at predicate"
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references: []
+requires:
+  - "sqlDatabase"
+audit:
+  mode: ai-assisted
+  discover:
+    - "\"**/*.{sql,prisma,ts,js,py,rb,php,go,dart,kt,swift}\""
+    - "Identifiers: deleted_at, deletedAt, is_deleted, isDeleted, archived_at, soft_delete, paranoid, SoftDeletes, @SQLDelete, UNIQUE"
+  procedure:
+    - "Find soft-delete columns and the models or tables they apply to"
+    - "Check whether list, search and detail queries filter the flag or use a default scope"
+    - "Check unique indexes and constraints on those tables for the deleted predicate"
+    - "Report only when a deleted row can be shown to a user or blocks re-creating a live key"
+  validEquivalents:
+    - "Default scope applied in the repository"
+    - "Partial unique index excluding deleted rows"
+  failSignals:
+    - "Customer search returns deleted accounts and the detail page still shows their data"
+    - "Unique email index includes deleted rows, so the user cannot sign up again with an email whose account was deleted"
+  passSignals:
+    - "Soft-deleted rows are hidden from reads and do not block re-use of a unique key"

@@ -1,0 +1,65 @@
+id: TQA-MNT-006
+version: 1.0.0
+title: Tests do not depend on the developer's machine
+category: testing
+subcategory: maintainability
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - runtime
+  - ai-assisted
+implementationStatus: ai-instructed
+applicability:
+  hasAutomatedTests: true
+requires:
+  - automatedTests
+audit:
+  mode: runtime
+  discover:
+    - Hardcoded localhost ports, /Users/ or C:\ paths, ~/ and os.homedir(), Platform.environment['HOME'], local DateTime constructors and toLocal, new Date().getTimezoneOffset(), TimeZone.getDefault(), unit tests calling external hosts
+  procedure:
+    - Search test files for absolute paths, home directories, fixed ports, external hosts and local-time formatting.
+    - Run the suite with a different TZ value, LANG value and working directory, and with outbound network blocked (runtime evidence).
+    - Compare results with the baseline run and record environment-specific failures.
+  validEquivalents:
+    - Config-injected values with defaults
+    - Local server started by the test on a free port
+  failSignals:
+    - Test reads a file under the user home directory
+    - Date assertion passes only in UTC
+  passSignals:
+    - No machine-specific paths or ports
+    - Suite passes under the changed environment
+  runtimeCheck: Run the unit suite with TZ=Pacific/Kiritimati, LANG=de_DE.UTF-8, from a different working directory and with outbound network blocked; a failure that does not occur in the baseline run is a FAIL.
+intent: Tests that assume a home directory, a fixed port, a local timezone or internet access pass on one laptop and fail everywhere else.
+checks:
+  - Search tests for machine-specific paths, ports, hosts, timezones and locales.
+  - Run the suite under a different timezone, locale and working directory.
+acceptanceCriteria:
+  - Tests pass under a different timezone, locale, working directory and with network access disabled for unit tests.
+exceptions:
+  - Environment values injected through config with documented defaults
+falsePositiveIndicators:
+  - Localhost used by an integration test that starts its own server
+evidence:
+  required:
+    - fileLocation
+    - environmentAssumption
+    - runResult
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references: []

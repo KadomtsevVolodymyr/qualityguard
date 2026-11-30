@@ -1,0 +1,67 @@
+id: TST-MIG-001
+version: 1.0.0
+title: Migrations tested on realistic data
+category: testing
+subcategory: mig
+status: active
+classification: recommendation
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - postgresql
+  - mysql
+  - sqlite
+  - mongodb
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  usesSchemaMigrations: true
+intent: Migrations that pass on empty schemas can fail or lock on production-sized data.
+checks:
+  - Check migrations run in CI against a schema snapshot and are rehearsed on representative data for risky changes.
+acceptanceCriteria:
+  - Risky migrations have a rehearsal result with timing.
+exceptions:
+  - Additive trivial migrations.
+falsePositiveIndicators:
+  - Provider offers branch-database previews that are used.
+evidence:
+  required:
+    - fileLocation
+    - affectedTestOrFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: martin-fowler-testing
+requires:
+  - schemaMigrations
+audit:
+  mode: ai-assisted
+  discover:
+    - "migration files: migrations/, db/migrate, alembic/versions, flyway V*.sql, prisma/migrations"
+    - "risky statements: ALTER TABLE ... TYPE, CREATE INDEX without CONCURRENTLY, ADD COLUMN ... NOT NULL, DROP COLUMN, table rewrites"
+    - CI steps that run migrations against a database service container
+    - rehearsal or timing notes in migration docs
+  procedure:
+    - List the migrations and flag risky statements (table rewrites, non-concurrent index builds, NOT NULL additions, type changes).
+    - Check that CI applies migrations to a real engine from an empty schema or a snapshot.
+    - For each risky migration, check for a rehearsal record with timing on representative data.
+  validEquivalents:
+    - Additive trivial migrations (per exceptions)
+    - Provider branch-database preview used for the rehearsal
+  failSignals:
+    - A risky migration has no test and no rehearsal record
+    - CI never applies migrations to a database
+  passSignals:
+    - CI applies migrations to a real engine, and risky migrations have a rehearsal result with timing
+  manualEvidence: Rehearsal timing log for risky migrations on representative or production-sized data, when kept outside the repository.

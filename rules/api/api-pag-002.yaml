@@ -1,0 +1,63 @@
+id: API-PAG-002
+version: 1.0.0
+title: Maximum page size is enforced server-side
+category: api
+subcategory: pag
+status: active
+classification: conditional
+severity: high
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  exposesListEndpoints: true
+intent: A client-supplied limit parameter must be capped or one request can pull the whole table.
+checks:
+  - Check the limit parameter has a default and an enforced ceiling.
+acceptanceCriteria:
+  - Requests above the ceiling are clamped or rejected.
+exceptions:
+  - Internal batch export APIs authenticated as service accounts.
+falsePositiveIndicators:
+  - Gateway rewrites the limit parameter.
+evidence:
+  required:
+    - fileLocation
+    - affectedEndpoint
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-api-top10
+requires:
+  - httpServer
+  - listEndpoints
+audit:
+  mode: ai-assisted
+  discover:
+    - "Limit parsing: req.query.limit, request.query_params.get('limit'), @Query('limit'), limit = int(, parseInt(req.query.limit, pageSize from query, Math.min( or min( calls on the limit value"
+    - "Framework pagination options: max_page_size in DRF, pagination ceilings in Spring Pageable max page size, Laravel paginate caps"
+  procedure:
+    - Find where the client-supplied limit or page size is read.
+    - Check a default value is applied when absent and a maximum is enforced in code (clamp or reject), not only in the UI or documentation.
+    - Check any gateway rewrite in the repo before reporting.
+  validEquivalents:
+    - Clamp to a server maximum such as min(limit, 100)
+    - Reject values above the maximum with 400
+    - Framework max page size setting
+  failSignals:
+    - limit taken from the query string and passed straight to the query with no ceiling
+    - Missing limit means no LIMIT clause at all
+  passSignals:
+    - Default and maximum are enforced server-side, and values above the ceiling are clamped or rejected

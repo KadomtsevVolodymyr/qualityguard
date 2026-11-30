@@ -1,0 +1,66 @@
+id: AUT-PWD-005
+version: 1.0.0
+title: Brute force and credential stuffing controls
+category: authentication
+subcategory: passwords
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  hasLogin: true
+intent: Unlimited attempts allow guessing and stuffing.
+checks:
+  - Check lockout or progressive delay, CAPTCHA, and per-account and per-IP limits
+acceptanceCriteria:
+  - Failed attempts are throttled
+  - Alerts exist for anomalies
+exceptions:
+  - Provider-managed login
+falsePositiveIndicators:
+  - WAF bot protection
+evidence:
+  required:
+    - configLocation
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-top10
+  - sourceId: owasp-api-top10
+  - sourceId: owasp-asvs
+requires:
+  - userAuthentication
+audit:
+  mode: ai-assisted
+  discover:
+    - "Rate limiting: rateLimit, express-rate-limit, throttle, RateLimiter, django-ratelimit, @Throttle, lockout, failed_login_count, loginAttempts"
+    - "Bot protection: captcha, turnstile, recaptcha, hCaptcha, WAF rules on login paths"
+  procedure:
+    - Find the login endpoint and check for per-account and per-IP attempt limits
+    - Check for lockout or progressive delay after repeated failures
+    - Check whether CAPTCHA or bot protection applies to login
+    - Rule out provider-managed login protection or a WAF rule covering the login path when its configuration is evidenced
+  validEquivalents:
+    - Progressive delay together with per-IP limits
+    - WAF bot protection on the login path
+  failSignals:
+    - No rate limit or lockout on login
+    - Limits only per IP, so distributed guessing against one account is unlimited
+  passSignals:
+    - Per-account and per-IP limits enforced
+    - Failed attempts throttled and logged
+  runtimeCheck: Send 50 wrong-password login attempts for one account from one IP; expect throttling or a lockout response.

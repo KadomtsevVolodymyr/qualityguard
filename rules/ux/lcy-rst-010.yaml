@@ -1,0 +1,71 @@
+id: LCY-RST-010
+version: 1.0.0
+title: Key view state survives web reload
+category: usability
+subcategory: state-restoration
+status: active
+classification: recommendation
+severity: low
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - runtime
+implementationStatus: ai-instructed
+applicability:
+  webApp: true
+intent: Preserve critical state across reloads.
+checks:
+  - Reload the page during a multi-step flow or with filters, selections or an open detail view
+  - Check the key view state is restored from the URL, query parameters, sessionStorage or the router state
+  - Check sensitive data (tokens, card numbers, personal identifiers) is not written to localStorage or the URL
+acceptanceCriteria:
+  - Key view state (current step, selected item, filters) is restored from the URL or storage after reload
+  - Sensitive data is not stored in the URL or in localStorage
+exceptions:
+  - Transient pages such as one-time confirmation screens that should not be restored
+falsePositiveIndicators:
+  - State kept in the URL that the router restores on load
+  - Storage used only for non-sensitive view state such as a collapsed panel
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+    - reproductionSteps
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: wcag22
+  - sourceId: android-saving-state
+requires:
+  - webUi
+audit:
+  mode: ai-assisted
+  runtimeCheck: In a browser, open a multi-step flow or a filtered list, go to a later step or open a detail item, then reload the page. Pass when the same step, item or filters are shown after reload. Check the URL and localStorage contain no tokens, card numbers or personal identifiers.
+  discover:
+    - "Routing: URL search params, query parameters, router state (react-router useSearchParams, Next.js searchParams, Vue Router query), history.state"
+    - "Storage: sessionStorage, localStorage, IndexedDB keys written by flow or view components"
+    - "Sensitive values: token, password, cardNumber, ssn, session keys written to storage or URL"
+  procedure:
+    - Find the state that identifies the current view (step, selected id, filters) and where it lives
+    - Check the state is in the URL, the router state or non-sensitive storage that is read on load
+    - Check sensitive values are absent from the URL and from localStorage writes
+    - Run the reload check on one multi-step flow and one filtered list
+  validEquivalents:
+    - Current step and filters carried in URL query parameters
+    - Non-sensitive view state persisted in sessionStorage
+  failSignals:
+    - Reload of a multi-step flow returns to the first step with inputs cleared
+    - A token or card number is written to localStorage or the URL
+  passSignals:
+    - Reload restores the step, selection or filters
+    - No sensitive value is stored in the URL or in localStorage

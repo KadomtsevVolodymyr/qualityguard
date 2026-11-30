@@ -1,0 +1,65 @@
+id: GPL-DSF-005
+version: 1.0.0
+title: Third-party sharing declared
+category: store-compliance
+subcategory: data-safety
+status: active
+classification: mandatory
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  androidAppSharesDataWithThirdParties: true
+intent: Sharing includes transferring collected data to third parties including through SDKs or to another device app.
+checks:
+  - Identify transfers and test against the listed exemptions such as service providers.
+acceptanceCriteria:
+  - Each non-exempt transfer is declared as sharing.
+exceptions:
+  - Service providers, legal obligations, user-initiated or consented disclosures, anonymised data.
+falsePositiveIndicators:
+  - Exemption is contractual; flag for human review.
+evidence:
+  required:
+    - transferList
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: google-play-data-safety
+    section: Data sharing
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+agentConditions:
+  - App transfers user data to other organizations
+audit:
+  mode: ai-assisted
+  discover:
+    - outbound calls to partner or third-party hosts
+    - SDK calls that send identifiers or events
+    - "share intents: Intent.ACTION_SEND, ShareCompat"
+    - partner or data export code
+  procedure:
+    - List outbound transfers of user data to organizations other than the developer (SDKs, partner APIs, export features).
+    - "Test each transfer against the listed exemptions: service providers, legal obligations, user-initiated disclosures, anonymised data."
+    - Flag non-exempt transfers that are not declared as sharing; flag contractual exemptions for human review.
+  validEquivalents:
+    - User-initiated share in which the user picks the recipient
+    - Transfer to a service provider acting on the developer's behalf (confirm contractually)
+  failSignals:
+    - Non-exempt transfer to a third party is not declared as sharing
+  passSignals:
+    - Each transfer is declared or matches an exemption with evidence
+  manualEvidence: "Play Console: Data safety sharing answers (verify menu path). The developer confirms service-provider status from contracts; the audit cannot verify it."

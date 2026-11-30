@@ -1,0 +1,62 @@
+id: REL-TAG-001
+version: 1.0.0
+title: Immutable release tags and artifacts
+category: production
+subcategory: tag
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - universal
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  shipsToProduction: true
+intent: Moving tags or overwritten artifacts break reproducibility.
+checks:
+  - Check release tags and published artifacts cannot be force-moved or overwritten.
+acceptanceCriteria:
+  - A tag always refers to the same content.
+exceptions:
+  - Rolling channel tags like nightly.
+falsePositiveIndicators:
+  - Registry enforces immutability.
+evidence:
+  required:
+    - fileLocation
+    - affectedConfiguration
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: google-sre-book
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "release workflows: .github/workflows files with tag or release triggers, actions/create-release, softprops/action-gh-release"
+    - "force operations: git tag -f, git push --force, --force-with-lease on tags, delete and recreate tag steps"
+    - "publish steps that overwrite versions: registry push with --overwrite, store upload replacing an existing version"
+    - docs on tag protection or registry immutability
+  procedure:
+    - Find the workflow steps that create tags and publish artifacts.
+    - Confirm they never force-move an existing release tag and never overwrite an existing artifact version.
+    - Confirm tag protection or registry immutability is configured, or documented as required, for release tags.
+  validEquivalents:
+    - Rolling channel tags such as nightly or canary (per exceptions)
+    - Registry that enforces immutable tags
+  failSignals:
+    - Release workflow force-moves an existing release tag
+    - Publish step overwrites an existing artifact version
+  passSignals:
+    - Release tags and artifact versions are created once and never reassigned

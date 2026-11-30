@@ -1,0 +1,68 @@
+id: DB-QRY-003
+version: 1.0.0
+title: Parameterised queries only
+category: database
+subcategory: qry
+status: active
+classification: conditional
+severity: critical
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - postgresql
+  - mysql
+  - sqlite
+  - mongodb
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  buildsQueriesFromInput: true
+intent: String-built queries allow injection and break query plan caching.
+checks:
+  - Search for string concatenation or interpolation in SQL and Mongo filters using external values.
+acceptanceCriteria:
+  - All external values reach queries via bind parameters or typed builders.
+exceptions:
+  - Identifiers chosen from a fixed allowlist.
+falsePositiveIndicators:
+  - Constant strings with no external data.
+evidence:
+  required:
+    - fileLocation
+    - affectedQueryOrSchema
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: owasp-api-top10
+  - sourceId: postgres-docs
+requires: []
+agentConditions:
+  - Project runs SQL or MongoDB queries built partly from values that come from users or external systems
+audit:
+  mode: ai-assisted
+  discover:
+    - 'String-built SQL: template literals containing SELECT, INSERT, UPDATE, DELETE, WHERE; f-strings or % formatting with SELECT/WHERE; .format( on SQL; string concatenation with + near WHERE; raw( or query( calls with interpolated values in Django, execute(f"..."), db.Exec(fmt.Sprintf, Java createQuery with concatenation'
+    - "Mongo filters from input: find(req.body), $where with string input, JSON parsed from request directly into filter objects, operator injection ($ne, $gt) from query parameters"
+  procedure:
+    - Search for SQL statements built with interpolation or concatenation, and for raw query calls that accept a variable.
+    - For each hit, trace whether any part comes from request input, external data or a configuration value that can be attacker-influenced.
+    - Rule out constant strings and identifiers selected from a fixed allowlist before reporting.
+  validEquivalents:
+    - Bind parameters (?, $1, :name, %s with params tuple)
+    - Typed query builder (knex, Prisma, SQLAlchemy Core, jOOQ) with values bound
+    - Identifiers (table or column names) chosen from a fixed allowlist
+  failSignals:
+    - db.query(`SELECT * FROM users WHERE email = '${email}'`)
+    - cursor.execute(f"DELETE FROM t WHERE id = {id}")
+    - Mongo find built from raw request JSON, allowing operator injection
+  passSignals:
+    - Every external value reaches the query via bind parameters or typed builders

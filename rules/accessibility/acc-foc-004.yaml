@@ -1,0 +1,68 @@
+id: ACC-FOC-004
+version: 1.0.0
+title: No keyboard traps
+category: accessibility
+subcategory: focus
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - runtime
+implementationStatus: ai-instructed
+applicability:
+  appHasInteractiveUi: true
+intent: Make sure users can always move away.
+checks:
+  - Navigate
+  - Find traps
+acceptanceCriteria:
+  - Focus can leave any component
+exceptions:
+  - No documented exceptions beyond platform-standard behavior
+falsePositiveIndicators:
+  - Framework handles
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+    - reproductionSteps
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: wcag22
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "Web: keydown handlers that call preventDefault on Tab, focus loops, custom focus trapping in **/*.tsx, **/*.ts"
+    - "Flutter: FocusScope with trapping, Focus widgets with onKeyEvent returning handled for Tab in lib/**/*.dart"
+    - "Embedded content: iframe, embedded editors, custom input components that capture Tab in **/*.tsx, **/*.kt"
+  procedure:
+    - Find handlers that intercept Tab or arrow keys, and focus trap code.
+    - Check whether each trap has an escape path (Escape key, close control, or Tab cycling out of the component).
+    - Check embedded editors and custom inputs that accept Tab as a character and have no way out.
+    - Confirm with keyboard-only navigation (runtimeCheck) before reporting a trap.
+  validEquivalents:
+    - Modal focus trap that releases on Escape or close and returns focus
+    - Text editor that uses Tab for indentation and documents a keyboard exit (Escape)
+    - Framework focus management with a standard escape path
+  failSignals:
+    - Keyboard focus cannot leave a component by Tab, Shift+Tab, or Escape
+    - An embedded editor captures Tab with no documented way out
+  passSignals:
+    - Focus can move into and out of every component using the keyboard
+  runtimeCheck: On web, use only the keyboard to move through every page and component, including modals, embedded editors and custom widgets. Confirm focus can always leave with Tab, Shift+Tab or Escape. Record any component where it cannot.

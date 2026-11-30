@@ -1,0 +1,73 @@
+id: DLK-LNK-001
+version: 1.0.0
+title: Verified app links or universal links
+category: deep-links
+subcategory: link-handling
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  deepLinks: true
+intent: Prevent link hijacking by other apps.
+checks:
+  - Check Android assetlinks and iOS apple-app-site-association are configured and match the app identifiers.
+acceptanceCriteria:
+  - Domain verification succeeds.
+exceptions:
+  - Custom-scheme-only internal links.
+falsePositiveIndicators:
+  - The behavior 'Verified app links or universal links' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: android-app-links
+  - sourceId: apple-universal-links
+  - sourceId: owasp-masvs
+requires:
+  - deepLinks
+audit:
+  mode: runtime
+  discover:
+    - android/app/src/main/AndroidManifest.xml (intent-filter with android:autoVerify, android:scheme="https", android:host)
+    - iOS *.entitlements (com.apple.developer.associated-domains with applinks:<host>) and Info.plist
+    - "Flutter/RN config: app_links, uni_links, go_router, expo app.json (scheme, associatedDomains, intentFilters)"
+  procedure:
+    - List every https host declared in the Android intent filters and in the iOS associated-domains entitlement.
+    - Check each Android https intent filter has android:autoVerify="true", and each iOS host is listed as applinks:<host>.
+    - Fetch https://<host>/.well-known/assetlinks.json and check the package name and SHA-256 certificate fingerprint match the app; fetch https://<host>/.well-known/apple-app-site-association and check the appID (TeamID.bundleId) matches the app.
+    - Flag only hosts that the app actually uses in links, and exclude custom-scheme-only links.
+  validEquivalents:
+    - Custom scheme links used only for internal navigation (exception in this rule)
+    - Association file served from a different documented path that the platform accepts
+    - Hosts that redirect the association file under the same domain without a 404
+  failSignals:
+    - https intent filter without android:autoVerify="true" for a host used in links
+    - associated-domains entitlement missing a host used by the app
+    - assetlinks.json missing, or package or fingerprint mismatch
+    - apple-app-site-association missing or appID does not match the bundle identifier
+  passSignals:
+    - autoVerify set and assetlinks.json lists the package and fingerprint
+    - AASA served over HTTPS with the correct appID and paths
+    - Entitlement host matches the verified domain
+  runtimeCheck: Run curl -sI on https://<host>/.well-known/assetlinks.json and https://<host>/.well-known/apple-app-site-association (HTTP 200, JSON, no redirect). On Android run 'adb shell pm get-app-links <package>' and expect verified state for the host.

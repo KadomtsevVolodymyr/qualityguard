@@ -1,0 +1,63 @@
+id: INF-KUB-008
+version: 1.0.0
+title: Network policies limit pod traffic
+category: infrastructure
+subcategory: kub
+status: active
+classification: recommendation
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - infrastructure
+technologies:
+  - kubernetes
+verificationMethods:
+  - static
+  - ai-assisted
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  deploysToKubernetes: true
+intent: Flat cluster networking lets any compromised pod reach every service.
+checks:
+  - Check namespaces define default-deny with explicit allows.
+acceptanceCriteria:
+  - Only required service paths are open.
+exceptions:
+  - Clusters where a service mesh enforces policy.
+falsePositiveIndicators:
+  - Policies managed in a separate cluster-config repository.
+evidence:
+  required:
+    - fileLocation
+    - affectedResource
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: k8s-docs
+requires:
+  - kubernetes
+audit:
+  mode: ai-assisted
+  discover:
+    - "kind: NetworkPolicy manifests in the repo, policyTypes fields, podSelector: {} with empty ingress or egress"
+    - "Service mesh config: Istio AuthorizationPolicy, PeerAuthentication, Linkerd policy resources, mesh enabled annotations on namespaces"
+  procedure:
+    - List namespaces and check whether each has a default-deny NetworkPolicy for ingress (and egress where relevant).
+    - Check explicit allow policies exist for each required service path.
+    - Rule out clusters where a service mesh enforces policy, and policies managed in a separate cluster-config repository (manual confirmation).
+  validEquivalents:
+    - Default-deny NetworkPolicy plus explicit allows
+    - Service mesh authorization policies enforcing the same paths
+    - Policies managed in a separate cluster-config repository with a reference
+  failSignals:
+    - No NetworkPolicy objects in any namespace in a cluster with a CNI that supports them
+    - "Ingress allowed from all namespaces with podSelector: {} and no restriction"
+  passSignals:
+    - Each namespace defaults to deny and allows only the required paths

@@ -1,0 +1,67 @@
+id: UI-MED-004
+version: 1.0.0
+title: Autoplay media is controllable
+category: usability
+subcategory: media-motion
+status: active
+classification: conditional
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appHasAutoplayMedia: true
+intent: Provide pause for moving or sounding content.
+checks:
+  - Find autoplay
+  - Check controls
+acceptanceCriteria:
+  - Users can pause, stop or hide moving content over five seconds
+  - Audio does not autoplay unexpectedly
+exceptions:
+  - Short loops under five seconds
+falsePositiveIndicators:
+  - Controls provided
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: wcag22
+  - sourceId: apple-hig-motion
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "Video and audio: autoplay, autoPlay, loop, muted, setAutoPlay, play() called in initState, onAppear, viewDidAppear, LaunchedEffect in **/*.dart, **/*.swift, **/*.kt, **/*.tsx"
+    - "Players: VideoPlayerController, AVPlayer, ExoPlayer, <video autoplay>, <audio autoplay>"
+    - "Carousels and marquee: setInterval, Timer.periodic, auto-advance, marquee in **/*.tsx, **/*.dart"
+  procedure:
+    - Find media or moving content that starts without a user action (autoplay, auto-advance carousels, looping animations).
+    - For each, check the duration (looping or continuous longer than five seconds) and whether audio starts.
+    - Check for visible pause, stop or hide controls and whether they are reachable by keyboard and assistive tech.
+    - Exclude loops under five seconds listed as an exception and content that is muted and has controls.
+  validEquivalents:
+    - Autoplay content that is under five seconds or essential to the activity
+    - Muted autoplay with a visible pause or stop control
+    - User-initiated playback
+  failSignals:
+    - Moving or looping content runs longer than five seconds with no pause, stop or hide control
+    - Audio starts automatically with no user action and no mute or stop control
+  passSignals:
+    - Moving content has a pause, stop or hide control and does not start audio on its own

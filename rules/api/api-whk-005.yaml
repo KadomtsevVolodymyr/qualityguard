@@ -1,0 +1,63 @@
+id: API-WHK-005
+version: 1.0.0
+title: Outbound webhook retry, backoff and disabling
+category: api
+subcategory: whk
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  sendsWebhooks: true
+intent: Sending webhooks needs bounded retries and protection from dead endpoints.
+checks:
+  - Check delivery uses retries with backoff, per-endpoint timeouts, signing and automatic disabling after sustained failure.
+acceptanceCriteria:
+  - Failing endpoints do not block other deliveries and owners are notified.
+exceptions:
+  - Fire-and-forget internal notifications.
+falsePositiveIndicators:
+  - A managed webhook service handles delivery.
+evidence:
+  required:
+    - fileLocation
+    - affectedEndpoint
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: standard-webhooks
+requires: []
+agentConditions:
+  - Project sends outbound webhooks to customer or third-party endpoints
+audit:
+  mode: ai-assisted
+  discover:
+    - "Outbound delivery code: fetch or axios POST to stored webhook URLs, webhook_endpoints or subscriptions tables, delivery workers, retry settings for deliveries"
+    - "Signing and disabling: X-Signature on outgoing requests, failure counters on endpoints, disabled or active flags on subscriptions"
+  procedure:
+    - Find the code that POSTs to subscriber URLs and check its timeout, retry count and backoff.
+    - Check each delivery is signed (HMAC over the body with a per-endpoint secret).
+    - Check that endpoints failing for a sustained period are disabled and their owners notified, and that one slow endpoint does not block others.
+  validEquivalents:
+    - Managed webhook delivery service that handles retries, signing and disabling
+    - Fire-and-forget internal notifications where loss is accepted
+  failSignals:
+    - Single delivery attempt with no retry and no timeout
+    - Outgoing webhook unsigned
+    - Dead endpoints retried forever with no disabling
+  passSignals:
+    - Deliveries have per-endpoint timeouts, bounded backoff retries, signatures, and automatic disabling after sustained failure

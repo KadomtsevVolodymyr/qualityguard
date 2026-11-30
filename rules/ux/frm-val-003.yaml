@@ -1,0 +1,70 @@
+id: FRM-VAL-003
+version: 1.0.0
+title: Error messages are specific and actionable
+category: usability
+subcategory: validation
+status: active
+classification: conditional
+severity: medium
+fixRisk: low
+autofix: conditional
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  screenHasValidatedForm: true
+intent: Say what is wrong and how to fix it.
+checks:
+  - Read each validation message string and the message shown by server-error mapping
+  - Check each message states what is wrong and the expected format or range
+  - Check messages do not blame the user and do not use generic text such as Invalid input
+acceptanceCriteria:
+  - Each message states the problem and the expected format or value
+  - Messages do not blame the user
+exceptions:
+  - Messages standardized by a compliance or regulatory requirement, quoted verbatim
+falsePositiveIndicators:
+  - Message text resolved from localization resources whose value meets the bar (resolve the key before reporting)
+  - Generic message used only for a field the app cannot classify
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: material-text-fields
+  - sourceId: wcag22
+requires:
+  - validatedForm
+audit:
+  mode: ai-assisted
+  discover:
+    - "Validator functions: validator: returning strings, isEmail checks, required messages, error maps"
+    - "Strings: Invalid input, Invalid value, This field is required, Wrong format, values in .arb, strings.xml, Localizable.strings, i18n JSON"
+  procedure:
+    - List validator functions and the messages each returns
+    - Resolve localization keys to their text
+    - Flag messages that are generic (Invalid input, Error) or that blame the user (You entered wrong data)
+    - Check each message names the expected format or range where the rule has one
+  validEquivalents:
+    - Please enter an email address like name@example.com
+    - Password must be at least 8 characters with one number
+    - A generic but understandable failure message for login or submission errors
+  failSignals:
+    - Validator returns Invalid input for every field
+    - Message blames the user with wording such as You entered an invalid value
+  passSignals:
+    - Messages state the expected format or range
+    - Messages are neutral and specific per field

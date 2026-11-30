@@ -1,0 +1,71 @@
+id: SEC-WEB-003
+version: 1.0.0
+title: Content Security Policy deployed
+category: security
+subcategory: web
+status: active
+classification: recommendation
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - web
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  servesWebPages: true
+intent: CSP limits damage from XSS by restricting script sources.
+checks:
+  - Inspect response headers or meta for CSP
+  - Check for unsafe-inline and wildcard script-src
+acceptanceCriteria:
+  - A CSP without unsafe-inline and unsafe-eval for scripts is set
+  - Report-only phase is documented if used
+exceptions:
+  - Static sites without active content
+falsePositiveIndicators:
+  - CSP delivered by CDN edge config
+evidence:
+  required:
+    - headerEvidence
+    - policyValue
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: mdn-csp
+  - sourceId: owasp-cheatsheets
+requires:
+  - webUi
+audit:
+  mode: runtime
+  discover:
+    - "CSP headers in server, framework, and CDN config: Content-Security-Policy, helmet contentSecurityPolicy, Django CSP middleware, next.config headers, vercel.json headers, netlify _headers"
+    - "Meta tags: http-equiv Content-Security-Policy in HTML templates"
+    - "Report-only policies: Content-Security-Policy-Report-Only and report-uri or report-to"
+  procedure:
+    - Find the CSP source in app and edge config
+    - Check script-src for unsafe-inline, unsafe-eval, wildcards, and broad host allowlists
+    - Check whether a report-only phase is documented and has a planned enforcement date
+    - Confirm the header appears on the production HTML response
+  validEquivalents:
+    - Nonce or hash-based script-src without unsafe-inline
+    - Report-only policy with a documented enforcement plan
+  failSignals:
+    - No CSP on HTML responses
+    - script-src includes unsafe-inline or unsafe-eval without nonce or hash
+    - script-src *
+  passSignals:
+    - Enforced CSP with nonce or hash-based script-src
+    - Report-only phase documented
+  runtimeCheck: curl -sI https://PRODUCTION_HOST and inspect Content-Security-Policy for script-src without unsafe-inline or wildcard sources.
+agentConditions: []

@@ -1,0 +1,66 @@
+id: OBS-LOG-002
+version: 1.0.0
+title: No secrets or personal data in logs
+category: observability
+subcategory: log
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - ai-assisted
+  - runtime
+  - manual
+implementationStatus: static-validator
+applicability:
+  emitsLogs: true
+intent: Logs are widely accessible and long-lived, so secrets and personal data in them become leaks.
+checks:
+  - Search logging calls and request loggers for tokens, passwords, full card or personal fields and check redaction.
+acceptanceCriteria:
+  - Sensitive fields are redacted or omitted from logs.
+exceptions:
+  - Explicitly pseudonymised identifiers.
+falsePositiveIndicators:
+  - Redaction middleware is configured globally.
+evidence:
+  required:
+    - fileLocation
+    - affectedComponent
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: opentelemetry-docs
+  - sourceId: google-sre-book
+requires:
+  - structuredLogging
+audit:
+  mode: ai-assisted
+  discover:
+    - "request loggers: morgan, pino-http, request logging middleware, access log formats"
+    - "logging calls that receive request, response or user objects: logger.info(req, JSON.stringify(req), logger.info(user"
+    - "sensitive key names in logs: authorization, cookie, password, token, secret, card, cvv, ssn, email, phone"
+    - "redaction config: pino redact paths, logger filters, Serilog destructuring masks, log scrubbing middleware"
+  procedure:
+    - Find request loggers and logging calls that receive request, response, header or user objects.
+    - Check those calls for sensitive keys such as authorization, cookie, password, token, card or personal fields.
+    - Check the redaction configuration covers the same keys, globally or per logger.
+  validEquivalents:
+    - Explicitly pseudonymised identifiers (per exceptions)
+    - Global redaction middleware or logger filter that masks these keys before output
+  failSignals:
+    - Authorization header, password or payment card field is written to logs by a request logger
+    - Whole user or request object is logged with no redaction
+  passSignals:
+    - Sensitive fields are omitted or redacted by the logging code or by global redaction config
+  runtimeCheck: Send a request containing a bearer token, a password field and a test card number, then inspect the log output and confirm none of the values appear.

@@ -1,0 +1,65 @@
+id: TQA-INT-006
+version: 1.0.0
+title: Coverage exclusions do not hide untested production logic
+category: testing
+subcategory: test-integrity
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - ai-assisted
+  - static
+implementationStatus: ai-instructed
+applicability:
+  hasAutomatedTests: true
+requires:
+  - automatedTests
+audit:
+  mode: ai-assisted
+  discover:
+    - "/* istanbul ignore */, /* c8 ignore */, coverage.exclude and collectCoverageFrom negations, # pragma: no cover, .coveragerc omit, // coverage:ignore-file and // coverage:ignore-line in Dart, jacoco <exclude> in build.gradle, excluded targets in .xctestplan or Xcode coverage settings, .nycrc exclude"
+  procedure:
+    - List exclusion patterns and ignore comments added in the change.
+    - "For each excluded file, read its role: generated, declaration-only, entrypoint, or logic."
+    - For logic files, check whether any test exercises them through another path.
+  validEquivalents:
+    - Generated code excluded from measurement
+    - Type-only or constants-only files
+  failSignals:
+    - A module containing validation, money or auth logic is excluded with no tests
+    - A directory wildcard exclusion widened to cover service code
+  passSignals:
+    - Exclusions limited to generated or declaration-only files
+    - Excluded logic is covered elsewhere and the reason is recorded
+intent: Excluding files from coverage removes them from the gate, so business logic can ship with no measured protection.
+checks:
+  - List exclusions added or widened in the change.
+  - Classify each excluded file as generated, declaration-only, entrypoint or real logic.
+acceptanceCriteria:
+  - Exclusions cover only generated code, declarations or thin entrypoints, and no business-logic module is excluded without a reason.
+exceptions:
+  - Generated code such as *.g.dart, *.pb.go or generated API clients
+  - Type-only declaration files
+falsePositiveIndicators:
+  - Exclusion that predates the change and is unchanged
+evidence:
+  required:
+    - fileLocation
+    - exclusionPattern
+    - excludedFileRole
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references: []

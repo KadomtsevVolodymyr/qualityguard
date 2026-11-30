@@ -1,0 +1,64 @@
+id: MEM-LCY-008
+version: 1.0.0
+title: Caches are bounded
+category: performance
+subcategory: memory-lifecycle
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: conditional
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  lifecycleObjects: true
+intent: Avoid unbounded memory growth.
+checks:
+  - Check in-memory caches have size limits or eviction.
+acceptanceCriteria:
+  - Cache memory is bounded.
+exceptions:
+  - Fixed small constant maps.
+falsePositiveIndicators:
+  - The behavior 'Caches are bounded' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: flutter-dispose
+  - sourceId: android-perf
+  - sourceId: apple-perf
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "In-memory caches (identifiers: cache, Cache, memo, Map(, HashMap, LinkedHashMap, lru, LruCache, NSCache, memoize, Map<String, Image>, imageCache, ImageCache)"
+  procedure:
+    - Find maps, lists and caches that live for the app session and check how they grow.
+    - Check for a maximum size, an LRU or eviction policy, or TTL pruning.
+    - Check whether the platform cache (LruCache, NSCache, ImageCache) is used with a size limit.
+  validEquivalents:
+    - Fixed small map of constants
+    - Platform cache with size limit set (NSCache countLimit, LruCache maxSize)
+    - Cache cleared on memory warning or logout
+  failSignals:
+    - Map or list used as a cache with no size bound or eviction
+    - Cache entries added for every request or every item with no removal
+  passSignals:
+    - Size limit or LRU eviction configured
+    - Cache cleared on logout or memory pressure

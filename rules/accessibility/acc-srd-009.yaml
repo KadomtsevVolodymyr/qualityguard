@@ -1,0 +1,65 @@
+id: ACC-SRD-009
+version: 1.0.0
+title: Custom actions replace hidden gestures
+category: accessibility
+subcategory: screen-reader
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appUsesSwipeActions: true
+intent: Offer accessible alternatives to swipe and long-press.
+checks:
+  - Find swipe and long-press actions
+  - Check custom actions
+acceptanceCriteria:
+  - Every gesture action has an accessible alternative
+exceptions:
+  - Gestures duplicated by visible buttons
+falsePositiveIndicators:
+  - Menu equivalent exists
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-hig-accessibility
+  - sourceId: android-accessibility
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "Swipe actions: Dismissible, SwipeAction, swipeActions, UISwipeActionsConfiguration, SwipeToDismiss, DragGestureRecognizer in **/*.dart, **/*.swift, **/*.kt"
+    - "Long press: onLongPress, LongPressGestureRecognizer, combinedClickable onLongClick in **/*.dart, **/*.swift, **/*.kt"
+    - "Custom accessibility actions: customActions, accessibilityCustomActions, Modifier.semantics customActions, Semantics(onTap, onDismiss) in **/*.dart, **/*.swift, **/*.kt"
+  procedure:
+    - List every gesture-only action (swipe to delete or archive, long press menu, drag to reorder).
+    - "Check for an accessible alternative: custom accessibility action, visible button, or menu item reachable by assistive technology."
+    - Confirm each alternative performs the same action as the gesture.
+    - Rule out gestures duplicated by visible buttons or a visible menu, which the rule lists as an exception.
+  validEquivalents:
+    - Visible button or menu equivalent of the gesture
+    - Custom accessibility action that performs the same operation
+    - Framework swipe action that exposes its actions to assistive technology
+  failSignals:
+    - A swipe-to-delete action has no accessible alternative
+    - A long-press menu has no equivalent reachable by assistive technology or keyboard
+  passSignals:
+    - Each gesture action has an accessible alternative that performs the same operation

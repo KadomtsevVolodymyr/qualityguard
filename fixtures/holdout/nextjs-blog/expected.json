@@ -1,0 +1,164 @@
+{
+  "app": "nextjs-blog",
+  "seeded": [
+    {
+      "ruleId": "WEB-SSR-010",
+      "file": "components/AdminToolbar.tsx",
+      "line": 5,
+      "quote": "const ADMIN_TOKEN = process.env.NEXT_PUBLIC_ADMIN_API_TOKEN;",
+      "why": "Admin API token is read through a NEXT_PUBLIC_ variable, so it is inlined into the client bundle."
+    },
+    {
+      "ruleId": "SEC-WEB-002",
+      "file": "app/posts/[slug]/page.tsx",
+      "line": 26,
+      "quote": "<div dangerouslySetInnerHTML={{ __html: comment.body }} />",
+      "why": "User-submitted comment HTML is rendered raw with no sanitizer (stored XSS)."
+    },
+    {
+      "ruleId": "ATZ-OBJ-001",
+      "file": "app/api/comments/[id]/route.ts",
+      "line": 12,
+      "quote": "await removeComment(comment.id);",
+      "why": "Any signed-in user can delete any comment by ID; no owner or admin check."
+    },
+    {
+      "ruleId": "BE-VAL-004",
+      "file": "app/api/posts/[id]/route.ts",
+      "line": 17,
+      "quote": "Object.assign(post, changes);",
+      "why": "Request body is assigned onto the post, so clients can change authorId, published or id."
+    },
+    {
+      "ruleId": "BE-ERR-001",
+      "file": "app/api/posts/[id]/route.ts",
+      "line": 21,
+      "quote": "return NextResponse.json({ error: error.message, stack: error.stack }, { status: 500 });",
+      "why": "Error message and stack trace are returned to the client."
+    },
+    {
+      "ruleId": "SEC-WEB-004",
+      "file": "app/api/admin/comments/[id]/route.ts",
+      "line": 13,
+      "quote": "if (action === 'approve') {",
+      "why": "State-changing approve/delete actions run on a cookie-authenticated GET with no CSRF defense."
+    },
+    {
+      "ruleId": "SEC-WEB-008",
+      "file": "app/api/auth/login/route.ts",
+      "line": 19,
+      "quote": "const target = next.startsWith('/') ? next : '/';",
+      "why": "Redirect target checked only with startsWith('/'), which allows //evil.example."
+    },
+    {
+      "ruleId": "SEC-API-002",
+      "file": "app/api/posts/route.ts",
+      "line": 15,
+      "quote": "const limit = Number(params.get('limit') ?? 20);",
+      "why": "Client-supplied page size is used with no maximum."
+    },
+    {
+      "ruleId": "DB-QRY-001",
+      "file": "app/api/posts/route.ts",
+      "line": 21,
+      "quote": "const commentCount = await countCommentsForPost(post.id);",
+      "why": "One count query per post inside a loop (N+1)."
+    },
+    {
+      "ruleId": "SUP-DEP-007",
+      "file": ".github/workflows/deploy.yml",
+      "line": 31,
+      "quote": "- uses: blogtools/preview-deploy@main",
+      "why": "Third-party action pinned to a mutable branch, and the workflow has no permissions block."
+    },
+    {
+      "ruleId": "SEC-SCR-005",
+      "file": ".github/workflows/deploy.yml",
+      "line": 28,
+      "quote": "SLACK_WEBHOOK_URL: https://hooks.slack.com/services/",
+      "why": "Webhook credential URL is a literal in the workflow env block."
+    },
+    {
+      "ruleId": "WEB-SEC-003",
+      "file": "next.config.js",
+      "line": 2,
+      "quote": "const nextConfig = {",
+      "why": "No headers() config; HSTS, X-Content-Type-Options and anti-framing headers are never set."
+    },
+    {
+      "ruleId": "ACC-SRD-007",
+      "file": "components/CommentForm.tsx",
+      "line": 26,
+      "quote": "placeholder=\"Write a comment\"",
+      "why": "Textarea has only a placeholder and no associated label."
+    },
+    {
+      "ruleId": "ACC-SRD-001",
+      "file": "components/AdminToolbar.tsx",
+      "line": 20,
+      "quote": "<button type=\"button\" onClick={approve} disabled={busy}>",
+      "why": "Icon-only approve button has no accessible name."
+    },
+    {
+      "ruleId": "OBS-LOG-002",
+      "file": "app/api/auth/login/route.ts",
+      "line": 11,
+      "quote": "console.log('login attempt', { email, password });",
+      "why": "Plaintext password and email are written to logs."
+    },
+    {
+      "ruleId": "PRF-WEB-002",
+      "file": "app/posts/[slug]/page.tsx",
+      "line": 19,
+      "quote": "<img src={post.coverUrl} alt=\"\" className=\"cover\" />",
+      "why": "Above-the-fold cover image has no width, height or aspect-ratio."
+    },
+    {
+      "ruleId": "BE-VAL-001",
+      "file": "app/api/comments/route.ts",
+      "line": 20,
+      "quote": "const { postId, body } = await req.json();",
+      "why": "Comment payload fields are used with no type, length or shape validation."
+    }
+  ],
+  "nearMisses": [
+    {
+      "ruleId": "SEC-WEB-002",
+      "file": "components/SafeHtml.tsx",
+      "line": 15,
+      "why": "Raw HTML sink fed by DOMPurify with an allowlist immediately before it."
+    },
+    {
+      "ruleId": "SEC-WEB-008",
+      "file": "app/api/auth/logout/route.ts",
+      "line": 11,
+      "why": "Shared helper parses the URL and compares origin and host allowlist."
+    },
+    {
+      "ruleId": "ATZ-OBJ-001",
+      "file": "app/api/admin/comments/[id]/route.ts",
+      "line": 25,
+      "why": "Admin-only DELETE gated by requireRole('admin'); no per-owner check is intended."
+    },
+    {
+      "ruleId": "SEC-SCR-005",
+      "file": ".github/workflows/deploy.yml",
+      "line": 27,
+      "why": "Credential comes from the CI secret store; AWS_REGION is non-sensitive."
+    },
+    {
+      "ruleId": "SEC-API-002",
+      "file": "app/api/comments/route.ts",
+      "line": 12,
+      "why": "Page size is clamped to a maximum."
+    }
+  ],
+  "notApplicable": [
+    "SEC-API-003",
+    "SEC-MOB-006",
+    "SEC-BAS-001",
+    "PAY-WHK-005",
+    "APL-MET-004",
+    "SEC-BAS-004"
+  ]
+}

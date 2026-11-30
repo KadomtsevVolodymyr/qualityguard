@@ -1,0 +1,70 @@
+id: FRM-VAL-001
+version: 1.0.0
+title: Errors appear next to the offending field
+category: usability
+subcategory: validation
+status: active
+classification: conditional
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  screenHasValidatedForm: true
+intent: Help users find and fix the exact field that failed.
+checks:
+  - Inspect how validation errors are rendered (field error text, errorText, aria-describedby, FormField error slot)
+  - Check each error is shown by or adjacent to the field it describes
+  - Check the error text is linked to the field for assistive technology
+acceptanceCriteria:
+  - Each field error is shown by or adjacent to its field
+  - Error text is exposed to assistive technology
+exceptions:
+  - Server errors that cannot be mapped to a single field, which appear as a form-level message
+falsePositiveIndicators:
+  - Form library or shared field component renders and links field errors (trace it)
+  - Error shown in a field error slot of a design system input that announces it
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: material-text-fields
+  - sourceId: wcag22
+requires:
+  - validatedForm
+audit:
+  mode: ai-assisted
+  discover:
+    - "Dart: TextFormField validator, InputDecoration errorText, FormField errorText, Form autovalidateMode"
+    - "Swift: validation messages under TextField, accessibility hints on error text, .alert for validation"
+    - "Kotlin/Compose: OutlinedTextField isError and supportingText, TextField error parameter, semantics error"
+    - "Web/React: aria-invalid, aria-describedby pointing to error text, errors.field from react-hook-form, Formik ErrorMessage, role alert"
+  procedure:
+    - Find where validation errors are rendered for each form
+    - Check each error is rendered in the field widget or next to it, not only in a page-level list
+    - Check the error text is associated with the field for assistive technology (aria-describedby, Semantics, accessibilityHint, contentDescription)
+    - Trace shared form components before reporting an unlinked error
+  validEquivalents:
+    - Form library error rendered by a shared field component that sets aria-describedby
+    - Top-of-form summary that links each message to its field and is announced
+  failSignals:
+    - Validation errors appear only in a banner at the top with no field association
+    - Error text is visual only with no accessible link to the field
+  passSignals:
+    - Each error renders in or beside its field and is linked for assistive technology

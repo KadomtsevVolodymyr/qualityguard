@@ -1,0 +1,67 @@
+id: PAY-WHK-010
+version: 1.0.0
+title: Test and live keys separated
+category: payments
+subcategory: webhooks-server
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - web
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  paymentWebhooks: true
+intent: Prevent test data in production.
+checks:
+  - Check environments use separate keys and endpoints per build type.
+acceptanceCriteria:
+  - Production builds use live keys only.
+exceptions:
+  - Single-environment sandbox projects.
+falsePositiveIndicators:
+  - The behavior 'Test and live keys separated' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: stripe-webhooks
+  - sourceId: stripe-idempotency
+  - sourceId: owasp-masvs
+requires:
+  - paymentProvider
+audit:
+  mode: ai-assisted
+  discover:
+    - "**/*.{ts,js,py,go,rb,php,java,kt,cs,dart,swift,json,yaml,yml,env,toml,plist,xcconfig,gradle}"
+    - sk_live_, pk_live_, rk_live_, sk_test_, pk_test_, rk_test_
+    - STRIPE_SECRET_KEY, STRIPE_PUBLISHABLE_KEY, PAYMENT_API_KEY and similar variables
+    - build flavors, build types, NODE_ENV or environment config selection
+    - .env.production and similar committed files
+  procedure:
+    - Grep the repository for live and test key prefixes (sk_live_, pk_live_, sk_test_, pk_test_).
+    - Confirm key and webhook endpoint selection is driven by the build or environment configuration.
+    - Confirm production builds cannot load test keys or test webhook secrets, and test builds cannot load live keys.
+  validEquivalents:
+    - Sandbox-only project with a single documented test environment
+    - Keys injected per environment at deploy time from a secret store
+  failSignals:
+    - A live secret key literal is in source or a committed env file
+    - A production build reads a test key or test webhook secret
+  passSignals:
+    - Keys are loaded per environment from configuration or a secret store, and test and live values differ

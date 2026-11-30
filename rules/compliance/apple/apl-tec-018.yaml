@@ -1,0 +1,68 @@
+id: APL-TEC-018
+version: 1.0.0
+title: VPN apps use NEVPNManager and disclose data practices
+category: store-compliance
+subcategory: technical
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appIsVpn: true
+intent: 5.4 requires NEVPNManager, organization enrollment, an on-screen data declaration and no data sale or disclosure.
+checks:
+  - Check API use and disclosure screen; enrollment type is account state.
+acceptanceCriteria:
+  - API and disclosure present.
+exceptions:
+  - Approved parental control and security providers.
+falsePositiveIndicators:
+  - None.
+evidence:
+  required:
+    - fileLocation
+    - accountType
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-app-review-guidelines
+    section: "5.4"
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+audit:
+  mode: ai-assisted
+  discover:
+    - "**/*.swift"
+    - "**/*.m"
+    - "**/*.dart"
+    - "**/*.kt"
+    - "**/*.entitlements"
+    - "**/*PacketTunnel*"
+    - "**/*NetworkExtension*"
+    - pubspec.yaml
+  procedure:
+    - Confirm the app is a VPN app (NetworkExtension imports, PacketTunnel or NEVPNManager usage).
+    - Check the VPN configuration uses NEVPNManager as the rule requires, and the network extension entitlement is present.
+    - Check the privacy policy and in-app text disclose what traffic and data the VPN handles (compare with the policy text).
+  validEquivalents:
+    - Non-VPN app with no network extension.
+  failSignals:
+    - VPN configuration bypasses NEVPNManager.
+    - Traffic or data handling not disclosed in the policy.
+  passSignals:
+    - NEVPNManager configuration in use and data handling disclosed.
+  manualEvidence: A human confirms the privacy policy's VPN data handling section matches the extension's behavior.

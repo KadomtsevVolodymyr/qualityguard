@@ -1,0 +1,67 @@
+id: SES-LIF-005
+version: 1.0.0
+title: Refresh tokens rotated with reuse detection
+category: authentication
+subcategory: session-lifecycle
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  issuesRefreshTokens: true
+intent: Rotation limits stolen refresh token lifetime and reuse detection reveals theft.
+checks:
+  - Check refresh rotation and handling of reused tokens
+  - Verify family revocation
+acceptanceCriteria:
+  - Each refresh issues a new token and invalidates the old
+  - Reuse triggers revocation
+exceptions:
+  - Sender-constrained refresh tokens
+falsePositiveIndicators:
+  - Provider-managed rotation
+evidence:
+  required:
+    - tokenConfig
+    - flowDescription
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: rfc-9700
+  - sourceId: owasp-cheatsheets
+requires:
+  - tokenSession
+audit:
+  mode: ai-assisted
+  discover:
+    - "Refresh handling: refreshToken, rotateRefreshToken, grant_type=refresh_token, refresh_token table, token family, family_id"
+    - "Reuse handling: reuse, reused, revokeFamily, revokeAllForUser, replay detection"
+  procedure:
+    - Find the refresh endpoint and check whether each refresh issues a new refresh token
+    - Check that the presented refresh token is marked used or revoked on success
+    - Check what happens when an already-used refresh token is presented (family or user revocation)
+    - Rule out provider-managed rotation with the provider setting evidenced, and sender-constrained refresh tokens
+  validEquivalents:
+    - Provider-managed rotation with reuse detection enabled
+    - Sender-constrained refresh tokens
+  failSignals:
+    - Refresh returns the same refresh token every time
+    - Reused refresh token accepted with no revocation
+  passSignals:
+    - Each refresh issues a new token and invalidates the old
+    - Reuse triggers family revocation
+  runtimeCheck: Refresh once to obtain a new refresh token, then present the old token again; expect rejection and revocation of the newer token.

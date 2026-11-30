@@ -1,0 +1,65 @@
+id: APL-BLD-008
+version: 1.0.0
+title: macOS app bundle free of quarantine attribute
+category: store-compliance
+subcategory: build
+status: active
+classification: conditional
+severity: low
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - macos
+technologies:
+  - universal
+verificationMethods:
+  - static
+implementationStatus: ai-instructed
+applicability:
+  appIsMacOs: true
+intent: Upcoming Requirements (February 18, 2025) says macOS apps must not include com.apple.quarantine to upload.
+checks:
+  - Run xattr over the bundle.
+acceptanceCriteria:
+  - No file has the attribute.
+exceptions:
+  - None.
+falsePositiveIndicators:
+  - Non-macOS targets.
+evidence:
+  required:
+    - xattrOutput
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-upcoming-requirements
+    section: "February 18, 2025: Quarantine attribute in macOS apps"
+    verifiedOn: 2026-11-30
+effectiveFrom: 2025-02-18
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "**/*.sh"
+    - "**/*.rb"
+    - Makefile
+    - .github/workflows/*.yml
+    - scripts/**
+    - macos/**/*.swift
+    - macos/Runner/*.entitlements
+  procedure:
+    - Search packaging and release scripts for code that sets, copies or preserves com.apple.quarantine (xattr -w, xattr -d, ditto, or download helpers).
+    - Check whether the app downloads or unpacks its own executable code at runtime, which would reintroduce the attribute.
+    - If a release artifact is available, inspect it with xattr -l on the bundle without executing it.
+  validEquivalents:
+    - Quarantine attribute set only by the system on a user download, not by the app or its installer.
+  failSignals:
+    - Build or install scripts write com.apple.quarantine into the app bundle.
+    - Runtime download of executable code into the bundle without signing.
+  passSignals:
+    - No script touches the quarantine attribute, and the bundle carries no quarantine xattr.
+  runtimeCheck: xattr -l on the built macOS .app bundle shows no com.apple.quarantine attribute.

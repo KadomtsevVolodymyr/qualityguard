@@ -1,0 +1,68 @@
+id: PAY-WHK-001
+version: 1.0.0
+title: Webhook signature verified
+category: payments
+subcategory: webhooks-server
+status: active
+classification: conditional
+severity: critical
+fixRisk: high
+autofix: none
+owner: qualityguard-core
+platforms:
+  - web
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  paymentWebhooks: true
+intent: Reject forged events.
+checks:
+  - Check webhook handlers verify provider signatures against the raw body.
+acceptanceCriteria:
+  - Unsigned or invalid events return an error without processing.
+exceptions:
+  - Internal-network-only test stubs.
+falsePositiveIndicators:
+  - The behavior 'Webhook signature verified' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: stripe-webhooks
+  - sourceId: stripe-idempotency
+  - sourceId: owasp-masvs
+requires:
+  - webhookReceiver
+audit:
+  mode: ai-assisted
+  discover:
+    - "**/*.{ts,js,py,go,rb,php,java,kt,cs}"
+    - constructEvent, Stripe-Signature, stripe.webhooks, X-Hub-Signature, signing secret, webhook_secret, hmac verify
+    - "webhook route handlers: app.post, @router.post, @PostMapping, route files containing 'webhook'"
+    - express.raw or raw body middleware registration on webhook routes
+  procedure:
+    - Find routes that receive provider events (path contains webhook, or the handler switches on provider event types).
+    - Confirm the handler reads the raw request bytes and verifies the provider signature header with the provider SDK or an HMAC using the configured secret before it parses or acts on the event.
+    - Confirm a failed verification returns a 4xx response and skips all writes and side effects.
+    - Before reporting, check whether signature verification is applied by shared middleware registered on the same route.
+  validEquivalents:
+    - Provider SDK verification (constructEvent or equivalent) run by shared middleware attached to the webhook route
+    - Signature verification performed by an API gateway that rejects unsigned requests before they reach the application
+  failSignals:
+    - Handler parses the JSON body and acts on the event with no signature check
+    - Signature is compared against a re-serialized JSON body instead of the raw bytes
+  passSignals:
+    - Signature is verified against raw bytes with a secret from configuration, and invalid requests return 400 or 401 before any write
+  runtimeCheck: POST a well-formed event body with a missing and with an incorrect signature header to the webhook endpoint; confirm a 4xx response and no change in database or provider-state records.

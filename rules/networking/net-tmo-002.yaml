@@ -1,0 +1,63 @@
+id: NET-TMO-002
+version: 1.0.0
+title: Receive timeout configured
+category: networking
+subcategory: timeouts-cancellation
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  apiClient: true
+intent: Bound the wait for response bytes.
+checks:
+  - Verify a receive or read timeout is set on the client or per request.
+acceptanceCriteria:
+  - Stalled responses fail within the configured time.
+exceptions:
+  - Long-lived streaming endpoints with heartbeat.
+falsePositiveIndicators:
+  - The behavior 'Receive timeout configured' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: rfc-http
+  - sourceId: rfc-http
+requires:
+  - httpClient
+audit:
+  mode: ai-assisted
+  discover:
+    - "Same HTTP client configuration files as NET-TMO-001 (identifiers: receiveTimeout, readTimeout, socketTimeout, timeoutIntervalForRequest, readTimeout(, timeout:, signal)"
+  procedure:
+    - Find the receive or read timeout set on the client or per request.
+    - Check whether it is finite and applies to waiting for response bytes.
+    - Check whether streaming endpoints that legitimately stay open have a heartbeat or are excluded explicitly.
+  validEquivalents:
+    - Long-lived streaming endpoint with a heartbeat and a documented inactivity timeout
+    - Shared client factory with a receive timeout
+  failSignals:
+    - No receive timeout on a client used for normal requests
+    - Receive timeout set to an unbounded value
+  passSignals:
+    - Finite receive timeout on the client or request
+    - Streaming endpoints explicitly excluded with a heartbeat

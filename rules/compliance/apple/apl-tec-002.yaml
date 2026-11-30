@@ -1,0 +1,71 @@
+id: APL-TEC-002
+version: 1.0.0
+title: No downloaded code that changes app functionality
+category: store-compliance
+subcategory: technical
+status: active
+classification: mandatory
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+technologies:
+  - universal
+verificationMethods:
+  - static
+implementationStatus: ai-instructed
+applicability:
+  appBuiltForAppStore: true
+intent: 2.5.2 forbids downloading or executing code that changes app functionality.
+checks:
+  - Find remote script execution, dynamic code loading and over-the-air code push; flag for human review.
+acceptanceCriteria:
+  - No functionality-changing code is fetched at runtime.
+exceptions:
+  - Educational coding apps with viewable and editable source; interpreted code permitted by Apple elsewhere.
+falsePositiveIndicators:
+  - Remote config that only toggles existing features.
+evidence:
+  required:
+    - fileLocation
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-app-review-guidelines
+    section: 2.5.2
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+agentConditions:
+  - Any remote code update tool in use is reviewed by a human against section 2.5.2
+audit:
+  mode: ai-assisted
+  discover:
+    - "**/*.swift"
+    - "**/*.m"
+    - "**/*.dart"
+    - "**/*.js"
+    - "**/*.ts"
+    - "**/*.kt"
+    - pubspec.yaml
+    - "**/*eval*"
+    - "**/*dlopen*"
+    - "**/*remote*config*"
+  procedure:
+    - "Search for downloaded executable or interpreted code: dlopen, JavaScriptCore eval of fetched strings, WebView scripts fetched from remote, and code push SDKs."
+    - Check whether any downloaded artifact changes app functionality beyond its approved content.
+    - For code push tools, list what they update and whether the update changes the app's feature set.
+    - Rule out remote config values that only tune numbers, text or flags already in the binary.
+  validEquivalents:
+    - Remote config values that change content or flags only.
+    - Content fetched and rendered as data.
+  failSignals:
+    - dlopen of fetched binaries.
+    - Fetched JavaScript or Dart code evaluated to add or change features.
+  passSignals:
+    - No downloaded code runs, or downloads change content only.

@@ -1,0 +1,72 @@
+id: UX-INP-010
+version: 1.0.0
+title: Input lag and cursor jump
+category: usability
+subcategory: input
+status: active
+classification: recommendation
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - runtime
+implementationStatus: ai-instructed
+applicability:
+  screenHasEditableInput: true
+intent: Controlled inputs must not reset cursor.
+checks:
+  - Find controlled inputs whose value is reset or reassigned on every change (value and onChange with normalization, setState on each keystroke, programmatic value assignment)
+  - Check mid-text edits keep the caret where the user placed it
+  - Check any input formatting or masking preserves the cursor position
+acceptanceCriteria:
+  - Typing in the middle of existing text keeps the caret after the inserted character
+  - Formatting or masking does not move the caret to the end of the field
+exceptions:
+  - Framework-managed inputs that keep selection by default when their value is not rewritten
+falsePositiveIndicators:
+  - Library handles caret preservation for its mask (for example a maintained mask formatter)
+  - Value normalization that only runs on blur or submit
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+    - reproductionSteps
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-hig-entering-data
+  - sourceId: material-text-fields
+audit:
+  mode: ai-assisted
+  discover:
+    - "React/web: controlled input value={state} with onChange that sets a transformed value, input masks, react-number-format, setSelectionRange"
+    - "Dart: TextEditingController text reassignment inside onChanged, TextInputFormatter, controller.value = ... in listeners"
+    - "Swift: binding that rewrites text on every change, UITextField text set in editingChanged"
+    - "Kotlin/Compose: TextFieldValue or String state rewritten in onValueChange, VisualTransformation"
+  procedure:
+    - List inputs whose onChange or onValueChange rewrites the value (formatting, trimming, uppercasing, masking)
+    - Check whether the caret is restored or the rewrite is applied only when needed
+    - "Test by reading the logic: a rewrite that always resets selection to the end is a finding"
+    - Skip libraries whose documented behavior preserves the caret
+  validEquivalents:
+    - Formatting applied on blur or submit only
+    - Formatter that computes the new caret position from the old selection
+  failSignals:
+    - Controlled input rewrites its value on every keystroke with no caret restoration, so the caret jumps to the end
+    - Uppercasing or trimming in onChange with no selection handling
+  passSignals:
+    - Input rewrites happen only on blur or submit, or they restore the caret
+    - Formatter sets the selection from the edit position
+  runtimeCheck: Open the field, place the caret in the middle of a value that contains formatting or uppercase conversion, type a character, and confirm the caret stays after the inserted character. Fail if it jumps to the end of the field.

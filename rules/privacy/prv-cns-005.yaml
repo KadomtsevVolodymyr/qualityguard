@@ -1,0 +1,67 @@
+id: PRV-CNS-005
+version: 1.0.0
+title: Permission requests are contextual with accurate purpose strings
+category: privacy
+subcategory: consent
+status: active
+classification: recommendation
+severity: low
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - ai-assisted
+implementationStatus: ai-instructed
+applicability:
+  requestsPermissions: true
+intent: Prompts at launch without context reduce informed choice and are misleading.
+checks:
+  - Check timing and text of permission requests
+acceptanceCriteria:
+  - Permissions asked when feature used
+  - Purpose strings are accurate
+exceptions:
+  - Core-function permissions
+falsePositiveIndicators:
+  - System-prescribed flow
+evidence:
+  required:
+    - fileLocation
+    - purposeString
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: gdpr
+requires:
+  - runtimePermissions
+audit:
+  mode: ai-assisted
+  discover:
+    - "iOS Info.plist usage keys: NSCameraUsageDescription, NSLocationWhenInUseUsageDescription, NSPhotoLibraryUsageDescription, NSMicrophoneUsageDescription, NSContactsUsageDescription"
+    - "Android: requestPermissions, ActivityResultContracts.RequestPermission, permission_handler, Permission.camera, Permission.location"
+    - Startup or onboarding code that triggers permission requests
+  procedure:
+    - List every permission request call and the screen or action that triggers it
+    - Flag requests made at app launch or in onboarding when no feature needing them is in use
+    - Compare each purpose string with the feature that needs the permission
+    - Rule out requests that are the system-prescribed flow for a core feature
+  validEquivalents:
+    - Permission requested on first use of the feature, optionally preceded by an in-app rationale
+    - Purpose strings specific to the feature that needs the permission
+  failSignals:
+    - Camera or location permission requested at launch with no feature use
+    - Purpose string generic or names a feature the app does not have
+  passSignals:
+    - Each permission requested from the feature that needs it
+    - Purpose strings describe the actual use
+  runtimeCheck: Cold start a fresh install and do not open any feature; confirm no system permission prompt appears.

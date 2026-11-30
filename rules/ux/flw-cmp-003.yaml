@@ -1,0 +1,70 @@
+id: FLW-CMP-003
+version: 1.0.0
+title: Primary action is clear on each screen
+category: usability
+subcategory: flow-completeness
+status: active
+classification: conditional
+severity: low
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appHasUserFlows: true
+intent: Make the next step obvious.
+checks:
+  - Review each screen for one dominant primary action
+  - Check the primary action is visually stronger than secondary actions (size, fill, position, contrast)
+  - Check secondary actions do not compete with the primary action in the same visual weight
+acceptanceCriteria:
+  - One primary action is visually dominant on each action screen
+  - Secondary actions are visually subordinate
+exceptions:
+  - Information-only screens with no required next step
+  - Screens with two equal choices where the user must pick one and the design makes both equal by intent
+falsePositiveIndicators:
+  - Action hierarchy encoded by the design system button variants (filled, tonal, outlined, text)
+  - Screen has a single action
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-hig
+  - sourceId: material-design
+audit:
+  mode: ai-assisted
+  discover:
+    - "Flutter: ElevatedButton or FilledButton versus TextButton or OutlinedButton on the same screen, bottomNavigationBar primary buttons"
+    - "SwiftUI: .buttonStyle(.borderedProminent) versus .bordered or plain on the same view, toolbar items"
+    - "Compose: Button versus OutlinedButton or TextButton in the same Column or bottom bar"
+    - "Web/React: variant props on Button components (primary, secondary, ghost), CSS classes for primary actions"
+  procedure:
+    - For each action screen, list the buttons and their variant or style
+    - Count how many buttons carry the dominant style; more than one dominant action is a finding
+    - Check the primary action sits where the user ends the task (bottom bar, footer, toolbar) and is not hidden
+    - Accept the design system's variant mapping as the hierarchy evidence
+  validEquivalents:
+    - One filled button with secondary text or outlined actions beside it
+    - Two equal choices in a dialog where neither is a recommended default
+  failSignals:
+    - Two filled or prominent buttons with equal weight compete on the same screen
+    - The primary completion action is a text link while a decorative button is dominant
+  passSignals:
+    - Exactly one dominant action per screen with secondary actions in lighter variants
+    - Information-only screens have no competing action

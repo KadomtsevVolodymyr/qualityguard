@@ -1,0 +1,67 @@
+id: DAT-INT-006
+version: 1.0.0
+title: Conflict resolution defined for sync
+category: data
+subcategory: data-integrity
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  persistedUserData: true
+intent: Prevent silent overwrites.
+checks:
+  - Check offline edits use versioning or last-write rules with conflict handling.
+acceptanceCriteria:
+  - Concurrent edits have defined outcome.
+exceptions:
+  - Single-device apps.
+falsePositiveIndicators:
+  - The behavior 'Conflict resolution defined for sync' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-masvs
+  - sourceId: rfc-http
+requires:
+  - localPersistence
+  - httpClient
+agentConditions:
+  - The app lets users edit data offline or from more than one device
+audit:
+  mode: ai-assisted
+  discover:
+    - "Sync and upload code (identifiers: sync, pushChanges, outbox, pendingUpdates, dirty, etag, If-Match, version, updatedAt, lastModified, 409, 412, conflict, merge, resolve)"
+  procedure:
+    - Find where locally edited records are uploaded.
+    - Check the request carries a version, etag or updatedAt value and the server rejects stale writes (If-Match, compare-and-set).
+    - "Check a conflict response (409, 412 or equivalent) is handled: the local change is kept for review, merged by a defined rule, or the user is asked."
+  validEquivalents:
+    - Single-device app with no sync
+    - Server-side merge with a documented rule (CRDT, field-level merge)
+    - Last-write-wins that is documented as the product rule
+  failSignals:
+    - Local edit uploaded with no version and overwrites newer server data silently
+    - Conflict response ignored or treated as success
+  passSignals:
+    - Version or etag sent and stale writes rejected
+    - Conflict surfaced or merged by a defined rule

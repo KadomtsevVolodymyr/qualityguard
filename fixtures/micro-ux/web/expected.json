@@ -1,0 +1,91 @@
+{
+  "positives": [
+    {
+      "ruleId": "UX-TXT-001",
+      "file": "positive/price_cell.tsx",
+      "line": 6,
+      "quote": "return <span className=\"price\" style={priceStyle}>{total}</span>;",
+      "why": "Price is cut with a text-overflow ellipsis in an 80-pixel box and has no title, tooltip or detail path"
+    },
+    {
+      "ruleId": "UX-TXT-005",
+      "file": "positive/error_banner.tsx",
+      "line": 3,
+      "quote": "<p className=\"error\" style={{ height: 24, overflow: \"hidden\", whiteSpace: \"nowrap\", textOverflow: \"ellipsis\" }}>",
+      "why": "Error paragraph is clipped to a 24-pixel height with nowrap and ellipsis, hiding the reason with no expand path"
+    },
+    {
+      "ruleId": "UX-TXT-004",
+      "file": "positive/confirm_button.tsx",
+      "line": 3,
+      "quote": "<button type=\"button\" onClick={onConfirm} style={{ width: 96, whiteSpace: \"nowrap\", overflow: \"hidden\", textOverflow: \"ellipsis\" }}>",
+      "why": "Fixed 96-pixel button with nowrap and ellipsis cuts Confirm purchase with no full label available"
+    },
+    {
+      "ruleId": "UX-TXT-010",
+      "file": "positive/description_card.tsx",
+      "line": 2,
+      "quote": "return <div className=\"card\" style={{ height: 48 }}>{description}</div>;",
+      "why": "Fixed 48-pixel card height clips a description that wraps to more lines at default size or in translation"
+    },
+    {
+      "ruleId": "UX-INT-016",
+      "file": "positive/delete_icon.tsx",
+      "line": 3,
+      "quote": "<button type=\"button\" onClick={onDelete}>",
+      "why": "Icon-only delete button has no title, aria-label or tooltip, so its destructive meaning is not visible"
+    },
+    {
+      "ruleId": "UI-OVL-003",
+      "file": "positive/toast.ts",
+      "line": 4,
+      "quote": "toast.error(\"Payment failed: card declined\", { autoClose: 1000 });",
+      "why": "Payment failure toast closes after one second with no persistent copy of the error"
+    },
+    {
+      "ruleId": "UI-TXT-001",
+      "file": "positive/terms_dialog.tsx",
+      "line": 3,
+      "quote": "<div role=\"dialog\" aria-modal=\"true\" style={{ maxHeight: \"80vh\", overflow: \"hidden\" }}>",
+      "why": "Dialog with hidden overflow cannot scroll, so the Accept button can fall outside the visible area"
+    }
+  ],
+  "negatives": [
+    {
+      "ruleId": "UX-TXT-001",
+      "file": "negative/price_title.tsx",
+      "line": 6,
+      "why": "Price is ellipsized but the title attribute exposes the full amount, which is a valid equivalent"
+    },
+    {
+      "ruleId": "UX-TXT-006",
+      "file": "negative/expandable.tsx",
+      "line": 7,
+      "why": "Description is clamped but a button toggles the full text, so no content is lost"
+    },
+    {
+      "ruleId": "UX-INT-012",
+      "file": "negative/booking_code.tsx",
+      "line": 5,
+      "why": "Booking code can be copied with a dedicated copy action"
+    },
+    {
+      "ruleId": "UX-INT-016",
+      "file": "negative/delete_labeled.tsx",
+      "line": 3,
+      "why": "Icon-only delete has an accessible name and a visible tooltip"
+    },
+    {
+      "ruleId": "UI-TXT-001",
+      "file": "negative/scrollable_dialog.tsx",
+      "line": 3,
+      "why": "Dialog content scrolls within its maximum height, so the action buttons stay reachable"
+    },
+    {
+      "ruleId": "UX-INT-002",
+      "file": "negative/amount_input.tsx",
+      "line": 2,
+      "why": "Input uses a 16-pixel font, so mobile browsers do not zoom on focus"
+    }
+  ]
+}

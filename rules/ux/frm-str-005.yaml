@@ -1,0 +1,74 @@
+id: FRM-STR-005
+version: 1.0.0
+title: Back in multi-step form keeps entries
+category: usability
+subcategory: structure
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - runtime
+implementationStatus: ai-instructed
+applicability:
+  appHasMultiStepForms: true
+intent: Do not wipe earlier steps when going back.
+checks:
+  - Trace where entries from each step are stored (outer flow controller, shared state, route arguments, or the step widget's own state)
+  - Test going back then forward and confirm the values remain
+  - Check the screen rebuild or rotation does not reset earlier step values
+acceptanceCriteria:
+  - Values persist across back and forward between steps
+  - State is not reset by a rebuild of the step widget
+exceptions:
+  - Sensitive steps such as payment card entry that must be cleared on exit by policy
+falsePositiveIndicators:
+  - State held by an outer flow controller, Bloc, ViewModel or shared store that survives the step rebuild (trace the holder)
+  - Steps use a single form that is only visually split
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+    - reproductionSteps
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-hig
+  - sourceId: material-design
+requires:
+  - editableTextInput
+audit:
+  mode: ai-assisted
+  runtimeCheck: Fill in step 1 and step 2 of the flow, go back to step 1, confirm the values are still there, go forward again, and confirm the values remain. Then rotate the device or resize the window on step 1 and confirm the values remain.
+  discover:
+    - "Dart: PageView with TextEditingController created in step widget initState, flow controller holding form data, Navigator arguments for steps"
+    - "Swift: multi-step views with @State owned by each step view, shared ObservableObject or @Observable for the flow"
+    - "Kotlin/Compose: remember in step composables without rememberSaveable, shared ViewModel holding the flow state"
+    - "Web: step components with local state, router state or URL params, form libraries spanning steps"
+  procedure:
+    - Find where each step's values are stored and whether the storage outlives the step widget
+    - Check the back action pops or changes the step without clearing controllers or form state
+    - Check the values are read back into the fields when the step rebuilds
+    - Confirm sensitive steps in the exceptions list before reporting
+  validEquivalents:
+    - Shared flow state that holds every step's values and restores them into the fields
+    - Single form with a page-wide state object that the steps bind to
+  failSignals:
+    - Going back to step 1 clears the typed name and email
+    - Step state is local to a widget that is recreated when the step changes
+  passSignals:
+    - Values survive back and forward across steps
+    - Shared state outlives the step widgets

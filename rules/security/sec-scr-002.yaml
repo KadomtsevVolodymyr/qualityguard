@@ -1,0 +1,72 @@
+id: SEC-SCR-002
+version: 1.0.0
+title: No secrets in git history or committed env files
+category: security
+subcategory: secrets
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: static-validator
+applicability:
+  usesGit: true
+intent: Ensure secrets removed from the working tree are also gone from history and that .env files are not tracked.
+checks:
+  - Check that .env, keystore, and credential files are listed in .gitignore and not tracked
+  - Inspect history for previously committed secrets
+acceptanceCriteria:
+  - Env and credential files are untracked
+  - Any historically leaked secret has been rotated
+exceptions:
+  - Example env templates that contain only placeholders
+falsePositiveIndicators:
+  - A .env.example file with empty values
+evidence:
+  required:
+    - fileLocation
+    - commitReference
+    - rotationStatus
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-top10
+  - sourceId: owasp-cheatsheets
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - .gitignore entries for .env, *.jks, *.keystore, *.p12, *.p8, *.pem, google-services.json, credentials files
+    - git ls-files output for env and credential files
+    - git log -p or git log -S for previously committed secret patterns (only when history access is in scope)
+  procedure:
+    - Check .gitignore covers env and credential file patterns in the repo
+    - Run git ls-files to confirm no real .env or credential file is tracked
+    - If history access is in scope, search git history for secret patterns and list commits that introduced them
+    - Report a historical secret as a finding only if the commit exists in the repo history; rotation status is a manual check
+  validEquivalents:
+    - .env.example with empty or placeholder values tracked
+    - Secrets removed from history with a documented rotation
+  failSignals:
+    - .env tracked in git ls-files
+    - Credential file tracked, such as a keystore or service account JSON
+    - Secret pattern found in git history with no rotation evidence
+  passSignals:
+    - Env and credential files ignored and untracked
+    - History clean or secrets rotated with evidence
+agentConditions:
+  - Rotation status of any historically committed secret is known to the team

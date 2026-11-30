@@ -1,0 +1,66 @@
+id: MOB-PLT-008
+version: 1.0.0
+title: Background work uses platform schedulers
+category: mobile
+subcategory: platform-lifecycle
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  runtimePermissions: true
+intent: Survive process limits and save battery.
+checks:
+  - Check long work uses WorkManager or BGTaskScheduler.
+acceptanceCriteria:
+  - Work resumes under constraints.
+exceptions:
+  - Foreground-only tasks.
+falsePositiveIndicators:
+  - The behavior 'Background work uses platform schedulers' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: android-permissions
+  - sourceId: android-saved-state
+  - sourceId: apple-perf
+requires:
+  - mobileApp
+agentConditions:
+  - The app performs work such as upload, sync or download that must continue after the app goes to background
+audit:
+  mode: ai-assisted
+  discover:
+    - "Background or long-running work (identifiers: Timer.periodic, Isolate.spawn, Thread(, GlobalScope.launch, DispatchQueue.global, asyncAfter, BGTaskScheduler, WorkManager, OneTimeWorkRequest, PeriodicWorkRequest, workmanager, background_fetch)"
+    - Sync and upload code
+  procedure:
+    - Find long-running work that is expected to finish after the app is backgrounded (uploads, syncs, downloads).
+    - Check whether it runs on a platform scheduler with constraints (WorkManager, BGTaskScheduler, BGProcessingTask, background_fetch) instead of in-process timers or threads.
+    - Check the scheduled work is idempotent and resumes after a process kill.
+  validEquivalents:
+    - Foreground-only work that ends when the user leaves the screen (documented)
+    - Work performed through a platform background session (URLSession background configuration, Android DownloadManager)
+  failSignals:
+    - Timer or thread expected to complete a sync after the app backgrounds
+    - Upload with no platform background mechanism and no resume
+  passSignals:
+    - Long work scheduled with WorkManager or BGTaskScheduler and network constraints
+    - Background session used for transfers

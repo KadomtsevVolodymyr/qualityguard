@@ -1,0 +1,63 @@
+id: MOB-REL-007
+version: 1.0.0
+title: Minification and shrinking enabled
+category: mobile
+subcategory: release-config
+status: active
+classification: recommendation
+severity: low
+fixRisk: trivial
+autofix: none
+owner: qualityguard-core
+platforms:
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: static-validator
+applicability:
+  mobileRelease: true
+intent: Reduce size and exposure.
+checks:
+  - Check R8 or equivalent is enabled for release.
+acceptanceCriteria:
+  - Release is shrunk.
+exceptions:
+  - Libraries needing disabled shrink.
+falsePositiveIndicators:
+  - The behavior 'Minification and shrinking enabled' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: android-manifest
+  - sourceId: app-store-review
+  - sourceId: owasp-masvs
+requires:
+  - mobileApp
+audit:
+  mode: ai-assisted
+  discover:
+    - android/app/build.gradle(.kts) release buildType (isMinifyEnabled, minifyEnabled, isShrinkResources, shrinkResources, proguardFiles, proguard-rules.pro)
+    - React Native android/gradle.properties (enableProguardInReleaseBuilds) and Flutter android build config
+  procedure:
+    - Read the release buildType and check code minification and resource shrinking are enabled.
+    - Check the proguard or R8 rule files exist and do not disable obfuscation for the whole app without a reason.
+    - Confirm the setting applies to the release build that is uploaded to the store.
+  validEquivalents:
+    - Shrinking disabled for a library that documents it must be kept, with keep rules
+    - Equivalent setting enabled through a framework build flag
+  failSignals:
+    - isMinifyEnabled false in the release buildType with no reason
+    - shrinkResources left false in release
+  passSignals:
+    - Minify and shrink enabled for release
+    - Keep rules limited to documented reflection needs

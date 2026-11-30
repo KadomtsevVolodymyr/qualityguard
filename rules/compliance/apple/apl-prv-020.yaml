@@ -1,0 +1,67 @@
+id: APL-PRV-020
+version: 1.0.0
+title: Health and sensor data kept out of marketing and data mining
+category: store-compliance
+subcategory: privacy
+status: active
+classification: mandatory
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+technologies:
+  - universal
+verificationMethods:
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appUsesHealthKitOrSensitiveSensorData: true
+intent: 5.1.2(vi) and 5.1.3(i) forbid using HealthKit, ClassKit, depth and facial data for marketing, advertising or data mining.
+checks:
+  - Trace health and depth data to any analytics, ad or third-party endpoint.
+acceptanceCriteria:
+  - Such data never reaches advertising or data-mining pipelines.
+exceptions:
+  - Health management or permitted research uses with consent.
+falsePositiveIndicators:
+  - Aggregated app-performance metrics that contain no health values.
+evidence:
+  required:
+    - dataFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-app-review-guidelines
+    section: 5.1.3(i)
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+audit:
+  mode: ai-assisted
+  discover:
+    - "**/*.swift"
+    - "**/*.dart"
+    - "**/*.kt"
+    - "**/*health*"
+    - "**/*HealthKit*"
+    - "**/*HKHealth*"
+    - pubspec.yaml
+    - ios/Runner/*.entitlements
+  procedure:
+    - "Find HealthKit and sensor data reads: HKHealthStore, HKQuery, the Flutter health packages."
+    - Check health or sensor values are not sent to analytics, ad SDKs, or marketing tools.
+    - Check health data is not used for advertising or data mining beyond the app's function.
+    - Rule out aggregate data the user has explicitly shared with a clinical or care provider.
+  validEquivalents:
+    - Health data kept on device for the user's own tracking view.
+  failSignals:
+    - Health values sent to an analytics or ad SDK.
+    - Health data used to build marketing segments.
+  passSignals:
+    - Health data used only for the app's function.

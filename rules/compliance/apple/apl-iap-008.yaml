@@ -1,0 +1,65 @@
+id: APL-IAP-008
+version: 1.0.0
+title: Subscription benefits described before asking to subscribe
+category: store-compliance
+subcategory: payments
+status: active
+classification: mandatory
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appOffersSubscriptions: true
+intent: 3.1.2(c) requires clearly describing what the subscriber gets for the price before asking.
+checks:
+  - Inspect paywall for feature description, price and renewal terms.
+acceptanceCriteria:
+  - The paywall states benefits, price and period, and links to terms and privacy policy.
+exceptions:
+  - None.
+falsePositiveIndicators:
+  - Details shown in an expandable but visible section.
+evidence:
+  required:
+    - screenLocation
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-app-review-guidelines
+    section: 3.1.2(c)
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+  - purchases
+audit:
+  mode: ai-assisted
+  discover:
+    - "**/*paywall*"
+    - "**/*subscription*"
+    - "**/*.swift"
+    - "**/*.dart"
+    - "**/*.kt"
+    - "**/*.tsx"
+  procedure:
+    - Locate each paywall or subscription purchase screen.
+    - Confirm the benefits list or description is rendered in the layout before the subscribe button and not only after the purchase flow starts.
+    - Check that the benefits text is not hidden behind a collapsed element that requires a tap to see.
+  validEquivalents:
+    - Benefits shown on a screen navigated to before the subscribe action, with the subscribe button below them.
+  failSignals:
+    - Subscribe button shown with no benefits text reachable before the purchase sheet.
+  passSignals:
+    - Benefits are visible on the paywall before the subscribe action.
+  runtimeCheck: Open the paywall from a cold start and confirm the benefits are visible before the subscribe button is tapped.

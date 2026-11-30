@@ -1,0 +1,65 @@
+id: PRD-VUL-001
+version: 1.0.0
+title: Known-vulnerable dependencies are triaged before release
+category: production
+subcategory: vul
+status: active
+classification: recommendation
+severity: low
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - universal
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  usesPackageManager: true
+intent: Shipping dependencies with known exploitable issues carries avoidable risk.
+checks:
+  - Check a vulnerability scan runs and high-severity findings have a fix or accepted-risk record.
+acceptanceCriteria:
+  - No untriaged high-severity advisories remain at release.
+exceptions:
+  - Dev-only dependencies not shipped.
+falsePositiveIndicators:
+  - Advisory marked not-affected with justification.
+evidence:
+  required:
+    - fileLocation
+    - affectedConfiguration
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: twelve-factor
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "audit commands: npm audit, pnpm audit, yarn audit, pip-audit, safety, osv-scanner, govulncheck, cargo audit, bundle audit, flutter pub outdated"
+    - CI scan steps in .github/workflows, release scripts, Makefile
+    - "dependency bot configs: dependabot.yml, renovate.json"
+    - "triage records: audit ignore files, osv-scanner.toml, .snyk, accepted-risk docs"
+  procedure:
+    - Find the dependency vulnerability scan step in CI or the release process.
+    - Confirm the scan covers production dependencies and reports or fails on high and critical advisories.
+    - For each high-severity advisory in the current scan, confirm a fixed version is applied or an accepted-risk entry gives a reason and owner.
+    - Check whether flagged packages are dev-only and excluded from the shipped artifact before accepting the finding.
+  validEquivalents:
+    - Dev-only dependencies that do not ship, verified against the production dependency list
+    - Advisory marked not-affected with a written justification
+    - Dependency vulnerability scanning provided by the hosting platform or an external service rather than a CI step in this repository
+  failSignals:
+    - No vulnerability scan is configured in CI or the release process
+    - High advisory appears in scan output with no fix and no accepted-risk record
+  passSignals:
+    - Scan runs at release and every high advisory has a fix or a recorded accepted-risk entry
+  runtimeCheck: Run the project's audit command against the release lockfile and compare the high and critical results with the triage records.

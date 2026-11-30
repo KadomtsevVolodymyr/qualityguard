@@ -1,0 +1,68 @@
+id: APL-BLD-006
+version: 1.0.0
+title: APNs trust store includes the USERTrust RSA root
+category: store-compliance
+subcategory: build
+status: active
+classification: conditional
+severity: low
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+technologies:
+  - universal
+verificationMethods:
+  - static
+implementationStatus: ai-instructed
+applicability:
+  appPinsApnsCertificates: true
+intent: "Upcoming Requirements (February 24, 2025) says apps that pin trust must include the SHA-2 Root: USERTrust RSA Certification Authority."
+checks:
+  - Only applies to code that pins APNs trust, typically provider servers; inspect trust store.
+acceptanceCriteria:
+  - Trust store includes the required root.
+exceptions:
+  - Apps using APNs without pinning.
+falsePositiveIndicators:
+  - Provider servers managed outside the app repository.
+evidence:
+  required:
+    - trustStoreLocation
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-upcoming-requirements
+    section: "February 24, 2025: APNs Certificate Update"
+    verifiedOn: 2026-11-30
+effectiveFrom: 2025-02-24
+requires:
+  - mobileApp
+audit:
+  mode: ai-assisted
+  discover:
+    - "**/*.swift"
+    - "**/*.m"
+    - "**/*.dart"
+    - "**/*.kt"
+    - "**/*.pem"
+    - "**/*.cer"
+    - "**/*.der"
+    - "**/*ssl*pin*"
+    - "**/*apns*"
+  procedure:
+    - Search for certificate or public key pinning code and for bundled certificate files.
+    - Search for APNs-related trust handling (UNUserNotificationCenter, push token setup, or custom APNs clients).
+    - If pinning or a custom trust store exists, confirm the USERTrust RSA root is included as a trusted anchor.
+    - If neither exists, the app relies on the system trust store and the check passes.
+  validEquivalents:
+    - No pinning and no custom APNs client.
+    - System trust store used without overrides.
+  failSignals:
+    - Pinned or custom trust set that omits the USERTrust RSA root while APNs traffic is sent.
+  passSignals:
+    - No custom trust handling, or a trust set that includes the USERTrust RSA root.

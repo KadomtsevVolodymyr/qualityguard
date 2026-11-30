@@ -1,0 +1,71 @@
+id: FRM-VAL-007
+version: 1.0.0
+title: Format constraints are shown before input
+category: usability
+subcategory: validation
+status: active
+classification: conditional
+severity: low
+fixRisk: low
+autofix: conditional
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  screenHasFormattedFields: true
+intent: Show expected formats up front instead of only in errors.
+checks:
+  - "Find fields with a required format: dates, phone numbers, card numbers, postal codes, IBAN, time, or custom patterns"
+  - Check a hint, example, mask or format label is visible before the user types
+  - Check the hint stays visible while typing, not only in an error message
+acceptanceCriteria:
+  - The expected format is discoverable before any error is shown
+  - Format hints remain visible while the user types
+exceptions:
+  - Free-form fields with no format constraint
+falsePositiveIndicators:
+  - Input mask or formatter enforces the format as the user types (verify the mask is applied)
+  - Format hint provided by a shared field component or by the picker that replaces typing
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: material-text-fields
+  - sourceId: apple-hig-entering-data
+requires:
+  - editableTextInput
+audit:
+  mode: ai-assisted
+  discover:
+    - "Dart: TextField with inputFormatters, MaskedTextInputFormatter, helperText or hintText with example format, validator regexes"
+    - "Swift: formatted text fields, FormatStyle, prompt or helper text under fields"
+    - "Kotlin/Compose: VisualTransformation, supportingText with example, regex validators"
+    - "Web/React: input pattern attribute with placeholder example, mask libraries (react-input-mask, imask), helper text elements"
+  procedure:
+    - List fields whose validator or name implies a fixed format (date, phone, card, postal code, IBAN, custom pattern)
+    - Check for a helper, placeholder example, mask or format label on the field
+    - Check the hint is not only inside an error message shown after a failed submit
+    - Skip free-form fields and fields whose format is enforced by a picker
+  validEquivalents:
+    - Helper text such as Use the format DD.MM.YYYY below the field
+    - Input mask that enforces the format while the user types
+  failSignals:
+    - Date or phone field has no example, mask or format hint before the first error
+    - Format is described only in the error message that appears after submit
+  passSignals:
+    - Each formatted field shows its expected format before input
+    - Mask or formatter enforces the format live

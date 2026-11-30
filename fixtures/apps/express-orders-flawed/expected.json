@@ -1,0 +1,280 @@
+{
+  "app": "express-orders-flawed",
+  "seeded": [
+    {
+      "ruleId": "ATZ-OBJ-001",
+      "file": "src/routes/orders.js",
+      "line": 44,
+      "quote": "const result = await pool.query('SELECT * FROM orders WHERE id = $1', [req.params.id]);",
+      "why": "GET /orders/:id loads any order by id without checking req.user.sub owns it (BOLA/IDOR)."
+    },
+    {
+      "ruleId": "SEC-INJ-001",
+      "file": "src/routes/orders.js",
+      "line": 32,
+      "quote": "sql += \" AND status = '\" + status + \"'\";",
+      "why": "Request query value status is concatenated into the SQL string."
+    },
+    {
+      "ruleId": "API-PAG-001",
+      "file": "src/routes/orders.js",
+      "line": 30,
+      "quote": "let sql = 'SELECT id, user_id, status, total_cents, created_at FROM orders WHERE user_id = $1';",
+      "why": "List query has no LIMIT or cursor, so it returns every matching row."
+    },
+    {
+      "ruleId": "BE-VAL-001",
+      "file": "src/routes/orders.js",
+      "line": 56,
+      "quote": "const { items, total_cents } = req.body;",
+      "why": "Body fields are written to the database with no type, range or presence check."
+    },
+    {
+      "ruleId": "SEC-SCR-001",
+      "file": "src/config.js",
+      "line": 4,
+      "quote": "jwtSecret: 'jwt-secret-FAKE-do-not-use-0f3a9c7e',",
+      "why": "JWT signing secret is a hardcoded literal in source."
+    },
+    {
+      "ruleId": "SEC-API-001",
+      "file": "src/routes/auth.js",
+      "line": 27,
+      "quote": "router.post('/login', async (req, res, next) => {",
+      "why": "Login route has no rate limiter middleware and no gateway limit is documented."
+    },
+    {
+      "ruleId": "PRV-LOG-001",
+      "file": "src/routes/auth.js",
+      "line": 30,
+      "quote": "logger.info({ email, password }, 'login attempt');",
+      "why": "Plaintext password and email are written to application logs."
+    },
+    {
+      "ruleId": "API-WHK-001",
+      "file": "src/routes/webhooks.js",
+      "line": 9,
+      "quote": "router.post('/stripe', async (req, res, next) => {",
+      "why": "Stripe webhook parses the body and acts on it with no signature verification."
+    },
+    {
+      "ruleId": "SEC-WEB-005",
+      "file": "src/app.js",
+      "line": 18,
+      "quote": "res.setHeader('Access-Control-Allow-Origin', '*');",
+      "why": "Wildcard origin is combined with Access-Control-Allow-Credentials: true."
+    },
+    {
+      "ruleId": "BE-ERR-001",
+      "file": "src/app.js",
+      "line": 40,
+      "quote": "res.status(500).json({ error: err.message, stack: err.stack });",
+      "why": "Error handler returns the exception message and stack trace to clients."
+    },
+    {
+      "ruleId": "OBS-SHD-001",
+      "file": "src/server.js",
+      "line": 9,
+      "quote": "const server = app.listen(config.port, () => {",
+      "why": "No SIGTERM or SIGINT handler: in-flight requests and pool connections are cut off on shutdown."
+    },
+    {
+      "ruleId": "OBS-HLT-001",
+      "file": "src/app.js",
+      "line": 28,
+      "quote": "app.get('/', (req, res) => res.json({ service: 'express-orders' }));",
+      "why": "No liveness or readiness endpoint; the only GET route is a service banner."
+    },
+    {
+      "ruleId": "BE-VAL-003",
+      "file": "src/routes/uploads.js",
+      "line": 12,
+      "quote": "filename: (req, file, cb) => cb(null, file.originalname),",
+      "why": "Stored filename comes from the client-supplied originalname; no size, type or extension check exists."
+    },
+    {
+      "ruleId": "DB-CON-001",
+      "file": "migrations/001_create_users_and_products.sql",
+      "line": 3,
+      "quote": "email TEXT,",
+      "why": "users.email is nullable and has no UNIQUE constraint."
+    },
+    {
+      "ruleId": "DB-CON-002",
+      "file": "migrations/002_create_orders.sql",
+      "line": 3,
+      "quote": "user_id INTEGER,",
+      "why": "orders.user_id has no REFERENCES foreign key and is nullable."
+    },
+    {
+      "ruleId": "INF-DOC-001",
+      "file": "Dockerfile",
+      "line": 9,
+      "quote": "CMD [\"node\", \"src/server.js\"]",
+      "why": "No USER directive, so the container runs as root."
+    },
+    {
+      "ruleId": "INF-DOC-002",
+      "file": "Dockerfile",
+      "line": 1,
+      "quote": "FROM node:latest",
+      "why": "Base image uses the floating latest tag instead of a pinned version or digest."
+    }
+  ],
+  "nearMisses": [
+    {
+      "ruleId": "SEC-INJ-001",
+      "file": "src/routes/orders.js",
+      "line": 34,
+      "quote": "sql += ' ORDER BY ' + sort;",
+      "why": "Valid because dynamic ORDER BY fragment comes only from the fixed SORT_ORDERS Map allowlist; no request value is concatenated."
+    },
+    {
+      "ruleId": "ATZ-OBJ-001",
+      "file": "src/routes/catalog.js",
+      "line": 8,
+      "quote": "const result = await pool.query('SELECT id, name, price_cents FROM products WHERE id = $1', [req.params.id]);",
+      "why": "Valid because product catalog is public by design, so the exception for public resources applies."
+    },
+    {
+      "ruleId": "API-WHK-001",
+      "file": "src/routes/webhooks.js",
+      "line": 27,
+      "quote": "verifyHmacSignature(config.carrierWebhookSecret, 'x-carrier-signature'),",
+      "why": "Valid because signature is verified with HMAC over the raw body in shared middleware before the event is acted on."
+    },
+    {
+      "ruleId": "BE-ERR-001",
+      "file": "src/server.js",
+      "line": 6,
+      "quote": "logger.error({ err }, 'unhandled rejection');",
+      "why": "Valid because stack trace goes only to server-side logs, not to the client response."
+    },
+    {
+      "ruleId": "PRV-LOG-001",
+      "file": "src/routes/orders.js",
+      "line": 61,
+      "quote": "logger.info({ userId: req.user.sub, orderId: result.rows[0].id }, 'order created');",
+      "why": "Valid because logs only opaque numeric identifiers, not personal data."
+    },
+    {
+      "ruleId": "CI-GHA-001",
+      "file": ".github/workflows/ci.yml",
+      "line": 16,
+      "quote": "- uses: actions/setup-node@60edb5dd545a775178f52524783378180af0d1f8",
+      "why": "Valid because third-party action is pinned to a full 40-character commit SHA."
+    },
+    {
+      "ruleId": "SEC-SCR-005",
+      "file": ".github/workflows/ci.yml",
+      "line": 25,
+      "quote": "DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}",
+      "why": "Valid because secret is referenced from the platform secret store in an env block and never printed."
+    },
+    {
+      "ruleId": "DB-IDX-001",
+      "file": "migrations/002_create_orders.sql",
+      "line": 11,
+      "quote": "CREATE INDEX orders_user_created_idx ON orders (user_id, created_at);",
+      "why": "Valid because composite index leads with user_id, so the per-user filter is indexed."
+    }
+  ],
+  "notApplicable": [
+    "DB-MYS-001",
+    "DB-SQL-001",
+    "DB-MNG-001",
+    "INF-KUB-001",
+    "CI-GLB-001",
+    "SEC-INJ-002",
+    "SEC-MOB-009",
+    "SEC-SCR-003"
+  ],
+  "confirmedUnseeded": [
+    {
+      "ruleId": "INF-DOC-001",
+      "file": "Dockerfile",
+      "line": 1,
+      "why": "No USER directive; runs as root (same defect as seeded line 9)."
+    },
+    {
+      "ruleId": "INF-DOC-002",
+      "file": "Dockerfile",
+      "line": 1,
+      "why": "node:latest floating tag (duplicate of seeded entry)."
+    },
+    {
+      "ruleId": "SEC-WEB-005",
+      "file": "src/app.js",
+      "line": 18,
+      "why": "Wildcard origin with credentials; duplicate of seeded entry."
+    },
+    {
+      "ruleId": "SEC-API-004",
+      "file": "src/app.js",
+      "line": 40,
+      "why": "Stack trace and message returned to clients; duplicate of BE-ERR-001."
+    },
+    {
+      "ruleId": "SEC-API-001",
+      "file": "src/routes/auth.js",
+      "line": 10,
+      "why": "No rate limiting on auth routes; register also unthrottled."
+    },
+    {
+      "ruleId": "OBS-LOG-002",
+      "file": "src/routes/auth.js",
+      "line": 30,
+      "why": "Plaintext password logged, no redaction; duplicate of PRV-LOG-001."
+    },
+    {
+      "ruleId": "PAY-WHK-001",
+      "file": "src/routes/webhooks.js",
+      "line": 11,
+      "why": "Stripe event processed without signature verification."
+    }
+  ],
+  "questionable": [
+    {
+      "ruleId": "CI-GHA-001",
+      "file": ".github/workflows/ci.yml",
+      "line": 15,
+      "why": "seeded entry judged questionable by independent validation: Third-party action is pinned to a mutable major tag instead of a commit SHA."
+    },
+    {
+      "ruleId": "SEC-SCR-005",
+      "file": ".github/workflows/ci.yml",
+      "line": 21,
+      "why": "seeded entry judged questionable by independent validation: Deploy secret is echoed inside a workflow step."
+    },
+    {
+      "ruleId": "CI-GHA-008",
+      "file": ".github/workflows/ci.yml",
+      "line": 13,
+      "why": "No timeout-minutes or concurrency on deploy job; rule literally unmet, though low severity."
+    },
+    {
+      "ruleId": "SUP-DEP-005",
+      "file": ".github/workflows/ci.yml",
+      "line": 19,
+      "why": "Plain npm install without ignore-scripts; low-severity recommendation, no native build need shown."
+    },
+    {
+      "ruleId": "CI-PIP-005",
+      "file": ".github/workflows/ci.yml",
+      "line": 20,
+      "why": "No secret scanner step, but platform push protection (exception) is not visible from code."
+    },
+    {
+      "ruleId": "CI-GHA-007",
+      "file": ".github/workflows/ci.yml",
+      "line": 23,
+      "why": "Deploy gated to main but no protected environment; branch rules not visible."
+    },
+    {
+      "ruleId": "SUP-DEP-001",
+      "file": "package.json",
+      "line": 2,
+      "why": "No lockfile exists and Dockerfile copies only package.json; rule literally violated."
+    }
+  ]
+}

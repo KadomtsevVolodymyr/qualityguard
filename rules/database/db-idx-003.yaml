@@ -1,0 +1,65 @@
+id: DB-IDX-003
+version: 1.0.0
+title: Online index creation on large tables
+category: database
+subcategory: idx
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - postgresql
+  - mysql
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  addsIndexesInMigrations: true
+intent: Blocking index builds lock writes on busy tables.
+checks:
+  - Check migrations use CREATE INDEX CONCURRENTLY or an online DDL algorithm for large tables.
+acceptanceCriteria:
+  - Index creation does not block writes beyond a short lock.
+exceptions:
+  - Empty or very small tables.
+falsePositiveIndicators:
+  - Migration runs in a maintenance window with documented approval.
+evidence:
+  required:
+    - fileLocation
+    - affectedQueryOrSchema
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: postgres-docs
+requires:
+  - sqlDatabase
+  - schemaMigrations
+audit:
+  mode: ai-assisted
+  discover:
+    - "Migration files: migrations/**, db/migrate, alembic versions, Flyway V*.sql, prisma/migrations, with CREATE INDEX or ADD INDEX or add_index statements"
+    - "Index keywords: CONCURRENTLY, ALGORITHM=INPLACE, ALGORITHM=INSTANT, LOCK=NONE, pt-online-schema-change, gh-ost references"
+  procedure:
+    - List migrations that create indexes and the table each one targets.
+    - Check PostgreSQL index creation uses CREATE INDEX CONCURRENTLY (outside a transaction) and MySQL uses an online algorithm for large tables.
+    - Check whether the table is large or the migration is documented as run in a maintenance window with approval.
+  validEquivalents:
+    - CREATE INDEX CONCURRENTLY in a non-transactional migration
+    - Online DDL algorithm stated in MySQL migration
+    - Migration on an empty or small table
+    - Index creation run in a documented maintenance window
+  failSignals:
+    - Plain CREATE INDEX on a large, busy PostgreSQL table in a transactional migration
+    - ADD INDEX on a large MySQL table without an online algorithm
+  passSignals:
+    - Index migrations use concurrent or online builds on large tables

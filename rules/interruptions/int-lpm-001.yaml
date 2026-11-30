@@ -1,0 +1,64 @@
+id: INT-LPM-001
+version: 1.0.0
+title: "Low power mode does not block core flows on background work"
+category: usability
+subcategory: interruptions
+status: active
+classification: conditional
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - "ios"
+  - "android"
+technologies:
+  - "universal"
+verificationMethods:
+  - "static"
+  - "manual"
+  - "runtime"
+implementationStatus: ai-instructed
+applicability:
+  usesBackgroundWork: true
+intent: "Low power mode and background refresh restrictions suspend background sync; foreground actions must keep working and must not show errors for expected suspensions."
+checks:
+  - "Find core flows that wait for background work to finish before they can be used, such as a button enabled only after a background prefetch"
+  - "Check the UI does not show an error when background refresh is disabled by the OS or low power mode"
+  - "Check stale data is labelled or refreshed when the screen opens"
+acceptanceCriteria:
+  - "Core actions are usable in low power mode, and suspended background refresh shows stale data with a refresh option rather than an error"
+exceptions:
+  - "Apps whose core flow has no background dependency"
+falsePositiveIndicators:
+  - "Foreground fetch on screen open with background sync as an optional enhancement"
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references: []
+requires:
+  - "backgroundJobs"
+audit:
+  mode: ai-assisted
+  discover:
+    - "\"**/*.{dart,kt,java,swift,ts,tsx}\""
+    - "Identifiers: workmanager, BGTaskScheduler, background_fetch, WorkManager, isLowPowerModeEnabled, PowerManager.isPowerSaveMode, backgroundRefreshStatus"
+  procedure:
+    - "Find flows whose enabled state or content depends on background jobs"
+    - "Check whether the foreground path fetches the data on demand"
+    - "Check whether the UI turns OS-level suspension into an error message"
+    - "Report only when a user-visible action is blocked or shows an error because background work was suspended"
+  validEquivalents:
+    - "Foreground fetch with bounded wait"
+    - "Stale content labelled with a refresh control"
+  failSignals:
+    - "The Continue button stays disabled until a background sync completes, so users in low power mode cannot proceed"
+    - "Opening the app in low power mode shows 'Sync failed' although the sync was intentionally deferred by the OS"
+  passSignals:
+    - "Core actions fetch on demand, and suspended background refresh does not show a false error"

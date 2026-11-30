@@ -1,0 +1,44 @@
+name: nodejs
+title: Node.js (Express, Fastify)
+kind: platform
+status: guidance
+detects:
+  files:
+    - package.json
+  dependencies:
+    - express
+    - fastify
+  content:
+    - "express()"
+    - "Fastify("
+capabilities:
+  detection: true
+  aiGuidance: true
+  staticValidators:
+    - AUT-MFA-003
+    - AUT-PWD-001
+    - BE-ERR-003
+    - BE-TMO-001
+    - OBS-LOG-002
+    - PRD-DBG-001
+    - SEC-API-001
+    - SEC-API-004
+    - SEC-INJ-001
+    - SEC-INJ-006
+    - SEC-WEB-005
+    - SEC-WEB-007
+    - SES-LIF-001
+    - SES-LIF-004
+    - SES-LIF-007
+  runtime: false
+limitations:
+  - "Covers plain Node.js HTTP services built on Express or Fastify; NestJS has its own adapter."
+  - "Executable validators: AUT-MFA-003, AUT-PWD-001, BE-ERR-003, BE-TMO-001, OBS-LOG-002, PRD-DBG-001, SEC-API-001, SEC-API-004, SEC-INJ-001, SEC-INJ-006, SEC-WEB-005, SEC-WEB-007, SES-LIF-001, SES-LIF-004, SES-LIF-007. JavaScript, TypeScript, JSX and TSX are parsed with the TypeScript compiler AST for part of these checks; HTML, Vue and Svelte templates and other languages are matched by patterns. Everything else is review-only."
+  - "Does not model reverse proxies, API gateways or edge runtimes that wrap the app."
+  - "Framework APIs change between majors; verify identifiers against current docs before reporting."
+versionNotes:
+  - "Express 5 (stable) forwards rejected promises from async handlers to error middleware; Express 4 does not, so wrap handlers or use express-async-errors there."
+  - "Express 5 uses path-to-regexp v8 syntax: wildcards must be named (for example /*splat), and optional segments use braces."
+  - "Fastify v5 requires Node.js 20 or newer; Fastify plugins are encapsulated unless wrapped with fastify-plugin (or the skip-override symbol)."
+  - "Node.js 20 is EOL; prefer the active LTS line (22 or newer) and check the release schedule."
+guidance: guidance.md

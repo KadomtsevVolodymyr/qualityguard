@@ -1,0 +1,73 @@
+id: UX-TXT-006
+version: 1.0.0
+title: Truncated descriptions and message bodies have a full-content path
+category: usability
+subcategory: text-readability
+status: active
+classification: conditional
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appDisplaysLongText: true
+intent: A list or card may preview long text, but the user must still be able to read the full description, note or message.
+checks:
+  - Find list rows and cards that show descriptions, comments, notes or message bodies with a line limit
+  - Check whether the row or card opens a detail view that shows the full text
+  - Check for an expand control, tooltip or semantics path when the row does not navigate
+acceptanceCriteria:
+  - A truncated description or message body opens to its full text
+  - Previews of user content never make the only copy of the text unreachable
+exceptions:
+  - Search result snippets where the full item is one tap away
+falsePositiveIndicators:
+  - The row navigates to a detail screen that renders the full text without the same limit
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+    - reproductionSteps
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: material-design
+  - sourceId: wcag22
+requires: []
+agentConditions:
+  - The app shows long user or content descriptions in lists or cards
+audit:
+  mode: ai-assisted
+  discover:
+    - "Flutter: Text with maxLines and TextOverflow.ellipsis in ListTile subtitle, Card content or item builders in lib/**/*.dart"
+    - "SwiftUI: Text with lineLimit inside List or LazyVStack rows in **/*.swift"
+    - "Compose: Text with maxLines inside LazyColumn item composables in **/*.kt"
+    - "Web: -webkit-line-clamp, line-clamp, text-overflow: ellipsis on p, td or div in **/*.css, **/*.tsx; missing title attribute"
+  procedure:
+    - List text widgets that show descriptive or user-written content with a line limit
+    - Check whether the row or card's tap handler opens a detail or full view
+    - Check for an expand control, tooltip or semantics path that exposes the full text
+    - Confirm the detail view renders the full content without the same limit
+  validEquivalents:
+    - Preview with maxLines plus a more control or detail navigation on the same row
+    - List preview where the detail screen that the row opens shows the full text
+  failSignals:
+    - An item description, comment or message body is truncated in a list or card, and no detail screen, expand control, tooltip or semantics path shows the full text
+    - A web line-clamp hides text and no title attribute, expand control or detail link exists
+  passSignals:
+    - Every truncated preview leads to the full text in one step
+  runtimeCheck: Create an item with a 1000-character description. Confirm the list preview is truncated and that tapping the row or its more control shows the full text.

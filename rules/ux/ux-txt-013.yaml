@@ -1,0 +1,73 @@
+id: UX-TXT-013
+version: 1.0.0
+title: Multi-line entries stay visible while editing
+category: usability
+subcategory: text-readability
+status: active
+classification: conditional
+severity: low
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appHasFreeTextInput: true
+intent: Let users review what they typed in notes, messages and addresses, not only the first visible line.
+checks:
+  - Find free-text fields (notes, messages, addresses, descriptions) and their line settings
+  - Check for single-line settings on fields that take multi-sentence input
+  - Check whether a fixed-row textarea without auto-grow hides typed lines
+acceptanceCriteria:
+  - Free-text fields wrap or grow so the whole entry can be reviewed while editing
+  - Single-line fields are used only for short values such as names and codes
+exceptions:
+  - Short values such as names, codes and search terms where a single line is intended
+falsePositiveIndicators:
+  - The field is single-line by design and its full value is reviewed on a confirmation step
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: material-text-fields
+  - sourceId: apple-hig-entering-data
+requires:
+  - editableTextInput
+agentConditions:
+  - The app has fields where users type multi-sentence text
+audit:
+  mode: ai-assisted
+  discover:
+    - "Flutter: TextField or TextFormField with maxLines: 1 or no maxLines on note, message or address fields in lib/**/*.dart; minLines usage"
+    - "SwiftUI: TextField without axis: .vertical for notes, or TextEditor with fixed frame height in **/*.swift"
+    - "Compose: OutlinedTextField or BasicTextField with singleLine = true for notes in **/*.kt"
+    - "Web: input type text for multi-sentence fields, textarea with fixed rows and resize: none in **/*.tsx, **/*.html"
+  procedure:
+    - List free-text fields that accept multi-sentence input
+    - Check their line settings and whether the field grows or scrolls
+    - Check whether the entered text can scroll out of view with no way to review it
+    - Rule out short-value fields where one line is intended
+  validEquivalents:
+    - Single-line field for names, codes and search terms
+    - Multi-line field with auto-grow or scroll, plus a review step before submit
+  failSignals:
+    - A free-text note, message or address field is single-line with no wrap, so typed text scrolls out of view and the user cannot review what they typed
+    - A textarea with fixed rows and no auto-grow or scroll hides lines the user has typed
+  passSignals:
+    - Multi-sentence fields show their full entry while editing or offer a review step
+  runtimeCheck: Type a 300-character note into each free-text field. Confirm the whole entry is reviewable while editing.

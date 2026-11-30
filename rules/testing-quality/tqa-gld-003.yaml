@@ -1,0 +1,69 @@
+id: TQA-GLD-003
+version: 1.0.0
+title: Locale and text direction are pinned in golden and snapshot tests
+category: testing
+subcategory: golden-snapshot
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+  - backend
+technologies:
+  - universal
+  - flutter
+  - jest
+  - playwright
+verificationMethods:
+  - ai-assisted
+  - static
+implementationStatus: ai-instructed
+applicability:
+  hasAutomatedTests: true
+requires:
+  - automatedTests
+audit:
+  mode: ai-assisted
+  discover:
+    - "Flutter: locale: on MaterialApp in golden helpers, supportedLocales, Intl.defaultLocale, Directionality in tests"
+    - "Web: toLocaleString( or Intl.DateTimeFormat in snapshotted components, i18next init in test setup, Playwright locale and timezoneId in use options, dir= attributes"
+    - "Native: -AppleLanguages launch arguments, Locale.setDefault in Android tests, Compose LocalLayoutDirection"
+  procedure:
+    - Find snapshot tests that render localized strings, dates, numbers or currency.
+    - Check whether the test sets the locale explicitly or inherits the runner default.
+    - Check the app's supported locales for right-to-left languages and whether a golden covers one.
+  validEquivalents:
+    - Shared test helper that sets locale for all goldens
+    - Snapshot of a component without localized text
+  failSignals:
+    - Snapshot output changes with the runner's default locale
+    - App ships a right-to-left language with no right-to-left golden
+  passSignals:
+    - Locale set explicitly in test setup
+    - Right-to-left layout covered for shipped locales
+intent: Snapshots that depend on the runner's locale fail on other machines, and layouts that break under right-to-left text ship untested.
+checks:
+  - Check that snapshot tests set a locale for localized strings, numbers, dates and currency.
+  - Check whether right-to-left locales are covered when the app ships them.
+acceptanceCriteria:
+  - Localized snapshot tests set the locale explicitly, and at least one golden covers each shipped right-to-left locale.
+exceptions:
+  - Tests of locale formatting code that set the locale in each assertion
+falsePositiveIndicators:
+  - Snapshot tests on components with no localized content
+evidence:
+  required:
+    - fileLocation
+    - localeSetting
+    - localizedContent
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references: []

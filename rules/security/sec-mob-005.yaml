@@ -1,0 +1,69 @@
+id: SEC-MOB-005
+version: 1.0.0
+title: Android components exported only when needed
+category: security
+subcategory: mobile-platform
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - ai-assisted
+implementationStatus: ai-instructed
+applicability:
+  isAndroidApp: true
+intent: Exported activities, services, receivers, and providers are entry points for other apps.
+checks:
+  - Check android:exported and intent filters
+  - Verify permission protection on exported components
+acceptanceCriteria:
+  - Components are non-exported unless required
+  - Exported ones validate intents and require permissions
+exceptions:
+  - Launcher activity and documented integrations
+falsePositiveIndicators:
+  - Third-party SDK components
+evidence:
+  required:
+    - manifestLocation
+    - component
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-masvs
+requires:
+  - mobileApp
+audit:
+  mode: ai-assisted
+  discover:
+    - "app/src/main/AndroidManifest.xml and any flavor or library manifests: activity, service, receiver, provider, android:exported"
+    - Intent filters on components, including android.intent.action.VIEW and custom actions
+    - "Permission attributes: android:permission, android:readPermission, android:writePermission, grantUriPermissions"
+  procedure:
+    - List every component with android:exported or an intent-filter from the merged manifest
+    - For each exported component, check whether it is the launcher activity or a documented integration point
+    - Check that exported components require a signature or custom permission, and that their intent extras are validated
+    - Ignore components from third-party SDK manifests unless the app's manifest overrides them
+  validEquivalents:
+    - Launcher activity marked exported
+    - Exported component guarded by signature-level permission and input validation
+  failSignals:
+    - Exported service, receiver, or provider with no permission and no intent validation
+    - Content provider with exported=true and no read or write permission
+    - Activity with exported intent-filter that performs sensitive actions
+  passSignals:
+    - Non-launcher components have android:exported=false
+    - Exported components require a permission
+agentConditions:
+  - Exported component is needed for a documented integration with another app

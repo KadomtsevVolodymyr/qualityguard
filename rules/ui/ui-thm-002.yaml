@@ -1,0 +1,68 @@
+id: UI-THM-002
+version: 1.0.0
+title: Theme follows system by default
+category: usability
+subcategory: theming
+status: active
+classification: optional
+severity: informational
+fixRisk: low
+autofix: conditional
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appSupportsDarkMode: true
+intent: Respect system appearance with a manual override.
+checks:
+  - Check theme mode initial value
+  - Check setting
+acceptanceCriteria:
+  - System appearance is followed by default
+  - Override persists
+exceptions:
+  - Brand-fixed appearance
+falsePositiveIndicators:
+  - Product decision
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: apple-hig-dark-mode
+  - sourceId: material-design
+requires:
+  - darkModeSupport
+audit:
+  mode: ai-assisted
+  discover:
+    - "Flutter: ThemeMode.system, themeMode:, MaterialApp themeMode, shared preferences keys for theme in lib/**/*.dart"
+    - "SwiftUI: preferredColorScheme, @AppStorage theme keys, UIUserInterfaceStyle in **/*.swift"
+    - "Android: AppCompatDelegate.setDefaultNightMode, MODE_NIGHT_FOLLOW_SYSTEM, isSystemInDarkTheme in **/*.kt, **/*.java"
+    - "Web: prefers-color-scheme, matchMedia, theme toggle state in **/*.ts, **/*.tsx"
+  procedure:
+    - Find the initial theme value and the setting that controls it.
+    - Confirm the default follows the system (ThemeMode.system, MODE_NIGHT_FOLLOW_SYSTEM, no forced light or dark).
+    - Check that a manual override exists and is stored and restored on the next launch.
+    - Rule out a brand-fixed appearance, which the rule excludes, by reading the product decision in code comments or docs.
+  validEquivalents:
+    - Default follows system and the user can override in settings
+    - Brand-fixed appearance documented as an exception
+  failSignals:
+    - The default theme is hard-coded to light or dark with no system follow
+    - The manual override is not persisted and resets on restart
+  passSignals:
+    - Initial theme follows the system and the override is persisted

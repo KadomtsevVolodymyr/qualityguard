@@ -1,0 +1,65 @@
+id: SES-LIF-010
+version: 1.0.0
+title: Token claims do not carry sensitive data
+category: authentication
+subcategory: session-lifecycle
+status: active
+classification: recommendation
+severity: low
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  issuesJwt: true
+intent: JWT payloads are readable by anyone holding the token.
+checks:
+  - Inspect claims for PII or secrets
+acceptanceCriteria:
+  - Claims contain minimal identifiers and scopes
+exceptions:
+  - Encrypted JWE tokens
+falsePositiveIndicators:
+  - Opaque references used
+evidence:
+  required:
+    - tokenSample
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: rfc-7519
+  - sourceId: owasp-cheatsheets
+requires:
+  - tokenSession
+audit:
+  mode: ai-assisted
+  discover:
+    - "Token payload construction: jwt.sign({, sign(payload), SignJWT, createToken payload, claims object literals"
+    - "Personal data in claims: email, phone, name, address, national ID, role details"
+  procedure:
+    - Find where token payloads are constructed
+    - List every claim included in the payload
+    - Flag personal data (email, phone, full name, address, national ID) and any secrets
+    - Rule out opaque reference tokens and encrypted JWE tokens, which the rule's exceptions cover
+  validEquivalents:
+    - Payload holding a subject ID, scopes and timing claims only
+    - Opaque reference tokens with server-side lookup
+    - Encrypted JWE tokens
+  failSignals:
+    - JWT payload includes email, phone or full name
+    - Password hash or secret inside token claims
+  passSignals:
+    - Claims limited to identifiers, scopes and timing
+    - No secrets in the payload
+  runtimeCheck: Decode an issued token payload and list its claims; confirm there are no personal or secret fields.

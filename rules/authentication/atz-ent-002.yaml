@@ -1,0 +1,64 @@
+id: ATZ-ENT-002
+version: 1.0.0
+title: Authorization re-evaluated for background and queued jobs
+category: authentication
+subcategory: entitlements
+status: active
+classification: recommendation
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - ai-assisted
+implementationStatus: ai-instructed
+applicability:
+  runsBackgroundJobs: true
+intent: Jobs run later with elevated context may act for users no longer permitted.
+checks:
+  - Check jobs record acting user and recheck permission at execution
+  - Review service accounts used
+acceptanceCriteria:
+  - Jobs revalidate or carry scoped delegated authority
+  - Revoked users cannot trigger work
+exceptions:
+  - System-initiated maintenance tasks
+falsePositiveIndicators:
+  - Short-lived queue with immediate execution
+evidence:
+  required:
+    - jobDefinition
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-asvs
+requires:
+  - backgroundJobs
+audit:
+  mode: ai-assisted
+  discover:
+    - "Job enqueue sites: enqueue, queue.add, .delay(, perform_async, Hangfire, Celery .apply_async, WorkManager enqueue, BGTaskScheduler submit"
+    - Job payloads carrying userId, tenantId, actorId or service credentials
+  procedure:
+    - List each background job and the identity it runs as (acting user or service account)
+    - Check whether the payload records the requesting user and whether execution rechecks that user's permission
+    - Check whether user-triggered work uses a long-lived service credential instead of delegated authority
+    - Rule out system maintenance jobs that perform no user-scoped action
+  validEquivalents:
+    - Job rechecks permission against current user state before acting
+    - Short-lived queue with immediate execution in the same request
+  failSignals:
+    - Queued job acts on a resource using enqueue-time user rights with no recheck
+    - User-triggered job runs under a global admin service account
+  passSignals:
+    - Permission rechecked at execution time
+    - Jobs scoped to the acting user's delegated authority

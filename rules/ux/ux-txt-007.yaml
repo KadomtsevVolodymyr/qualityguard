@@ -1,0 +1,72 @@
+id: UX-TXT-007
+version: 1.0.0
+title: Status labels are not truncated into ambiguity
+category: usability
+subcategory: text-readability
+status: active
+classification: conditional
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appShowsStatusLabels: true
+intent: Keep state labels readable so that distinct states never look the same.
+checks:
+  - Find status badges, chips and pills that show order, payment, approval or delivery state
+  - Check each for a line limit or fixed width that can cut the state word
+  - Check whether two different states can end up with the same visible prefix
+acceptanceCriteria:
+  - Each state label is readable in full or its full state is shown on the detail view
+  - Two different states never render as the same truncated text
+exceptions:
+  - Badge with a dot or color plus a state name in a detail view that shows the full status
+falsePositiveIndicators:
+  - The full status text is shown on the same row next to the truncated badge
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+    - reproductionSteps
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: material-design
+requires: []
+agentConditions:
+  - The app shows order, payment, approval or delivery states
+audit:
+  mode: ai-assisted
+  discover:
+    - "Flutter: Chip, Badge or Container with Text maxLines and overflow near status, state or badge names in lib/**/*.dart"
+    - "SwiftUI: Text with lineLimit inside Capsule, badge or status views in **/*.swift"
+    - "Compose: AssistChip, SuggestionChip or Surface with Text maxLines near status values in **/*.kt"
+    - "Web: status, badge or chip class with text-overflow or fixed width in **/*.css, **/*.tsx"
+  procedure:
+    - List status badges and chips that show a state from the data model
+    - Check each for truncation and its width at the largest text size
+    - Compare the visible prefixes of the state values the app can produce
+    - Check for a detail view or tooltip that shows the complete state
+  validEquivalents:
+    - Status badge with a complete state word that wraps or fits its width
+    - Truncated badge where the full status appears on the same row or detail screen
+  failSignals:
+    - A status badge or chip cuts its word so that two different states read the same
+    - A status label is truncated and the state is not shown in a detail view or tooltip
+  passSignals:
+    - Every status value is distinguishable and complete at the largest text size
+  runtimeCheck: Create orders in the two states with the most similar names. Open the list at the largest text size and confirm the badges read differently and in full.

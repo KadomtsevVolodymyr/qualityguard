@@ -1,0 +1,67 @@
+id: BE-CNC-001
+version: 1.0.0
+title: No unsynchronised shared mutable state in handlers
+category: backend
+subcategory: cnc
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - ai-assisted
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  handlesConcurrentRequests: true
+intent: Module-level mutable variables used by handlers cause cross-request data leaks and races.
+checks:
+  - Search for mutable globals, singletons holding request data and non-thread-safe caches used from handlers.
+acceptanceCriteria:
+  - Per-request data lives in request scope; shared state is immutable or properly synchronised.
+exceptions:
+  - Read-only configuration loaded at startup.
+falsePositiveIndicators:
+  - The shared object is a thread-safe cache or connection pool by design.
+evidence:
+  required:
+    - fileLocation
+    - affectedHandler
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: google-sre-book
+requires:
+  - httpServer
+agentConditions:
+  - Handlers run concurrently in one process (threads, async tasks, goroutines or a shared worker pool)
+audit:
+  mode: ai-assisted
+  discover:
+    - "Module-level mutable variables: top-level let/var/list/dict/map assignments, static mutable fields, module globals, package-level var in Go"
+    - "Singletons and caches: @Singleton, module-scope Map, lru caches, global request/user context holders"
+  procedure:
+    - List module-level mutable state reachable from handler code (imports from handler files included).
+    - For each, determine whether it holds per-request or per-user data written during a request.
+    - Check for synchronisation (locks, atomics, thread-safe collections) or immutability before reporting; rule out request-scoped containers and framework context.
+  validEquivalents:
+    - Read-only config loaded once at startup
+    - Thread-safe connection pool or cache designed for concurrent use
+    - Request-scoped context (AsyncLocalStorage, contextvars, request-scoped DI)
+  failSignals:
+    - Module-level dict or list appended to or mutated inside a handler with user-specific values
+    - Global variable storing current user, tenant or request object read by other handlers
+    - Non-thread-safe cache mutated from concurrent handlers with no lock
+  passSignals:
+    - Per-request data lives in local variables or request-scoped context
+    - Shared mutable state is guarded by a lock, atomic or concurrent collection

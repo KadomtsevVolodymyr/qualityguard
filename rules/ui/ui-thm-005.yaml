@@ -1,0 +1,68 @@
+id: UI-THM-005
+version: 1.0.0
+title: Use start and end rather than left and right
+category: usability
+subcategory: theming
+status: active
+classification: conditional
+severity: low
+fixRisk: low
+autofix: conditional
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appSupportsRtlLocales: true
+intent: Make paddings and alignment direction-aware.
+checks:
+  - Search for left and right constants
+  - Check directional APIs
+acceptanceCriteria:
+  - Directional paddings use start and end
+  - Alignments adapt
+exceptions:
+  - Intentionally physical positions
+falsePositiveIndicators:
+  - Library mirrors
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: apple-hig-rtl
+  - sourceId: material-design
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "Flutter: EdgeInsets.only(left:, right:), EdgeInsetsDirectional, Positioned(left:, right:), Alignment.centerLeft, TextAlign.left in lib/**/*.dart"
+    - "SwiftUI: .leading and .trailing vs .padding(.leading) and .frame(alignment: .left) in **/*.swift"
+    - "Android: marginLeft, paddingRight, layout_marginLeft, Gravity.LEFT in **/*.xml and **/*.kt; Compose Modifier.padding(start) vs padding(left)"
+    - "Web: padding-left, margin-right, left:, right:, text-align:left in **/*.css, style props in **/*.tsx"
+  procedure:
+    - Search for physical direction constants (left, right, Alignment.centerLeft, paddingLeft, text-align:left) in layout code.
+    - For each, decide whether the position is intentionally physical (for example a left-only chart axis or a fixed brand mark) or should follow reading direction.
+    - Check whether a directional API (start, end, EdgeInsetsDirectional, padding-inline-start, logical CSS properties) is already used in the same component.
+    - Rule out a framework that mirrors physical values automatically (for example a directional-aware widget set), after reading its documentation or version.
+  validEquivalents:
+    - start and end, EdgeInsetsDirectional, leading and trailing, or CSS logical properties
+    - Intentionally physical positions listed as an exception
+    - Framework-level mirroring that handles the physical value
+  failSignals:
+    - Padding, margin or alignment is hard-coded to left or right for text or controls that should follow reading direction
+    - A component is physically positioned on the left in a way that breaks under RTL
+  passSignals:
+    - Paddings and alignments use directional APIs, or the physical value is documented as intentional

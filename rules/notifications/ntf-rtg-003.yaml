@@ -1,0 +1,67 @@
+id: NTF-RTG-003
+version: 1.0.0
+title: Cold start tap handled
+category: notifications
+subcategory: routing-states
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  pushNotifications: true
+intent: Support launch via notification.
+checks:
+  - Check initial-message retrieval on cold start routes correctly after init.
+acceptanceCriteria:
+  - Cold launch from a notification reaches the target.
+exceptions:
+  - Notifications with no destination.
+falsePositiveIndicators:
+  - The behavior 'Cold start tap handled' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: fcm-docs
+  - sourceId: apns-docs
+  - sourceId: android-app-links
+requires:
+  - pushNotifications
+audit:
+  mode: runtime
+  discover:
+    - "Initial message: FirebaseMessaging.instance.getInitialMessage, messaging().getInitialNotification in lib/**/*.dart, **/*.ts"
+    - "iOS launch: launchOptions[.remoteNotification] in AppDelegate.swift, UNUserNotificationCenter delegate at launch"
+    - "Android launch: intent extras in the launcher Activity, onNewIntent handling in **/*.kt"
+  procedure:
+    - Find the code that reads the notification that launched the app from a killed state.
+    - Check that the route is applied after the router, the auth state and the first screen are ready (see NTF-RTG-004).
+    - Check the launch route is consumed once and not reapplied on every rebuild.
+    - Confirm with a cold start test (runtimeCheck).
+  validEquivalents:
+    - Initial message read at startup and routed after readiness
+    - Notifications with no destination, listed as an exception
+  failSignals:
+    - Launching from a notification from a killed state opens the default screen
+    - The initial message is read but routed before the router exists, so the route is lost
+  passSignals:
+    - A cold launch from a notification reaches the intended screen
+  runtimeCheck: Force-quit the app, send a notification with a known destination, tap it to launch the app from cold, and confirm the intended screen is shown after startup and sign-in.

@@ -1,0 +1,69 @@
+id: UX-INP-008
+version: 1.0.0
+title: Clear control for long text entries
+category: usability
+subcategory: input
+status: active
+classification: optional
+severity: informational
+fixRisk: low
+autofix: conditional
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  screenHasEditableInput: true
+intent: Offer easy clear for search fields.
+checks:
+  - Find search fields and long single-line text fields
+  - Check a clear control appears when the field has text
+  - Check the clear control has an accessible label and is large enough to tap
+acceptanceCriteria:
+  - Search fields show a clear control when they contain text
+  - The clear control has an accessible name and a usable touch target
+exceptions:
+  - Short fields such as a single digit code
+  - Platform search bars that provide a built-in clear control
+falsePositiveIndicators:
+  - Clear icon provided by the native search widget or the field's decoration
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: apple-hig-entering-data
+  - sourceId: material-text-fields
+audit:
+  mode: ai-assisted
+  discover:
+    - "Dart: TextField with suffixIcon, InputDecoration suffixIcon, SearchBar, clear icon handling with controller.clear()"
+    - "Swift: .searchable, UISearchBar, clear button mode whileEditing"
+    - "Kotlin/Compose: OutlinedTextField trailingIcon with Icons.Default.Close, SearchView"
+    - "Web: input type search, ::-webkit-search-cancel-button, custom clear buttons"
+  procedure:
+    - List search fields and long text fields that a user would clear
+    - Check for a clear control bound to clearing the field value
+    - Check the control has an accessible label and touch size
+    - Skip platform search components that provide clear natively
+  validEquivalents:
+    - Native search bar with a built-in clear button
+    - Input type search where the browser shows its own clear control
+  failSignals:
+    - Search field with text has no clear control and no native clear
+    - Clear icon button with no accessible name
+  passSignals:
+    - Search field shows a clear control when non-empty and the control clears the value
+    - Clear control has an accessible name

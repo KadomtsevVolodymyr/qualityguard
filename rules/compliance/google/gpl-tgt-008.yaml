@@ -1,0 +1,64 @@
+id: GPL-TGT-008
+version: 1.0.0
+title: Android 17 location button adoption planned
+category: store-compliance
+subcategory: target-api
+status: active
+classification: recommendation
+severity: low
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  androidAppRequestsLocation: true
+intent: Permissions policy states that from January 27, 2027 apps targeting API 37 or higher must use the location button for one-time or infrequent location requests.
+checks:
+  - Find location requests and classify frequency; plan adoption before targeting API 37.
+acceptanceCriteria:
+  - One-time requests use the location button when targeting 37+.
+exceptions:
+  - Apps targeting below 37.
+falsePositiveIndicators:
+  - Apps with continuous location needs.
+evidence:
+  required:
+    - fileLocation
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: google-play-permissions-policy
+    section: Effective January 27, 2027
+    verifiedOn: 2026-11-30
+effectiveFrom: 2027-01-27
+requires:
+  - mobileApp
+agentConditions:
+  - App requests location
+audit:
+  mode: ai-assisted
+  discover:
+    - ACCESS_FINE_LOCATION, ACCESS_COARSE_LOCATION in manifests
+    - requestLocationUpdates, FusedLocationProviderClient, LocationManager, Geolocator, CLLocationManager
+    - targetSdk in build.gradle
+  procedure:
+    - Find every location request in code and classify it as one-time or infrequent, or continuous.
+    - Check the app's current targetSdk and whether it will reach 37 or higher before the January 27, 2027 date stated in the rule.
+    - Plan the location button for one-time or infrequent requests before the app targets API 37.
+  validEquivalents:
+    - Apps with continuous location needs (source false-positive indicator)
+    - Apps targeting below API 37
+  failSignals:
+    - One-time location request with no location button plan before targeting API 37
+  passSignals:
+    - One-time requests use the location button when the app targets 37 or higher, or the app targets below 37

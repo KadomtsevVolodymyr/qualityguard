@@ -1,0 +1,66 @@
+id: TQA-MNT-007
+version: 1.0.0
+title: Slow tests are tagged and kept out of the fast unit job
+category: testing
+subcategory: maintainability
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - runtime
+  - ai-assisted
+implementationStatus: ai-instructed
+applicability:
+  hasAutomatedTests: true
+requires:
+  - automatedTests
+audit:
+  mode: runtime
+  discover:
+    - "Tags: @Tags, @Tag('slow'), pytest.mark.integration, JUnit @Category, Jest and Vitest include globs, Flutter tags: in test(), Go build tags such as -tags=integration, RSpec :slow metadata; CI job names unit, integration, e2e"
+  procedure:
+    - List tests that start browsers, connect to databases, call networks or sleep.
+    - Check whether they carry a tag or live in a separate directory.
+    - Check the CI job that runs the unit suite for those tests.
+    - Run the fast subset with per-test timing output and record slow tests that hit I/O (runtime evidence only).
+  validEquivalents:
+    - In-memory fakes in the unit job
+    - Integration tests in a separate tagged job
+  failSignals:
+    - Unit job starts a browser or a real database
+    - Tests with I/O mixed into the fast suite with no tag
+  passSignals:
+    - I/O tests tagged and run separately
+    - Unit job timings within the agreed threshold
+  runtimeCheck: Run the unit subset with per-test timing (for example pytest --durations, Jest or Vitest verbose timing) and report tests above the agreed threshold that perform I/O without a tag.
+intent: Browser, database and network tests mixed into the unit job make feedback slow and push developers to skip the suite.
+checks:
+  - Identify tests that open browsers, databases, networks or sleep.
+  - Check whether they are tagged and run in a separate job.
+acceptanceCriteria:
+  - I/O-heavy tests are tagged and run in a separate job, and the unit job's per-test durations stay under the team's agreed threshold.
+exceptions:
+  - Small integration tests that the team agrees to keep in the unit job
+falsePositiveIndicators:
+  - Fast in-memory database tests
+evidence:
+  required:
+    - fileLocation
+    - ioDependency
+    - jobAssignment
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references: []

@@ -1,0 +1,64 @@
+id: DAT-INT-005
+version: 1.0.0
+title: Unique identifiers are stable keys
+category: data
+subcategory: data-integrity
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  persistedUserData: true
+intent: Prevent merge errors.
+checks:
+  - Check records are keyed by stable server IDs rather than list positions.
+acceptanceCriteria:
+  - Reordering never changes record identity.
+exceptions:
+  - Local-only drafts.
+falsePositiveIndicators:
+  - The behavior 'Unique identifiers are stable keys' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-masvs
+  - sourceId: rfc-http
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - Local record keys (primary key, id, uuid, index, position, indexOf, list index used in update or delete, autoIncrement, AUTOINCREMENT, @PrimaryKey(autoGenerate = true), Hive key)
+    - Sync code that sends or matches local records to server records
+  procedure:
+    - Find how records are identified when stored and when updated or deleted.
+    - Check the identity is a server id or a client-generated uuid assigned once and persisted, not a list position or a local auto-increment that changes.
+    - Check reordering or filtering a list does not change which record an update targets.
+  validEquivalents:
+    - Local-only drafts with no server identity (exception)
+    - Local autoincrement used only as an internal key with a separate persisted server id
+  failSignals:
+    - List index used as identity for update or delete
+    - Local autoincrement sent to the server as the record identity
+    - Identity regenerated on each sync
+  passSignals:
+    - Server id or stable uuid stored with each record
+    - Updates targeted by stable id

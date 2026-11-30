@@ -1,0 +1,67 @@
+id: NTF-PRM-005
+version: 1.0.0
+title: Push token registered after login
+category: notifications
+subcategory: permission-token
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  pushNotifications: true
+intent: Tie tokens to the right user.
+checks:
+  - Check the device token is sent to the backend after authentication.
+acceptanceCriteria:
+  - Backend maps token to signed-in user.
+exceptions:
+  - Anonymous topic-only push.
+falsePositiveIndicators:
+  - The behavior 'Push token registered after login' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: fcm-docs
+  - sourceId: apns-docs
+  - sourceId: android-notif-perm
+requires:
+  - pushNotifications
+  - userAuthentication
+audit:
+  mode: ai-assisted
+  discover:
+    - "Token acquisition: FirebaseMessaging.instance.getToken, messaging().getToken, registerForRemoteNotifications, didRegisterForRemoteNotificationsWithDeviceToken in **/*.dart, **/*.swift, **/*.kt, **/*.ts"
+    - "Token upload: calls to endpoints named devices, push-tokens, fcm-tokens, register-device in client code and backend routes"
+    - "Login handlers: sign-in success, auth state listeners, session creation in the same codebase"
+  procedure:
+    - Find where the device token is obtained and where it is sent to the backend.
+    - Check that the upload happens after authentication, with the signed-in user's session or identifier.
+    - In the backend, check the registration handler stores the token against the authenticated user (if the backend is in the repository).
+    - If the backend is outside the repository, record the server-side mapping as UNVERIFIED, not PASS. Rule out anonymous topic-only pushes, which the rule lists as an exception.
+  validEquivalents:
+    - Token uploaded after sign-in with the user's identity on the server
+    - Anonymous topic-only subscriptions, listed as an exception
+  failSignals:
+    - The device token is sent without any user association, or before sign-in, so push reaches the wrong account
+    - Backend stores tokens with no link to the authenticated user
+  passSignals:
+    - The token is uploaded after sign-in and stored against the signed-in user

@@ -1,0 +1,67 @@
+id: SUB-ENT-008
+version: 1.0.0
+title: Entitlement synced across platforms
+category: subscriptions
+subcategory: entitlements-disclosure
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  subscriptions: true
+intent: Avoid cross-device mismatch.
+checks:
+  - Check entitlements are keyed to the account and refreshed on launch and resume.
+acceptanceCriteria:
+  - Paid user has access on all devices.
+exceptions:
+  - Single-platform apps.
+falsePositiveIndicators:
+  - The behavior 'Entitlement synced across platforms' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: storekit-docs
+  - sourceId: play-billing
+  - sourceId: app-store-review
+agentConditions:
+  - App sells auto-renewing subscriptions or time-limited access plans
+  - App has more than one platform or a web client that shares accounts
+audit:
+  mode: ai-assisted
+  discover:
+    - "**/*.{dart,kt,java,swift,ts,tsx,js,py,go,rb,php}"
+    - "entitlement fetch calls: getEntitlements, fetchSubscription, /me/entitlements, subscription endpoints"
+    - "lifecycle hooks: AppLifecycleState.resumed, onResume, scenePhase, applicationDidBecomeActive, ProcessLifecycleOwner"
+    - entitlement rows keyed by user_id or account_id
+  procedure:
+    - Find where entitlement state is loaded and where it is stored.
+    - Confirm entitlement is keyed to the signed-in account on the backend rather than to a device only.
+    - Confirm a refresh runs on app launch and on resume.
+  validEquivalents:
+    - Single-platform app with no shared account
+    - Entitlement SDK that syncs its own state on launch and resume
+  failSignals:
+    - Entitlement is stored only on the device and not associated with an account
+    - No refresh on launch or resume, so state stays stale
+  passSignals:
+    - Entitlement is fetched from the backend by account id and refreshed on launch and resume

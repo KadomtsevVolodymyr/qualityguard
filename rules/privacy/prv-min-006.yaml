@@ -1,0 +1,67 @@
+id: PRV-MIN-006
+version: 1.0.0
+title: Child data collected only with safeguards
+category: privacy
+subcategory: data-minimization
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - ai-assisted
+implementationStatus: ai-instructed
+applicability:
+  appMayUsedByChildren: true
+intent: Children need stronger protections.
+checks:
+  - Check age gating and disabling of ad tracking for child audiences
+acceptanceCriteria:
+  - Child directed apps avoid behavioural advertising
+  - Age flow documented
+exceptions:
+  - Apps not directed at children
+falsePositiveIndicators:
+  - Age gate with verified compliance review
+evidence:
+  required:
+    - consentFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: gdpr
+requires: []
+agentConditions:
+  - App may be used by children
+audit:
+  mode: ai-assisted
+  discover:
+    - "Age gates and date of birth: birthDate, dateOfBirth, DOB, ageGate, isOver13, age_verification, minimumAge"
+    - "Child-directed ad settings: tagForChildDirectedTreatment, childDirected, COPPA, ad personalisation flags, behavioural targeting toggles"
+  procedure:
+    - Find age gating and date-of-birth collection in signup and onboarding flows
+    - Determine from content and onboarding whether the app is directed at or used by children
+    - If children may use the app, check whether behavioural advertising or ad personalisation is enabled for those users
+    - Check whether an age-flow document exists and matches the code
+  validEquivalents:
+    - App not directed at children, with an age gate and no child audience
+    - Child-directed configuration that disables behavioural ads and personalised tracking
+  failSignals:
+    - Child-directed app with personalised ads or behavioural tracking enabled
+    - No age gate in an app whose content targets children
+  passSignals:
+    - Child audience flagged and behavioural advertising disabled
+    - Age flow documented and consistent with code
+  manualEvidence: Store listing age rating, the developer's child-directed declaration, and the ad network's child-directed settings, supplied by the account owner.

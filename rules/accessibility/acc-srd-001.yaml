@@ -1,0 +1,69 @@
+id: ACC-SRD-001
+version: 1.0.0
+title: Interactive controls have accessible names
+category: accessibility
+subcategory: screen-reader
+status: active
+classification: conditional
+severity: high
+fixRisk: low
+autofix: conditional
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appHasInteractiveControls: true
+intent: Let screen reader users identify what each control does.
+checks:
+  - Find icon-only buttons and custom tappables
+  - Check labels or tooltips exist
+acceptanceCriteria:
+  - Every interactive control exposes a non-empty name
+  - Names describe purpose, not the icon file
+exceptions:
+  - Decorative controls hidden from assistive tech
+falsePositiveIndicators:
+  - Name from a shared icon button component
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: wcag22
+  - sourceId: android-accessibility
+  - sourceId: apple-hig-accessibility
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "Icon-only buttons: IconButton without tooltip or semanticLabel in lib/**/*.dart; UIButton or Button with only an image in **/*.swift; IconButton without contentDescription in **/*.kt; button or a with only an svg or icon child and no aria-label in **/*.tsx"
+    - "Custom tappables: GestureDetector, InkWell, onTap on Container, onClick on div or span in **/*.dart, **/*.tsx"
+    - "Labels: tooltip:, semanticLabel:, accessibilityLabel, contentDescription, aria-label, aria-labelledby, title"
+  procedure:
+    - List all buttons, links and custom tappables that have no visible text.
+    - "For each, read its accessible name source: tooltip, semantic label, accessibility label, contentDescription, aria-label or aria-labelledby."
+    - Check the name describes purpose (for example 'Delete item') and not an icon or file name (for example 'ic_trash').
+    - Rule out a shared icon-button component that already applies a label from its props, after reading the component.
+  validEquivalents:
+    - Visible text label on the control
+    - Name supplied by a shared icon-button component that requires a label prop
+    - Decorative controls hidden from assistive technology with an excludeFromSemantics or aria-hidden setting
+    - Repeated action labels such as Add to cart inside a card or article whose heading gives the accessible context
+  failSignals:
+    - An icon-only control has no label, tooltip, content description or aria-label
+    - The name is an icon file name, a code identifier, or an empty string
+  passSignals:
+    - Every interactive control without visible text has a purpose-describing accessible name

@@ -1,0 +1,65 @@
+id: DAT-INT-009
+version: 1.0.0
+title: Deserialization failures reported not swallowed
+category: data
+subcategory: data-integrity
+status: active
+classification: recommendation
+severity: low
+fixRisk: trivial
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  persistedUserData: true
+intent: Avoid silently empty screens.
+checks:
+  - Check decode errors are logged and surfaced with an error state.
+acceptanceCriteria:
+  - Decode failure yields visible error state.
+exceptions:
+  - Optional enrichment data.
+falsePositiveIndicators:
+  - The behavior 'Deserialization failures reported not swallowed' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-masvs
+  - sourceId: rfc-http
+requires:
+  - httpClient
+audit:
+  mode: ai-assisted
+  discover:
+    - catch blocks and error mapping in repositories and data sources (catch, on Exception, catch (e), .catchError, rescue, Result.failure, Either.left, try?, runCatching)
+    - UI error states (error, hasError, failure, isError, ErrorView, empty state)
+  procedure:
+    - Find decode and parse calls and the catch or error branch that handles their failure.
+    - Check the failure is logged and results in an error state the UI renders, not an empty list or a silent default.
+    - Flag empty catch blocks and catches that return an empty collection without a signal.
+  validEquivalents:
+    - Optional enrichment data where a default is acceptable (exception)
+    - Error surfaced through a shared error mapper that the UI reads
+  failSignals:
+    - Empty catch block around a decode
+    - Decode failure returns an empty list that renders as no data
+    - Error swallowed with no log
+  passSignals:
+    - Decode failure logged and shown as an error with retry
+    - Fallback default explicitly documented

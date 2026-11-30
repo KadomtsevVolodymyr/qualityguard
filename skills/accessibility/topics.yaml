@@ -1,0 +1,44 @@
+topics:
+  - name: a11y-focus-input
+    summary: focus management, keyboard access, switch control and alternative input
+    rules:
+      - ACC-FOC-001
+      - ACC-FOC-002
+      - ACC-FOC-003
+      - ACC-FOC-004
+      - ACC-FOC-005
+      - ACC-FOC-006
+      - ACC-FOC-007
+      - ACC-FOC-008
+      - ACC-FOC-009
+      - UX-INT-003
+  - name: a11y-screen-reader
+    summary: "voiceOver and TalkBack support: names, roles, values, announcements and reading order"
+    rules:
+      - ACC-SRD-001
+      - ACC-SRD-002
+      - ACC-SRD-003
+      - ACC-SRD-004
+      - ACC-SRD-005
+      - ACC-SRD-006
+      - ACC-SRD-007
+      - ACC-SRD-008
+      - ACC-SRD-009
+      - ACC-SRD-010
+      - ACC-TXT-004
+      - ACC-TXT-005
+  - name: a11y-visual-design
+    summary: color contrast, color-independence, text resizing and visual accessibility settings
+    rules:
+      - ACC-VIS-001
+      - ACC-VIS-002
+      - ACC-VIS-003
+      - ACC-VIS-004
+      - ACC-VIS-005
+      - ACC-VIS-006
+      - ACC-VIS-007
+      - ACC-VIS-008
+      - ACC-VIS-009
+      - ACC-TXT-001
+      - ACC-TXT-002
+      - ACC-TXT-003

@@ -1,0 +1,65 @@
+id: MEM-LCY-009
+version: 1.0.0
+title: Large images decoded at display size
+category: performance
+subcategory: memory-lifecycle
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: conditional
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  lifecycleObjects: true
+intent: Avoid out-of-memory from oversized bitmaps.
+checks:
+  - Check images are downsampled or cache-sized to target dimensions.
+acceptanceCriteria:
+  - Decoded memory proportional to display size.
+exceptions:
+  - Full-resolution viewers.
+falsePositiveIndicators:
+  - The behavior 'Large images decoded at display size' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: flutter-dispose
+  - sourceId: android-perf
+  - sourceId: apple-perf
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "Image loading and display (identifiers: Image.network, Image.asset without cacheWidth, cacheHeight, NetworkImage, CachedNetworkImage, Glide, Coil, AsyncImage, SDWebImage, Kingfisher, UIImage(contentsOfFile:), BitmapFactory.decodeFile, <img src, background-image)"
+    - Resizing options (cacheWidth, cacheHeight, resize, downsample, inSampleSize, sizeThatFits, preferredMaxLayerWidth, srcset, sizes)
+  procedure:
+    - Find where images are displayed and the source resolution used.
+    - Check that images are decoded at or near the display size (cacheWidth, inSampleSize, Glide override, srcset or sizes, server-side resize parameters).
+    - Check that a full-size image is not loaded into a thumbnail slot.
+  validEquivalents:
+    - Full-resolution viewer screen where the full image is needed
+    - Server-resized URLs matching the display size
+    - Vector or SVG assets
+  failSignals:
+    - Large camera or server image shown in a small view with no decode size
+    - Full-resolution asset decoded for a list thumbnail
+  passSignals:
+    - Decode size set to display dimensions
+    - Server returns sized variants used by the view

@@ -1,0 +1,73 @@
+id: UX-TXT-003
+version: 1.0.0
+title: Legal and consent text is fully reachable
+category: usability
+subcategory: text-readability
+status: active
+classification: conditional
+severity: high
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appShowsLegalText: true
+intent: Make sure the text a user agrees to (consent labels, terms, refund and privacy wording) is complete and reachable.
+checks:
+  - Find consent checkbox labels and inline legal sentences that describe what the user agrees to
+  - Find Terms, Privacy, Refund and disclaimer blocks and check their height and line limits
+  - Check that a truncated legal sentence links or expands to the full clause
+acceptanceCriteria:
+  - A consent label is readable in full or links to the complete text
+  - Terms and refund blocks scroll or grow so the last clauses are reachable
+exceptions:
+  - Short legal labels whose full text is one tap away on a linked policy page
+falsePositiveIndicators:
+  - The legal block is a link to a full policy page that opens in the same flow
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+    - reproductionSteps
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: wcag22
+  - sourceId: apple-app-review-guidelines
+requires: []
+agentConditions:
+  - The app shows terms, privacy, refund or consent text to users
+audit:
+  mode: ai-assisted
+  discover:
+    - "Flutter: CheckboxListTile title or Text with maxLines near terms, consent, agree, privacy, refund in lib/**/*.dart; SizedBox or Container with fixed height around legal Text"
+    - "SwiftUI: Toggle or Text with lineLimit near terms or consent wording in **/*.swift"
+    - "Compose: Checkbox row Text with maxLines and fixed Modifier.height in **/*.kt"
+    - "Web: checkbox label with overflow hidden, terms container with max-height and no overflow auto in **/*.tsx, **/*.css"
+  procedure:
+    - List legal and consent text blocks on sign-up, checkout, onboarding and purchase screens
+    - Check each for line limits, ellipsis, fixed heights or hidden overflow
+    - Check whether the full text is scrollable, expandable or linked
+    - Rule out legal text rendered by a platform sheet or an external policy page that opens in full
+  validEquivalents:
+    - Consent label that wraps and grows with its text
+    - Summary consent line with a visible link to the complete policy
+  failSignals:
+    - A consent checkbox label or legal sentence stating what the user agrees to is clipped and the full text is not linked or expandable
+    - Terms or refund text is in a fixed-height box without scroll, so its final clauses cannot be read
+  passSignals:
+    - Consent and legal text is complete on screen or reachable through a full-text link or scroll
+  runtimeCheck: Open sign-up or checkout at the largest text size. Read the consent label and scroll the terms block to its end. Confirm the full clause is readable or linked.

@@ -1,0 +1,69 @@
+id: SEC-TLS-004
+version: 1.0.0
+title: Certificate pinning for high-risk apps
+category: security
+subcategory: transport
+status: active
+classification: recommendation
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  handlesHighRiskData: true
+intent: Pinning reduces risk from rogue CAs for banking, health, or similar apps, provided rotation is planned.
+checks:
+  - Look for pinning of public key or SPKI with backup pins
+  - Check for a rotation plan
+acceptanceCriteria:
+  - Pins include a backup and an update path
+  - Pin failures fail closed
+exceptions:
+  - Apps without high-risk data where operational risk outweighs benefit
+falsePositiveIndicators:
+  - Pinning through platform config such as network security config pin-set
+evidence:
+  required:
+    - configLocation
+    - pinStrategy
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-masvs
+requires:
+  - mobileApp
+audit:
+  mode: ai-assisted
+  discover:
+    - "Pinning config: network_security_config pin-set, TrustKit, OkHttp CertificatePinner, AFSecurityPolicy pinned keys, Dart SecurityContext, Ktor pinning"
+    - "Pin values in source or config: sha256/ SPKI hashes, backup pins"
+    - "Documentation of rotation: docs or runbook files describing pin rotation"
+  procedure:
+    - Check whether pinning is implemented and whether the app holds high-risk data (banking, health, identity)
+    - If pinning exists, confirm at least one backup pin for a key not yet deployed and a documented rotation path
+    - "Check the failure behavior: a pin mismatch must block the connection, not fall back to unpinned trust"
+    - Report absence of pinning only for apps that the agent confirms handle high-risk data
+  validEquivalents:
+    - No pinning in a low-risk app
+    - Pinning delegated to a vendor SDK that enforces it with documented rotation
+  failSignals:
+    - Pin set with a single pin and no backup or rotation plan
+    - Pin mismatch falls back to default trust
+  passSignals:
+    - Backup pin present and rotation documented
+    - Pin failures fail closed
+agentConditions:
+  - App handles high-risk data such as banking or health records

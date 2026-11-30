@@ -1,0 +1,62 @@
+id: INF-DOC-001
+version: 1.0.0
+title: Containers run as non-root
+category: infrastructure
+subcategory: doc
+status: active
+classification: conditional
+severity: high
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - infrastructure
+technologies:
+  - docker
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: static-validator
+applicability:
+  buildsContainerImages: true
+intent: Root inside a container widens the impact of any compromise.
+checks:
+  - Check the Dockerfile sets a numeric non-root USER before the entrypoint.
+acceptanceCriteria:
+  - The process runs without root privileges.
+exceptions:
+  - Images that must bind privileged resources, documented and mitigated.
+falsePositiveIndicators:
+  - Base image already defaults to a non-root user.
+evidence:
+  required:
+    - fileLocation
+    - affectedResource
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: docker-best-practices
+requires:
+  - containers
+audit:
+  mode: ai-assisted
+  discover:
+    - Dockerfile and Dockerfile.* files, docker-compose.yml, compose.yaml
+    - USER instructions in Dockerfiles, and base image FROM lines (check base image defaults)
+  procedure:
+    - Find the final stage of each Dockerfile and check for a USER instruction after the last FROM.
+    - Check the USER is a numeric UID (or a named non-root user) and is set before ENTRYPOINT or CMD.
+    - Check the base image default user from its documentation or known image conventions before reporting a missing USER; rule out documented images that must bind privileged ports.
+  validEquivalents:
+    - USER 10001 set in final stage
+    - Named non-root user created in the image and set as USER
+    - Base image that already defaults to a non-root numeric user
+  failSignals:
+    - Final stage has no USER instruction and the base image runs as root
+    - USER root set explicitly in the final stage
+  passSignals:
+    - Final stage sets a non-root numeric USER before ENTRYPOINT or CMD

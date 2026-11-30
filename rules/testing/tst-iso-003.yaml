@@ -1,0 +1,65 @@
+id: TST-ISO-003
+version: 1.0.0
+title: Deterministic time and randomness
+category: testing
+subcategory: iso
+status: active
+classification: conditional
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  hasAutomatedTests: true
+intent: Tests depending on wall clock or random seeds fail intermittently.
+checks:
+  - Check clocks, UUIDs and random values are injectable or seeded in tests.
+acceptanceCriteria:
+  - Test results do not vary with time of day or seed.
+exceptions:
+  - Property tests that log their seed.
+falsePositiveIndicators:
+  - The logic under test is time-independent.
+evidence:
+  required:
+    - fileLocation
+    - affectedTestOrFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: martin-fowler-testing
+requires:
+  - automatedTests
+audit:
+  mode: ai-assisted
+  discover:
+    - "wall-clock calls: DateTime.now, Date.now, new Date(), time.time, datetime.now, Instant.now, System.currentTimeMillis"
+    - "randomness: Math.random, uuid generation, random.Random, Random(), rand.Next, UUID.randomUUID"
+    - "clock injection or freezing: freezegun, jest.useFakeTimers, fake clock classes, seeded random generators"
+  procedure:
+    - Find wall-clock and random calls in the code under test and in tests.
+    - Check whether time and randomness come through an injectable clock or generator, or tests freeze them with fake timers, freezegun or a fixed seed.
+    - Flag assertions that depend on the current date or on an unseeded random value.
+  validEquivalents:
+    - Property-based tests that log their seed for reproduction
+    - Logic under test that does not depend on time
+  failSignals:
+    - A test asserts on the current date or a random value without fixing the clock or seed
+    - Code under test calls the wall clock directly with no injection point
+  passSignals:
+    - Clock and random sources are injected or frozen in tests, and assertions do not depend on wall-clock time

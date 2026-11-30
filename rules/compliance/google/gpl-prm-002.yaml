@@ -1,0 +1,71 @@
+id: GPL-PRM-002
+version: 1.0.0
+title: Background location limited to core features with declaration
+category: store-compliance
+subcategory: permissions
+status: active
+classification: mandatory
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  androidAppUsesBackgroundLocation: true
+intent: Background location is allowed only for user-benefiting features central to core functionality, with a Console declaration.
+checks:
+  - Find ACCESS_BACKGROUND_LOCATION and the feature that needs it.
+acceptanceCriteria:
+  - Justified feature and declaration exist.
+exceptions:
+  - None.
+falsePositiveIndicators:
+  - Foreground service tied to a user action.
+evidence:
+  required:
+    - manifestEntry
+    - featureMapping
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: google-play-permissions-policy
+    section: Location Permissions
+    verifiedOn: 2026-11-30
+  - sourceId: google-play-background-location-help
+    section: Does your app need access to the location in the background?
+    verifiedOn: 2026-11-30
+  - sourceId: google-play-permissions-declaration
+    section: Declare permissions for your app
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+agentConditions:
+  - App requests background location
+audit:
+  mode: ai-assisted
+  discover:
+    - ACCESS_BACKGROUND_LOCATION in merged manifests
+    - requestBackgroundLocation, allowsBackgroundLocationUpdates, UIBackgroundModes location
+    - geofence and background location-tracking code
+  procedure:
+    - Check the merged manifest for ACCESS_BACKGROUND_LOCATION.
+    - Find the feature that uses background location and check it is core to the app and benefits the user.
+    - Confirm the feature is disclosed to the user and the declaration exists (declaration is a human step).
+  validEquivalents:
+    - Foreground service tied to a user-started action (source false-positive indicator)
+  failSignals:
+    - Background location used for ads, analytics or a non-core feature
+    - Background location declared without a feature that needs it
+  passSignals:
+    - Background location is tied to a core, user-benefiting feature with a declaration
+  manualEvidence: "Play Console: background location declaration answers (sensitive permissions; verify menu path) and any demo material requested for the declaration."

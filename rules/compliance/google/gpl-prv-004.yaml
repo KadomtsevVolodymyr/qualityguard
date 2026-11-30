@@ -1,0 +1,67 @@
+id: GPL-PRV-004
+version: 1.0.0
+title: Prominent in-app disclosure before consent for unexpected data use
+category: store-compliance
+subcategory: privacy
+status: active
+classification: mandatory
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  androidAppCollectsDataOutsideUserExpectation: true
+intent: Disclosure must appear in-app during normal use, describe data, use and sharing, and precede the consent dialog or permission request.
+checks:
+  - Trace the flow to background collection and confirm a disclosure screen appears before the permission request.
+acceptanceCriteria:
+  - Disclosure screen precedes requests and is not only in the policy.
+exceptions:
+  - Data collection within normal user expectations.
+falsePositiveIndicators:
+  - Disclosure in a shared onboarding module.
+evidence:
+  required:
+    - screenLocation
+    - flowTrace
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: google-play-user-data-policy
+    section: "Prominent Disclosure & Consent Requirement"
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+agentConditions:
+  - App collects data outside normal user expectations, such as background or non-obvious collection
+audit:
+  mode: ai-assisted
+  discover:
+    - "background collection code: ACCESS_BACKGROUND_LOCATION, PACKAGE_USAGE_STATS, READ_CONTACTS, READ_CALL_LOG, AccessibilityService"
+    - requestPermissions calls and their callers
+    - "disclosure and consent screens: onboarding, consent, disclosure, dialog"
+  procedure:
+    - List background or non-obvious collection and find the code path to each.
+    - Trace each path back to its runtime permission request and any screen shown before it.
+    - Confirm a prominent in-app disclosure appears before the request and describes the data, its use and any sharing.
+  validEquivalents:
+    - Collection within normal user expectations (source exception)
+    - Disclosure in a shared onboarding module that runs before the request
+  failSignals:
+    - Permission request appears with no in-app disclosure first
+    - Disclosure exists only in the privacy policy
+  passSignals:
+    - Disclosure screen precedes each request and describes collection, use and sharing
+  runtimeCheck: On a fresh install, follow the flow up to the first request for non-obvious collection and confirm the disclosure text appears before the system permission dialog.

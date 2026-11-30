@@ -1,0 +1,56 @@
+topics:
+  - name: net-timeouts-cancellation
+    summary: network timeouts and cancellation in mobile and web projects against the linked QualityGuard rules
+    rules:
+      - NET-TMO-001
+      - NET-TMO-002
+      - NET-TMO-003
+      - NET-TMO-004
+      - NET-TMO-005
+      - NET-TMO-006
+      - NET-TMO-007
+      - NET-TMO-008
+      - NET-TMO-009
+      - NET-TMO-010
+      - TPS-RES-004
+  - name: net-retry-backoff-idempotency
+    summary: retries, backoff and idempotency in mobile and web projects against the linked QualityGuard rules
+    rules:
+      - NET-RTY-001
+      - NET-RTY-002
+      - NET-RTY-003
+      - NET-RTY-004
+      - NET-RTY-005
+      - NET-RTY-006
+      - NET-RTY-007
+      - NET-RTY-008
+      - NET-RTY-009
+      - NET-RTY-010
+      - DLC-SYN-003
+  - name: net-token-refresh-concurrency
+    summary: token refresh and session concurrency in mobile and web projects against the linked QualityGuard rules
+    rules:
+      - NET-AUT-001
+      - NET-AUT-002
+      - NET-AUT-003
+      - NET-AUT-004
+      - NET-AUT-005
+      - NET-AUT-006
+      - NET-AUT-007
+      - NET-AUT-008
+  - name: net-pagination-realtime-cache
+    summary: pagination, realtime and cache staleness in mobile and web projects against the linked QualityGuard rules
+    rules:
+      - NET-PAG-001
+      - NET-PAG-002
+      - NET-PAG-003
+      - NET-PAG-004
+      - NET-PAG-005
+      - NET-PAG-006
+      - NET-PAG-007
+      - NET-PAG-008
+      - NET-PAG-009
+      - NET-PAG-010
+      - NET-PAG-011
+      - CST-POL-001
+      - CST-REQ-001

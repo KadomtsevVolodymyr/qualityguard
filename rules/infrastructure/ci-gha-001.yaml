@@ -1,0 +1,63 @@
+id: CI-GHA-001
+version: 1.0.0
+title: Third-party actions pinned to commit SHA
+category: infrastructure
+subcategory: gha
+status: active
+classification: conditional
+severity: high
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ci
+technologies:
+  - github-actions
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: static-validator
+applicability:
+  usesGithubActions: true
+intent: Mutable tags let a compromised action update run attacker code with your secrets.
+checks:
+  - Check non-first-party actions use full commit SHAs.
+acceptanceCriteria:
+  - Workflow action references are immutable.
+exceptions:
+  - First-party actions from the platform owner may use version tags per policy.
+falsePositiveIndicators:
+  - Pinning enforced by an organisation policy.
+evidence:
+  required:
+    - fileLocation
+    - affectedWorkflowJob
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: github-actions-hardening
+requires:
+  - ciPipeline
+audit:
+  mode: ai-assisted
+  discover:
+    - .github/workflows/*.yml and *.yaml, composite action.yml files under .github/actions/
+    - "uses: lines in workflow steps (grep 'uses:' in .github/workflows)"
+  procedure:
+    - "List every uses: reference in each workflow and composite action."
+    - Classify each as local (./), first-party (owner is the repository owner or the platform owner), or third-party.
+    - For third-party references, check the ref is a full 40-character commit SHA, not a tag or branch name; check for an org policy that pins actions before reporting.
+  validEquivalents:
+    - Local actions referenced as ./path
+    - Third-party action pinned to a 40-character commit SHA with the version kept in a trailing comment
+    - First-party action referenced by version tag where org policy allows it
+  failSignals:
+    - "uses: actions/checkout@v4 or uses: some/action@main on a third-party action"
+    - Tag or branch reference for an action not owned by the repository's organization
+  passSignals:
+    - "All third-party uses: references are 40-character SHAs"
+    - Only local or first-party actions use version tags

@@ -1,0 +1,69 @@
+id: APL-TEC-009
+version: 1.0.0
+title: Power use efficient with no unrelated background work
+category: store-compliance
+subcategory: technical
+status: active
+classification: mandatory
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+technologies:
+  - universal
+verificationMethods:
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appBuiltForAppStore: true
+intent: 2.4.2 prohibits battery drain, excess heat and unrelated background processes such as crypto mining.
+checks:
+  - Search for mining code and unbounded background loops.
+acceptanceCriteria:
+  - No unrelated background work.
+exceptions:
+  - None.
+falsePositiveIndicators:
+  - Documented background sync.
+evidence:
+  required:
+    - fileLocation
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-app-review-guidelines
+    section: 2.4.2
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+audit:
+  mode: ai-assisted
+  discover:
+    - "**/*.swift"
+    - "**/*.dart"
+    - "**/*.kt"
+    - "**/*timer*"
+    - "**/*poll*"
+    - "**/*wakelock*"
+    - "**/*background*"
+    - "**/*location*"
+    - "**/*mining*"
+  procedure:
+    - Search for timers, polling loops and background tasks, and check their intervals and stop conditions.
+    - Search for wakelocks and continuous location use with no user-visible purpose.
+    - Search for CPU-heavy work that runs in the background without a feature need, including crypto mining code.
+    - Rule out work tied to a visible feature the user started.
+  validEquivalents:
+    - Polling that stops when the screen is left.
+    - Background task for a feature the user enabled.
+  failSignals:
+    - Unbounded polling or wakelock with no feature need.
+    - Background computation unrelated to a feature.
+  passSignals:
+    - Timers and background work are bounded and tied to features.

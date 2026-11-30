@@ -1,0 +1,40 @@
+topics:
+  - name: privacy-consent-and-tracking
+    summary: "consent and tracking: SDK initialisation order, withdrawal, consent records, ATT, permission prompts, SDK inventory and marketing opt-in"
+    rules:
+      - PRV-CNS-001
+      - PRV-CNS-002
+      - PRV-CNS-003
+      - PRV-CNS-004
+      - PRV-CNS-005
+      - PRV-CNS-006
+      - PRV-CNS-007
+  - name: privacy-data-minimization
+    summary: "data minimisation: necessity of collected fields, optional fields, third-party payloads, sensitive categories, pseudonymisation and child data"
+    rules:
+      - PRV-MIN-001
+      - PRV-MIN-002
+      - PRV-MIN-003
+      - PRV-MIN-004
+      - PRV-MIN-005
+      - PRV-MIN-006
+  - name: privacy-pii-leakage-logging
+    summary: personal data leakage through logs, crash reports, URLs, session replay, push payloads, server storage and admin tools
+    rules:
+      - PRV-LOG-001
+      - PRV-LOG-002
+      - PRV-LOG-003
+      - PRV-LOG-004
+      - PRV-LOG-005
+      - PRV-LOG-006
+      - PRV-LOG-007
+  - name: privacy-user-data-lifecycle
+    summary: "data lifecycle: in-app account deletion, cross-system erasure, retention schedules, export, backups and subscription handling on deletion"
+    rules:
+      - PRV-RTN-001
+      - PRV-RTN-002
+      - PRV-RTN-003
+      - PRV-RTN-004
+      - PRV-RTN-005
+      - PRV-RTN-006
+      - DLC-EXP-001

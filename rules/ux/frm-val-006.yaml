@@ -1,0 +1,69 @@
+id: FRM-VAL-006
+version: 1.0.0
+title: Required fields are indicated
+category: usability
+subcategory: validation
+status: active
+classification: conditional
+severity: low
+fixRisk: low
+autofix: conditional
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  screenHasRequiredFields: true
+intent: Tell users which inputs must be filled before they try.
+checks:
+  - Inspect labels and helper text for required or optional markers
+  - Check the markers are not conveyed by color alone
+  - Check the required status is exposed to assistive technology (required attribute, aria-required, Semantics)
+acceptanceCriteria:
+  - Required or optional status is explicit and consistent across the form
+  - The marker is available to screen readers
+exceptions:
+  - Forms where every field is required and that state this once above the form
+falsePositiveIndicators:
+  - Marker added by a shared field component that exposes it (verify it is announced)
+  - Required state conveyed by the form library's required rule and the label text
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: wcag22
+  - sourceId: material-text-fields
+requires:
+  - validatedForm
+audit:
+  mode: ai-assisted
+  discover:
+    - "Labels: label text containing an asterisk, (optional), Required, Optional, required marker widgets"
+    - "Accessibility: required attribute, aria-required, Semantics(required), accessibilityRequired, contentDescription with required"
+  procedure:
+    - List fields on each form and read their label or helper text for a required or optional marker
+    - Check the markers are consistent across the form (one convention, not a mix)
+    - Check the markers are not only a red color or an asterisk without a legend
+    - Check the required state is set on the field for assistive technology
+  validEquivalents:
+    - Optional label on the optional fields only, with a note that others are required
+    - Asterisk with a legend explaining it, plus accessible required semantics
+  failSignals:
+    - Some fields show an asterisk and others show nothing, with no legend and no required semantics
+    - Required state is shown only by a red border
+  passSignals:
+    - Required or optional status is marked in text and exposed to assistive technology
+    - One convention is used across the form

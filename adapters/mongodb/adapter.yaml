@@ -1,0 +1,33 @@
+name: mongodb
+title: MongoDB
+kind: database
+status: guidance
+detects:
+  files:
+    - "**/docker-compose*.yml"
+  dependencies:
+    - mongodb
+    - mongoose
+    - pymongo
+    - motor
+    - "go.mongodb.org/mongo-driver"
+    - mongo-driver
+    - "Spring Data MongoDB"
+  content:
+    - "mongodb://"
+    - "mongodb+srv://"
+    - "MongoClient("
+capabilities:
+  detection: true
+  aiGuidance: true
+  staticValidators: []
+  runtime: false
+limitations:
+  - "Covers MongoDB servers and the common drivers; Atlas-specific controls are summarized."
+  - "No registered validator applies to this adapter; findings come from AI-assisted reading only (documentation-only adapter)."
+  - "Does not query live clusters or inspect indexes on a running server."
+versionNotes:
+  - "Authentication should use SCRAM; MONGODB-X509 is for certificate auth."
+  - "Multi-document transactions require a replica set or sharded cluster."
+  - "Verify the server version: change streams, transactions and some operators differ across majors."
+guidance: guidance.md

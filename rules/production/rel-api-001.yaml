@@ -1,0 +1,67 @@
+id: REL-API-001
+version: 1.0.0
+title: Minimum supported client version enforced
+category: production
+subcategory: api
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - universal
+technologies:
+  - mobile
+  - backend
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  hasMobileClients: true
+intent: Old mobile clients stay in the wild forever and break against evolved APIs.
+checks:
+  - Check the backend can detect client version and demand an upgrade or support old contracts.
+acceptanceCriteria:
+  - Unsupported clients receive a clear upgrade response rather than failures.
+exceptions:
+  - Web-only products.
+falsePositiveIndicators:
+  - Backward compatibility window documented.
+evidence:
+  required:
+    - fileLocation
+    - affectedConfiguration
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: google-sre-book
+requires:
+  - httpServer
+agentConditions:
+  - Backend serves native mobile app clients that cannot be force-updated
+audit:
+  mode: ai-assisted
+  discover:
+    - "**/*.{ts,js,py,go,rb,php,java,kt,cs,swift,dart}"
+    - "client version inputs: X-App-Version, App-Version, client_version, app_version headers or body fields"
+    - "minimum version config: minVersion, minimumVersion, minClientVersion, min_supported_version"
+    - "upgrade responses: HTTP 426, upgrade_required, UPGRADE_REQUIRED, force update fields"
+  procedure:
+    - Find where the backend reads the client version from headers or the request body.
+    - Confirm a client below the minimum version receives a defined upgrade-required response, such as HTTP 426 or a documented error body.
+    - Confirm the client app handles that response by prompting an update.
+    - Check for a documented backward compatibility window or contract retirement plan for old versions.
+  validEquivalents:
+    - Documented backward compatibility window with dates
+    - Web-only products (per exceptions)
+  failSignals:
+    - Old clients receive generic 500 or schema errors because no version check exists
+    - No client version header or minimum version config is defined
+  passSignals:
+    - Backend compares the client version with a configured minimum and returns a clear upgrade-required response

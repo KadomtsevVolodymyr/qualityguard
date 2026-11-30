@@ -1,0 +1,63 @@
+id: SUP-DEP-005
+version: 1.0.0
+title: Install scripts reviewed
+category: security
+subcategory: dependencies
+status: active
+classification: recommendation
+severity: low
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - web
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  usesNpm: true
+intent: Lifecycle scripts execute arbitrary code at install.
+checks:
+  - Check use of ignore-scripts and allowlists
+acceptanceCriteria:
+  - Scripts disabled or allowlisted in CI
+exceptions:
+  - Needed native builds
+falsePositiveIndicators:
+  - Audited
+evidence:
+  required:
+    - npmConfig
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-top10
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "npm config: .npmrc ignore-scripts, package.json scripts preinstall, install, postinstall, prepare"
+    - "Yarn and pnpm config: onlyBuiltDependencies, trustedDependencies, enableScripts settings"
+    - "Allowlist and audit records: install script review notes, lockfile entries with hasInstallScript"
+  procedure:
+    - Check whether install scripts are disabled by default (ignore-scripts or equivalent) in CI and developer config
+    - If enabled, list the dependencies with install scripts and check each is on a reviewed allowlist
+    - Check the project's own preinstall, postinstall, and prepare scripts for network calls or downloads of unpinned content
+    - Report only where install scripts run without review in CI or a release build
+  validEquivalents:
+    - ignore-scripts enabled with an explicit allowlist of built dependencies
+    - Install scripts reviewed and listed in the repo
+  failSignals:
+    - No ignore-scripts and no allowlist in CI install
+    - postinstall script that downloads and executes remote content without pinned checksum
+  passSignals:
+    - Install scripts disabled or allowlisted
+    - Project scripts do not fetch unpinned remote code
+agentConditions: []

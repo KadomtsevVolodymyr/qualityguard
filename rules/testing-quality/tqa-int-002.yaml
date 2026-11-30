@@ -1,0 +1,69 @@
+id: TQA-INT-002
+version: 1.0.0
+title: Expected values are not loosened to match actual output
+category: testing
+subcategory: test-integrity
+status: active
+classification: conditional
+severity: high
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - ai-assisted
+  - static
+implementationStatus: ai-instructed
+applicability:
+  hasAutomatedTests: true
+requires:
+  - automatedTests
+audit:
+  mode: ai-assisted
+  discover:
+    - "Changed assertion lines in test files: expect(...).toEqual, toBe, assertEquals, assertThat, XCTAssertEqual, Flutter expect(...), RSpec expect(...).to eq"
+    - "Loosened matchers: toBeTruthy, toBeDefined, isNotNull, assertNotNull, findsWidgets, toContain on a whole string, to be_truthy"
+  procedure:
+    - List assertion lines whose expected argument or matcher changed in the change under review.
+    - Compare the old and new expected value. Flag a matcher that became looser (exact value to truthy, equality to containment).
+    - Look for a production change in the same change that justifies the new value, and for the reason in the PR or commit message.
+    - Rule out an intended spec change (for example a new currency format) before reporting.
+  validEquivalents:
+    - Expected value updated because a documented requirement changed
+    - Assertion tightened or made more specific
+  failSignals:
+    - An exact expectation was replaced by a loose matcher in the same change that fixed the failure
+    - An expectation was edited to equal the new output with no behavior change and no reason
+  passSignals:
+    - Expectations unchanged, or changed together with a justified behavior change
+    - Assertions are as strict as before
+intent: Editing an expectation until it matches whatever the code now returns turns the test into a copy of the bug.
+checks:
+  - Compare each changed assertion before and after the change.
+  - Check that a production behavior change explains each new expected value.
+acceptanceCriteria:
+  - Every changed expectation traces to an intended behavior change documented in the PR, spec or commit.
+exceptions:
+  - Expectation corrected because the original value was itself wrong, with the reason recorded
+  - Assertion made more precise without weakening it
+falsePositiveIndicators:
+  - Snapshot or golden regeneration handled by TQA-INT-003
+  - Formatting-only edits to the same expectation
+evidence:
+  required:
+    - fileLocation
+    - assertionBefore
+    - assertionAfter
+    - diffOrHistoryReference
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references: []

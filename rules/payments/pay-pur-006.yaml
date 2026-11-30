@@ -1,0 +1,69 @@
+id: PAY-PUR-006
+version: 1.0.0
+title: Restore purchases available
+category: payments
+subcategory: purchases
+status: active
+classification: conditional
+severity: critical
+fixRisk: high
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  inAppPurchases: true
+intent: Meet store rules and user expectations.
+checks:
+  - Check a visible restore action exists and re-syncs entitlements.
+acceptanceCriteria:
+  - Restore re-grants valid entitlements.
+exceptions:
+  - Apps with only consumables.
+falsePositiveIndicators:
+  - The behavior 'Restore purchases available' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: storekit-docs
+  - sourceId: play-billing
+  - sourceId: app-store-review
+requires:
+  - purchases
+audit:
+  mode: ai-assisted
+  discover:
+    - "**/*.{dart,kt,java,swift,ts,tsx,js}"
+    - restorePurchases, restoreTransactions, syncPurchases, AppStore.sync, queryPurchasesAsync
+    - Transaction.currentEntitlements, SKPaymentQueue.restoreCompletedTransactions
+    - UI strings matching 'Restore' in paywall and settings screens
+  procedure:
+    - Find the restore control on the paywall and settings or account screens, and confirm it is reachable in the release build.
+    - Trace its handler to a platform restore or sync call or to an SDK restore method.
+    - Confirm that after restore the app re-reads or re-verifies entitlements (through the backend where entitlement is server-side).
+    - Confirm the restore result is shown to the user, including the no-purchases-found case.
+  validEquivalents:
+    - Restore implemented inside a paywall SDK component that is rendered on the paywall
+    - Apps with only consumables, where restore is not applicable (per exceptions)
+  failSignals:
+    - No restore control exists on the paywall or in settings or account screens
+    - Restore handler does not call any platform, SDK or backend re-sync function
+  passSignals:
+    - Visible restore action calls restore or sync and refreshes entitlement state afterwards
+    - Restore reports a result to the user, including when nothing is found
+  manualEvidence: Screenshot of the paywall and settings screens in a release build showing the restore control, plus the App Store or Play purchase history for a test account that confirms restored access.

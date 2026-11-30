@@ -1,0 +1,74 @@
+id: UX-INT-009
+version: 1.0.0
+title: Number and amount inputs follow the locale's separators
+category: usability
+subcategory: interaction-quality
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appHasNumericInputs: true
+intent: Parse amounts with the user's decimal and grouping separators so the stored value equals what the user typed.
+checks:
+  - Find amount, quantity and price input fields and their keyboard type
+  - Find how the raw string is parsed (locale-aware parser or stripping separators)
+  - Check whether a decimal comma or a grouping separator is misread
+acceptanceCriteria:
+  - Entering 1,50 in a decimal-comma locale stores 1.50 and displays it the same way
+  - Amount fields offer a decimal keyboard where decimals are valid
+exceptions:
+  - Integer-only fields where decimals are invalid
+falsePositiveIndicators:
+  - The parser is locale-aware (NumberFormat.parse, Intl, NumberFormatter)
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+    - reproductionSteps
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: unicode-cldr
+  - sourceId: material-text-fields
+requires:
+  - editableTextInput
+agentConditions:
+  - The app accepts amounts, prices or quantities typed by users
+audit:
+  mode: ai-assisted
+  discover:
+    - "Flutter: TextInputType.numberWithOptions(decimal: true), double.parse, int.parse, replaceAll(',', '.') on amount text in lib/**/*.dart"
+    - "SwiftUI: Double(text) or TextField with keyboardType(.decimalPad) and no formatter in **/*.swift"
+    - "Compose: String.toDoubleOrNull() on raw field text, KeyboardType.Decimal in **/*.kt"
+    - "Web: parseFloat on input value, input type=number with locale display, Intl.NumberFormat usage in **/*.tsx"
+  procedure:
+    - List numeric input fields and their keyboard type
+    - Trace how the raw text is parsed into a number
+    - Check the parser for locale-aware separators
+    - Check the keyboard type for decimal input
+  validEquivalents:
+    - Locale-aware parser with a decimal keypad
+    - Integer-only quantity field with a numeric keypad
+  failSignals:
+    - An amount field parses with the period only, so 1,50 is stored as 150 or 1.5 is read as 15 in a decimal-comma locale
+    - A parsing call strips separators from the raw string and silently changes the value
+  passSignals:
+    - Stored and displayed amounts match the typed value in every supported locale
+  runtimeCheck: Set a locale with a decimal comma and enter 1,50 and 1 234,50 in each amount field. Confirm the stored and displayed values equal the intended amounts.

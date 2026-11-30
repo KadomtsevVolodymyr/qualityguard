@@ -1,0 +1,65 @@
+id: DB-MIG-002
+version: 1.0.0
+title: Expand and contract for breaking schema changes
+category: database
+subcategory: mig
+status: active
+classification: conditional
+severity: high
+fixRisk: high
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - postgresql
+  - mysql
+  - sqlite
+  - mongodb
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  usesSchemaMigrations: true
+intent: Renaming or dropping columns in one step breaks old app versions during rolling deploys.
+checks:
+  - Check column renames, type changes and drops are split across releases.
+acceptanceCriteria:
+  - Both previous and new application versions run against the intermediate schema.
+exceptions:
+  - Single-instance deployments with accepted downtime.
+falsePositiveIndicators:
+  - The column was never read by released code.
+evidence:
+  required:
+    - fileLocation
+    - affectedQueryOrSchema
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: expand-contract-fowler
+requires:
+  - schemaMigrations
+audit:
+  mode: ai-assisted
+  discover:
+    - "Destructive or renaming statements in migrations: DROP COLUMN, RENAME COLUMN, RENAME TO, ALTER COLUMN ... TYPE, dropColumn, renameColumn, remove_column, rename_column, Prisma migration diffs with drops"
+    - "Released code references: git history of the migrated columns, model fields read by the currently released app"
+  procedure:
+    - List migrations that rename, drop or change the type of columns or tables.
+    - For each, check whether the old column is still read or written by the app version currently in production (look at git tags and the release branch).
+    - Check whether the change is split into an expand step and a later contract step across releases.
+  validEquivalents:
+    - Column never read or written by any released code (verify via git history and release tags)
+    - Single-instance deployment with documented acceptance of downtime
+  failSignals:
+    - RENAME COLUMN in one migration while the released app still queries the old name
+    - DROP COLUMN in the same release that removes its last reader
+  passSignals:
+    - Renames and drops are split across releases with expand before contract
+    - Old and new app versions both run against the intermediate schema

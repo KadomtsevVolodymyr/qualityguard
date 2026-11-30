@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDisplayName</key>
+	<string>Store Release</string>
+	<key>CFBundleIdentifier</key>
+	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleShortVersionString</key>
+	<string>1.4.0</string>
+	<key>CFBundleVersion</key>
+	<string>42</string>
+	<key>GIDClientID</key>
+	<string>000000000000-fakeclientid.apps.googleusercontent.com</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Scan a store QR code to open its launch checklist.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Shows nearby stores on the map</string>
+	<key>NSUserTrackingUsageDescription</key>
+	<string>We use your device identifier to measure ad campaign results. You can decline in the prompt.</string>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>audio</string>
+	</array>
+</dict>
+</plist>

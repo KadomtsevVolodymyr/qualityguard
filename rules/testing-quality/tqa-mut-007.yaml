@@ -1,0 +1,65 @@
+id: TQA-MUT-007
+version: 1.0.0
+title: Tests detect payment amount and subscription entitlement regressions
+category: testing
+subcategory: mutation-robustness
+status: active
+classification: conditional
+severity: high
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - runtime
+  - ai-assisted
+implementationStatus: ai-instructed
+applicability:
+  hasAutomatedTests: true
+requires:
+  - automatedTests
+audit:
+  mode: runtime
+  discover:
+    - Stripe PaymentIntent amount and currency, invoice.paid handlers, StoreKit Transaction.currentEntitlements and expirationDate, Google Play Billing Purchase, RevenueCat CustomerInfo entitlements, Flutter in_app_purchase, trialEnd, proration, minor-unit conversions
+  procedure:
+    - List every computed amount, rounding step, discount, trial and expiry comparison.
+    - For each, find a test asserting the exact expected value at the boundary (equal to, one before, one after expiry).
+    - Run the mutation on comparison operators and rounding (see runtimeCheck).
+    - Do not propose any change to pricing logic; report only missing protection.
+  validEquivalents:
+    - Entitlement mapping tested from provider event fixtures
+  failSignals:
+    - Mutant changing a strict expiry comparison to a non-strict one survives
+    - Test asserts the amount is a number but not its minor-unit value
+  passSignals:
+    - Boundary values asserted exactly
+    - Comparison and rounding mutants killed
+  runtimeCheck: Run `qualityguard tests mutate <path> --cmd "<test command>" --allow-execute` on the pricing or entitlement module and report survivors on comparison and rounding lines.
+intent: Off-by-one expiry checks, rounding errors and wrong currency units change what customers pay or access, and tests that check only that a value exists miss them.
+checks:
+  - List amount, currency, rounding, discount, tax, trial and expiry computations.
+  - Check that tests assert exact values at boundaries.
+acceptanceCriteria:
+  - Amount, rounding and expiry boundaries are asserted with exact values, and mutating a comparison or rounding call is detected.
+exceptions:
+  - Pricing fully delegated to a provider with tests of the event-to-entitlement mapping
+falsePositiveIndicators:
+  - Display-only formatting that does not affect the charged amount
+evidence:
+  required:
+    - fileLocation
+    - pricingOrEntitlementRule
+    - mutationResultOrHypothesis
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references: []

@@ -1,0 +1,66 @@
+id: GPL-ACD-004
+version: 1.0.0
+title: Retained data disclosed in privacy policy
+category: store-compliance
+subcategory: account-deletion
+status: active
+classification: mandatory
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  androidAppRetainsDataAfterDeletion: true
+intent: Data retained for security, fraud or regulatory reasons must be clearly disclosed, e.g. in the privacy policy.
+checks:
+  - Compare retention in code or jobs with policy text.
+acceptanceCriteria:
+  - Retention appears in policy.
+exceptions:
+  - None.
+falsePositiveIndicators:
+  - None.
+evidence:
+  required:
+    - retentionConfig
+    - policyExcerpt
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: google-play-account-deletion
+    section: Frequently asked questions
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+  - userAuthentication
+agentConditions:
+  - Data is retained after account deletion for security, fraud or legal reasons
+  - Privacy policy text is readable from the repository or known URL
+audit:
+  mode: ai-assisted
+  discover:
+    - retention or archive jobs and config
+    - "identifiers: retain, retention, archive, audit_log, fraud, blocklist, legal_hold"
+    - privacy policy text in repo docs or linked URL
+  procedure:
+    - List every data category kept after account deletion (security logs, fraud records, legal holds, backups).
+    - Read the privacy policy text and check whether each retained category and its purpose is described.
+    - Flag retained categories that the policy does not mention.
+  validEquivalents:
+    - Retention for legal obligation or abuse prevention that the policy describes
+  failSignals:
+    - Data is retained after deletion and the privacy policy is silent about it
+  passSignals:
+    - Each retained category appears in the privacy policy with its purpose
+  manualEvidence: If the privacy policy is only published at a URL, the developer supplies its text or confirms the retention wording on the live page.

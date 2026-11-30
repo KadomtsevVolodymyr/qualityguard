@@ -1,0 +1,69 @@
+id: UI-THM-006
+version: 1.0.0
+title: Strings are localizable and expansion-safe
+category: usability
+subcategory: theming
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - runtime
+implementationStatus: ai-instructed
+applicability:
+  appSupportsMultipleLocales: true
+intent: Avoid hard-coded text and fixed widths.
+checks:
+  - Search for literals
+  - Test long languages
+acceptanceCriteria:
+  - User-visible strings come from resources
+  - Layout survives 40 percent expansion
+exceptions:
+  - Single-language apps
+falsePositiveIndicators:
+  - Translations managed externally
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+    - reproductionSteps
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-hig-typography
+  - sourceId: material-design
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "Literal text: Text('...') in lib/**/*.dart, Text(\"...\") in **/*.swift and **/*.kt without stringResource or NSLocalizedString, JSX text nodes and placeholder=\"...\" in **/*.tsx"
+    - "Localization resources: .arb, Localizable.strings or .xcstrings, res/values/strings.xml, i18n JSON or PO files"
+    - "Fixed widths: SizedBox(width:), frame(width:), fixed CSS width on text-bearing elements"
+  procedure:
+    - Search user-visible text in views and components for string literals not drawn from localization resources (the check covers hardcoded visible strings, which LOC rules also address).
+    - Check whether the app has a localization pipeline (resources or keys) and whether the screen uses it.
+    - Find text-bearing containers with fixed width or height and check whether a 30 to 40 percent longer string would clip or overlap.
+    - Rule out debug-only text, which the rule excludes, and a shared layer that resolves keys for the call site.
+  validEquivalents:
+    - Text resolved from localization resources or keys at build or run time
+    - Debug-only text and technical identifiers listed as an exception
+    - Single-language apps listed as an exception
+  failSignals:
+    - User-visible text is a literal string in code with no localization resource
+    - A fixed-width text container clips or overlaps when the text is about 40 percent longer
+  passSignals:
+    - User-visible strings come from localization resources and text containers survive expansion

@@ -1,0 +1,62 @@
+id: CI-GHA-004
+version: 1.0.0
+title: No script injection from event data
+category: infrastructure
+subcategory: gha
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ci
+technologies:
+  - github-actions
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  usesGithubActions: true
+intent: Interpolating titles, branch names or comments into shell steps allows command injection.
+checks:
+  - Search run steps for untrusted github.event expressions and check env indirection is used.
+acceptanceCriteria:
+  - Untrusted values reach scripts only through environment variables.
+exceptions:
+  - Values that are numeric IDs.
+falsePositiveIndicators:
+  - Input validated by an earlier step with strict regex.
+evidence:
+  required:
+    - fileLocation
+    - affectedWorkflowJob
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: github-actions-hardening
+requires:
+  - ciPipeline
+audit:
+  mode: ai-assisted
+  discover:
+    - "${{ github.event.* }} expressions inside run: blocks, especially github.event.pull_request.title, .body, head_ref, github.head_ref, issue.title, comment.body, review.body, commits messages"
+    - "env: blocks that map those expressions into variables used by scripts"
+  procedure:
+    - "Find run: steps whose script text contains a ${{ }} expression that references untrusted event fields or branch names."
+    - "Check whether the value is instead passed through an env: variable and read as a shell variable in the script."
+    - Rule out values that are numeric IDs (run id, pr number) and values validated by an earlier step with a strict pattern.
+  validEquivalents:
+    - 'env: NAME: ${{ github.event.issue.title }} then "$NAME" in run'
+    - Numeric values such as github.run_id or pull_request.number
+    - Input validated by a prior step with a strict regex
+  failSignals:
+    - 'run: echo "${{ github.event.pull_request.title }}"'
+    - "run: git checkout ${{ github.head_ref }} with the branch name interpolated into the script"
+  passSignals:
+    - Untrusted event data reaches scripts only through environment variables

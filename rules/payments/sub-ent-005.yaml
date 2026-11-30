@@ -1,0 +1,65 @@
+id: SUB-ENT-005
+version: 1.0.0
+title: Cancel instructions or manage link provided
+category: subscriptions
+subcategory: entitlements-disclosure
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  subscriptions: true
+intent: Support user control.
+checks:
+  - Check a manage subscription link or cancel info exists.
+acceptanceCriteria:
+  - User can reach store management.
+exceptions:
+  - Web billing with own portal.
+falsePositiveIndicators:
+  - The behavior 'Cancel instructions or manage link provided' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: storekit-docs
+  - sourceId: play-billing
+  - sourceId: app-store-review
+agentConditions:
+  - App sells auto-renewing subscriptions or time-limited access plans
+audit:
+  mode: ai-assisted
+  discover:
+    - "**/*.{dart,kt,java,swift,ts,tsx,js,vue,html}"
+    - "manage or cancel entries: manageSubscription, showManageSubscriptions, manage subscription, cancel subscription, Customer Center, billing portal"
+    - store subscription-management calls or links built from store URLs
+    - settings, account and profile screens
+  procedure:
+    - Find settings, account or profile screens that expose subscription information.
+    - Confirm a control opens the platform subscription management sheet or the web billing portal, or shows written cancellation instructions.
+    - Check that the control is reachable for an active subscriber in a release build.
+  validEquivalents:
+    - Web billing with its own portal link
+    - Purchase SDK customer-center UI launched from the settings screen
+  failSignals:
+    - No manage, cancel or subscription information exists in the app
+  passSignals:
+    - Settings or account screen links to the store or web billing management, or explains how to cancel

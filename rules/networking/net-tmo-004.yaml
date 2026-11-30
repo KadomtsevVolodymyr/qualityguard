@@ -1,0 +1,64 @@
+id: NET-TMO-004
+version: 1.0.0
+title: Upload timeout scaled to payload
+category: networking
+subcategory: timeouts-cancellation
+status: active
+classification: recommendation
+severity: low
+fixRisk: trivial
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  apiClient: true
+intent: Avoid failing large uploads with short fixed timeouts.
+checks:
+  - Check upload requests use progress-aware or size-scaled timeouts.
+acceptanceCriteria:
+  - Large uploads on slow links complete or fail with a clear error.
+exceptions:
+  - Uploads delegated to a resumable upload SDK.
+falsePositiveIndicators:
+  - The behavior 'Upload timeout scaled to payload' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: rfc-http
+  - sourceId: rfc-http
+requires:
+  - httpClient
+  - fileUpload
+audit:
+  mode: ai-assisted
+  discover:
+    - "Upload code (identifiers: upload, multipart, MultipartFile, FormData, putObject, PUT with Content-Length, uploadTask, URLSessionUploadTask, MultipartBody, progress, onUploadProgress)"
+  procedure:
+    - Find the upload request and the timeout applied to it.
+    - Check whether the timeout is scaled to payload size, or progress-aware, rather than a short fixed value.
+    - Exclude uploads delegated to a resumable upload SDK that manages its own timeouts.
+  validEquivalents:
+    - Resumable upload SDK (tus, S3 multipart) managing timeouts
+    - Progress-based inactivity timeout
+  failSignals:
+    - Large file upload uses the default short request timeout
+    - No progress feedback or size-based timeout for large payloads
+  passSignals:
+    - Timeout proportional to size or reset on progress
+    - Clear error when the upload times out

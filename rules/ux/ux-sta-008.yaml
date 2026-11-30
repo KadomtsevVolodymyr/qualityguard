@@ -1,0 +1,68 @@
+id: UX-STA-008
+version: 1.0.0
+title: Pull-to-refresh where users expect fresh data
+category: usability
+subcategory: async-states
+status: active
+classification: optional
+severity: informational
+fixRisk: low
+autofix: conditional
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  screenShowsRemoteFeed: true
+intent: Offer a standard refresh gesture on feed-like lists.
+checks:
+  - Identify feeds and lists backed by remote data
+  - Check a pull-to-refresh gesture or a visible refresh control exists
+  - Check the refresh indicator ends on success and on failure
+acceptanceCriteria:
+  - Feed screens can be refreshed manually
+  - Refresh indicator ends on success and on failure
+exceptions:
+  - Real-time lists that update automatically and have no user-expected refresh
+falsePositiveIndicators:
+  - Refresh control attached by a shared list wrapper used by the feed
+  - Refresh provided by a platform list component's built-in refresh
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: apple-hig-loading
+  - sourceId: material-design
+audit:
+  mode: ai-assisted
+  discover:
+    - "Dart: RefreshIndicator, CustomScrollView with RefreshIndicator, onRefresh"
+    - "Swift: .refreshable on List or ScrollView, UIRefreshControl"
+    - "Kotlin/Compose: PullToRefreshBox, SwipeRefresh, refreshing state"
+    - "Web: pull-to-refresh libraries on mobile web, visible refresh buttons on feeds"
+  procedure:
+    - Find feed and list screens backed by remote data
+    - Check each has a refresh gesture or a visible refresh control
+    - Check the refresh state is set false in both success and failure paths
+    - Skip real-time lists that update without user action and state that in the code
+  validEquivalents:
+    - Refresh button in the app bar on a feed screen
+    - Shared list wrapper that attaches the refresh gesture to every feed
+  failSignals:
+    - Feed screen has no refresh gesture or control
+    - Refresh indicator keeps spinning after the request fails
+  passSignals:
+    - Feed screens refresh by gesture or visible control
+    - Refresh indicator stops on both outcomes

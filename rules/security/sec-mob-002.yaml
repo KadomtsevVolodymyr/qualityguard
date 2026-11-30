@@ -1,0 +1,70 @@
+id: SEC-MOB-002
+version: 1.0.0
+title: Prefer verified app links over custom URL schemes
+category: security
+subcategory: mobile-platform
+status: active
+classification: recommendation
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - ai-assisted
+implementationStatus: ai-instructed
+applicability:
+  usesCustomUrlSchemes: true
+intent: Custom schemes can be claimed by other apps; verified HTTPS links bind to the domain owner.
+checks:
+  - Check use of assetlinks and apple-app-site-association
+  - Flag custom schemes carrying tokens
+acceptanceCriteria:
+  - Auth callbacks use verified links or PKCE-protected flows
+  - No tokens pass through unverified schemes
+exceptions:
+  - Legacy flows protected by PKCE
+falsePositiveIndicators:
+  - Scheme used only for non-sensitive navigation
+evidence:
+  required:
+    - manifestLocation
+    - schemeList
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-masvs
+  - sourceId: rfc-8252
+requires:
+  - deepLinks
+audit:
+  mode: ai-assisted
+  discover:
+    - AndroidManifest.xml intent-filter with custom android:scheme and no autoVerify
+    - Info.plist CFBundleURLTypes entries with custom schemes
+    - "Auth callback handlers: OAuth redirect_uri, login callback, reset password links with tokens in the query string"
+  procedure:
+    - List custom URL schemes declared in manifest and Info.plist
+    - Find which schemes carry auth callbacks, tokens, or codes
+    - Check whether a verified https link is used instead, with assetlinks.json and apple-app-site-association present on the domain in the repo
+    - Check that OAuth flows using custom schemes use PKCE and state parameters
+  validEquivalents:
+    - Custom scheme used only for non-sensitive navigation
+    - Custom scheme OAuth redirect protected by PKCE and state
+  failSignals:
+    - Access or refresh token passed in a custom scheme URL
+    - OAuth callback over custom scheme with no PKCE or state validation
+  passSignals:
+    - Auth callbacks use verified App Links or Universal Links
+    - Custom scheme carries no credentials and is used for navigation only
+agentConditions:
+  - Custom schemes are not required by a third-party SDK that mandates them

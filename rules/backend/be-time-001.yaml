@@ -1,0 +1,65 @@
+id: BE-TIME-001
+version: 1.0.0
+title: Store and compute timestamps in UTC
+category: backend
+subcategory: time
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  storesTimestamps: true
+intent: Local-time storage breaks across daylight saving shifts and server moves.
+checks:
+  - Check that persisted timestamps use UTC types and that conversion occurs only at presentation.
+acceptanceCriteria:
+  - Stored instants are timezone-unambiguous and tests cover a daylight saving boundary.
+exceptions:
+  - Calendar dates and recurring local-time schedules stored with an explicit zone.
+falsePositiveIndicators:
+  - The database column type is timestamptz and drivers return UTC instants.
+evidence:
+  required:
+    - fileLocation
+    - affectedHandler
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: google-sre-book
+requires: []
+agentConditions:
+  - Project persists timestamps in a database, file or message payload
+audit:
+  mode: ai-assisted
+  discover:
+    - "Column and field types: timestamp without time zone, DATETIME (MySQL), TIMESTAMP vs TIMESTAMPTZ, DateTime without offset, LocalDateTime, datetime.now() without tz, Date() columns used for instants"
+    - "Write paths: now(), new Date(), datetime.now(), LocalDateTime.now(), time.Now().Local(), NOW() in SQL, default CURRENT_TIMESTAMP"
+  procedure:
+    - List persisted time columns and fields and the type each uses.
+    - Check whether instants are stored in UTC (timestamptz, UTC-normalized values) and whether local-time conversion happens only when rendering.
+    - Confirm calendar dates or recurring local schedules store an explicit timezone before excluding them.
+  validEquivalents:
+    - timestamptz column with the driver returning UTC instants
+    - Calendar date column (DATE) for dates without a time
+    - Local schedule stored with an explicit IANA zone id
+  failSignals:
+    - Instant written with datetime.now() or LocalDateTime.now() into a column without timezone
+    - Conversion to local time before persisting
+    - Stored instant depends on server locale or timezone setting
+  passSignals:
+    - Instants are stored as UTC timestamptz or UTC-normalized values
+    - Tests cover a daylight saving boundary for any local-time logic

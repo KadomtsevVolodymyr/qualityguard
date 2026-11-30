@@ -1,0 +1,70 @@
+id: ATZ-FUN-001
+version: 1.0.0
+title: Function-level authorization on privileged endpoints
+category: authentication
+subcategory: function-authorization
+status: active
+classification: conditional
+severity: critical
+fixRisk: high
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  hasPrivilegedFunctions: true
+intent: BFLA happens when admin or role-restricted actions are reachable by ordinary users.
+checks:
+  - Enumerate admin and role-gated routes and verify server-side role checks
+  - Test low-privilege access to admin actions
+  - UI-only hiding is not accepted as a control
+acceptanceCriteria:
+  - Role checks run on the server for every privileged route
+  - Default is deny
+exceptions:
+  - Routes protected by a gateway policy whose configuration is evidenced
+falsePositiveIndicators:
+  - Gateway or middleware enforces a role check on all privileged routes, evidenced in configuration
+evidence:
+  required:
+    - fileLocation
+    - route
+    - roleCheck
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-api-top10
+  - sourceId: owasp-top10
+  - sourceId: owasp-asvs
+requires:
+  - httpServer
+audit:
+  mode: ai-assisted
+  discover:
+    - "Role decorators and guards: @Roles, @Admin, requireRole, hasRole, isAdmin, role ===, permission checks, authorize("
+    - "Privileged paths: /admin, /internal, /manage, ban, impersonate, setRole, bulk delete"
+  procedure:
+    - Enumerate routes that perform privileged actions (admin, role changes, bans, bulk deletes, impersonation)
+    - For each route, find the server-side role or permission check and confirm it runs before the action
+    - If reading is inconclusive, confirm with a low-privilege call in a runtime check
+    - Rule out gateway or middleware policies defined in configuration that cover the route
+  validEquivalents:
+    - Route-level middleware or guard that checks the role before the handler
+    - Gateway policy in configuration covering the route
+  failSignals:
+    - Privileged handler with no role check
+    - Role checked only in the UI or from a client-supplied header
+  passSignals:
+    - Every privileged route checks the server-side role before the action
+    - Default-deny router for privileged paths
+  runtimeCheck: Call each privileged endpoint with a non-admin token; expect 401 or 403 and no state change.

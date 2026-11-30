@@ -1,0 +1,73 @@
+id: UX-INT-014
+version: 1.0.0
+title: Rapid repeated taps on toggles settle on the final state
+category: usability
+subcategory: interaction-quality
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appHasOptimisticToggles: true
+intent: Make sure an optimistic toggle (like, follow, bookmark, notification switch) shows the server state after quick repeated taps.
+checks:
+  - Find toggles that update local state before a request and send one request per tap
+  - Check whether responses are applied in request order or with a latest-intent guard
+  - Check whether the displayed state is reconciled with the server response or a failure
+acceptanceCriteria:
+  - After quick repeated taps the displayed state matches the final server state
+  - A failed request restores the previous displayed state with a message
+exceptions:
+  - Toggles that send a single request on release with no optimistic state
+falsePositiveIndicators:
+  - Requests are serialized or debounced and the last intent is sent
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+    - reproductionSteps
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: idempotency-key
+requires:
+  - httpClient
+agentConditions:
+  - The app updates toggles locally before the server confirms
+audit:
+  mode: ai-assisted
+  discover:
+    - "Flutter: onChanged that calls setState then an async repository call with no request token in lib/**/*.dart"
+    - "SwiftUI: Toggle binding that starts a Task per change with no serialization in **/*.swift"
+    - "Compose: state updated then several coroutines launched per click with no mutex or latest-wins in **/*.kt"
+    - "React: onClick that flips local state then fetch or mutate with no sequence check in **/*.tsx"
+  procedure:
+    - List optimistic toggles and their request calls
+    - Check whether responses are ordered or guarded by a latest-intent check
+    - Check whether a failure restores the previous state
+    - Rule out toggles that wait for the server before changing state
+  validEquivalents:
+    - Requests serialized per item with the last intent sent
+    - State reconciled to the server response on every completion
+  failSignals:
+    - An optimistic toggle sends a request per tap and applies responses out of order, so the displayed state no longer matches the server after quick taps
+    - A failed request leaves the toggle in the optimistic state with no reconciliation
+  passSignals:
+    - After quick repeated taps and failures, the displayed state matches the final server state
+  runtimeCheck: Tap a like button three times quickly on a slow network. Confirm the final visible state matches the server state once responses return.

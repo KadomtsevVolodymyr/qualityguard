@@ -1,0 +1,62 @@
+id: TQA-MCK-001
+version: 1.0.0
+title: Tests do not mock most of the unit's collaborators
+category: testing
+subcategory: mock-quality
+status: active
+classification: recommendation
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - ai-assisted
+  - static
+implementationStatus: ai-instructed
+applicability:
+  hasAutomatedTests: true
+requires:
+  - automatedTests
+audit:
+  mode: ai-assisted
+  discover:
+    - jest.mock or vi.mock of several internal modules in one file, mocktail or Mockito @Mock fields, unittest.mock patch decorators stacked, GoMock NewMock calls for internal types, Swift protocol mocks for value types, RSpec instance_double for internal classes
+  procedure:
+    - For each test file, count mocked collaborators and classify them as external or internal.
+    - Check whether value objects, pure helpers and in-memory repositories could replace internal mocks.
+    - Record units where most of the behavior is inside mocks.
+  validEquivalents:
+    - Mocks of external service boundaries only
+  failSignals:
+    - Order calculation test mocks the pricing, tax, discount and validator modules, leaving only wiring
+    - Test mocks value objects that have no I/O
+  passSignals:
+    - External boundaries mocked, internal logic real
+intent: When most collaborators are replaced, the test exercises the mocks' wiring instead of the unit, and any refactor breaks it.
+checks:
+  - Count mocked collaborators per test or fixture.
+  - Check whether the unit has real logic left under test.
+acceptanceCriteria:
+  - Tests mock external boundaries and use real or fake implementations for internal value objects and pure helpers.
+exceptions:
+  - Unit with genuinely external collaborators only
+falsePositiveIndicators:
+  - Mocks confined to external services in a service that is otherwise pure
+evidence:
+  required:
+    - fileLocation
+    - mockCount
+    - realCollaboratorsAvailable
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references: []

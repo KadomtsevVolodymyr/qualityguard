@@ -1,0 +1,69 @@
+id: PRV-MIN-001
+version: 1.0.0
+title: Collect only data that is necessary
+category: privacy
+subcategory: data-minimization
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - ai-assisted
+implementationStatus: ai-instructed
+applicability:
+  collectsPersonalData: true
+intent: Data minimisation limits harm and compliance burden.
+checks:
+  - Compare each collected field to a documented purpose
+  - Flag unused profile fields
+acceptanceCriteria:
+  - Each personal data field maps to a purpose
+  - Unneeded fields are removed
+exceptions:
+  - Fields required by law
+falsePositiveIndicators:
+  - Optional fields clearly marked
+evidence:
+  required:
+    - dataInventory
+    - fieldPurpose
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: gdpr
+requires: []
+agentConditions:
+  - App collects personal data from users
+audit:
+  mode: ai-assisted
+  discover:
+    - "Signup and profile forms: TextFormField, TextField, <input name=, Form(, register, signup, profile, onboarding"
+    - "Data models and schema: User model, User class, users table, profile columns, Pydantic or serializer user schemas"
+  procedure:
+    - List the personal data fields collected by forms, API request bodies and schemas
+    - For each field, search for code that reads it and maps it to a feature
+    - Flag fields that are stored or requested but never read by any feature or processor
+    - Rule out fields a documented legal or business requirement mandates
+  validEquivalents:
+    - Field used by a documented feature, such as a delivery address for shipping
+    - Optional field clearly marked optional with its stated purpose
+  failSignals:
+    - Field collected at signup and never read anywhere in the codebase
+    - Date of birth or government ID collected with no feature that needs it
+  passSignals:
+    - Each personal field has a traceable reader and purpose
+    - Unused fields absent from forms and schema

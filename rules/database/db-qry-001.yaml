@@ -1,0 +1,67 @@
+id: DB-QRY-001
+version: 1.0.0
+title: No N+1 query patterns
+category: database
+subcategory: qry
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - postgresql
+  - mysql
+  - sqlite
+  - mongodb
+  - firestore
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  loadsRelatedRecords: true
+intent: Querying per item in a loop multiplies latency with collection size.
+checks:
+  - Find loops or serializers that execute a query per element and check eager loading or batching.
+acceptanceCriteria:
+  - Query count for a list endpoint is constant relative to item count.
+exceptions:
+  - Lists capped at a tiny size.
+falsePositiveIndicators:
+  - Per-item call hits a local cache.
+evidence:
+  required:
+    - fileLocation
+    - affectedQueryOrSchema
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: postgres-docs
+requires: []
+agentConditions:
+  - Project loads related records from a database (SQL, MongoDB or Firestore) in code that runs once per list item
+audit:
+  mode: ai-assisted
+  discover:
+    - "Per-item queries in loops: for (...) { await db.query, forEach with await repository.find, map(async ... findOne, list.map(item => ...find), Python for loops calling Model.objects.get or session.query inside, Ruby each with find, Kotlin map with dao calls"
+    - "Lazy relation access in serializers or templates: ORM relations accessed inside list rendering without include, select_related, prefetch_related, eager, joinedload, with(), includes()"
+  procedure:
+    - Find list endpoints and serializers, and the loops inside them that query per element.
+    - Check whether the data is loaded through eager loading, a join, an IN query, or a DataLoader-style batch.
+    - Rule out per-item calls that hit a local in-memory cache and lists capped at a tiny size.
+  validEquivalents:
+    - Eager loading (include, select_related, joinedload, with) before iteration
+    - Single IN query keyed by collected ids
+    - Per-item call served from a request-scoped cache
+  failSignals:
+    - Loop over orders with await db.query('SELECT ... WHERE user_id = ?') for each order
+    - Serializer accesses item.author.name where author is lazy and not preloaded
+  passSignals:
+    - Query count for a list endpoint does not grow with the number of items

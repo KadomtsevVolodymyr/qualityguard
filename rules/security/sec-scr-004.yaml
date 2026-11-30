@@ -1,0 +1,69 @@
+id: SEC-SCR-004
+version: 1.0.0
+title: Secrets not exposed in web client bundles
+category: security
+subcategory: secrets
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  hasWebFrontend: true
+intent: Prevent bundlers from inlining server secrets into JavaScript that every visitor downloads.
+checks:
+  - Check env variables exposed to the browser through public prefixes or define plugins
+  - Search built bundles and source maps for secret values
+acceptanceCriteria:
+  - No server secret is referenced by browser-exposed env variables
+  - Source maps in production do not leak secret material
+exceptions:
+  - Publishable keys such as a payment publishable key
+falsePositiveIndicators:
+  - Public prefix used only for non-sensitive configuration
+evidence:
+  required:
+    - fileLocation
+    - envVariableName
+    - bundleEvidence
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-top10
+  - sourceId: owasp-cheatsheets
+requires:
+  - webUi
+audit:
+  mode: ai-assisted
+  discover:
+    - "Env files and frontend configs: .env, .env.local, next.config.js env, vite.config.ts define, NEXT_PUBLIC_, VITE_, REACT_APP_, NUXT_PUBLIC_, PUBLIC_ prefixes"
+    - "Bundler define and plugin config: webpack DefinePlugin, esbuild define, Vite envPrefix"
+    - "Source map settings: productionBrowserSourceMaps, sourcemap: true, devtool settings in production"
+  procedure:
+    - List browser-exposed environment variables from public prefixes and define plugins
+    - "Check each name and its value source: a server-only secret under a public prefix is a finding"
+    - Search built output or source maps when a build exists for the secret value patterns
+    - Check production source map settings and whether they include server-only code
+  validEquivalents:
+    - Public prefix used for a publishable key or public base URL
+    - Source maps generated and uploaded privately to the error tracker
+  failSignals:
+    - NEXT_PUBLIC_ or VITE_ variable holding a secret or private API key
+    - Production source maps publicly served with server code
+    - Build output contains a server secret string
+  passSignals:
+    - Public variables hold only publishable or public configuration
+    - Production source maps disabled or private
+agentConditions: []

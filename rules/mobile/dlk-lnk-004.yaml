@@ -1,0 +1,67 @@
+id: DLK-LNK-004
+version: 1.0.0
+title: Warm-start deep link handled
+category: deep-links
+subcategory: link-handling
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  deepLinks: true
+intent: Support links while running.
+checks:
+  - Check onNewIntent or continue-user-activity handlers route links.
+acceptanceCriteria:
+  - Link opens target in running app.
+exceptions:
+  - Apps with a single entry screen.
+falsePositiveIndicators:
+  - The behavior 'Warm-start deep link handled' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: android-app-links
+  - sourceId: apple-universal-links
+  - sourceId: owasp-masvs
+requires:
+  - deepLinks
+audit:
+  mode: ai-assisted
+  discover:
+    - "Android: Activity.onNewIntent overrides and launchMode singleTop/singleTask in AndroidManifest.xml"
+    - "iOS: scene(_:openURLContexts:), scene(_:continue:), application(_:open:options:), continueUserActivity handlers"
+    - "Streams: app_links uriLinkStream, uni_links linkStream, Linking.addEventListener('url')"
+  procedure:
+    - Find the warm-start handlers for each platform used by the app.
+    - Check that a link received while the app is running reaches the same routing code as the cold-start path.
+    - On Android, check that onNewIntent calls setIntent or routes the new data for singleTop or singleTask activities.
+  validEquivalents:
+    - Framework stream that feeds the same router used at cold start
+    - App with a single entry screen
+  failSignals:
+    - Only cold-start link handling exists
+    - onNewIntent not overridden while launchMode is singleTop or singleTask
+    - Stream subscribed but results ignored
+  passSignals:
+    - Warm link and cold link both reach the router
+    - onNewIntent routes the new intent data

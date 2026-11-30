@@ -1,0 +1,70 @@
+id: SEC-SCR-008
+version: 1.0.0
+title: Private signing keys and keystores protected
+category: security
+subcategory: secrets
+status: active
+classification: conditional
+severity: critical
+fixRisk: high
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  hasSigningKeys: true
+intent: App signing and release keys grant the ability to impersonate the publisher and must stay out of the repo.
+checks:
+  - Check that keystores, .p12, .p8, and provisioning private keys are not committed
+  - Verify signing passwords are not stored in gradle.properties tracked files
+acceptanceCriteria:
+  - Signing material is stored in a secure store or platform-managed signing
+  - Passwords are injected at build time
+exceptions:
+  - Debug keystores used only for local builds
+falsePositiveIndicators:
+  - Play App Signing or managed signing in use
+evidence:
+  required:
+    - fileLocation
+    - keyType
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-masvs
+  - sourceId: owasp-cheatsheets
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - .jks, .keystore, .p12, .p8, .pem, .mobileprovision, .cer files tracked in git
+    - android/gradle.properties, key.properties, local.properties with storePassword or keyPassword
+    - iOS signing config in project.pbxproj or fastlane match settings; Play App Signing or managed signing references
+  procedure:
+    - List tracked signing material files and check whether any is a release keystore or private key
+    - Check gradle.properties and key.properties for signing passwords in tracked files
+    - Confirm passwords are read from environment or CI secrets at build time
+    - Check that debug keystores are used only for local builds
+  validEquivalents:
+    - Play App Signing with an upload key stored outside the repo
+    - Fastlane match with an encrypted certificate repo
+  failSignals:
+    - Release keystore file tracked in git
+    - storePassword or keyPassword literal in a tracked gradle.properties
+    - p8 or p12 private key committed
+  passSignals:
+    - Signing files ignored and injected from secure store at build
+    - Passwords read from environment
+agentConditions:
+  - Signing material may exist only in a separate secure store that the repo cannot show

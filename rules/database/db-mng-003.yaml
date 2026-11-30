@@ -1,0 +1,63 @@
+id: DB-MNG-003
+version: 1.0.0
+title: Write concern fits durability needs
+category: database
+subcategory: mng
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - mongodb
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  usesMongodb: true
+intent: Acknowledgement level w:1 or unacknowledged writes can lose data on failover.
+checks:
+  - Check critical writes use majority write concern and suitable read concern.
+acceptanceCriteria:
+  - Acknowledged critical writes survive primary failover.
+exceptions:
+  - Disposable metrics.
+falsePositiveIndicators:
+  - Connection string sets majority globally.
+evidence:
+  required:
+    - fileLocation
+    - affectedQueryOrSchema
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: mongodb-docs
+requires:
+  - nosqlDatabase
+agentConditions:
+  - Database is MongoDB
+audit:
+  mode: ai-assisted
+  discover:
+    - "Write concern settings: w: 1, w: 'majority', writeConcern, WriteConcern.MAJORITY, w=majority in URI, unacknowledged writes (w: 0), insertOne with options, Mongoose writeConcern"
+    - "Connection strings and driver config: replicaSet=, w=, readConcern=, retryWrites"
+  procedure:
+    - Find the connection string and driver-level write concern default.
+    - List critical writes (payments, orders, account changes) and any per-operation write concern override.
+    - "Check critical writes use w: majority and an appropriate read concern, or the connection string sets majority globally."
+  validEquivalents:
+    - Majority write concern set in the connection string
+    - Disposable metrics written with lower acknowledgement by design
+  failSignals:
+    - "Payment insert with w: 0 or w: 1 and no global majority"
+    - Unacknowledged write used for orders
+  passSignals:
+    - Critical writes are acknowledged by a majority of replicas

@@ -1,0 +1,63 @@
+id: GPL-DSF-007
+version: 1.0.0
+title: Data deletion question answered consistently
+category: store-compliance
+subcategory: data-safety
+status: active
+classification: mandatory
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  androidAppPublishedToGooglePlay: true
+intent: The form asks whether users can request deletion; the indicator may be set with a request mechanism or automatic deletion within 90 days.
+checks:
+  - Confirm the answer matches an implemented mechanism or retention job.
+acceptanceCriteria:
+  - Answer is supported by an implementation.
+exceptions:
+  - Legitimate retention for legal compliance or abuse prevention.
+falsePositiveIndicators:
+  - None.
+evidence:
+  required:
+    - formAnswer
+    - mechanismReference
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: google-play-data-safety
+    section: Frequently asked questions
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+agentConditions:
+  - Users can request deletion of their data
+audit:
+  mode: ai-assisted
+  discover:
+    - "delete account and delete data flows: deleteUser, delete_account, deleteAccount, DELETE routes"
+    - "retention and purge jobs: retention, purge, TTL, expire, cron"
+    - support or request deletion web pages
+  procedure:
+    - Find the mechanism users have to request deletion of their data (in-app, web or support).
+    - Find automatic deletion or retention jobs and their windows.
+    - Compare the implemented mechanisms with the data deletion answers in the form (human step).
+  validEquivalents:
+    - Retention for legal compliance or abuse prevention, documented in the policy (source exception)
+  failSignals:
+    - Form answer says deletion is available but no request path or deletion job exists
+  passSignals:
+    - Answer matches an implemented request mechanism or automatic deletion job
+  manualEvidence: "Play Console: Data safety data deletion answers (verify menu path). Supply the saved answers on request mechanism and automatic deletion."

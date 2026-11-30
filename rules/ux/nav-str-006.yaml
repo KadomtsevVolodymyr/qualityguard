@@ -1,0 +1,67 @@
+id: NAV-STR-006
+version: 1.0.0
+title: Navigation depth is reasonable
+category: usability
+subcategory: structure
+status: active
+classification: optional
+severity: informational
+fixRisk: high
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appHasNavigation: true
+intent: Avoid burying frequent features deep in the hierarchy.
+checks:
+  - Count the taps needed to reach the app's top tasks from the home or main screen
+  - Check a shortcut, search or home-screen entry exists for the frequent tasks
+  - Check the hierarchy matches how the product groups its features (no fixed tap threshold is defined here)
+acceptanceCriteria:
+  - Top tasks are reachable within a small number of taps, with the count reported as evidence
+  - Frequent features have a shortcut or direct entry point
+exceptions:
+  - Admin and back-office tools where depth is accepted by design
+falsePositiveIndicators:
+  - Hierarchy set by the product definition or a documented information architecture
+  - Frequent feature reachable through search or a home shortcut
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-hig
+  - sourceId: material-design
+audit:
+  mode: ai-assisted
+  discover:
+    - Route definitions and nested navigation graphs, bottom navigation or drawer entries, home screen shortcut lists
+    - "Search or quick-action entry points: search bars, quick actions, shortcuts, floating action buttons"
+  procedure:
+    - Identify the top tasks named by the home screen, main navigation or the product documentation
+    - Count the navigation steps from the home screen to each top task using the route graph
+    - Check whether a shortcut or search path reaches the task in fewer steps
+    - Report the counted path and the missing shortcut; this rule defines no fixed tap threshold
+  validEquivalents:
+    - Frequent task reachable from a home shortcut or quick action
+    - Deep hierarchy for a task that is rarely used and is documented as such
+  failSignals:
+    - A top task is reachable only through a long chain of nested screens with no shortcut or search entry
+    - A feature the home screen promotes is buried under settings
+  passSignals:
+    - Top tasks are reachable through the main navigation, a shortcut or search
+    - Step counts for top tasks are recorded in the report

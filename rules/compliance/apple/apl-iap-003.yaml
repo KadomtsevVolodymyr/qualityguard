@@ -1,0 +1,71 @@
+id: APL-IAP-003
+version: 1.0.0
+title: Restore purchases mechanism present
+category: store-compliance
+subcategory: payments
+status: active
+classification: mandatory
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appHasIapOrSubscriptions: true
+intent: 3.1.1 requires a restore mechanism for purchases.
+checks:
+  - Find a restore control and confirm it calls the StoreKit restore or sync API.
+acceptanceCriteria:
+  - A visible restore action exists and re-grants entitlements.
+exceptions:
+  - Apps with only consumables per Apple guidance.
+falsePositiveIndicators:
+  - Restore is automatic via Transaction.currentEntitlements and a control still exists.
+evidence:
+  required:
+    - fileLocation
+    - uiPath
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-app-review-guidelines
+    section: 3.1.1
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+  - purchases
+audit:
+  mode: ai-assisted
+  discover:
+    - "**/*.swift"
+    - "**/*.dart"
+    - "**/*.kt"
+    - "**/*.tsx"
+    - "**/*paywall*"
+    - "**/*purchase*"
+    - "**/*subscription*"
+    - pubspec.yaml
+  procedure:
+    - "Search for restore entry points: restorePurchases, AppStore.sync, restoreCompletedTransactions, Purchases.restorePurchases, Restore buttons in paywall UI."
+    - Confirm that the restore entry point is reachable from the paywall or settings screen without a purchase.
+    - Confirm the restore call re-applies entitlements to the current user rather than only showing a message.
+    - Rule out a wrapper or shared paywall component before reporting absence.
+  validEquivalents:
+    - Restore implemented by a paywall SDK's built-in restore button.
+    - Restore performed automatically on launch via transaction updates, with a visible way to re-sync.
+  failSignals:
+    - Apps with IAP or subscriptions and no restore path anywhere in the UI or code.
+  passSignals:
+    - A reachable restore path that refreshes entitlements.
+  runtimeCheck: Install on a device with a sandbox account that owns a purchase, reinstall, then use the restore path and confirm the entitlement returns.

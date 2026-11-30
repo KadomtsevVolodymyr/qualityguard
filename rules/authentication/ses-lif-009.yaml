@@ -1,0 +1,68 @@
+id: SES-LIF-009
+version: 1.0.0
+title: Session management allows device review and revocation
+category: authentication
+subcategory: session-lifecycle
+status: active
+classification: recommendation
+severity: low
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  usesSessions: true
+intent: Users need to see and revoke other sessions after compromise.
+checks:
+  - Check session listing and revoke-all after password change
+acceptanceCriteria:
+  - Password change revokes other sessions
+  - Users can revoke devices
+exceptions:
+  - Apps with single session policy
+falsePositiveIndicators:
+  - Managed identity provider UI
+evidence:
+  required:
+    - featureEvidence
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-asvs
+  - sourceId: nist-800-63b
+requires:
+  - tokenSession
+audit:
+  mode: ai-assisted
+  discover:
+    - "Session listing and revocation: listSessions, activeSessions, devices, revokeSession, revokeAll, sign out other devices, sessions table with user_agent or device_id"
+    - "Password change handlers: changePassword, updatePassword, resetPassword with session revocation calls"
+  procedure:
+    - Find a route or screen that lists the user's active sessions or devices
+    - Check that a user can revoke an individual session or device
+    - Check that a password change revokes the other sessions
+    - Rule out a managed identity provider UI when the provider supplies the feature and its configuration is evidenced
+  validEquivalents:
+    - Identity provider session management UI
+    - Single-session policy enforced by the app
+  failSignals:
+    - No way to view or revoke sessions, and a password change leaves old sessions valid
+    - Revocation endpoint exists but does not delete the session record
+  passSignals:
+    - Users can list and revoke devices
+    - Password change revokes other sessions
+  runtimeCheck: Log in on two sessions, change the password on one, and confirm the other session is rejected.

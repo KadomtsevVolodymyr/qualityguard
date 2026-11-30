@@ -1,0 +1,66 @@
+id: SEC-INJ-007
+version: 1.0.0
+title: XML parsers disable external entities
+category: security
+subcategory: injection
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  parsesXml: true
+intent: XXE allows file disclosure and SSRF via entity expansion.
+checks:
+  - Check parser configuration for DTD and external entity processing
+  - Review SOAP and SVG upload handling
+acceptanceCriteria:
+  - External entities and DTDs are disabled
+  - Entity expansion limits are set
+exceptions:
+  - Parsers that disable DTD by default in the pinned version
+falsePositiveIndicators:
+  - JSON-only services
+evidence:
+  required:
+    - fileLocation
+    - parserConfig
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-top10
+  - sourceId: owasp-cheatsheets
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "XML parsers: DocumentBuilderFactory, SAXParserFactory, XMLInputFactory, lxml.etree, xml.etree, defusedxml usage, libxml2 options, Nokogiri, SimpleXML, System.Xml XmlReader"
+    - SOAP handlers, SVG and DOCX upload handlers that parse XML parts
+    - "Parser feature settings: disallow-doctype-decl, external-general-entities, resolve_entities, XML_PARSE_NOENT"
+  procedure:
+    - Locate every XML parser instantiation in backend code and upload pipelines
+    - Check the parser feature flags or defaults for the pinned library version
+    - Confirm DTD processing is disabled or external entities are off and entity expansion is limited
+    - Check that defusedxml or an equivalent hardened wrapper is used when the parser is in the standard library
+  validEquivalents:
+    - Parser where DTDs are disabled by default in the pinned version, verified in the changelog or docs
+    - JSON-only service with no XML parsing
+  failSignals:
+    - DocumentBuilderFactory without disallow-doctype-decl or external entity features off
+    - lxml parser with resolve_entities=True on uploaded XML
+    - Standard library xml parser used on untrusted input without defusedxml
+  passSignals:
+    - Parser configured with DTD disabled and external entities off
+    - Entity expansion limits set in the parser options

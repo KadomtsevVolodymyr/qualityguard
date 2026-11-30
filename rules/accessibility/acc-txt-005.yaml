@@ -1,0 +1,72 @@
+id: ACC-TXT-005
+version: 1.0.0
+title: Expand and read-more controls have distinct labels
+category: accessibility
+subcategory: screen-reader
+status: active
+classification: conditional
+severity: low
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appHasExpandControls: true
+intent: Let screen reader users tell which item a read-more or expand control belongs to.
+checks:
+  - Find expand, more and read-more controls inside repeated items
+  - Check whether each control has an accessible name that includes the item context
+  - Check for icon-only expand controls with no name
+acceptanceCriteria:
+  - Repeated expand controls have names that identify their item
+  - No expand control is unnamed
+exceptions:
+  - A single expand control on a screen with no other similar control
+falsePositiveIndicators:
+  - Each control is a native disclosure element that carries the item title as its name
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: wcag22
+  - sourceId: wai-aria-apg
+requires: []
+agentConditions:
+  - The app shows repeated read-more or expand controls in lists
+audit:
+  mode: ai-assisted
+  discover:
+    - "Flutter: TextButton(child: Text('More')) or Text('Read more') inside ListView builders without Semantics in lib/**/*.dart"
+    - "SwiftUI: Button('Show more') repeated in List rows without accessibilityLabel in **/*.swift"
+    - "Compose: TextButton or IconButton with 'Show more' or an icon inside items without contentDescription in **/*.kt"
+    - "Web/React: button or a element with text 'Read more' or '...' inside map() output in **/*.tsx"
+  procedure:
+    - List expand controls inside repeated items
+    - Check each control's accessible name for item context
+    - Check for icon-only expand controls with no name
+    - Rule out a single control on a screen
+  validEquivalents:
+    - Expand control with a contextual name such as Read more about the order title
+    - Native disclosure element whose name includes the item title
+  failSignals:
+    - Several identical Read more controls inside a list give screen reader users no way to tell which item each one expands
+    - An expand control is an icon or ellipsis with no accessible name
+  passSignals:
+    - Each repeated expand control names its item and is announced clearly
+  runtimeCheck: Focus each read-more control in a list with VoiceOver or TalkBack. Confirm the spoken name identifies the item.

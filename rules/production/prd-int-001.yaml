@@ -1,0 +1,63 @@
+id: PRD-INT-001
+version: 1.0.0
+title: Dependency integrity via lockfiles and checksums
+category: production
+subcategory: int
+status: active
+classification: recommendation
+severity: low
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - universal
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  usesPackageManager: true
+intent: Without pinned hashes a dependency substitution goes unnoticed.
+checks:
+  - Check lockfiles are committed and include integrity hashes where the ecosystem supports them.
+acceptanceCriteria:
+  - Installs resolve to the recorded versions and hashes.
+exceptions:
+  - Libraries that intentionally omit lockfiles.
+falsePositiveIndicators:
+  - Registry proxy enforces integrity.
+evidence:
+  required:
+    - fileLocation
+    - affectedConfiguration
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: slsa
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "lockfiles: package-lock.json, yarn.lock, pnpm-lock.yaml, Podfile.lock, Package.resolved, pubspec.lock, gradle.lockfile, Cargo.lock, go.sum, poetry.lock, uv.lock"
+    - "dependency manifests: package.json, pubspec.yaml, Podfile, build.gradle, Cargo.toml, go.mod, pyproject.toml, requirements.txt"
+    - .gitignore entries that exclude lockfiles
+    - requirements files with --hash entries
+  procedure:
+    - List dependency manifests per ecosystem in the repository.
+    - Confirm the matching lockfile exists and is committed, and is not excluded by .gitignore.
+    - Confirm the lockfile records integrity data for each resolved dependency where the ecosystem supports it (integrity fields, go.sum hashes, pubspec.lock sha256, poetry.lock hashes).
+    - If SUP-DEP-001 already reports the missing lockfile, do not report this rule separately
+  validEquivalents:
+    - Library packages that intentionally omit lockfiles (per exceptions)
+    - Registry proxy that enforces integrity checks
+  failSignals:
+    - An application has a dependency manifest but its lockfile is missing or git-ignored
+    - Lockfile lacks integrity hashes in an ecosystem that records them
+  passSignals:
+    - Lockfile is committed and records integrity data for each resolved dependency

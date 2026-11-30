@@ -1,0 +1,64 @@
+id: NET-PAG-011
+version: 1.0.0
+title: Stale data indicated or refreshed on resume
+category: networking
+subcategory: pagination-realtime-cache
+status: active
+classification: recommendation
+severity: low
+fixRisk: trivial
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  remoteData: true
+intent: Avoid showing outdated data after backgrounding.
+checks:
+  - Check data is revalidated or marked stale after app resume past a threshold.
+acceptanceCriteria:
+  - Resumed app shows fresh or marked data.
+exceptions:
+  - Offline-first apps showing sync status.
+falsePositiveIndicators:
+  - The behavior 'Stale data indicated or refreshed on resume' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: rfc-http-cache
+  - sourceId: rfc6455
+  - sourceId: rfc-http
+requires:
+  - httpClient
+audit:
+  mode: ai-assisted
+  discover:
+    - "App lifecycle hooks (identifiers: AppLifecycleState.resumed, didChangeAppLifecycleState, didBecomeActive, applicationWillEnterForeground, onResume, ProcessLifecycleOwner, AppState.addEventListener, visibilitychange, refetchOnWindowFocus, focus)"
+  procedure:
+    - Find lifecycle or visibility hooks in screens and data stores that show cached or fetched data.
+    - Check whether resume triggers a revalidation or marks data stale when the time away exceeds a threshold.
+    - Check the framework defaults (for example refetchOnWindowFocus) before reporting a missing hook.
+  validEquivalents:
+    - Realtime channel that resyncs on resume
+    - Offline-first app that shows an explicit sync status indicator
+  failSignals:
+    - Data screens show long-lived cache with no resume or focus revalidation
+    - Background-to-foreground transition keeps old values with no indicator
+  passSignals:
+    - Resume or focus triggers refetch or staleness marking
+    - Sync status displayed when data is served from cache

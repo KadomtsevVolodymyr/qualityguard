@@ -1,0 +1,65 @@
+id: APL-IAP-015
+version: 1.0.0
+title: No IAP currency for real-money gaming
+category: store-compliance
+subcategory: payments
+status: active
+classification: mandatory
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+technologies:
+  - universal
+verificationMethods:
+  - static
+implementationStatus: ai-instructed
+applicability:
+  appHasRealMoneyGaming: true
+intent: 5.3.3 states apps may not use IAP to buy credit or currency for real-money gaming.
+checks:
+  - Find IAP products that fund wagers.
+acceptanceCriteria:
+  - No IAP product funds real-money play.
+exceptions:
+  - None.
+falsePositiveIndicators:
+  - IAP for non-wagering cosmetic items.
+evidence:
+  required:
+    - productList
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-app-review-guidelines
+    section: 5.3.3
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+  - purchases
+audit:
+  mode: ai-assisted
+  discover:
+    - "**/*.swift"
+    - "**/*.dart"
+    - "**/*.kt"
+    - "**/*.ts"
+    - "**/*casino*"
+    - "**/*gambl*"
+    - "**/*wager*"
+    - "**/*bet*"
+  procedure:
+    - "Search for gambling or wagering terms: casino, gamble, wager, bet, slot, poker, real money."
+    - If present, trace IAP currency products to see whether purchased currency can be used in a real-money wager or cashed out.
+    - Report only when IAP currency is used to place real-money wagers or redeemed for cash.
+  validEquivalents:
+    - Game with IAP currency that has no real-money wagering or cash-out path.
+  failSignals:
+    - IAP currency used to place real-money bets or redeemable for real money.
+  passSignals:
+    - No real-money gaming, or IAP currency has no real-money path.

@@ -1,0 +1,68 @@
+id: APL-TEC-005
+version: 1.0.0
+title: Recording of user activity needs consent and an indicator
+category: store-compliance
+subcategory: technical
+status: active
+classification: mandatory
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appRecordsUserActivity: true
+intent: 2.5.14 requires explicit consent and a clear indicator for recording camera, microphone, screen or input.
+checks:
+  - Find session-replay, screen recording and key capture, and verify consent and indicator.
+acceptanceCriteria:
+  - Consent and indicator both exist.
+exceptions:
+  - None.
+falsePositiveIndicators:
+  - Analytics only on non-sensitive screens, still needing consent.
+evidence:
+  required:
+    - fileLocation
+    - uiObservation
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-app-review-guidelines
+    section: 2.5.14
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+audit:
+  mode: ai-assisted
+  discover:
+    - "**/*.swift"
+    - "**/*.dart"
+    - "**/*.kt"
+    - pubspec.yaml
+    - ios/Podfile.lock
+    - "**/*replay*"
+    - "**/*record*"
+    - "**/*ReplayKit*"
+    - "**/*session*"
+  procedure:
+    - "Search for activity recording: ReplayKit, session replay SDKs, screen recording, keystroke or touch logging, and analytics that capture input."
+    - For each, check the user is told and gives consent before recording starts.
+    - Check a visible indicator is shown while recording is active.
+  validEquivalents:
+    - Recording of the user's own screen only at the user's explicit request, with an indicator.
+  failSignals:
+    - Session replay or input recording without consent.
+    - Recording with no visible indicator.
+  passSignals:
+    - Recording gated by consent and shows an indicator.

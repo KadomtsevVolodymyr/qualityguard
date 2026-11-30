@@ -1,0 +1,68 @@
+id: UI-OVL-007
+version: 1.0.0
+title: Loading overlays are cancellable or bounded
+category: usability
+subcategory: overlays
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appUsesBlockingProgress: true
+intent: Do not trap users behind spinners.
+checks:
+  - Inspect modal progress
+  - Check timeout
+acceptanceCriteria:
+  - Overlay ends or offers cancel
+  - Timeout leads to error state
+exceptions:
+  - Brief operations
+falsePositiveIndicators:
+  - Timeout exists
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-hig-loading
+  - sourceId: material-dialogs
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "Blocking progress: showDialog with CircularProgressIndicator and barrierDismissible:false in lib/**/*.dart"
+    - "SwiftUI: ProgressView in sheets or full-screen overlays with .interactiveDismissDisabled in **/*.swift"
+    - "Compose: Dialog with CircularProgressIndicator in **/*.kt"
+    - "Web: full-page loading overlays with position:fixed and z-index in **/*.tsx, **/*.css"
+    - "Timeouts: Future.timeout, withTimeout, URLSession timeoutInterval, AbortController, setTimeout near overlay code"
+  procedure:
+    - Find every overlay or modal that blocks the screen while a task runs.
+    - Check whether it has a cancel control, a timeout, or both.
+    - Check that a timeout leads to an error state with a recovery action, not to a silent hang.
+    - Rule out a shared request layer whose timeout already ends the overlay, after reading its timeout values.
+  validEquivalents:
+    - Blocking progress with a cancel button and a timeout that ends in an error state
+    - Very brief operations (listed exception) with a bounded timeout from the network layer
+  failSignals:
+    - A full-screen loading overlay has no cancel and no timeout, so a stalled request traps the user
+    - A timeout dismisses the overlay with no error message or recovery
+  passSignals:
+    - Overlay can be cancelled or ends by timeout, and the timeout result is shown as an error with a recovery action

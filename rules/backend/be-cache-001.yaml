@@ -1,0 +1,66 @@
+id: BE-CACHE-001
+version: 1.0.0
+title: Cache entries have TTL and invalidation
+category: backend
+subcategory: cache
+status: active
+classification: conditional
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  usesApplicationCache: true
+intent: Caches without expiry or invalidation serve stale data indefinitely.
+checks:
+  - Verify each cache write sets a TTL and writes to the source invalidate or update the entry.
+acceptanceCriteria:
+  - Stale data lifetime is bounded and documented.
+exceptions:
+  - Immutable content addressed by hash.
+falsePositiveIndicators:
+  - TTL is enforced by the cache layer default configuration.
+evidence:
+  required:
+    - fileLocation
+    - affectedHandler
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: google-sre-book
+requires: []
+agentConditions:
+  - Project keeps an application-level cache (in-process, Redis, Memcached or similar) of data whose source of truth lives elsewhere
+audit:
+  mode: ai-assisted
+  discover:
+    - "Search cache clients and wrappers: redis, ioredis, memcache, lru-cache, node-cache, cachetools, functools.lru_cache, Caffeine, Guava CacheBuilder, IMemoryCache, Rails.cache, go-cache"
+    - Search cache set and put calls, e.g. .set(, .setex(, .put(, cache.set, Set( in cache paths
+  procedure:
+    - List every cache write site and check the call passes an explicit TTL or the cache is constructed with a default expiry.
+    - For each write, locate the source-of-truth update, delete or delete-by-key path (update, delete, upsert handlers) and confirm the cached key is invalidated or rewritten.
+    - Check the TTL configuration of the cache client or wrapper before reporting a missing TTL at the call site.
+  validEquivalents:
+    - Content-addressed or immutable entries keyed by a hash of their content
+    - Cache with a bounded maximum size and eviction policy that also sets a TTL in its constructor
+    - Versioned keys where the version changes on every source update
+  failSignals:
+    - Cache set call with no TTL argument and no default TTL in the client configuration
+    - Source record is updated or deleted with no corresponding cache delete, update or version bump
+    - Cache has no expiry and no invalidation path for a mutable entity
+  passSignals:
+    - Every cache write sets a TTL that is either explicit or inherited from a documented default
+    - Each mutating handler invalidates or rewrites the affected cache keys
+    - Stale lifetime is documented in code comments, config or docs

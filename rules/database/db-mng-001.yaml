@@ -1,0 +1,64 @@
+id: DB-MNG-001
+version: 1.0.0
+title: MongoDB schema validation on critical collections
+category: database
+subcategory: mng
+status: active
+classification: recommendation
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - mongodb
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  usesMongodb: true
+intent: Schemaless collections drift and accept malformed documents.
+checks:
+  - Check critical collections define JSON schema validators or strict application models.
+acceptanceCriteria:
+  - Malformed documents are rejected at write.
+exceptions:
+  - Logging or event collections with flexible payloads.
+falsePositiveIndicators:
+  - ODM validation is enforced on every writer.
+evidence:
+  required:
+    - fileLocation
+    - affectedQueryOrSchema
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: mongodb-docs
+requires:
+  - nosqlDatabase
+agentConditions:
+  - Database is MongoDB
+audit:
+  mode: ai-assisted
+  discover:
+    - "Validators: $jsonSchema, collMod validator, createCollection with validator option, validationLevel, validationAction"
+    - "Strict models: Mongoose schema definitions with required and enum, Pydantic or Spring Data models used at every write, ODM validation annotations"
+  procedure:
+    - List critical collections (users, orders, payments, accounts) and their write paths.
+    - Check each has a $jsonSchema validator in code or migrations, or a strict ODM model used by every writer.
+    - Check the ODM validation runs on every writer, including scripts and raw driver calls.
+  validEquivalents:
+    - $jsonSchema validator applied via collMod or createCollection
+    - Strict ODM model used by all writers
+    - Logging or event collections with flexible payloads
+  failSignals:
+    - Critical collection with no validator and writes through raw insertOne with arbitrary objects
+    - "Mongoose schema with strict: false on a critical collection"
+  passSignals:
+    - Critical collections reject malformed documents at write via validator or strict model

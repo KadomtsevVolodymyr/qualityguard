@@ -1,0 +1,64 @@
+id: PRD-DBG-002
+version: 1.0.0
+title: Diagnostic endpoints not publicly exposed
+category: production
+subcategory: dbg
+status: active
+classification: conditional
+severity: critical
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - universal
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  shipsToProduction: true
+intent: Profilers, actuators and admin consoles reachable on the public interface expose memory and config.
+checks:
+  - Search for pprof, actuator, metrics and admin routes and check they are authenticated or on an internal port.
+acceptanceCriteria:
+  - Diagnostic endpoints are not reachable anonymously from the internet.
+exceptions:
+  - Public health endpoint returning only status.
+falsePositiveIndicators:
+  - Network policy restricts access.
+evidence:
+  required:
+    - fileLocation
+    - affectedConfiguration
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: twelve-factor
+requires:
+  - httpServer
+audit:
+  mode: ai-assisted
+  discover:
+    - "**/*.{ts,js,py,go,rb,php,java,kt,cs}"
+    - "diagnostic routes: /debug/pprof, pprof, /actuator, /metrics, /admin, /__debug__, /_profiler, /swagger, /graphql playground, Werkzeug debugger"
+    - "server bind and port config: listen addresses, management port settings"
+    - ingress, load balancer or gateway route rules that expose paths
+  procedure:
+    - List routes matching diagnostic path patterns in server code and framework config.
+    - Check whether each is behind authentication middleware or registered only on an internal management port.
+    - Check ingress, gateway or load balancer config in the repository for exposure of those paths.
+  validEquivalents:
+    - Public health endpoint that returns only a status value
+    - Diagnostic routes blocked by network policy or an internal-only ingress
+  failSignals:
+    - pprof, actuator or admin route is registered on the public port without authentication
+    - Interactive debug console or profiler UI is enabled in the production configuration
+  passSignals:
+    - Diagnostic routes require authentication or are served only on an internal port
+  runtimeCheck: From outside the internal network, request each diagnostic path (for example /debug/pprof/, /actuator/env, /admin) and confirm a 401, 403 or 404 response without data.

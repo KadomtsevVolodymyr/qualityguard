@@ -1,0 +1,68 @@
+id: APL-TEC-019
+version: 1.0.0
+title: Review prompts use the provided API and no forced reviews
+category: store-compliance
+subcategory: technical
+status: active
+classification: mandatory
+severity: low
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+technologies:
+  - universal
+verificationMethods:
+  - static
+implementationStatus: ai-instructed
+applicability:
+  appPromptsForReviews: true
+intent: 5.6.1 disallows custom review prompts and 3.2.2(x) forbids forcing ratings or reviews to access functionality.
+checks:
+  - Search for custom rating dialogs and gating on rating.
+acceptanceCriteria:
+  - Only the system review API is used and no feature depends on rating.
+exceptions:
+  - None.
+falsePositiveIndicators:
+  - Links to the App Store page from a settings screen.
+evidence:
+  required:
+    - fileLocation
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-app-review-guidelines
+    section: 5.6.1
+    verifiedOn: 2026-11-30
+  - sourceId: apple-app-review-guidelines
+    section: 3.2.2(x)
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+audit:
+  mode: ai-assisted
+  discover:
+    - "**/*.swift"
+    - "**/*.dart"
+    - "**/*.kt"
+    - pubspec.yaml
+    - "**/*review*"
+    - "**/*rate*"
+    - "**/*rating*"
+  procedure:
+    - "Search for review prompts: SKStoreReviewController requestReview, in_app_review plugin calls, and custom rating dialogs."
+    - Check the provided review API is the one that prompts, not a custom screen that links to the store.
+    - Check prompts are not forced (no blocking dialog, no reward for a rating, no repeated prompt after a dismissal).
+  validEquivalents:
+    - Prompt through the system review API at a sensible moment.
+  failSignals:
+    - Custom forced rating gate.
+    - Reward given for a positive rating.
+    - Repeated prompt after the user declines.
+  passSignals:
+    - System review API used, not forced, not repeated aggressively.

@@ -1,0 +1,62 @@
+id: REL-VER-001
+version: 1.0.0
+title: Version numbers consistent across manifests
+category: production
+subcategory: ver
+status: active
+classification: conditional
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - universal
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  hasVersionedArtifacts: true
+intent: Mismatched versions across package, build and store metadata confuse support and rollbacks.
+checks:
+  - Compare version fields across manifests, lockfiles, changelog and build config.
+acceptanceCriteria:
+  - One release version appears everywhere it is declared.
+exceptions:
+  - Components versioned independently on purpose.
+falsePositiveIndicators:
+  - Version is generated from a single source at build time.
+evidence:
+  required:
+    - fileLocation
+    - affectedConfiguration
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: semver
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "version declarations: package.json version, pubspec.yaml version, Cargo.toml version, pyproject.toml version, go or Gradle version constants"
+    - "native version fields: CFBundleShortVersionString in Info.plist, versionName in build.gradle, version in project.pbxproj"
+    - changelog top entry and release tags
+    - build-time version generation from a single source
+  procedure:
+    - Collect every version declaration in package manifests, native build files, build config and the changelog.
+    - Compare the values for the same release.
+    - Check whether the other declarations are generated from one source at build time.
+  validEquivalents:
+    - Version generated from one source at build time
+    - Components versioned independently on purpose (per exceptions)
+  failSignals:
+    - Package manifest, app build file and changelog declare different versions for the same release
+    - Store metadata version differs from the manifest without explanation
+  passSignals:
+    - All declared versions for the release match, or are generated from one source

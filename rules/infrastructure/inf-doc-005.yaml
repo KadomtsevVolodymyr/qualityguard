@@ -1,0 +1,64 @@
+id: INF-DOC-005
+version: 1.0.0
+title: No secrets baked into image layers
+category: infrastructure
+subcategory: doc
+status: active
+classification: conditional
+severity: critical
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - infrastructure
+technologies:
+  - docker
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: static-validator
+applicability:
+  buildsContainerImages: true
+intent: Secrets passed via ARG, ENV or COPY persist in image history.
+checks:
+  - Search Dockerfiles for secret ARG, ENV, COPY of key files; check build secrets mounts are used.
+acceptanceCriteria:
+  - Image history contains no credentials.
+exceptions:
+  - Public non-secret build arguments.
+falsePositiveIndicators:
+  - Secrets mount type is used for the build step only.
+evidence:
+  required:
+    - fileLocation
+    - affectedResource
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: docker-best-practices
+requires:
+  - containers
+audit:
+  mode: ai-assisted
+  discover:
+    - ARG and ENV instructions in Dockerfile* with names such as TOKEN, SECRET, PASSWORD, KEY, API_KEY, CREDENTIALS
+    - COPY or ADD of key or credential files (.env, *.pem, *.key, id_rsa, service-account*.json, .npmrc with tokens)
+    - RUN --mount=type=secret usage
+  procedure:
+    - Search Dockerfiles for secret-named ARG or ENV instructions and for COPY or ADD of credential files.
+    - Check whether credentials are passed only through BuildKit secret mounts (RUN --mount=type=secret) and not persisted in layers.
+    - Rule out public non-secret build arguments (version numbers, build ids).
+  validEquivalents:
+    - RUN --mount=type=secret,id=... for build-time secrets
+    - Runtime secrets injected by the orchestrator, not baked in
+    - Non-secret build arguments such as VERSION
+  failSignals:
+    - ARG NPM_TOKEN followed by RUN npm install that uses it
+    - COPY .env /app/.env in the Dockerfile
+    - ENV API_KEY=... with a literal value
+  passSignals:
+    - No secret value is set through ARG, ENV or COPY, and build-time secrets use secret mounts

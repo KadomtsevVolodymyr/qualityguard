@@ -1,0 +1,63 @@
+id: TQA-ASR-001
+version: 1.0.0
+title: Assertions that never run are removed or fixed
+category: testing
+subcategory: assertion-quality
+status: active
+classification: conditional
+severity: high
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - ai-assisted
+  - static
+implementationStatus: ai-instructed
+applicability:
+  hasAutomatedTests: true
+requires:
+  - automatedTests
+audit:
+  mode: ai-assisted
+  discover:
+    - expect inside if or try blocks, expect inside forEach or then callbacks without return, async tests without await, Dart test() returning Future without await, unawaited expectLater, Python assertions in except blocks, JUnit assertions in lambdas never executed, XCTest expectations never fulfilled or waited for, RSpec expectations in an each block over an empty list
+  procedure:
+    - List assertions inside conditionals, loops, callbacks and promise chains in test files.
+    - For each, determine whether it runs on the passing path (fixed data, no early return).
+    - Check for unawaited promises, Futures or expectations that the runner would not wait for.
+    - Confirm by reading the test runner output for skipped or zero-assertion counts where run access exists.
+  validEquivalents:
+    - Assertion in a loop over a fixed, non-empty collection that the test asserts is non-empty first
+  failSignals:
+    - expect inside a catch block with no fail call, so a passing run never executes it
+    - Promise-returning assertion in a forEach with no return
+  passSignals:
+    - All assertions reached and awaited
+intent: An assertion inside an unexecuted branch, an unreturned promise or a callback that is never awaited passes regardless of the result.
+checks:
+  - Find assertions inside conditionals, loops, callbacks and unreturned promises.
+  - Check that each assertion is reached on every run of the test.
+acceptanceCriteria:
+  - Every assertion in a test body is reached on a passing run, and asynchronous assertions are awaited or returned.
+exceptions:
+  - Assertions in a helper that is always called from the test body
+falsePositiveIndicators:
+  - Assertions in a loop over a non-empty, fixed collection
+evidence:
+  required:
+    - fileLocation
+    - assertionLine
+    - reachabilityReason
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references: []

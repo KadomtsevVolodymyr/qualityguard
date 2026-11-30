@@ -1,0 +1,70 @@
+id: FLW-CMP-005
+version: 1.0.0
+title: Permission requests have context
+category: usability
+subcategory: flow-completeness
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appRequestsPermissions: true
+intent: Ask for permissions when needed with an explanation.
+checks:
+  - Find each permission request call (permission_handler, requestPermission, requestAuthorization, requestWhenInUseAuthorization, ActivityCompat.requestPermissions, Permission.request)
+  - Check the request happens after a user action that needs the permission, not on app launch
+  - Check a rationale or explanation is shown before the system prompt where the request is not self-explanatory
+acceptanceCriteria:
+  - Permission prompts follow a user action that needs the permission
+  - A rationale explains the benefit before the system prompt for non-obvious permissions
+exceptions:
+  - Permissions essential at launch that the app cannot function without, explained on the launch screen
+falsePositiveIndicators:
+  - System prompt text (NSCameraUsageDescription and similar) is sufficient for a self-explanatory request
+  - Permission requested by a shared service that is only called from a user-initiated flow
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-hig
+  - sourceId: android-accessibility
+requires:
+  - runtimePermissions
+audit:
+  mode: ai-assisted
+  discover:
+    - "Dart: permission_handler Permission.x.request(), Geolocator.requestPermission, image_picker or camera permission calls, initState permission calls"
+    - "Swift: requestAuthorization, requestWhenInUseAuthorization, AVCaptureDevice.requestAccess, PHPhotoLibrary.requestAuthorization, UNUserNotificationCenter requestAuthorization"
+    - "Kotlin/Android: ActivityCompat.requestPermissions, registerForActivityResult RequestPermission, rememberPermissionState, shouldShowRequestPermissionRationale"
+    - "Web: navigator.permissions, getUserMedia, Notification.requestPermission"
+  procedure:
+    - List every permission request call and the function that contains it
+    - Check whether the call is reached from a user action or from app start, initState or a launch route
+    - Check a rationale screen or text precedes the system prompt when the permission purpose is not obvious
+    - Confirm the feature the permission serves is the one the user just tried to use
+  validEquivalents:
+    - Permission requested when the user taps a camera or location feature, after a rationale
+    - Launch-time permission that the app documents as required and explains on screen first
+  failSignals:
+    - Permissions for camera, location and notifications requested together on first launch with no context
+    - Permission prompt shown on a screen with no related user action
+  passSignals:
+    - Each prompt is preceded by the action that needs the permission
+    - Non-obvious permissions show a rationale before the system prompt

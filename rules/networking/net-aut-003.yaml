@@ -1,0 +1,70 @@
+id: NET-AUT-003
+version: 1.0.0
+title: Refresh failure signs the user out cleanly
+category: networking
+subcategory: token-refresh
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  tokenRefresh: true
+intent: Avoid loops and stuck screens when refresh is rejected.
+checks:
+  - Check refresh failure clears session state once and navigates to sign-in.
+acceptanceCriteria:
+  - No infinite refresh loop; session state is cleared.
+exceptions:
+  - Transient network failure during refresh.
+falsePositiveIndicators:
+  - The behavior 'Refresh failure signs the user out cleanly' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: oauth-rfc6749
+  - sourceId: owasp-masvs
+requires:
+  - tokenSession
+  - httpClient
+audit:
+  mode: runtime
+  discover:
+    - "Refresh failure branch in HTTP/auth layer (identifiers: invalid_grant, refreshFailed, onRefreshError, signOut, clearSession, logout, deleteToken)"
+    - Router or navigation calls to login or sign-in routes (go('/login'), navigate('SignIn'), router.replace, Navigator.pushAndRemoveUntil)
+  procedure:
+    - Find the branch taken when the refresh endpoint rejects the refresh token (for example 400 invalid_grant or 401 from the refresh call).
+    - Verify the branch clears stored access and refresh tokens and in-memory session state, and that it runs once per failure (a guard flag or single-flight prevents repeated sign-out).
+    - Verify the branch navigates to sign-in and does not trigger another refresh or re-issue the original requests.
+    - Distinguish this from transient network errors during refresh, which must not sign the user out.
+  validEquivalents:
+    - Session state managed by a central auth store that emits a single signed-out event
+    - Sign-out delegated to a platform auth SDK that already clears tokens
+  failSignals:
+    - Refresh failure triggers another refresh attempt
+    - Tokens remain in storage after a rejected refresh
+    - Sign-in navigation is dispatched on every failed request
+    - Network timeouts during refresh sign the user out
+  passSignals:
+    - Rejected refresh clears tokens once and navigates to sign-in once
+    - Network errors during refresh are surfaced as retryable and leave the session intact
+  runtimeCheck: Make the refresh endpoint return invalid_grant. Expect one sign-out, empty token storage, one navigation to sign-in and no further refresh calls. Repeat with the refresh endpoint unreachable and expect the session to stay.

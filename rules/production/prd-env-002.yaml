@@ -1,0 +1,63 @@
+id: PRD-ENV-002
+version: 1.0.0
+title: Production never uses test or development resources
+category: production
+subcategory: env
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - universal
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  hasMultipleEnvironments: true
+intent: Production pointing at sandbox payment keys or dev databases loses money or data.
+checks:
+  - Check production config has no localhost, sandbox or test credentials.
+acceptanceCriteria:
+  - Production resolves only to production endpoints and keys.
+exceptions:
+  - Intentional canary tests against sandbox systems.
+falsePositiveIndicators:
+  - Sandbox mode is controlled by a verified environment switch.
+evidence:
+  required:
+    - fileLocation
+    - affectedConfiguration
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: twelve-factor
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "**/*.{ts,js,py,go,rb,php,java,kt,cs,dart,swift,json,yaml,yml,env,toml,plist,xcconfig,gradle}"
+    - localhost, 127.0.0.1, 10.0.2.2, *.test, *.local hosts in config
+    - sandbox, staging and dev hosts in production config files
+    - sk_test_, pk_test_, rk_test_ key prefixes and test webhook secrets
+    - "sandbox switches: sandbox: true, useSandbox, test mode flags"
+  procedure:
+    - Search production config files and production build settings for localhost, sandbox, staging, dev hosts and test-key prefixes.
+    - Confirm production config resolves only to production endpoints and live credentials.
+    - Check that sandbox or test switches cannot be enabled in production builds.
+  validEquivalents:
+    - Intentional canary tests against sandbox systems (per exceptions)
+    - Sandbox mode controlled by a verified environment switch that production builds set to off
+  failSignals:
+    - Production config contains localhost, a sandbox host or a dev database
+    - Production build uses test or sandbox credentials
+  passSignals:
+    - Production config and build settings reference only production endpoints and live keys

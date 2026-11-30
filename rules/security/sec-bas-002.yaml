@@ -1,0 +1,67 @@
+id: SEC-BAS-002
+version: 1.0.0
+title: Firebase Storage rules restrict access
+category: security
+subcategory: backend-as-a-service
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  usesFirebaseStorage: true
+intent: Open storage rules allow anyone to read, overwrite, or fill buckets.
+checks:
+  - Review storage.rules for per-user paths and size and type constraints
+acceptanceCriteria:
+  - Paths are scoped to owners
+  - Uploads constrain content type and size
+exceptions:
+  - Public marketing assets
+falsePositiveIndicators:
+  - Public read on a separate bucket
+evidence:
+  required:
+    - rulesFile
+    - path
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: firebase-rules
+requires:
+  - backendAsAService
+audit:
+  mode: ai-assisted
+  discover:
+    - storage.rules at repo root or firebase.json storage section
+    - "Upload code: putFile, putData, ref().put, uploadBytes, UploadTask calls with path strings"
+    - Path construction using uid or user-provided names
+  procedure:
+    - Read storage.rules and list each match path and its read and write expressions
+    - Check write rules bind the path to request.auth.uid or a role, and that the path uses the owner ID
+    - Check write rules validate request.resource.size and request.resource.contentType
+    - Confirm upload code paths match the rules' path patterns
+  validEquivalents:
+    - Public read on a dedicated public-assets bucket or path
+    - Server-only writes through Admin SDK
+  failSignals:
+    - "allow read, write: if true on any user data path"
+    - Write allowed without owner check or size or content-type constraint
+  passSignals:
+    - Write restricted to owner path with size and content-type limits
+    - Default deny on paths not explicitly listed

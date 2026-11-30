@@ -1,0 +1,64 @@
+id: PRF-WEB-006
+version: 1.0.0
+title: JavaScript bundle split by route
+category: performance
+subcategory: web-vitals-bundle
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  webApp: true
+intent: Reduce initial JS.
+checks:
+  - Check route-level code splitting and dynamic imports for heavy modules.
+acceptanceCriteria:
+  - Initial bundle excludes rarely used routes.
+exceptions:
+  - Very small apps.
+falsePositiveIndicators:
+  - The behavior 'JavaScript bundle split by route' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: web-vitals
+  - sourceId: web-perf
+requires:
+  - webUi
+audit:
+  mode: runtime
+  discover:
+    - Dynamic imports (import(, React.lazy, next/dynamic, loadable, defineAsyncComponent, () => import, Angular loadChildren and loadComponent, routes arrays)
+    - Static top-level imports of heavy modules (chart, editor, map, pdf, syntax highlighter libraries) in layout or entry files
+    - Build config (vite.config manualChunks, webpack splitChunks, next.config)
+  procedure:
+    - Read the route table and check route components are loaded through dynamic imports.
+    - Find heavy libraries imported statically in the entry, layout or shared components used on every page.
+    - Check the production build output produces separate chunks for routes (build report or bundle analyzer).
+  validEquivalents:
+    - Very small app with a single route
+    - Route components small enough to keep in the entry bundle, measured and documented
+  failSignals:
+    - All routes imported statically into the entry bundle
+    - Charting or editor library imported at the top of the layout for a page that rarely uses it
+  passSignals:
+    - Routes loaded on demand
+    - Heavy libraries loaded only where used
+  runtimeCheck: Build for production, load the first route, and inspect network requests. Routes not visited should not be downloaded.

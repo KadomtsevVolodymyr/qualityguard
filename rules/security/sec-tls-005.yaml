@@ -1,0 +1,69 @@
+id: SEC-TLS-005
+version: 1.0.0
+title: Modern TLS versions only
+category: security
+subcategory: transport
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  operatesTlsServer: true
+intent: Obsolete protocol versions and weak ciphers weaken transport protection.
+checks:
+  - Check server and proxy config for TLS 1.0 and 1.1 and weak ciphers
+  - Verify TLS 1.2 or higher
+acceptanceCriteria:
+  - TLS 1.2 and above only
+  - Weak ciphers disabled
+exceptions:
+  - Managed platforms that control TLS policy
+falsePositiveIndicators:
+  - CDN terminating TLS with modern policy
+evidence:
+  required:
+    - configLocation
+    - tlsPolicy
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-cheatsheets
+requires:
+  - httpServer
+audit:
+  mode: runtime
+  discover:
+    - "Server TLS config: nginx ssl_protocols and ssl_ciphers, Apache SSLProtocol, Caddy tls settings, Traefik tls options, load balancer policies in Terraform"
+    - "Application TLS settings: Node https minVersion, Python ssl.TLSVersion, Java jdk.tls.client.protocols, Go tls.Config MinVersion"
+    - "Cloud LB or CDN policy resources: aws_lb_listener ssl_policy, Cloudflare min TLS setting"
+  procedure:
+    - Find every server or proxy TLS configuration in the repo and its minimum protocol version
+    - Flag any protocol below TLS 1.2, and weak ciphers such as RC4, 3DES, CBC-only suites, or export ciphers
+    - Check the CDN or cloud load balancer policy when it terminates TLS
+    - Confirm the production endpoint with a live handshake check if the agent has access
+  validEquivalents:
+    - TLS terminated by a managed load balancer with a modern security policy documented in the repo
+    - Dev-only TLS settings that are not deployed
+  failSignals:
+    - ssl_protocols includes TLSv1 or TLSv1.1
+    - minVersion set to TLSv1
+    - Weak cipher list enabled on the public listener
+  passSignals:
+    - Minimum TLS 1.2 or higher
+    - Weak ciphers disabled
+  runtimeCheck: Run openssl s_client -connect HOST:443 -tls1_1 against the production endpoint and expect a handshake failure; repeat for -tls1 and confirm TLS 1.2 succeeds.
+agentConditions: []

@@ -1,0 +1,69 @@
+id: SEC-SSR-002
+version: 1.0.0
+title: Private and metadata IP ranges blocked after DNS resolution
+category: security
+subcategory: ssrf
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  fetchesUserSuppliedUrls: true
+intent: Hostname checks alone are bypassed by DNS rebinding and alternate IP encodings.
+checks:
+  - Verify resolved addresses exclude loopback, link-local, private ranges, and metadata IPs
+  - Check that the validated IP is the one connected to
+acceptanceCriteria:
+  - Resolved IPs are validated and pinned to the connection
+  - IMDSv2 or equivalent is required on cloud hosts
+exceptions:
+  - Egress-restricted networks with documented controls
+falsePositiveIndicators:
+  - Outbound proxy performing the filtering
+evidence:
+  required:
+    - fileLocation
+    - networkControl
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-api-top10
+  - sourceId: owasp-cheatsheets
+requires:
+  - httpClient
+audit:
+  mode: ai-assisted
+  discover:
+    - "Outbound fetch helpers and their DNS resolution: dns.lookup, socket.getaddrinfo, InetAddress.getByName, net.LookupIP, custom http.Agent or lookup option"
+    - "IP range checks: 127.0.0.0/8, 10.0.0.0/8, 169.254.169.254, ::1, fc00::/7, fe80::/10, private range helpers such as ipaddr.js, ipaddress, netaddr"
+    - "Infra config for metadata access: IMDSv2 settings in Terraform (http_tokens = required), launch templates, GCP metadata flavor headers"
+  procedure:
+    - Find where resolved IP addresses are checked against private, loopback, link-local, and metadata ranges
+    - Check that the connection uses the validated IP, not a second DNS lookup, which would allow DNS rebinding
+    - Check that IPv6 and alternate IP encodings (decimal, octal, IPv4-mapped IPv6) are normalized before the check
+    - Check the cloud host metadata setting for IMDSv2 or equivalent; record it as manual evidence if the infra is not in the repo
+  validEquivalents:
+    - Egress proxy that filters destinations and is the only route for outbound fetches
+    - Connection pinned to a validated IP via a custom lookup hook
+  failSignals:
+    - Hostname allowlist checked, but the request resolves the host again at connect time
+    - No check for 169.254.169.254 or private ranges on user-driven fetches
+    - Cloud instances with IMDSv1 enabled and SSRF-reachable fetchers
+  passSignals:
+    - Resolved IP validated and used for the connection
+    - Metadata and private ranges blocked after resolution
+  manualEvidence: Cloud console or Terraform state showing the instance metadata option (IMDSv2 required) for hosts that run fetchers, plus egress proxy configuration if used.

@@ -1,0 +1,58 @@
+name: ios
+title: iOS (Swift, SwiftUI, UIKit)
+kind: platform
+status: guidance
+detects:
+  files:
+    - "**/Info.plist"
+    - "**/*.entitlements"
+    - "**/PrivacyInfo.xcprivacy"
+    - "**/*.xcodeproj/project.pbxproj"
+    - "**/*.xcworkspace/contents.xcworkspacedata"
+    - "**/Package.swift"
+    - "**/Podfile"
+    - "**/*.swift"
+  dependencies:
+    - Alamofire
+    - Kingfisher
+    - KeychainAccess
+    - RevenueCat
+    - Firebase
+    - FirebaseMessaging
+    - Sentry
+    - SwiftLint
+  content:
+    - UIApplicationDelegate
+    - UIWindowSceneDelegate
+    - UIViewController
+    - UIHostingController
+    - "@main"
+    - "@Observable"
+    - ObservableObject
+    - NavigationStack
+    - NavigationPath
+    - "@Environment(\\.scenePhase)"
+    - NSSetUncaughtExceptionHandler
+    - UNUserNotificationCenter
+    - SecItemAdd
+    - URLSession
+    - StoreKit
+    - NSUserDefaults
+capabilities:
+  detection: true
+  aiGuidance: true
+  staticValidators:
+    - MOB-PLT-005
+    - MOB-REL-002
+    - MOB-REL-010
+  runtime: false
+limitations:
+  - Detection is limited to Info.plist, entitlements, PrivacyInfo.xcprivacy, Xcode project files, Package.swift and Podfile; Swift sources alone are not classified as iOS by the engine.
+  - "Executable validators: MOB-PLT-005, MOB-REL-002, MOB-REL-010. Manifest, plist and Gradle files are scanned structurally; source code is not parsed. Everything else is review-only."
+  - Does not cover macOS-only AppKit, watchOS, tvOS or visionOS specifics beyond general notes.
+  - App Store Connect settings and review outcomes are out of scope; the modification policy forbids automated Apple console actions.
+versionNotes:
+  - Written for iOS 17+ deployment targets and Xcode 16+ / Swift 5.10+ or Swift 6 language mode. Verify minimum deployment target in the project before reporting version-dependent findings.
+  - Observation (@Observable) requires iOS 17+; ObservableObject is still valid for older targets.
+  - Required-reason API lists and privacy manifest requirements change; verify against current Apple docs.
+guidance: guidance.md

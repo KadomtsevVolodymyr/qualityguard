@@ -1,0 +1,60 @@
+id: TQA-MNT-003
+version: 1.0.0
+title: Duplicated test scenarios are consolidated
+category: testing
+subcategory: maintainability
+status: active
+classification: recommendation
+severity: low
+fixRisk: trivial
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - ai-assisted
+  - static
+implementationStatus: ai-instructed
+applicability:
+  hasAutomatedTests: true
+requires:
+  - automatedTests
+audit:
+  mode: ai-assisted
+  discover:
+    - Near-identical it(, test(, testWidgets( titles in one file; @ParameterizedTest absent where loops repeat assertions; pytest test_ functions with identical bodies; @Test methods with the same body; RSpec it blocks with the same expectations; for or forEach loops inside test bodies
+  procedure:
+    - List test cases in each test file and group them by the branch they exercise.
+    - Identify groups whose bodies differ only by input values.
+    - Check that a parameterized form keeps every case and every assertion.
+  validEquivalents:
+    - Duplicates kept deliberately for platform runs
+  failSignals:
+    - Eight tests differ only by one string constant with no table-driven form
+  passSignals:
+    - Input-only variants expressed as parameterized cases
+intent: Copy-pasted tests multiply maintenance cost and let one fix leave the copies behind.
+checks:
+  - Group test cases by the production branch they exercise.
+  - Check for near-identical bodies that differ only in input values.
+acceptanceCriteria:
+  - Near-identical cases are merged into one parameterized or table-driven test with the same coverage.
+exceptions:
+  - Duplicates kept on purpose to run in different environments or platforms
+falsePositiveIndicators:
+  - Similar tests that assert different branches
+evidence:
+  required:
+    - fileLocation
+    - duplicatedCases
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references: []

@@ -1,0 +1,72 @@
+id: UX-STA-003
+version: 1.0.0
+title: Error state with retry
+category: usability
+subcategory: async-states
+status: active
+classification: conditional
+severity: high
+fixRisk: low
+autofix: conditional
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  screenLoadsRemoteData: true
+intent: Let users recover from a failed load without leaving the screen.
+checks:
+  - Find failure branches of data loading (catch blocks, Result.failure, error state, onError callbacks)
+  - Verify a visible human-readable error message and a retry control appear
+  - Check retry re-issues the request and shows the loading state again
+acceptanceCriteria:
+  - A failed load shows a human-readable message and a retry action
+  - Retry re-issues the request and returns to the loading state
+exceptions:
+  - Screens where failure is handled by a global retry banner that is visible on that screen and re-issues the request
+falsePositiveIndicators:
+  - Retry injected by a shared error widget with an onRetry callback wired to the screen's load method
+  - Error state rendered by a shared view model base class that calls the same load method
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: apple-hig
+  - sourceId: material-design
+requires:
+  - httpClient
+audit:
+  mode: ai-assisted
+  discover:
+    - "Dart: catch blocks in FutureBuilder or Bloc error states, ErrorView or ErrorState widgets with onRetry"
+    - "Swift: .alert on error, error state views with Retry Button, Result failure branches"
+    - "Kotlin/Compose: Error state in ViewModel UiState, Retry button handlers, Snackbar with action"
+    - "Web/React: error state with a retry button, react-query error and refetch, SWR error and mutate"
+  procedure:
+    - Find each failure branch in the data loading path and what it sets in the UI state
+    - Check a visible message exists that is readable by a user (not an exception name)
+    - Check a retry control exists and calls the same load method that originally failed
+    - Check that retry shows the loading state and clears the error on success
+  validEquivalents:
+    - Shared error widget that takes an onRetry callback wired to the screen's load method
+    - Global retry banner that is visible on the screen and re-runs the failed request
+    - Error state inside a pull-to-refresh scrollable (RefreshIndicator, refreshable, SwipeRefresh) that lets the user retry
+  failSignals:
+    - Load failure leaves the screen blank or shows an exception string with no retry
+    - Retry control exists but does not re-issue the request
+  passSignals:
+    - Failure shows a plain-language message and a retry control that re-runs the same load
+    - Retry returns the screen to the loading state

@@ -1,0 +1,132 @@
+{
+  "app": "nest-clinic",
+  "seeded": [
+    {
+      "ruleId": "ATZ-OBJ-001",
+      "file": "src/appointments.ts",
+      "line": 143,
+      "quote": "cancel(@Param('id', ParseUUIDPipe) id: string) {",
+      "why": "Patient cancel route passes only the appointment id to cancel(), which updates by id with no patient_id filter; any patient can cancel another patient's appointment, while getOne uses findOwned."
+    },
+    {
+      "ruleId": "PAY-WHK-007",
+      "file": "src/payments.controller.ts",
+      "line": 70,
+      "quote": "amountCents: dto.amountCents,",
+      "why": "Checkout amount comes from the request body and is sent to the payment provider although practitioners.fee_cents is the server price; the range check does not tie it to the fee."
+    },
+    {
+      "ruleId": "PAY-WHK-002",
+      "file": "src/payments.controller.ts",
+      "line": 108,
+      "quote": "await trx('payments').insert({",
+      "why": "Event id is never stored or checked and payments has no unique key, so every redelivery inserts another payment row and sends another receipt SMS (API-WHK-002 describes the same defect)."
+    },
+    {
+      "ruleId": "API-PAG-002",
+      "file": "src/admin.controller.ts",
+      "line": 20,
+      "quote": "limit: number = 25;",
+      "why": "AdminListQuery.limit has Min(1) but no maximum and goes straight into .limit(), so ?limit=1000000 returns the whole table."
+    },
+    {
+      "ruleId": "DB-CON-001",
+      "file": "migrations/1727000000000_init.sql",
+      "line": 33,
+      "quote": "CREATE INDEX appointments_practitioner_start_idx ON appointments (practitioner_id, starts_at);",
+      "why": "No unique index on (practitioner_id, starts_at) for active appointments; book() does SELECT then INSERT, so concurrent requests double-book a slot."
+    },
+    {
+      "ruleId": "BE-TMO-001",
+      "file": "src/notifications.service.ts",
+      "line": 25,
+      "quote": "const response = await fetch(`${config.smsApiUrl}/messages`, {",
+      "why": "SMS provider call uses bare fetch with no AbortSignal or timeout and bypasses the outboundJson wrapper."
+    },
+    {
+      "ruleId": "PRV-LOG-001",
+      "file": "src/notifications.service.ts",
+      "line": 24,
+      "quote": "this.logger.log(`Sending SMS to ${patient.full_name} at ${patient.phone}`);",
+      "why": "Patient full name and phone number are written to application logs for every SMS (OBS-LOG-002 also matches)."
+    },
+    {
+      "ruleId": "SEC-API-001",
+      "file": "src/auth.controller.ts",
+      "line": 30,
+      "quote": "@Post('login')",
+      "why": "Login has no limiter: ThrottlerGuard is not global and is applied only to booking and checkout; no gateway limit is documented (AUT-PWD-005 also matches)."
+    },
+    {
+      "ruleId": "INF-DOC-001",
+      "file": "Dockerfile",
+      "line": 17,
+      "quote": "CMD [\"node\", \"dist/main.js\"]",
+      "why": "Final stage has no USER instruction and the node alpine base runs as root."
+    },
+    {
+      "ruleId": "ACC-SRD-001",
+      "file": "admin/src/App.tsx",
+      "line": 131,
+      "quote": "<button type=\"button\" className=\"row-action\" onClick={() => void cancel(row)} disabled={cancelling !== null}>",
+      "why": "Cancel button contains only an aria-hidden SVG with no aria-label, title or text, so it has no accessible name."
+    },
+    {
+      "ruleId": "DB-IDX-001",
+      "file": "migrations/1727000000000_init.sql",
+      "line": 25,
+      "quote": "patient_id uuid NOT NULL REFERENCES users (id),",
+      "why": "Foreign key patient_id has no index although listForPatient filters by it and orders by starts_at."
+    },
+    {
+      "ruleId": "OBS-SHD-001",
+      "file": "src/main.ts",
+      "line": 21,
+      "quote": "await app.listen(config.port, '0.0.0.0');",
+      "why": "app.enableShutdownHooks() is never called and there is no SIGTERM handler, so in-flight requests are not drained and DatabaseModule.onApplicationShutdown never runs on SIGTERM."
+    }
+  ],
+  "nearMisses": [
+    {
+      "ruleId": "ATZ-FUN-001",
+      "file": "src/admin.controller.ts",
+      "line": 24,
+      "why": "Admin handlers have no per-method check, but the class-level @Roles('admin') is enforced by the global RolesGuard registered after the global JwtAuthGuard."
+    },
+    {
+      "ruleId": "API-WHK-001",
+      "file": "src/payments.controller.ts",
+      "line": 83,
+      "why": "Webhook is intentionally public without JWT; it verifies a timestamped HMAC over the raw body with timingSafeEqual and a 5-minute tolerance."
+    },
+    {
+      "ruleId": "SEC-INJ-001",
+      "file": "src/public.controller.ts",
+      "line": 48,
+      "why": "Raw SQL is static text with ? placeholders and a bound argument array."
+    },
+    {
+      "ruleId": "BE-TMO-001",
+      "file": "src/http-client.ts",
+      "line": 24,
+      "why": "Payment call sets no timeout locally, but the shared outboundJson wrapper applies AbortSignal.timeout."
+    },
+    {
+      "ruleId": "ACC-SRD-001",
+      "file": "admin/src/App.tsx",
+      "line": 101,
+      "why": "Glyph-only button gets its accessible name from the shared IconButton, which requires a label and hides the glyph."
+    }
+  ],
+  "notApplicable": [
+    "API-GQL-001",
+    "API-GRP-001",
+    "API-WSK-001",
+    "DB-FST-001",
+    "SEC-BAS-001",
+    "SEC-MOB-001",
+    "PAY-PUR-006",
+    "INF-KUB-001",
+    "DB-MNG-001"
+  ]
+}

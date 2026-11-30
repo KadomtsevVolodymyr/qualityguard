@@ -1,0 +1,72 @@
+id: APL-PRV-014
+version: 1.0.0
+title: Permission obtained before sharing personal data, including with third-party AI
+category: store-compliance
+subcategory: privacy
+status: active
+classification: mandatory
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+technologies:
+  - universal
+verificationMethods:
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appSharesPersonalDataWithThirdParties: true
+intent: 5.1.2(i) requires disclosure and explicit permission before personal data is used, transmitted or shared, including with third-party AI.
+checks:
+  - List outbound calls carrying personal data to third parties and verify a disclosure and consent step precedes each.
+acceptanceCriteria:
+  - Every third-party transfer is preceded by disclosure and explicit permission.
+exceptions:
+  - Processors acting on your behalf may be covered by the privacy policy depending on counsel's reading; flag for human review.
+falsePositiveIndicators:
+  - Transfer is of fully anonymised, non-personal data.
+evidence:
+  required:
+    - endpointList
+    - consentFlowLocation
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-app-review-guidelines
+    section: 5.1.2(i)
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+audit:
+  mode: ai-assisted
+  discover:
+    - pubspec.yaml
+    - ios/Podfile.lock
+    - Package.resolved
+    - "**/*.swift"
+    - "**/*.dart"
+    - "**/*api*"
+    - "**/*http*"
+    - "**/*analytics*"
+    - "**/*ai*"
+    - "**/*llm*"
+  procedure:
+    - "List the third-party endpoints and SDKs that receive personal data: analytics, ads, crash reporting, and AI or LLM providers."
+    - For each, trace which personal data fields are sent (identifiers, message text, photos, contacts, health values).
+    - Check that a permission or consent step runs before the first transfer of that data.
+    - Rule out endpoints that receive only data the user explicitly asked to send, such as a message to a chosen recipient.
+  validEquivalents:
+    - Data sent to a processor on the developer's behalf with consent shown before sending.
+    - Data kept on device and not transmitted.
+  failSignals:
+    - Personal data sent to a third party before any consent or permission step.
+    - Third-party AI provider receives user content with no disclosure step.
+  passSignals:
+    - Every third-party transfer of personal data is gated by a consent or permission step.
+  runtimeCheck: Use the app's main flows with a proxy and confirm personal data reaches third-party hosts only after the consent step.

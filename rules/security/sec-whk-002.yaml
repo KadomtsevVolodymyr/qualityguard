@@ -1,0 +1,69 @@
+id: SEC-WHK-002
+version: 1.0.0
+title: Webhook replay protection
+category: security
+subcategory: webhooks
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - ai-assisted
+implementationStatus: ai-instructed
+applicability:
+  receivesWebhooks: true
+intent: Captured valid webhooks can be resent without timestamp or event tracking.
+checks:
+  - Check timestamp tolerance and event ID deduplication
+  - Verify idempotent handling
+acceptanceCriteria:
+  - Old timestamps are rejected
+  - Processed event IDs are stored
+exceptions:
+  - Events that are naturally idempotent
+falsePositiveIndicators:
+  - Provider SDK handling tolerance
+evidence:
+  required:
+    - fileLocation
+    - dedupStore
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-api-top10
+requires:
+  - webhookReceiver
+audit:
+  mode: ai-assisted
+  discover:
+    - "Webhook handlers and their timestamp fields: t= in Stripe-Signature, timestamp headers, event id, delivery id fields"
+    - "Event storage: processed_events tables, unique constraints on provider event id, Redis SETNX keys for event ids"
+    - Provider SDK timestamp tolerance options
+  procedure:
+    - Check the handler validates the signed timestamp against a tolerance window, such as five minutes
+    - Check the event ID is stored and duplicates are ignored or treated as idempotent
+    - Check that replays of an old valid payload do not repeat side effects
+    - Accept provider SDK tolerance defaults if the SDK performs this check and the pinned version is known
+    - If PAY-WHK-004 already reports the same handler, do not report this rule separately
+  validEquivalents:
+    - Provider SDK that enforces timestamp tolerance by default in the pinned version
+    - Idempotent handler that makes replays produce no new effects
+    - Webhook handler whose side effect is idempotent (sets an absolute state) and cannot regress newer state, so a replay causes no harm
+  failSignals:
+    - Valid signature accepted for an arbitrary old timestamp
+    - Event processed again on repeated delivery with no event ID record
+  passSignals:
+    - Timestamp tolerance enforced before processing
+    - Processed event IDs stored with uniqueness constraint
+agentConditions: []

@@ -1,0 +1,62 @@
+id: INF-DOC-006
+version: 1.0.0
+title: Signal handling and init in containers
+category: infrastructure
+subcategory: doc
+status: active
+classification: recommendation
+severity: low
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - infrastructure
+technologies:
+  - docker
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  buildsContainerImages: true
+intent: Shell-form entrypoints swallow SIGTERM and prevent graceful shutdown.
+checks:
+  - Check exec-form ENTRYPOINT or CMD or an init process forwards signals.
+acceptanceCriteria:
+  - Container stops within the grace period on SIGTERM.
+exceptions:
+  - Short-lived batch images.
+falsePositiveIndicators:
+  - Orchestrator sends a different configured stop signal.
+evidence:
+  required:
+    - fileLocation
+    - affectedResource
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: docker-best-practices
+requires:
+  - containers
+audit:
+  mode: ai-assisted
+  discover:
+    - ENTRYPOINT and CMD instructions in Dockerfile*, in both shell form (no JSON array) and exec form
+    - "init settings: --init in compose (init: true), tini or dumb-init installed in the image, STOPSIGNAL instructions"
+  procedure:
+    - Check ENTRYPOINT and CMD use exec form (JSON array) so the app process receives SIGTERM as PID 1.
+    - "If shell form is used, check that an init process (tini, dumb-init, init: true) forwards signals."
+    - Rule out short-lived batch images and an orchestrator configured with a different stop signal.
+  validEquivalents:
+    - Exec-form ENTRYPOINT with the app as PID 1
+    - Shell form with exec at the start of the script
+    - "Init process (tini, dumb-init, init: true)"
+  failSignals:
+    - CMD npm start (shell form) with no init process and no exec
+    - ENTRYPOINT ./start.sh that runs the app without exec and without init
+  passSignals:
+    - The app process receives SIGTERM directly or via an init process

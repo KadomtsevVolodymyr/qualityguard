@@ -1,0 +1,73 @@
+id: SEC-BAS-001
+version: 1.0.0
+title: Firestore and Realtime Database rules not open
+category: security
+subcategory: backend-as-a-service
+status: active
+classification: conditional
+severity: critical
+fixRisk: high
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  usesFirebase: true
+intent: "Rules such as allow read, write: if true expose the whole database to the internet."
+checks:
+  - Review firestore.rules and database rules for unconditional access
+  - Check rules deployed match repo
+acceptanceCriteria:
+  - No collection allows unauthenticated writes
+  - Reads are scoped to ownership or role
+exceptions:
+  - Intentionally public read-only collections
+falsePositiveIndicators:
+  - Time-limited test rules not deployed
+evidence:
+  required:
+    - rulesFile
+    - collection
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: firebase-rules
+  - sourceId: owasp-top10
+requires:
+  - backendAsAService
+audit:
+  mode: ai-assisted
+  discover:
+    - firestore.rules, database.rules.json, storage.rules, firebase.json rules paths
+    - "Client code calling Firestore or Realtime Database directly: collection(, ref(, doc(, FirebaseFirestore, Firebase.database()"
+    - "Firebase project config: .firebaserc, firebase.json, emulator settings"
+  procedure:
+    - Open each rules file and list every match block and read/write expression
+    - "Flag any rule that is true, allow read, write: if true, or lacks request.auth checks on writes"
+    - Confirm each collection read rule scopes access to owner, membership, or role
+    - Compare repo rules with deployed rules using firebase firestore:rules get or console evidence, and mark the deployed comparison as manual if no CLI access
+  validEquivalents:
+    - Public read on a collection intentionally documented as public
+    - Rules that delegate to custom claims or helper functions that check ownership
+  failSignals:
+    - "allow write: if true or allow read, write: if true on a non-test collection"
+    - Writes allowed for unauthenticated users
+    - Rules file in repo permits access that the deployed rules do not, or the reverse
+  passSignals:
+    - Each write checks request.auth.uid against document ownership or a role claim
+    - Default deny rule present at the end of the match tree
+  manualEvidence: Firebase console Rules tab or firebase firestore:rules get output showing the deployed rules, with the timestamp of last deploy.
+agentConditions:
+  - Collections are not intentionally public

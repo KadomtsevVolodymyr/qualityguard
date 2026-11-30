@@ -1,0 +1,24 @@
+name: angular
+title: Angular
+kind: framework
+status: guidance
+detects:
+  files: ["angular.json", "**/*.component.ts", "**/*.routes.ts", "**/app.config.ts", "server.ts"]
+  dependencies: ["@angular/core", "@angular/router", "@angular/ssr"]
+  content: ["@Component(", "provideRouter(", "ReactiveFormsModule", "provideClientHydration", "bootstrapApplication", "ErrorHandler"]
+capabilities:
+  detection: true
+  aiGuidance: true
+  staticValidators:
+    - SEC-STO-006
+    - SEC-WEB-001
+  runtime: false
+limitations:
+  - "Executable validators: SEC-STO-006, SEC-WEB-001. JavaScript, TypeScript, JSX and TSX are parsed with the TypeScript compiler AST for part of these checks; HTML, Vue and Svelte templates and other languages are matched by patterns. Everything else is review-only."
+  - "Covers standalone-component Angular (default since v19) and NgModule-based apps at a basic level."
+  - "Does not cover AngularJS (1.x)."
+versionNotes:
+  - "Standalone components are the default since Angular 19. Control flow (@if, @for, @switch) since Angular 17. Signals since 16. Verify against current docs."
+  - "Functional guards and interceptors (CanDeactivateFn, HttpInterceptorFn, withInterceptors) replace class-based guards. Class guards are valid in older apps."
+  - "Server rendering uses @angular/ssr (provideServerRendering, provideServerRouting). Hydration is on by default in newer versions; event replay is opt-in. Verify against current docs."
+guidance: guidance.md

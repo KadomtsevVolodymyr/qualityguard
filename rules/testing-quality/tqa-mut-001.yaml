@@ -1,0 +1,65 @@
+id: TQA-MUT-001
+version: 1.0.0
+title: Tests detect removal of input validation
+category: testing
+subcategory: mutation-robustness
+status: active
+classification: conditional
+severity: high
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - runtime
+  - ai-assisted
+implementationStatus: ai-instructed
+applicability:
+  hasAutomatedTests: true
+requires:
+  - automatedTests
+audit:
+  mode: runtime
+  discover:
+    - "Schemas and validators: zod, yup, joi, class-validator decorators, Pydantic validators, Django form clean methods, Flutter TextFormField validator closures, Kotlin require and check, Go validate functions, Rails validates and validates_presence_of, Swift guard statements in initializers"
+  procedure:
+    - Enumerate validation rules (required, length, range, format, enum) in the unit under test.
+    - For each rule, find a test that sends the rejected value and asserts the specific error or status.
+    - Run the mutation command on the validation branches (see runtimeCheck). A surviving mutant that removes a rule is a finding.
+    - If the tool cannot run, label the result hypothetical and keep the static assessment.
+  validEquivalents:
+    - Validation enforced in a schema with its own rejection tests
+  failSignals:
+    - Mutant that removes a length or format check survives because no test sends an invalid value
+    - Tests send only valid input to the validated function
+  passSignals:
+    - Each rule has a rejection test asserting the specific error
+    - Mutants on validation branches are killed
+  runtimeCheck: Run `qualityguard tests mutate <path> --cmd "<test command>" --allow-execute` on the module that owns the validation. Report killed and surviving mutants on validation lines.
+intent: Validation that tests never exercise can be deleted without any test failing, letting invalid data reach storage or APIs.
+checks:
+  - List validation rules in the unit under test.
+  - Check that a test sends an invalid value for each rule and asserts a specific rejection.
+acceptanceCriteria:
+  - Each validation rule has a test with an invalid input that asserts a specific rejection, and a mutation that removes the rule is detected.
+exceptions:
+  - Validation enforced by a shared schema layer that has its own tested rejection path
+falsePositiveIndicators:
+  - Validation enforced only by a database constraint with a tested conflict path
+evidence:
+  required:
+    - fileLocation
+    - validationRule
+    - mutationResultOrHypothesis
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references: []

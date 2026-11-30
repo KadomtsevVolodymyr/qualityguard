@@ -1,0 +1,64 @@
+id: TQA-ASR-005
+version: 1.0.0
+title: Assertions run after the action has completed
+category: testing
+subcategory: assertion-quality
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+  - backend
+technologies:
+  - universal
+  - flutter
+  - playwright
+verificationMethods:
+  - ai-assisted
+  - static
+implementationStatus: ai-instructed
+applicability:
+  hasAutomatedTests: true
+requires:
+  - automatedTests
+audit:
+  mode: ai-assisted
+  discover:
+    - Flutter expect after tap without pump or pumpAndSettle, Playwright expect without await or without auto-waiting matchers, Testing Library getBy used right after an async action without findBy or waitFor, Cypress assertions on stale elements, Jest expect on a promise without await, pytest asserts on a future before awaiting, XCTest assertions before waitForExistence
+  procedure:
+    - List async actions in each test (tap, submit, fetch, navigate).
+    - "Check the assertion that follows: whether it waits for the result or reads state immediately."
+    - Record assertions that read the old state or an unresolved future.
+  validEquivalents:
+    - Assertion explicitly checking a loading indicator before completion
+  failSignals:
+    - Flutter test taps submit and expects success text without pump
+    - Testing Library getByText used immediately after a fetch that resolves later
+  passSignals:
+    - Assertions follow awaited or settled actions
+intent: Checking the UI or state before an async action settles passes against the old state and misses a broken result.
+checks:
+  - Find assertions placed before awaited actions, pumps or waits.
+  - Check that state is read after the action has finished.
+acceptanceCriteria:
+  - Each assertion on async results runs after the matching await, pump-and-settle or explicit wait for the result.
+exceptions:
+  - Assertions that intentionally check the loading state before completion
+falsePositiveIndicators:
+  - Assertion on a synchronous result
+evidence:
+  required:
+    - fileLocation
+    - assertionLine
+    - precedingAction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references: []

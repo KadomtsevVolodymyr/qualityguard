@@ -1,0 +1,69 @@
+id: ACC-SRD-008
+version: 1.0.0
+title: Grouped content is read as a unit
+category: accessibility
+subcategory: screen-reader
+status: active
+classification: conditional
+severity: low
+fixRisk: low
+autofix: conditional
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - runtime
+implementationStatus: ai-instructed
+applicability:
+  appHasCompositeItems: true
+intent: Merge row content to avoid fragmented traversal.
+checks:
+  - Check list item semantics
+  - Test swipe count
+acceptanceCriteria:
+  - Cards and rows read as a coherent unit with actions reachable
+exceptions:
+  - Rows with several independent actions
+falsePositiveIndicators:
+  - Framework merges
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+    - reproductionSteps
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: apple-hig-accessibility
+  - sourceId: android-accessibility
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "Flutter: ListTile, Card with multiple Text children, MergeSemantics, Semantics(container:) in lib/**/*.dart"
+    - "SwiftUI: .accessibilityElement(children: .combine), .accessibilityElement(children: .ignore) in **/*.swift"
+    - "Compose: Modifier.semantics(mergeDescendants = true), Row with clickable in **/*.kt"
+    - "Web: li, article, card components with multiple text nodes and one link in **/*.tsx"
+  procedure:
+    - Find rows, cards and list items that contain several text elements or a title and a subtitle.
+    - Check whether the row is merged into one readable unit (combine, mergeDescendants, MergeSemantics) or is split into many focus stops.
+    - Check that independent actions inside the row (buttons, checkboxes) remain separately reachable.
+    - Rule out rows with several independent actions, which the rule lists as an exception, and frameworks that merge by default after confirming the widget used.
+  validEquivalents:
+    - Row merged into one element whose label combines its text, with a primary action
+    - Row with several independent actions kept as separate focus stops (listed exception)
+    - Framework list tile that merges its own title and subtitle
+  failSignals:
+    - A card with a title, subtitle and single action takes several swipes to read, with the title and subtitle announced separately
+    - Merging a row hides an action button that is needed to use the row
+  passSignals:
+    - Rows read as one coherent unit and their actions remain reachable

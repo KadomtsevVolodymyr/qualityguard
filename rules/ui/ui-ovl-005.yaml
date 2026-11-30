@@ -1,0 +1,71 @@
+id: UI-OVL-005
+version: 1.0.0
+title: Sheet content scrolls with keyboard
+category: usability
+subcategory: overlays
+status: active
+classification: conditional
+severity: low
+fixRisk: low
+autofix: conditional
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - runtime
+implementationStatus: ai-instructed
+applicability:
+  appUsesBottomSheets: true
+intent: Make inputs inside sheets usable.
+checks:
+  - Test input in sheet
+  - Check inset handling
+acceptanceCriteria:
+  - Fields remain visible above keyboard
+  - Sheet content scrolls
+exceptions:
+  - Non-input sheets
+falsePositiveIndicators:
+  - Library handles
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+    - reproductionSteps
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: material-bottom-sheets
+  - sourceId: apple-hig-sheets
+requires:
+  - editableTextInput
+audit:
+  mode: runtime
+  discover:
+    - "Flutter: TextField inside showModalBottomSheet or DraggableScrollableSheet, viewInsets padding, isScrollControlled in lib/**/*.dart"
+    - "SwiftUI: TextField inside .sheet, keyboard handling in **/*.swift"
+    - "Compose: TextField inside ModalBottomSheet with imePadding in **/*.kt"
+    - "Web: input or textarea inside a drawer or modal in **/*.tsx"
+  procedure:
+    - List sheets that contain editable text fields or a text area.
+    - Check that the sheet is scrollable or resizes when the keyboard opens (isScrollControlled, imePadding, keyboard-aware scroll).
+    - Check that the submit or confirm action remains reachable with the keyboard open.
+    - Confirm by focusing the lowest field in each sheet (runtimeCheck) before reporting.
+  validEquivalents:
+    - Sheet that is scrollable and resizes with the keyboard
+    - Sheets with no editable input, which the rule excludes
+  failSignals:
+    - A field inside the sheet is hidden behind the keyboard and cannot be scrolled into view
+    - The submit button in the sheet is unreachable while the keyboard is open
+  passSignals:
+    - Fields and the submit action stay visible above the keyboard
+  runtimeCheck: Open each sheet that contains a text field on a phone, focus the lowest field, and confirm the field and the sheet's submit action are visible and reachable above the keyboard.

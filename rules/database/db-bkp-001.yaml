@@ -1,0 +1,67 @@
+id: DB-BKP-001
+version: 1.0.0
+title: Backups exist and restores are tested
+category: database
+subcategory: bkp
+status: active
+classification: conditional
+severity: high
+fixRisk: high
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - postgresql
+  - mysql
+  - mongodb
+  - firestore
+  - redis
+verificationMethods:
+  - manual
+  - ai-assisted
+implementationStatus: ai-instructed
+applicability:
+  storesProductionData: true
+intent: An untested backup is not a recovery plan.
+checks:
+  - Check backup schedule, retention and a documented restore test date.
+acceptanceCriteria:
+  - A restore into a clean environment has been exercised and recorded.
+exceptions:
+  - Pure caches that can be rebuilt.
+falsePositiveIndicators:
+  - Managed provider restore drills are evidenced.
+evidence:
+  required:
+    - fileLocation
+    - affectedQueryOrSchema
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: postgres-docs
+requires: []
+agentConditions:
+  - Project stores production data in a database the business depends on (not only rebuildable caches)
+audit:
+  mode: ai-assisted
+  discover:
+    - "Backup config in repo: pg_dump or mysqldump scripts, backup cron jobs, wal-g, pgBackRest, Barman, mongodump, Terraform backup_retention_period, RDS/Cloud SQL backup settings, firestore export schedules"
+    - "Runbooks and docs: docs/**, runbook, disaster-recovery, restore, backup mentions in README or ops folders"
+  procedure:
+    - Locate backup configuration and schedule in the repo (infrastructure code, scripts, CI jobs) and record retention settings.
+    - Search docs and runbooks for a restore procedure and a dated restore test record.
+    - Report only what is visible in the repository; backups configured at the provider console are evidence to request from the user.
+  validEquivalents:
+    - Managed database with automated backups configured in infrastructure code and a restore drill record
+    - Pure cache or rebuildable data with documented exclusion
+  failSignals:
+    - Production database with no backup configuration in the repo and no documented backup process
+    - Backups configured but no restore procedure or restore test record anywhere
+  passSignals:
+    - Backup schedule and retention are defined in code or docs
+    - A dated restore test into a clean environment is documented
+  manualEvidence: Provider backup console or CLI output showing enabled automated backups and retention, plus the date and result of the last restore test into a clean environment.

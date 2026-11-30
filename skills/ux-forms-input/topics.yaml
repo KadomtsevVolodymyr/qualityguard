@@ -1,0 +1,46 @@
+topics:
+  - name: ux-keyboard-experience
+    summary: keyboard and text-input behavior in mobile and web apps, such as keyboard dismissal, keyboard-safe layouts, keyboard types and duplicate submission
+    rules:
+      - UX-INP-001
+      - UX-INP-002
+      - UX-INP-003
+      - UX-INP-004
+  - name: ux-form-structure
+    summary: "form construction: labels, input types, autofill and multi-step progress"
+    rules:
+      - FRM-STR-001
+      - FRM-STR-002
+      - FRM-STR-003
+      - FRM-STR-004
+      - FRM-STR-005
+      - FRM-STR-006
+      - FRM-STR-007
+      - FRM-STR-008
+      - FRM-STR-009
+  - name: ux-form-validation
+    summary: form validation timing, messaging and error recovery
+    rules:
+      - FRM-VAL-001
+      - FRM-VAL-002
+      - FRM-VAL-003
+      - FRM-VAL-004
+      - FRM-VAL-005
+      - FRM-VAL-006
+      - FRM-VAL-007
+      - FRM-VAL-008
+      - FRM-VAL-009
+      - FRM-VAL-010
+      - UX-TXT-005
+  - name: ux-input-ergonomics
+    summary: additional text-input ergonomics beyond keyboard dismissal
+    rules:
+      - UX-INP-006
+      - UX-INP-007
+      - UX-INP-008
+      - UX-INP-009
+      - UX-INP-010
+      - UX-INP-011
+      - UX-TXT-013
+      - UX-INT-002
+      - UX-INT-009

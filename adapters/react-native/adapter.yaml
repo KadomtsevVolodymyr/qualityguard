@@ -1,0 +1,60 @@
+name: react-native
+title: React Native (including Expo notes)
+kind: framework
+status: guidance
+detects:
+  files:
+    - "**/package.json"
+    - "**/app.json"
+    - "**/app.config.{js,ts}"
+    - "**/eas.json"
+    - "**/metro.config.js"
+    - "**/ios/Podfile"
+    - "**/android/app/build.gradle"
+  dependencies:
+    - react-native
+    - expo
+    - expo-router
+    - "@react-navigation/native"
+    - "@react-navigation/native-stack"
+    - react-native-screens
+    - react-native-safe-area-context
+    - react-native-keyboard-aware-scroll-view
+    - "@react-native-async-storage/async-storage"
+    - expo-secure-store
+    - react-native-mmkv
+    - "@tanstack/react-query"
+    - axios
+    - react-native-iap
+    - react-native-purchases
+    - expo-linking
+    - react-native-permissions
+    - "@sentry/react-native"
+    - "@react-native-firebase/messaging"
+    - expo-notifications
+  content:
+    - AppRegistry.registerComponent
+    - useEffect
+    - AppState.addEventListener
+    - BackHandler.addEventListener
+    - Keyboard.addListener
+    - Linking.addEventListener
+    - ErrorUtils.setGlobalHandler
+    - SafeAreaView
+    - useSafeAreaInsets
+capabilities:
+  detection: true
+  aiGuidance: true
+  staticValidators:
+    - STO-LOC-001
+  runtime: false
+limitations:
+  - The detection engine does not yet classify React Native projects; this adapter applies only when a reviewer or another tool selects it.
+  - "Executable validators: STO-LOC-001. Executable checks are pattern-based (no language parser is used) and are limited to the listed rules. Everything else is review-only."
+  - Covers the bare React Native CLI and Expo managed/prebuild workflows at a general level; native module internals are out of scope.
+  - Library names change frequently; treat them as hints and verify against current npm and docs.
+versionNotes:
+  - Written for React Native 0.7x+ with the New Architecture as default, and Expo SDK 5x. Verify the project's exact versions in package.json before reporting version-dependent findings.
+  - SafeAreaView from react-native is iOS-only in current releases; prefer react-native-safe-area-context.
+  - BackHandler and Keyboard APIs are stable; Linking.addEventListener returns a subscription object that must be removed.
+guidance: guidance.md

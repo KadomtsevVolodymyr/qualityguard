@@ -1,0 +1,61 @@
+id: REL-RBK-001
+version: 1.0.0
+title: Documented rollback procedure
+category: production
+subcategory: rbk
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - universal
+technologies:
+  - universal
+verificationMethods:
+  - manual
+  - ai-assisted
+implementationStatus: manual-only
+applicability:
+  shipsToProduction: true
+intent: Under incident pressure teams need a known quick way back.
+checks:
+  - Check the repository or runbook documents how to roll back the application and configuration.
+acceptanceCriteria:
+  - Rollback steps exist and have been tried at least once.
+exceptions:
+  - Prototype stage products.
+falsePositiveIndicators:
+  - Platform provides one-click rollback documented in runbook.
+evidence:
+  required:
+    - fileLocation
+    - affectedConfiguration
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: google-sre-book
+requires: []
+audit:
+  mode: manual
+  discover:
+    - "runbook and deploy docs: RUNBOOK.md, ROLLBACK.md, docs/runbook, docs/deploy, rollback sections in README"
+    - "rollback automation: helm rollback, kubectl rollout undo, CI rollback jobs, Fastlane rollback lanes, store rollback or patch procedures"
+    - configuration rollback notes in deploy docs
+  procedure:
+    - Find rollback documentation in the repository and any rollback automation in CI or deploy scripts.
+    - Confirm the steps cover both application and configuration rollback.
+    - Check the docs for a record that the rollback was rehearsed, such as a drill log or a dated note.
+  validEquivalents:
+    - Platform one-click rollback documented in the runbook
+    - Prototype-stage products (per exceptions)
+  failSignals:
+    - No rollback steps exist in repository docs or the pipeline
+    - Rollback steps cover code only and say nothing about configuration or migrations
+  passSignals:
+    - Runbook gives step-by-step rollback for the app and its configuration, and records at least one rehearsal
+  manualEvidence: Link or paste the rollback procedure (runbook, release notes or deploy tool configuration) used for this service.

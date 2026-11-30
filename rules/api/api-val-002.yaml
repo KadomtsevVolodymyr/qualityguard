@@ -1,0 +1,61 @@
+id: API-VAL-002
+version: 1.0.0
+title: Content-Type enforcement
+category: api
+subcategory: val
+status: active
+classification: conditional
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  exposesHttpApi: true
+intent: Parsing a body under the wrong content type causes ambiguity and parser-confusion bugs.
+checks:
+  - Check handlers return 415 when the Content-Type is unsupported and 406 when Accept cannot be satisfied.
+acceptanceCriteria:
+  - Only declared media types are parsed.
+exceptions:
+  - Endpoints that deliberately sniff content such as generic upload sinks.
+falsePositiveIndicators:
+  - Framework rejects unsupported types before routing.
+evidence:
+  required:
+    - fileLocation
+    - affectedEndpoint
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: openapi-spec
+requires:
+  - httpServer
+audit:
+  mode: ai-assisted
+  discover:
+    - "Content-Type checks: req.is('application/json'), request.headers['content-type'], @Consumes, consumes:, Content-Type middleware, express.json({ type }), body parser content negotiation"
+    - "Accept handling: produces, @Produces, Accept header checks, 406 responses, content negotiation helpers"
+  procedure:
+    - List routes that parse a request body and the content types each accepts.
+    - Check that an unsupported Content-Type returns 415 and that the body is not parsed under a different type.
+    - Check that an Accept header that cannot be satisfied returns 406 where the API negotiates.
+  validEquivalents:
+    - Framework rejects unsupported types before routing
+    - Generic upload sink that sniffs content by design
+  failSignals:
+    - JSON parser applied to a text/plain body or a body with no Content-Type
+    - Unsupported Content-Type falls through and the body is parsed as JSON anyway
+  passSignals:
+    - Unsupported Content-Type returns 415 and only declared media types are parsed

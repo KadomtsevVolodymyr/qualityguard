@@ -1,0 +1,68 @@
+id: FLW-CMP-007
+version: 1.0.0
+title: Completion leads somewhere
+category: usability
+subcategory: flow-completeness
+status: active
+classification: conditional
+severity: low
+fixRisk: low
+autofix: conditional
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appHasUserFlows: true
+intent: End flows with a clear next destination.
+checks:
+  - Follow each multi-step flow to its final step (checkout, booking, upload, onboarding, submit)
+  - Check what the final step shows and where the user is taken next
+  - Check the success screen offers a logical next action or a return path
+acceptanceCriteria:
+  - The final step returns the user to a logical place or offers a next action
+  - Success screens do not strand the user with no way forward or back
+exceptions:
+  - Terminal flows that intentionally end the session or app use, with a clear final message
+falsePositiveIndicators:
+  - Navigation default that returns to the previous route after pop-to-root (confirm the target)
+  - Success screen that is replaced by the destination list with the new item
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: apple-hig
+  - sourceId: material-design
+audit:
+  mode: ai-assisted
+  discover:
+    - "Route calls at the end of flows: pushReplacement, pushAndRemoveUntil, popUntil, Navigator.pop, router.go, navigate(), popToRoot"
+    - "Success screens: Success, Done, Confirmation, Thanks, completion widgets"
+    - "Swift: dismiss, popToRootViewController, NavigationPath reset; Compose: navController.navigate with popUpTo"
+  procedure:
+    - Identify each multi-step flow and its last step
+    - Read the route or pop call executed at completion and its target
+    - Check a success screen has a visible action (done, view item, continue) that leads somewhere
+    - Check the target screen is one the user expects, not a blank or unrelated screen
+  validEquivalents:
+    - Completion that returns to the list or detail screen of the saved item
+    - Success screen with Done and View actions
+  failSignals:
+    - Success screen has no action and no navigation, leaving the user stuck
+    - Flow completes and pops to a screen that no longer exists or is blank
+  passSignals:
+    - Completion navigates to a sensible destination or shows an action that does
+    - Success screens have at least one working exit

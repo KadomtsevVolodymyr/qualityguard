@@ -1,0 +1,67 @@
+id: UI-OVL-001
+version: 1.0.0
+title: Dialogs are dismissible and concise
+category: usability
+subcategory: overlays
+status: active
+classification: conditional
+severity: low
+fixRisk: low
+autofix: conditional
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appUsesDialogs: true
+intent: Keep dialogs short with clear dismissal.
+checks:
+  - Review dialog content
+  - Check dismiss
+acceptanceCriteria:
+  - Dialogs have title, brief body and exit
+  - No stacked dialogs
+exceptions:
+  - Mandatory legal dialogs
+falsePositiveIndicators:
+  - Platform alerts
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: apple-hig-alerts
+  - sourceId: material-dialogs
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "Flutter: showDialog, AlertDialog, barrierDismissible in lib/**/*.dart"
+    - "SwiftUI: .alert, .confirmationDialog, .sheet in **/*.swift"
+    - "Compose: AlertDialog, Dialog onDismissRequest in **/*.kt"
+    - 'Web: <dialog>, role="dialog", modal libraries in **/*.tsx, **/*.vue'
+  procedure:
+    - List every dialog or alert and read its title and body text.
+    - Check that a title, a short body and a clear exit (close, cancel or confirm) are present.
+    - Check that the dialog can be dismissed by its own exit control and, where the platform allows, by back or scrim.
+    - Check whether two dialogs can be shown one after another in the same flow (stacking, see UI-OVL-006).
+  validEquivalents:
+    - Platform alerts whose content and exit are fixed by the system
+    - Mandatory legal or consent dialogs listed as an exception, with a clear accept or decline
+  failSignals:
+    - A dialog has no exit control and cannot be dismissed
+    - A dialog body is long enough to need scrolling while being used for a simple message
+  passSignals:
+    - Each dialog has a title, a brief body and a visible exit that works

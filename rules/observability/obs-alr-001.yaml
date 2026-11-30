@@ -1,0 +1,63 @@
+id: OBS-ALR-001
+version: 1.0.0
+title: Alerts are actionable and linked to runbooks
+category: observability
+subcategory: alr
+status: active
+classification: recommendation
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - manual
+  - ai-assisted
+implementationStatus: ai-instructed
+applicability:
+  definesAlerts: true
+intent: Noisy or unowned alerts get ignored during real incidents.
+checks:
+  - Check alert definitions have severity, owner and a runbook or first-response note.
+acceptanceCriteria:
+  - Each page-worthy alert has a documented response.
+exceptions:
+  - Informational dashboards.
+falsePositiveIndicators:
+  - Runbook index is maintained in another repository.
+evidence:
+  required:
+    - fileLocation
+    - affectedComponent
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: opentelemetry-docs
+  - sourceId: google-sre-book
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "alert rule files: *.rules.yml, alerts.yml, prometheus rule groups, alertmanager config"
+    - "infrastructure alert definitions: terraform datadog_monitor, cloudwatch alarm resources, grafana alert provisioning files"
+    - "alert labels and annotations: severity, owner, team, runbook_url, runbook"
+    - docs or runbook directories referenced by alert links
+  procedure:
+    - Find alert definitions in the repository.
+    - For each page-worthy alert, check it has a severity, an owner or team label, and a runbook link or first-response note.
+    - Check the runbook link target exists in the repository or resolves to a documented response.
+  validEquivalents:
+    - Runbook index maintained in another repository and linked by URL
+    - Informational dashboards that do not page (per exceptions)
+  failSignals:
+    - A paging alert has no owner, no severity or no runbook reference
+    - An alert has no defined response step and fires on routine conditions
+  passSignals:
+    - Each page-worthy alert has severity, an owner and a runbook link that gives a first-response step
+  manualEvidence: Alert list exported from the monitoring system when alerts are defined only in its UI rather than in the repository.

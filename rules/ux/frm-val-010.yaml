@@ -1,0 +1,71 @@
+id: FRM-VAL-010
+version: 1.0.0
+title: Character limits are communicated
+category: usability
+subcategory: validation
+status: active
+classification: conditional
+severity: low
+fixRisk: low
+autofix: conditional
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  screenHasLimitedFields: true
+intent: Show counters or limits before users hit a hard stop.
+checks:
+  - Find fields with a maximum length (maxLength, maxlength, LengthLimitingTextInputFormatter, counterText, max characters in validators)
+  - Check the remaining characters or the limit is visible while typing, or appears before the limit is reached
+  - Check pasted text over the limit gives feedback and does not silently truncate without notice
+acceptanceCriteria:
+  - Users can see the remaining characters or the limit
+  - Pasted text over the limit gives feedback
+exceptions:
+  - Limits that match natural field lengths such as postal codes, one-time codes or fixed identifiers
+falsePositiveIndicators:
+  - Counter provided by a field component (counter, counterText, character count)
+  - Limit is a server-enforced maximum that the screen reports on rejection
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: material-text-fields
+  - sourceId: apple-hig-entering-data
+requires:
+  - editableTextInput
+audit:
+  mode: ai-assisted
+  discover:
+    - "Dart: maxLength on TextField or TextFormField, LengthLimitingTextInputFormatter, counterText, buildCounter"
+    - "Swift: .onChange truncating to a max length, textField limit in view model"
+    - "Kotlin/Compose: maxLines and length checks in onValueChange, supportingText with count"
+    - "Web/React: maxlength attribute, character counter elements, validation with max length in schemas (zod, yup)"
+  procedure:
+    - List fields with a length limit and read the limit value
+    - Check the counter or remaining-characters text is visible on those fields
+    - Check the field gives feedback when pasted text exceeds the limit (message, not silent truncation)
+    - Skip fields whose limit is a natural fixed length
+  validEquivalents:
+    - Field component with a visible character counter
+    - Limit shown in the helper text (Up to 280 characters)
+  failSignals:
+    - Limit is enforced silently and the user cannot see how many characters remain
+    - Pasted text is truncated with no feedback
+  passSignals:
+    - Remaining characters or limit are visible
+    - Over-limit paste gives visible feedback

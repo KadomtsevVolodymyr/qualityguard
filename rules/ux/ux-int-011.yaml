@@ -1,0 +1,71 @@
+id: UX-INT-011
+version: 1.0.0
+title: Pull-to-refresh does not discard local state
+category: usability
+subcategory: interaction-quality
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appHasPullToRefresh: true
+intent: Make sure a refresh gesture reloads server data without resetting what the user has typed or selected.
+checks:
+  - Find pull-to-refresh handlers on screens that hold form input or selections
+  - Check whether the refresh handler resets controllers, form state or selection
+  - Check whether the screen warns before a reset
+acceptanceCriteria:
+  - Pull-to-refresh keeps unsaved text and the current selection
+  - A refresh that would discard local changes asks first
+exceptions:
+  - Screens that hold no local state beyond the server data
+falsePositiveIndicators:
+  - The refresh only reloads list data and leaves form state untouched
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+    - reproductionSteps
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: material-design
+requires: []
+agentConditions:
+  - The app supports pull-to-refresh on a screen that also has editable or selectable state
+audit:
+  mode: ai-assisted
+  discover:
+    - "Flutter: RefreshIndicator wrapping a Form or ListView with TextEditingController, onRefresh that clears controllers in lib/**/*.dart"
+    - "SwiftUI: .refreshable that resets @State holding text or selection in **/*.swift"
+    - "Compose: PullToRefreshBox with remembered text state reset in onRefresh in **/*.kt"
+    - "Web: pull-to-refresh handler or overscroll reload that resets form state in **/*.tsx"
+  procedure:
+    - List screens with pull-to-refresh and local state
+    - Check whether the refresh handler resets that state
+    - Check whether a warning is shown before a reset
+    - Rule out screens where the refresh touches only list data
+  validEquivalents:
+    - Refresh that reloads list items and keeps the form state
+    - Refresh that asks before discarding unsaved changes
+  failSignals:
+    - A pull-to-refresh reloads a screen that holds unsaved input or a current selection and resets them to the server state
+  passSignals:
+    - Refresh keeps unsaved input and selection, or asks before discarding them
+  runtimeCheck: Type into a field on a screen with pull-to-refresh and make a selection, then pull to refresh. Confirm the typed text and selection remain.

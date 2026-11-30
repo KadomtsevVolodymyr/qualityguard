@@ -1,0 +1,64 @@
+id: GPL-FAM-002
+version: 1.0.0
+title: Child-directed apps avoid advertising identifiers
+category: store-compliance
+subcategory: families
+status: active
+classification: conditional
+severity: critical
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  androidAppTargetsChildrenOnly: true
+intent: Apps solely targeting children must not transmit AAID or listed device identifiers and should not request AD_ID at API 33+.
+checks:
+  - Check manifest for AD_ID and SDK identifier use.
+acceptanceCriteria:
+  - No such permission or transmission.
+exceptions:
+  - None.
+falsePositiveIndicators:
+  - Mixed-audience apps follow GPL-FAM-004.
+evidence:
+  required:
+    - manifestEntry
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: google-play-families-policy
+    section: "Families Policy Requirements: Data practices"
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+agentConditions:
+  - App targets children only (child-directed, not mixed audience)
+audit:
+  mode: ai-assisted
+  discover:
+    - "**/AndroidManifest.xml and merged manifests for com.google.android.gms.permission.AD_ID"
+    - AdvertisingIdClient and getAdvertisingIdInfo calls
+    - ANDROID_ID, Build.SERIAL, IMEI and similar identifier reads in app and SDK configuration
+  procedure:
+    - Check the release merged manifest for com.google.android.gms.permission.AD_ID and the targetSdk value.
+    - Search app code and SDK configuration for advertising or listed device identifier reads.
+    - Confirm none of these identifiers is transmitted by a child-only build.
+  validEquivalents:
+    - AD_ID entry removed in the merged manifest with tools:node=remove
+    - Mixed-audience apps, which are covered by GPL-FAM-004 instead
+  failSignals:
+    - AD_ID permission present in the release manifest of a child-only app
+    - Advertising or device identifier transmitted by a child-only build
+  passSignals:
+    - No AD_ID permission and no identifier transmission in the child-only build

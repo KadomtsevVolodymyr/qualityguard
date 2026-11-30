@@ -1,0 +1,65 @@
+id: STO-LOC-005
+version: 1.0.0
+title: Corrupt storage handled
+category: data
+subcategory: local-storage
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  localPersistence: true
+intent: Avoid crash loops on damaged files.
+checks:
+  - Check decode and open errors are caught with recovery or reset path.
+acceptanceCriteria:
+  - App starts after corrupted local state.
+exceptions:
+  - None.
+falsePositiveIndicators:
+  - The behavior 'Corrupt storage handled' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-masvs
+  - sourceId: android-data
+  - sourceId: apple-perf
+requires:
+  - localPersistence
+audit:
+  mode: runtime
+  discover:
+    - Database and file open code (openDatabase, Room build, Realm open, Hive openBox, JSON.parse of stored values, jsonDecode of stored values, Core Data loading, file reads at startup, SharedPreferences getString then decode)
+  procedure:
+    - Find where local stores are opened and read at app startup.
+    - "Check exceptions from open or decode are caught and lead to a defined recovery: reset the store, move the damaged file aside, or re-fetch from the server."
+    - Check startup continues to the first screen after recovery and does not repeat the crash on every launch.
+  validEquivalents:
+    - Recovery handled by the database library (SQLite auto-recovery) and verified
+    - Store that is rebuilt from the server on each launch
+  failSignals:
+    - Exception from opening or decoding a stored value is not caught and the app fails on each launch
+    - Recovery path deletes data without re-fetch or user notice
+  passSignals:
+    - Corrupt store detected, set aside or reset, and the app starts
+    - Recovery logs the event
+  runtimeCheck: Truncate or overwrite the local database or preferences file in the app container with garbage bytes, then relaunch. The app should reach the first screen and recover the data from the server or show a reset message.

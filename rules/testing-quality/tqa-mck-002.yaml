@@ -1,0 +1,64 @@
+id: TQA-MCK-002
+version: 1.0.0
+title: Mock responses match the real API contract
+category: testing
+subcategory: mock-quality
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - ai-assisted
+  - static
+implementationStatus: ai-instructed
+applicability:
+  hasAutomatedTests: true
+requires:
+  - automatedTests
+audit:
+  mode: ai-assisted
+  discover:
+    - msw or nock handlers, jest mockResolvedValue with object literals, Flutter Dio mocks returning Response with data maps, Mockito when(api.get) returning hand-written JSON, Retrofit test doubles, responses from requests-mock or responses library, XCTest stubbed URLProtocol JSON, Go httptest handlers, RSpec stubbed request bodies
+  procedure:
+    - List mock responses for HTTP, SDK or RPC calls.
+    - Find the schema, OpenAPI document, generated types or contract test for the same endpoint.
+    - Compare field names, types, nullability and status codes with the schema.
+    - Rule out mocks generated from the schema.
+  validEquivalents:
+    - Mock generated from the schema
+    - Partial mock labelled as partial and never used to assert the full shape
+  failSignals:
+    - Mock returns a field named userName while the API schema uses user_name
+    - Mock returns 200 for a route that only returns 201 or 204
+  passSignals:
+    - Mock conforms to schema or generated types
+intent: Mocks that return a shape the real API does not return let client code pass tests and fail against the real service.
+checks:
+  - Compare mock response shapes with the API schema, types or OpenAPI definition.
+  - Check for fields and status codes the real service never returns.
+acceptanceCriteria:
+  - Each mock response conforms to the API schema or generated types, and mock status codes are ones the real endpoint can return.
+exceptions:
+  - Mocks deliberately returning partial data for a specific test, labelled as partial
+falsePositiveIndicators:
+  - Mock generated from the same schema used by the client
+evidence:
+  required:
+    - fileLocation
+    - mockResponse
+    - contractSource
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references: []

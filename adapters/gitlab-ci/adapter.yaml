@@ -1,0 +1,26 @@
+name: gitlab-ci
+title: GitLab CI/CD
+kind: infrastructure
+status: guidance
+detects:
+  files:
+    - .gitlab-ci.yml
+    - "**/.gitlab-ci*.yml"
+  dependencies: []
+  content:
+    - "stages:"
+    - "script:"
+    - "CI_JOB_TOKEN"
+capabilities:
+  detection: true
+  aiGuidance: true
+  staticValidators: []
+  runtime: false
+limitations:
+  - "Covers pipeline definitions in the repository; project settings, protected variables and runner configuration are not inspected."
+  - "No registered validator applies to this adapter; findings come from AI-assisted reading only (documentation-only adapter)."
+versionNotes:
+  - "Use rules: instead of only/except (only/except are legacy)."
+  - "Protected and masked CI/CD variables are set in project or group settings; masking has length and character requirements."
+  - "Include files (include:) from other projects execute in the including pipeline; pin the ref."
+guidance: guidance.md

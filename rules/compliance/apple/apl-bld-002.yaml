@@ -1,0 +1,68 @@
+id: APL-BLD-002
+version: 1.0.0
+title: Deployment target iOS 13 or later for uploads
+category: store-compliance
+subcategory: build
+status: active
+classification: mandatory
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+technologies:
+  - universal
+verificationMethods:
+  - static
+implementationStatus: ai-instructed
+applicability:
+  appUploadedToAppStoreConnect: true
+intent: Upcoming Requirements (September 9, 2026) says iOS and iPadOS apps uploaded must target iOS 13 or later.
+checks:
+  - Read the iOS deployment target from project.pbxproj (IPHONEOS_DEPLOYMENT_TARGET), Podfile (platform :ios), and Flutter ios/Flutter/AppFrameworkInfo.plist (MinimumOSVersion).
+  - Confirm the effective minimum for uploads is iOS 13 or later across the app target and all embedded frameworks.
+acceptanceCriteria:
+  - Value is 13.0 or higher.
+exceptions:
+  - None.
+falsePositiveIndicators:
+  - Wording of 'target' as deployment target is an interpretation; confirm against upload validation.
+evidence:
+  required:
+    - buildSetting
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-upcoming-requirements
+    section: "September 9, 2026: iOS and iPadOS minimum system requirements"
+    verifiedOn: 2026-11-30
+effectiveFrom: 2026-09-09
+requires:
+  - mobileApp
+audit:
+  mode: ai-assisted
+  discover:
+    - ios/**/project.pbxproj
+    - "*.xcodeproj/project.pbxproj"
+    - ios/Podfile
+    - Podfile
+    - ios/Flutter/AppFrameworkInfo.plist
+    - Package.swift
+    - "*.podspec"
+  procedure:
+    - Collect every IPHONEOS_DEPLOYMENT_TARGET value from project.pbxproj, including per-target overrides.
+    - Read platform :ios from the Podfile and MinimumOSVersion from AppFrameworkInfo.plist when present.
+    - Take the highest declared minimum as the effective value and compare it with iOS 13.
+    - Report the effective value and the file and line where it is declared.
+  validEquivalents:
+    - A higher deployment target declared consistently across targets.
+    - Deployment target supplied through an xcconfig file that the project includes.
+  failSignals:
+    - Any uploaded target declares IPHONEOS_DEPLOYMENT_TARGET below 13.
+    - Podfile or AppFrameworkInfo.plist sets a minimum below 13.
+  passSignals:
+    - Every target and the Podfile resolve to iOS 13 or later.

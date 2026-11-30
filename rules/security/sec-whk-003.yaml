@@ -1,0 +1,66 @@
+id: SEC-WHK-003
+version: 1.0.0
+title: Webhook verification uses raw request body
+category: security
+subcategory: webhooks
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - ai-assisted
+implementationStatus: ai-instructed
+applicability:
+  receivesWebhooks: true
+intent: Parsing or re-serializing JSON before verification breaks signatures and invites bypasses.
+checks:
+  - Check body-parser order so raw bytes are available
+  - Look for verification over reserialized objects
+acceptanceCriteria:
+  - Signature computed over exact received bytes
+  - Parsed body used only after verification
+exceptions:
+  - Providers signing canonical fields documented by vendor
+falsePositiveIndicators:
+  - SDK helper doing verification
+evidence:
+  required:
+    - fileLocation
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-api-top10
+requires:
+  - webhookReceiver
+audit:
+  mode: ai-assisted
+  discover:
+    - "Body parser configuration: express.json applied globally before webhook route, bodyParser ordering, express.raw on webhook routes, Flask request.get_data, Rails skip_before_action for webhook endpoints"
+    - "Verification code that receives a parsed object instead of bytes: JSON.stringify(req.body), json.dumps(request.json), re-serialized payloads"
+    - Helpers such as constructEvent that require the raw string or buffer
+  procedure:
+    - Find the body parser setup and check that the webhook route receives the raw body, using raw-body middleware or equivalent
+    - Check the signature is computed over the exact received bytes, not over re-serialized JSON
+    - Check that parsed JSON is used only after verification succeeds
+    - Accept SDK helpers that verify internally when they receive the raw body
+  validEquivalents:
+    - express.raw on the webhook route followed by constructEvent
+    - Signature computed over raw bytes captured before parsing
+  failSignals:
+    - Verification computed over JSON.stringify(req.body)
+    - Global JSON body parser runs before the raw handler, so raw bytes are lost
+  passSignals:
+    - Raw body used for signature verification
+    - Parsed body used only after verification
+agentConditions: []

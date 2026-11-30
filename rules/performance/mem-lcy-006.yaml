@@ -1,0 +1,68 @@
+id: MEM-LCY-006
+version: 1.0.0
+title: Context or activity not retained statically
+category: performance
+subcategory: memory-lifecycle
+status: active
+classification: conditional
+severity: high
+fixRisk: low
+autofix: conditional
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  lifecycleObjects: true
+intent: Avoid leaking whole screens.
+checks:
+  - Check static fields, singletons and caches do not hold Activity, View or BuildContext references.
+acceptanceCriteria:
+  - Long-lived objects hold no UI references.
+exceptions:
+  - Application context holders.
+falsePositiveIndicators:
+  - The behavior 'Context or activity not retained statically' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: flutter-dispose
+  - sourceId: android-perf
+  - sourceId: apple-perf
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "Android: static or companion object fields, object singletons, Application subclass fields holding Activity, Context, View or Fragment (identifiers: companion object, static Context, static Activity, lateinit var context)"
+    - "Flutter: top-level or static fields holding BuildContext, State or Widget"
+    - "iOS: static or singleton properties holding UIViewController, UIView or self"
+    - "Web: module-level variables holding DOM nodes or component instances"
+  procedure:
+    - Search static, singleton, companion and module-level declarations for fields typed as Activity, Fragment, View, Context, BuildContext, UIViewController or DOM element.
+    - Check whether the value is an application-level context (Context.applicationContext, app-level instance) rather than an activity or view.
+    - Check caches and registries that store UI objects in statics.
+  validEquivalents:
+    - Application context or application instance in a static field
+    - Weak reference to a view that is cleared when the screen exits
+  failSignals:
+    - Static field assigned from an activity or fragment context
+    - Singleton holding a BuildContext or view controller
+    - Cache map keyed by a view or screen object
+  passSignals:
+    - Statics hold only application context or plain data
+    - UI references are weak or cleared on teardown

@@ -1,0 +1,65 @@
+id: BE-RATE-002
+version: 1.0.0
+title: Bounded concurrency and memory per request
+category: backend
+subcategory: rate
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  processesLargePayloads: true
+intent: Requests that load whole datasets into memory can crash the process under moderate load.
+checks:
+  - Check export, report and import handlers for streaming, chunking or hard caps.
+acceptanceCriteria:
+  - Peak memory per request is bounded independent of dataset size.
+exceptions:
+  - Datasets with a documented small maximum.
+falsePositiveIndicators:
+  - A background job performs the work with its own resource limits.
+evidence:
+  required:
+    - fileLocation
+    - affectedHandler
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: owasp-api-top10
+requires: []
+agentConditions:
+  - Project has handlers or jobs that export, report, import or otherwise process datasets that can grow large
+audit:
+  mode: ai-assisted
+  discover:
+    - "Export and import handlers: csv, xlsx, pdf report generators, /export, /download, /import routes, bulk upload parsers"
+    - "Unbounded reads: findAll, .all(), .toArray(), fetchall(), readAll, list without limit, reading a whole file into a buffer"
+  procedure:
+    - Find export, report and import code paths and the query or file read each one performs.
+    - Check for streaming (cursors, iterators, streams), chunked processing, pagination or a hard row or size cap.
+    - Rule out a background job with its own memory limits before reporting.
+  validEquivalents:
+    - Database cursor or streamed query feeding a streaming writer
+    - Chunked import with commit per batch
+    - Hard documented maximum row count enforced before loading
+  failSignals:
+    - Export loads the full table into a list and then serializes it
+    - Import reads the full uploaded file into memory and parses it at once with no cap
+    - Report endpoint with no limit or pagination on an unbounded collection
+  passSignals:
+    - Data is streamed or chunked so peak memory does not grow with row count
+    - A documented maximum is enforced and returns 413 or 422 when exceeded

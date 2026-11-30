@@ -1,0 +1,63 @@
+id: CNS-PRC-001
+version: 1.0.0
+title: "Same monetary amount matches across screens"
+category: usability
+subcategory: cross-feature-consistency
+status: active
+classification: conditional
+severity: high
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - "universal"
+technologies:
+  - "universal"
+verificationMethods:
+  - "static"
+  - "manual"
+implementationStatus: ai-instructed
+applicability:
+  showsMonetaryAmounts: true
+intent: "One order total shown with different values or rounding on cart, checkout and history creates a billing trust problem."
+checks:
+  - "Identify each screen that renders the same monetary concept: item price, subtotal, tax, fee, total"
+  - "Trace each displayed value to its source: client computation, server value or store price"
+  - "Check the same concept uses the same tax and fee inclusion, currency code and rounding on every screen"
+acceptanceCriteria:
+  - "The same amount concept shows the same number, currency and tax or fee treatment on every screen, or the label states the difference"
+exceptions:
+  - "Screens that intentionally show a list price beside a discounted price with explicit labels"
+falsePositiveIndicators:
+  - "All screens format through one money formatter fed by one source of truth"
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references: []
+requires: []
+agentConditions:
+  - "App displays monetary amounts such as prices, totals, taxes or fees to users"
+audit:
+  mode: ai-assisted
+  discover:
+    - "\"**/*.{dart,ts,tsx,js,jsx,swift,kt,vue}\""
+    - "Identifiers: price, total, subtotal, tax, fee, amount, NumberFormat, Intl.NumberFormat, formatCurrency, toStringAsFixed, NumberFormatter"
+  procedure:
+    - "List the screens that display the same monetary concept"
+    - "Compare the value source and the formatter used on each screen"
+    - "Check tax and fee inclusion and rounding for each path"
+    - "Report only when the same concept is shown with different numbers or currency treatment without a label"
+  validEquivalents:
+    - "Single server-computed total displayed everywhere"
+    - "Discount shown with strike-through list price and an explicit label"
+  failSignals:
+    - "Cart shows a tax-inclusive total while checkout shows a tax-exclusive total for the same basket"
+    - "Receipt rounds each line item while the order total is rounded once, so the displayed totals differ by one currency unit"
+  passSignals:
+    - "Every screen derives the amount from one source and one formatter, or labels the difference"

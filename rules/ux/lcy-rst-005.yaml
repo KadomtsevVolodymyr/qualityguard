@@ -1,0 +1,71 @@
+id: LCY-RST-005
+version: 1.0.0
+title: Process death restoration
+category: usability
+subcategory: state-restoration
+status: active
+classification: conditional
+severity: medium
+fixRisk: high
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - runtime
+implementationStatus: ai-instructed
+applicability:
+  appHasMultiStepFlows: true
+intent: Restore essential state after the OS kills the app.
+checks:
+  - Check each multi-step flow keeps its essential state through a process kill (restoration IDs, saved state, flow state storage)
+  - Kill the app in the background and relaunch it into the flow
+  - Check a missing or null restored state fails safely by returning to a parent screen
+acceptanceCriteria:
+  - Essential state of a multi-step flow is restored after process death, or the screen falls back to a safe parent
+  - A null or missing restored state does not crash the app
+exceptions:
+  - Flows that reset by policy after interruption, such as payment or identity checks
+falsePositiveIndicators:
+  - Restoration provided by the framework state restoration (saved state handle, restoration mixin)
+  - Flow data loaded from the server on resume rather than from local state
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+    - reproductionSteps
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: android-saving-state
+  - sourceId: apple-state-restoration
+requires:
+  - mobileApp
+audit:
+  mode: runtime
+  discover:
+    - "Android: SavedStateHandle, onSaveInstanceState, rememberSaveable, Parcelable arguments, Intent extras read without null checks"
+    - "iOS: @SceneStorage, NSUserActivity state, Codable state written to storage, force unwrapped restored values"
+    - "Flutter: RestorationMixin, RestorableProperty, restorationId, Navigator arguments that may be null after restore"
+  procedure:
+    - Find multi-step flows and the state they keep between steps
+    - Check whether that state is saved with a restoration mechanism or reloaded from a source that survives process death
+    - Check reads of restored state handle null without a crash
+    - Run the runtime check on one representative flow
+  validEquivalents:
+    - Flow state persisted and reloaded on relaunch
+    - Flow that returns to its parent screen when restored state is missing
+  failSignals:
+    - Relaunch after a kill into a mid-flow screen crashes on a null argument
+    - Relaunch shows a mid-flow screen with empty required data and no way to proceed
+  passSignals:
+    - Relaunch restores the flow or falls back to a safe parent without a crash
+  runtimeCheck: Start a multi-step flow, go to step 2, background the app, terminate the process from the task switcher or the developer option that kills background apps, then relaunch the app. Pass when the flow restores or returns to a safe parent screen with no crash. Fail on a crash or on a screen with missing required data and no way out.

@@ -1,0 +1,62 @@
+id: TQA-COV-004
+version: 1.0.0
+title: Failing network calls have negative tests
+category: testing
+subcategory: feature-coverage
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - ai-assisted
+  - static
+implementationStatus: ai-instructed
+applicability:
+  hasAutomatedTests: true
+requires:
+  - automatedTests
+audit:
+  mode: ai-assisted
+  discover:
+    - Dio and http interceptors and error mapping, fetch and axios wrappers, URLSession error paths, Retrofit and OkHttp failure callbacks, MSW handlers returning 500 or delayed responses, requests or httpx mocks raising Timeout, Go http.Client Timeout
+  procedure:
+    - List outbound calls on user-facing paths.
+    - Find tests that return 500, time out, drop the connection or return malformed JSON.
+    - Record calls with only success tests.
+  validEquivalents:
+    - Shared client with its own tested failure mapping
+  failSignals:
+    - Profile screen calls an API and no test covers the 500 response
+    - Malformed JSON body path has no test
+  passSignals:
+    - Timeout, 5xx and malformed tests present per call
+intent: Timeouts, 5xx responses and malformed bodies are where apps show blank screens, and happy-path tests never reach them.
+checks:
+  - List outbound calls in the feature.
+  - Check for tests that simulate timeout, server error and malformed body.
+acceptanceCriteria:
+  - Each outbound call on a user-facing path has a test for timeout, server error and malformed response.
+exceptions:
+  - Internal calls with no user-visible result
+falsePositiveIndicators:
+  - Shared HTTP client with its own error tests
+evidence:
+  required:
+    - fileLocation
+    - outboundCall
+    - negativeTest
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references: []

@@ -1,0 +1,69 @@
+id: UX-INP-006
+version: 1.0.0
+title: Keyboard action key matches intent
+category: usability
+subcategory: input
+status: active
+classification: conditional
+severity: low
+fixRisk: low
+autofix: conditional
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  screenHasEditableInput: true
+intent: Show Next, Search, Send or Done appropriately.
+checks:
+  - Read the action key (textInputAction, returnKeyType, imeOptions, enterKeyHint, keyboardType, onKeyDown Enter) on each single-line field
+  - "Check the action key matches the next step: Next when another field follows, Search for search, Send or Done for the last field or submit"
+  - Check multi-line fields keep Return as a line break
+acceptanceCriteria:
+  - Action key matches the next step on the screen
+  - Last field in a form shows Done, Send or Go and triggers submit where the form expects it
+exceptions:
+  - Multi-line text areas where Return inserts a line break
+falsePositiveIndicators:
+  - Default action key is correct for the field (for example a single-field screen where Done is expected)
+  - Action key set by a shared field component using the same mapping
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: apple-hig-entering-data
+  - sourceId: material-text-fields
+audit:
+  mode: ai-assisted
+  discover:
+    - "Dart: textInputAction: TextInputAction.next, done, search, send, go; onFieldSubmitted; FocusNode.nextFocus"
+    - "Swift: .submitLabel, .onSubmit, returnKeyType, UITextField returnKeyType"
+    - "Kotlin/Compose: ImeAction.Next, ImeAction.Done, KeyboardActions; Android Views: android:imeOptions, android:imeActionLabel"
+    - "Web: enterkeyhint attribute, onKeyDown Enter handlers, form submit on Enter"
+  procedure:
+    - List single-line text fields in each form in visual order
+    - "Read the action key set on each field and compare it with what follows: another field, search, or submit"
+    - Check the last field's action key triggers the submit or Done behavior
+    - Skip multi-line fields and fields whose framework default is correct before reporting
+  validEquivalents:
+    - Next on every field before the last, Done on the last field with a submit handler
+    - Search key on a search field that runs the search
+  failSignals:
+    - Non-final field shows Done so the user cannot move to the next field with the keyboard
+    - Search field shows Return with no search action bound
+  passSignals:
+    - Action keys follow field order and the last field's key triggers submit or done
+    - Multi-line fields keep Return as line break

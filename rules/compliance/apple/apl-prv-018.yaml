@@ -1,0 +1,71 @@
+id: APL-PRV-018
+version: 1.0.0
+title: Contacts and Photos data not used to build databases or inventory other apps
+category: store-compliance
+subcategory: privacy
+status: active
+classification: mandatory
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+technologies:
+  - universal
+verificationMethods:
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appAccessesContactsPhotosOrInstalledApps: true
+intent: 5.1.2(iv) bans building contact databases from user-data APIs and collecting information about other installed apps for analytics or advertising.
+checks:
+  - Find uploads of address-book, photo metadata or installed-app lists to a server or SDK.
+acceptanceCriteria:
+  - No such data leaves the device for database building, analytics or advertising.
+exceptions:
+  - Explicit user-initiated features such as invite-friends, subject to 5.1.2(v).
+falsePositiveIndicators:
+  - Local-only matching.
+evidence:
+  required:
+    - fileLocation
+    - uploadEndpoint
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-app-review-guidelines
+    section: 5.1.2(iv)
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+  - runtimePermissions
+audit:
+  mode: ai-assisted
+  discover:
+    - "**/*.swift"
+    - "**/*.dart"
+    - "**/*.kt"
+    - "**/*contact*"
+    - "**/*photo*"
+    - "**/*gallery*"
+    - "**/*installed*"
+    - "**/*app_list*"
+    - "**/*upload*"
+  procedure:
+    - "Find contacts and photo library access: CNContactStore, PHPhotoLibrary, contacts and photo plugins."
+    - Check whether contact or photo data is uploaded in bulk or stored to build a database or profile of other people.
+    - Check for code that tries to enumerate installed apps or build an inventory of them.
+    - Rule out single-item, user-initiated access (for example, attaching one chosen photo).
+  validEquivalents:
+    - User selects one photo to upload.
+    - Contact picker that returns only the chosen contact.
+  failSignals:
+    - Full contact or photo library upload with no user selection.
+    - Code that enumerates other installed apps.
+  passSignals:
+    - Contacts and photos accessed only for user-selected items.

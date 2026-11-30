@@ -1,0 +1,63 @@
+id: INF-KUB-006
+version: 1.0.0
+title: No latest image tags in manifests
+category: infrastructure
+subcategory: kub
+status: active
+classification: conditional
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - infrastructure
+technologies:
+  - kubernetes
+verificationMethods:
+  - static
+  - ai-assisted
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  deploysToKubernetes: true
+intent: The latest tag makes rollouts and rollbacks non-deterministic.
+checks:
+  - Check manifests reference immutable tags or digests.
+acceptanceCriteria:
+  - Each deployment references an identifiable build.
+exceptions:
+  - Local dev overlays.
+falsePositiveIndicators:
+  - Tag substituted from CI at deploy time.
+evidence:
+  required:
+    - fileLocation
+    - affectedResource
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: k8s-docs
+requires:
+  - kubernetes
+audit:
+  mode: ai-assisted
+  discover:
+    - "image: fields in Deployment, StatefulSet, DaemonSet, Job, CronJob, Pod manifests and Helm templates"
+    - Kustomize images transformers, Helm values image.tag, CI steps that substitute image tags at deploy time
+  procedure:
+    - List every image reference in manifests and values files.
+    - Check each uses a specific tag or digest, not latest or an untagged name.
+    - Check whether the tag is substituted from CI at deploy time (Kustomize images, helm --set image.tag) and rule out local dev overlays.
+  validEquivalents:
+    - Image with immutable build tag such as a git SHA
+    - Image referenced by digest
+    - Tag substituted at deploy time by CI with a build identifier
+  failSignals:
+    - "image: myapp:latest in a production manifest"
+    - "image: nginx with no tag and imagePullPolicy Always"
+  passSignals:
+    - Every image reference is an immutable tag or digest tied to a build

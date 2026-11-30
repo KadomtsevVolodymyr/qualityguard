@@ -1,0 +1,68 @@
+id: SEC-API-007
+version: 1.0.0
+title: HTTP method and content-type enforcement
+category: security
+subcategory: api
+status: active
+classification: recommendation
+severity: low
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  exposesHttpApi: true
+intent: Accepting unexpected methods or content types bypasses controls.
+checks:
+  - Check handlers reject unsupported methods and media types
+  - Test method override headers
+acceptanceCriteria:
+  - Unsupported methods return 405 and unsupported types 415
+  - Method override is disabled
+exceptions:
+  - Frameworks enforcing by routing
+falsePositiveIndicators:
+  - Gateway validation
+evidence:
+  required:
+    - routeConfig
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-api-top10
+  - sourceId: owasp-cheatsheets
+requires:
+  - httpServer
+audit:
+  mode: runtime
+  discover:
+    - "Route definitions with explicit methods: methods=[...], @app.route, router.get, @RequestMapping, Rails resources"
+    - "Method override middleware: methodOverride, X-HTTP-Method-Override, _method param, Rack::MethodOverride"
+    - "Content negotiation or body parsers: express.json type, consumes attributes, Content-Type checks"
+  procedure:
+    - List every route with its allowed methods and whether a catch-all handler exists
+    - Search for method override middleware and check whether it is enabled
+    - Check body parsers and handlers reject unexpected Content-Type values
+    - Send unsupported methods and media types to a sample write endpoint in a test environment
+  validEquivalents:
+    - Framework routing that returns 405 by default for unmatched methods
+    - Gateway enforcing methods and content types before the app
+  failSignals:
+    - Method override middleware enabled on a state-changing API
+    - Write endpoint accepts text/plain or form bodies that bypass JSON validation
+    - Unsupported method returns 200
+  passSignals:
+    - Unsupported method returns 405 with Allow header
+    - Unsupported Content-Type returns 415
+  runtimeCheck: Send PUT/DELETE with X-HTTP-Method-Override and a text/plain body to a JSON write endpoint; expect 405 or 415.

@@ -1,0 +1,151 @@
+{
+  "app": "fastapi-tickets",
+  "seeded": [
+    {
+      "ruleId": "ATZ-OBJ-001",
+      "file": "app/routers/tickets.py",
+      "line": 79,
+      "quote": "ticket = db.get(Ticket, ticket_id)",
+      "why": "GET /tickets/{id} returns any ticket by id with no requester or role check (IDOR)"
+    },
+    {
+      "ruleId": "ATZ-FUN-001",
+      "file": "app/routers/admin.py",
+      "line": 25,
+      "quote": "def set_user_role(user_id: int, body: RoleUpdate, db: Session = Depends(get_db), _: User = Depends(get_current_user)) -> User:",
+      "why": "Role change endpoint only requires authentication, so any customer can promote themselves to admin"
+    },
+    {
+      "ruleId": "AUT-PWD-001",
+      "file": "app/security.py",
+      "line": 11,
+      "quote": "return hashlib.sha256(password.encode(\"utf-8\")).hexdigest()",
+      "why": "Passwords stored as unsalted SHA-256"
+    },
+    {
+      "ruleId": "SEC-INJ-001",
+      "file": "app/routers/tickets.py",
+      "line": 73,
+      "quote": "sql = text(f\"SELECT id, title, status FROM tickets WHERE requester_id = {user.id} AND title ILIKE '%{q}%' ORDER BY id DESC LIMIT 50\")",
+      "why": "Search query f-string interpolates request value q into SQL text"
+    },
+    {
+      "ruleId": "INF-DOC-001",
+      "file": "Dockerfile",
+      "line": 16,
+      "quote": "CMD [\"uvicorn\", \"app.main:app\", \"--host\", \"0.0.0.0\", \"--port\", \"8000\"]",
+      "why": "Final stage has no USER instruction and python image runs as root"
+    },
+    {
+      "ruleId": "INF-DOC-002",
+      "file": "Dockerfile",
+      "line": 6,
+      "quote": "FROM python:latest",
+      "why": "Runtime base image uses the floating latest tag"
+    },
+    {
+      "ruleId": "INF-DOC-005",
+      "file": "Dockerfile",
+      "line": 13,
+      "quote": "ENV SENDGRID_API_KEY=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",
+      "why": "Literal API key baked into image layer via ENV"
+    },
+    {
+      "ruleId": "BE-TMO-001",
+      "file": "app/notifier.py",
+      "line": 13,
+      "quote": "response = requests.post(",
+      "why": "Outbound webhook call has no connect or read timeout"
+    },
+    {
+      "ruleId": "OBS-LOG-002",
+      "file": "app/routers/auth.py",
+      "line": 30,
+      "quote": "logger.info(\"login attempt headers=%s body=%s\", dict(request.headers), body.model_dump())",
+      "why": "Login logs all request headers (Authorization, cookies) and the body containing the plaintext password"
+    },
+    {
+      "ruleId": "API-PAG-001",
+      "file": "app/routers/tickets.py",
+      "line": 126,
+      "quote": "return db.scalars(select(Comment).where(Comment.ticket_id == ticket.id).order_by(Comment.id)).all()",
+      "why": "Comments endpoint returns every row with no limit or cursor"
+    },
+    {
+      "ruleId": "DB-IDX-001",
+      "file": "migrations/versions/0002_comments_jobs.py",
+      "line": 13,
+      "quote": "sa.Column(\"ticket_id\", sa.Integer, sa.ForeignKey(\"tickets.id\"), nullable=False),",
+      "why": "comments.ticket_id foreign key is filtered on for every comment listing but has no index"
+    },
+    {
+      "ruleId": "DB-QRY-001",
+      "file": "app/routers/tickets.py",
+      "line": 60,
+      "quote": "email = db.execute(select(User.email).where(User.id == ticket.requester_id)).scalar_one()",
+      "why": "One requester lookup query per ticket inside the list loop (N+1)"
+    },
+    {
+      "ruleId": "BE-JOB-001",
+      "file": "app/jobs.py",
+      "line": 30,
+      "quote": "server.send_message(msg)",
+      "why": "Assignment email job sends on every run with no dedupe key, so retries or replays send duplicates"
+    },
+    {
+      "ruleId": "PRD-DBG-001",
+      "file": "app/config.py",
+      "line": 16,
+      "quote": "DEBUG = os.getenv(\"DEBUG\", \"true\").lower() == \"true\"",
+      "why": "Debug defaults to true and is passed to FastAPI(debug=...), so production serves debug tracebacks unless overridden"
+    },
+    {
+      "ruleId": "BE-ERR-001",
+      "file": "app/main.py",
+      "line": 35,
+      "quote": "return JSONResponse(status_code=500, content={\"detail\": str(exc)})",
+      "why": "Database errors return raw driver message (SQL text, constraint names) to the client"
+    }
+  ],
+  "nearMisses": [
+    {
+      "ruleId": "ATZ-OBJ-001",
+      "file": "app/repository.py",
+      "line": 20,
+      "why": "Owner filter is inside the shared repository query used by update, assign and comment handlers (valid equivalent)"
+    },
+    {
+      "ruleId": "SEC-INJ-001",
+      "file": "app/routers/tickets.py",
+      "line": 56,
+      "why": "f-string in text() but both parts are resolved through fixed allowlist maps"
+    },
+    {
+      "ruleId": "BE-TMO-001",
+      "file": "app/jobs.py",
+      "line": 53,
+      "why": "httpx client comes from make_client() in http_client.py which sets connect and total timeouts for all callers"
+    },
+    {
+      "ruleId": "DB-IDX-001",
+      "file": "migrations/versions/0001_users_tickets.py",
+      "line": 31,
+      "why": "Composite index with requester_id as leading column covers the requester filter; assignee_id has its own index"
+    },
+    {
+      "ruleId": "BE-JOB-001",
+      "file": "app/jobs.py",
+      "line": 47,
+      "why": "Escalation job is guarded by a unique processed_jobs key inserted in the same transaction as the effect"
+    }
+  ],
+  "notApplicable": [
+    "API-GQL-001",
+    "SEC-MOB-001",
+    "API-WSK-001",
+    "SEC-BAS-004",
+    "SEC-BAS-001",
+    "INF-KUB-001",
+    "BE-STRM-001"
+  ]
+}

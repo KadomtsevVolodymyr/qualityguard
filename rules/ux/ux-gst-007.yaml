@@ -1,0 +1,68 @@
+id: UX-GST-007
+version: 1.0.0
+title: Haptics are optional and meaningful
+category: usability
+subcategory: gestures
+status: active
+classification: optional
+severity: informational
+fixRisk: low
+autofix: conditional
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appUsesHaptics: true
+intent: Use haptics sparingly.
+checks:
+  - Find every haptic call (haptic feedback, vibration, impact or notification generators)
+  - Map each call to the user action it reinforces
+  - Flag haptics on passive events such as scroll ticks, every keystroke, timers or routine state updates
+acceptanceCriteria:
+  - Haptics fire only to confirm a user action or a meaningful outcome
+  - No haptic fires on continuous or passive events
+exceptions:
+  - Platform-default haptics the app does not call explicitly (system keyboard clicks, system switches)
+falsePositiveIndicators:
+  - Haptic call inside a platform widget that the app does not control
+  - Haptic call tied to a confirmed success action
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: apple-hig
+  - sourceId: material-design
+audit:
+  mode: ai-assisted
+  discover:
+    - "Dart: HapticFeedback.lightImpact, mediumImpact, heavyImpact, selectionClick, vibrate"
+    - "Swift: UIImpactFeedbackGenerator, UINotificationFeedbackGenerator, UISelectionFeedbackGenerator, CHHapticEngine, sensoryFeedback"
+    - "Android/Kotlin: performHapticFeedback, Vibrator, VibrationEffect, HapticFeedbackConstants"
+    - "Web: navigator.vibrate"
+  procedure:
+    - List every haptic call and its enclosing handler
+    - "Identify the event: user action, outcome, or passive event (scroll listener, timer, text change, frame callback)"
+    - Flag haptics on passive or high-frequency events and haptics with no matching action
+    - Confirm the call is not a platform default before reporting
+  validEquivalents:
+    - Selection click when a picker or toggle value changes as a result of user action
+    - Notification haptic on success or error of a user-initiated action
+  failSignals:
+    - Haptic fires inside a scroll listener or on every text change
+    - Haptic fires on a timer or background event without user action
+  passSignals:
+    - Every haptic call sits in a handler for a user action or an outcome of one
+    - Haptic calls are infrequent and not repeated on continuous input

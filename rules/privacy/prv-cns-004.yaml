@@ -1,0 +1,67 @@
+id: PRV-CNS-004
+version: 1.0.0
+title: iOS tracking transparency honoured
+category: privacy
+subcategory: consent
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - ai-assisted
+implementationStatus: ai-instructed
+applicability:
+  usesIosTracking: true
+intent: Tracking without ATT authorization violates platform policy.
+checks:
+  - Check ATT prompt before IDFA use and graceful denial
+acceptanceCriteria:
+  - Tracking identifiers are not used when denied
+  - Usage description is accurate
+exceptions:
+  - Apps not performing tracking
+falsePositiveIndicators:
+  - Ad SDK honours status
+evidence:
+  required:
+    - fileLocation
+    - infoPlist
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-att
+requires: []
+agentConditions:
+  - App reads the advertising identifier (IDFA) or performs tracking on iOS
+audit:
+  mode: ai-assisted
+  discover:
+    - Info.plist key NSUserTrackingUsageDescription
+    - "Calls: ATTrackingManager, requestTrackingAuthorization, trackingAuthorizationStatus, advertisingIdentifier, ASIdentifierManager"
+    - Ad SDK configuration flags that reference ATT status
+  procedure:
+    - Find the ATT authorisation request and every place the advertising identifier is read
+    - Verify each identifier read is reached only when the status is authorized
+    - Compare the NSUserTrackingUsageDescription text with the actual tracking purpose
+    - Rule out an SDK wrapper that checks ATT status internally before returning the identifier
+  validEquivalents:
+    - Ad SDK that checks ATT status itself and returns no identifier when denied
+    - App with no IDFA access and no tracking domains
+  failSignals:
+    - Advertising identifier read with no check of ATT status
+    - Usage description missing, or describes a purpose the app does not perform
+  passSignals:
+    - Identifier access gated on authorized status
+    - Denied path uses non-tracking identifiers only
+  runtimeCheck: Deny the ATT prompt on a test device and confirm no advertising identifier appears in outgoing requests.

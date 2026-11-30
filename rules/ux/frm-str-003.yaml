@@ -1,0 +1,69 @@
+id: FRM-STR-003
+version: 1.0.0
+title: Appropriate selection controls
+category: usability
+subcategory: structure
+status: active
+classification: recommendation
+severity: informational
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  screenHasFormFields: true
+intent: Use pickers, toggles and segmented controls instead of free text when possible.
+checks:
+  - Find free-text fields that collect a value from a bounded set (country, category, date parts, yes or no, size, status)
+  - Check whether a picker, toggle, segmented control, dropdown or radio group is used instead
+  - Check the replacement control is reachable by assistive technology
+acceptanceCriteria:
+  - Bounded values use selection controls rather than free text
+  - Selection controls have accessible names and states
+exceptions:
+  - Fields that need free entry, such as names, free-text descriptions or identifiers that the user must type
+falsePositiveIndicators:
+  - Design system mandates a text field with validation for this value
+  - Set is large or dynamic (for example a search over thousands of items) where a text search is the right control
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-hig-entering-data
+  - sourceId: material-design
+requires:
+  - editableTextInput
+audit:
+  mode: ai-assisted
+  discover:
+    - Free-text fields named country, state, category, type, status, size, gender, language, currency, yes or no
+    - "Controls available: DropdownButtonFormField, CupertinoPicker, Switch, SegmentedButton, Picker, Menu, Select, radio inputs, select elements"
+  procedure:
+    - List text fields whose name or validation restricts the value to a known set
+    - Check whether a selection control already exists for that value elsewhere in the app
+    - Check the replacement control has a label and exposes its selected state
+    - Skip fields where free entry is an explicit requirement
+  validEquivalents:
+    - Searchable dropdown for large sets
+    - Free-text field with an autocomplete list constrained to valid values
+  failSignals:
+    - Country or category is a free-text field that accepts any string but the app only accepts a fixed list
+    - Yes or no is typed into a text field
+  passSignals:
+    - Bounded values use pickers, toggles or dropdowns with accessible labels
+    - Free-entry fields are limited to values that need free text

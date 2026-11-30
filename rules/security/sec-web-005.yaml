@@ -1,0 +1,70 @@
+id: SEC-WEB-005
+version: 1.0.0
+title: CORS does not combine wildcard or reflected origin with credentials
+category: security
+subcategory: web
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: static-validator
+applicability:
+  enablesCors: true
+intent: Overly permissive CORS lets hostile sites read authenticated responses.
+checks:
+  - Review Access-Control-Allow-Origin logic for reflection of Origin header
+  - Check credentials flag with wildcards
+acceptanceCriteria:
+  - Allowed origins are an explicit allowlist
+  - Credentials are allowed only for allowlisted origins
+exceptions:
+  - Public unauthenticated APIs allowing wildcard
+falsePositiveIndicators:
+  - Allowlist loaded from configuration
+evidence:
+  required:
+    - fileLocation
+    - corsConfig
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-api-top10
+  - sourceId: owasp-cheatsheets
+  - sourceId: owasp-asvs
+requires:
+  - httpServer
+audit:
+  mode: ai-assisted
+  discover:
+    - "CORS middleware: cors(), Flask-CORS, django-cors-headers CORS_ALLOWED_ORIGINS, Rails rack-cors origins, Spring @CrossOrigin, ASP.NET AddCors"
+    - "Manual headers: Access-Control-Allow-Origin set from request Origin, Access-Control-Allow-Credentials"
+    - Origin allowlist config and environment variables
+  procedure:
+    - Find CORS configuration and any code that sets Access-Control-Allow-Origin
+    - "Flag origin reflection: a header value copied from the request Origin without an allowlist check"
+    - Check for wildcard origin combined with Access-Control-Allow-Credentials true
+    - Confirm origins with credentials come from an explicit allowlist in configuration
+  validEquivalents:
+    - Wildcard origin on a public, unauthenticated, read-only endpoint with no credentials
+    - Origin allowlist check before reflecting the origin
+  failSignals:
+    - Access-Control-Allow-Origin echoes any Origin with credentials true
+    - "origin: true with credentials true"
+    - Wildcard origin with credentials enabled
+  passSignals:
+    - Explicit allowlist of origins loaded from configuration
+    - Credentials only for allowlisted origins
+agentConditions: []

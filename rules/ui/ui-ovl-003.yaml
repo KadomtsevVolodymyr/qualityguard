@@ -1,0 +1,70 @@
+id: UI-OVL-003
+version: 1.0.0
+title: Snackbar action is tappable long enough
+category: usability
+subcategory: overlays
+status: active
+classification: conditional
+severity: low
+fixRisk: low
+autofix: conditional
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - runtime
+implementationStatus: ai-instructed
+applicability:
+  appUsesSnackbars: true
+intent: Allow time for reading and acting.
+checks:
+  - Check durations
+  - Test with accessibility timeouts
+acceptanceCriteria:
+  - Duration scales with length and accessibility settings
+  - Undo stays long enough
+exceptions:
+  - Info only
+falsePositiveIndicators:
+  - Library handles
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+    - reproductionSteps
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: material-snackbar
+  - sourceId: wcag22
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "Flutter: SnackBar duration:, SnackBarAction in lib/**/*.dart"
+    - "Android: Snackbar.LENGTH_SHORT, LENGTH_LONG, setDuration, SnackbarHostState in **/*.kt"
+    - "Web: toast duration options (autoClose, duration) in **/*.ts, **/*.tsx"
+  procedure:
+    - Find each snackbar with an action (undo, retry, view) and read its configured duration.
+    - Check whether the duration is fixed or scales with message length and accessibility settings.
+    - Check whether the action remains usable for the full duration.
+    - Rule out a library default whose documentation sets an accessible duration before reporting.
+  validEquivalents:
+    - Action snackbar with a duration that scales with text length or an accessibility timeout
+    - Snackbars without actions listed as an exception (info only)
+  failSignals:
+    - An undo or retry action is shown for a very short fixed duration (for example under about 4 seconds) with no way to keep it open
+    - The action disappears before a long message can be read
+    - An error, warning or payment result is shown in a snackbar that closes before a typical reader can finish it, and the message has no persistent copy such as inline text, a log entry or a detail screen
+  passSignals:
+    - Action snackbars stay visible long enough to read and act, or persist until dismissed
+    - Error snackbars stay visible long enough for the message length or persist, and the message is also available as inline or persistent text

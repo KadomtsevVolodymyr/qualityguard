@@ -1,0 +1,71 @@
+id: UX-UNS-003
+version: 1.0.0
+title: System gestures honor the unsaved guard
+category: usability
+subcategory: unsaved-changes
+status: active
+classification: recommendation
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  screenHasMultiFieldEditForm: true
+intent: Make the guard cover swipe-back, predictive back and sheet dismissal.
+checks:
+  - "List every dismissal path of the edit screen: back button, swipe-back, predictive back, modal sheet swipe-down, drag-to-dismiss"
+  - Check each dismissal routes through the same unsaved-changes guard
+  - Check interactive dismissal is blocked or intercepted when the form is dirty
+acceptanceCriteria:
+  - All dismissal paths show the same protection when the form is dirty
+  - Interactive dismissal is blocked or intercepted while the form is dirty
+exceptions:
+  - Screens that autosave their state on every change
+falsePositiveIndicators:
+  - Navigator-level or route-level guard covers every path including interactive dismissal
+  - Sheet with a canDismiss or interactiveDismissDisabled setting bound to the dirty state
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-hig-sheets
+  - sourceId: android-predictive-back
+requires:
+  - editableTextInput
+  - mobileApp
+audit:
+  mode: ai-assisted
+  discover:
+    - "Dart: PopScope canPop bound to dirty state, showModalBottomSheet isDismissible or enableDrag false, Navigator.pop calls"
+    - "Swift: .interactiveDismissDisabled(isDirty), sheet presentation detents, UIAdaptivePresentationControllerDelegate with presentationControllerShouldDismiss"
+    - "Kotlin/Android: OnBackPressedCallback, predictive back registration, BottomSheetDialog cancelable flag"
+    - "Web: not applicable to native swipe paths; check route guards instead"
+  procedure:
+    - "List the dismissal paths of the edit screen: back, swipe-back, predictive back, sheet drag, close control"
+    - For each path, check it reads the dirty state or uses the route guard
+    - Check interactive paths are blocked or intercepted when dirty (canPop, interactiveDismissDisabled, presentationControllerShouldDismiss, cancelable false)
+    - Confirm a navigator-level guard covers all paths before accepting it
+  validEquivalents:
+    - Navigator-level guard that intercepts every pop
+    - Sheet that disables interactive dismissal while the form is dirty and offers a close control with confirmation
+  failSignals:
+    - Swipe-back or predictive back leaves a dirty form without a prompt while the close button prompts
+    - Sheet swipe-down dismisses a dirty form with no confirmation
+  passSignals:
+    - Every dismissal path on a dirty form is intercepted with the same save or discard prompt
+    - Interactive dismissal is disabled or guarded while dirty

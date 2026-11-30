@@ -1,0 +1,34 @@
+name: laravel
+title: Laravel (PHP)
+kind: framework
+status: guidance
+detects:
+  files:
+    - artisan
+    - composer.json
+    - config/app.php
+    - routes/web.php
+    - routes/api.php
+  dependencies:
+    - laravel/framework
+    - laravel/sanctum
+    - laravel/passport
+    - laravel/horizon
+  content:
+    - "Illuminate\\"
+    - "Route::"
+    - "$request->validate("
+capabilities:
+  detection: true
+  aiGuidance: true
+  staticValidators: []
+  runtime: false
+limitations:
+  - "Covers Laravel application code; packages beyond the listed ones are summarized."
+  - "No registered validator applies to this adapter; findings come from AI-assisted reading only (documentation-only adapter)."
+  - "Does not evaluate .env values beyond what is committed."
+versionNotes:
+  - "Laravel 11 and 12 are current; Laravel 10 security fixes end per the support policy, so verify the target version."
+  - "Laravel 11+ moved middleware configuration to bootstrap/app.php."
+  - "Sanctum is for SPA and token auth; Passport is OAuth2 server."
+guidance: guidance.md

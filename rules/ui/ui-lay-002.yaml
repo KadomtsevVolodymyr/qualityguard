@@ -1,0 +1,76 @@
+id: UI-LAY-002
+version: 1.0.0
+title: Text does not overflow or clip
+category: usability
+subcategory: layout
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - runtime
+implementationStatus: ai-instructed
+applicability:
+  appHasText: true
+intent: Make sure long strings, localization and scaling never hide meaningful content, and that any truncation keeps the full value reachable.
+checks:
+  - Test long strings and large font
+  - Check ellipsis, wrap and flex
+acceptanceCriteria:
+  - Text wraps or truncates intentionally
+  - No overflow errors
+exceptions:
+  - Single-glyph labels
+falsePositiveIndicators:
+  - Ellipsis on a text whose full value is reachable through a tooltip, expand control, detail screen, copy action or semantics label
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+    - reproductionSteps
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-hig-typography
+  - sourceId: material-design
+requires: []
+audit:
+  mode: runtime
+  discover:
+    - "Flutter: Text( with maxLines, overflow:, TextOverflow in lib/**/*.dart"
+    - "SwiftUI: Text lineLimit, truncationMode, fixedSize in **/*.swift"
+    - "Compose: Text maxLines, overflow, softWrap in **/*.kt"
+    - "Web: text-overflow, white-space, line-clamp, overflow:hidden in **/*.css, **/*.tsx, **/*.vue"
+    - "Layout containers: Row, HStack, flex rows and fixed-width containers holding text"
+  procedure:
+    - Find text widgets inside fixed-width or single-line containers (Row, HStack, fixed width CSS, toolbar titles, buttons).
+    - "Check each for an explicit overflow policy: wrap, ellipsis with maxLines, or a flexible child (Expanded, Flexible, minWidth 0 on flex items)."
+    - Rule out a shared text component or theme that already sets overflow behavior before reporting.
+    - Run the app with a long localized string (see runtimeCheck) and confirm the result.
+  validEquivalents:
+    - Text with an explicit maxLines and ellipsis or wrap policy
+    - Single-glyph labels such as icons or counters with a bounded value
+    - A shared text widget that applies overflow handling and is used at the call site
+    - Ellipsis with a tooltip, expand control, detail screen or semantics label that exposes the full value
+    - Ellipsis on a repeated or decorative label where the same information is shown in full elsewhere on the screen
+  failSignals:
+    - Text in a fixed-width or unbounded row is clipped, overlaps neighbouring widgets, or triggers an overflow error in debug builds
+    - Fixed-height containers cut text with no ellipsis or scroll
+    - Truncated or clipped text hides meaningful information (a price digit, a condition, an error reason, a button verb) and the full text is not reachable through a tooltip, expand control, detail screen, copy action or semantics label
+  passSignals:
+    - Long text wraps at every tested width, or truncates only where the full value stays reachable
+    - No overflow indicator is shown with the longest test strings and no meaningful information is cut
+  runtimeCheck: Set the largest system text size, switch to a long-string locale such as German, and enter a 60 to 100 character title in each text-heavy screen. Confirm there is no clipped text, no overlap and no overflow indicator. Record the screen, the string and the device.

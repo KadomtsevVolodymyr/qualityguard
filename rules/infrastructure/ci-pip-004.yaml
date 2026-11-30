@@ -1,0 +1,62 @@
+id: CI-PIP-004
+version: 1.0.0
+title: Cache keys derive from lockfiles
+category: infrastructure
+subcategory: pip
+status: active
+classification: optional
+severity: low
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ci
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  hasCiPipeline: true
+intent: Wrong cache keys serve stale dependencies or never hit.
+checks:
+  - Check caches key on lockfile hashes and never cache secrets.
+acceptanceCriteria:
+  - Dependency changes invalidate the cache.
+exceptions:
+  - Caches managed by the build tool.
+falsePositiveIndicators:
+  - Cache holds only compiled outputs verified by hash.
+evidence:
+  required:
+    - fileLocation
+    - affectedWorkflowJob
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: slsa
+requires:
+  - ciPipeline
+audit:
+  mode: ai-assisted
+  discover:
+    - "cache: and actions/cache blocks in CI files, with key: values"
+    - cache paths including secrets files, .env, credentials or token files
+  procedure:
+    - List every cache definition and its key.
+    - "Check the key includes a hash of the relevant lockfile (hashFiles('**/package-lock.json'), key: ${{ hashFiles(...) }}, cache key files: Gemfile.lock)."
+    - Check the cache paths do not include credential or env files.
+  validEquivalents:
+    - Cache key with lockfile hash
+    - Cache managed by the build tool with its own invalidation (Gradle, Bazel remote cache)
+    - Cache of compiled outputs verified by hash
+  failSignals:
+    - "Static cache key such as key: deps-v1 that never changes"
+    - Cache path includes .env or credentials file
+  passSignals:
+    - Cache keys change with the lockfile and no secrets are cached

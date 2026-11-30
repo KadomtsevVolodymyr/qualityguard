@@ -1,0 +1,62 @@
+id: REL-ART-001
+version: 1.0.0
+title: Build provenance for release artifacts
+category: production
+subcategory: art
+status: active
+classification: optional
+severity: low
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - universal
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  shipsDistributedSoftware: true
+intent: Provenance lets consumers verify an artifact came from the expected source and builder.
+checks:
+  - Check release builds emit signed provenance or attestations.
+acceptanceCriteria:
+  - Artifacts can be traced to a commit and build.
+exceptions:
+  - Internal artifacts.
+falsePositiveIndicators:
+  - Registry provides attestations.
+evidence:
+  required:
+    - fileLocation
+    - affectedConfiguration
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: slsa
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "provenance tooling: actions/attest-build-provenance, slsa-github-generator, cosign, sigstore, in-toto, attest steps"
+    - release workflow files in .github/workflows and release scripts
+    - artifact signing steps and signature files (.sig, .sigstore, .intoto.jsonl)
+    - "build metadata embedded in artifacts: commit SHA, build id"
+  procedure:
+    - Find the workflow that builds and publishes each release artifact.
+    - Confirm it emits signed provenance or attestations, or that the registry or store provides them.
+    - Confirm the artifact or its metadata links to the source commit and the build run.
+  validEquivalents:
+    - Registry-provided attestations for published artifacts
+    - Internal artifacts (per exceptions)
+  failSignals:
+    - Release artifacts are published with no provenance, signature or attestation step
+    - Artifact cannot be traced to a commit or build run
+  passSignals:
+    - Release workflow emits signed provenance or attestations for each artifact, linked to the commit and build

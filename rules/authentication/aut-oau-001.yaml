@@ -1,0 +1,71 @@
+id: AUT-OAU-001
+version: 1.0.0
+title: Authorization code flow with PKCE for public clients
+category: authentication
+subcategory: oauth
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - ai-assisted
+implementationStatus: ai-instructed
+applicability:
+  usesOauthPublicClient: true
+intent: Implicit flow and code flows without PKCE expose codes and tokens.
+checks:
+  - Check authorization code with PKCE S256 is used
+  - Flag implicit and password grants
+acceptanceCriteria:
+  - PKCE with S256 is used
+  - Implicit and ROPC are absent
+exceptions:
+  - Confidential server clients
+falsePositiveIndicators:
+  - SDK enforcing PKCE
+evidence:
+  required:
+    - fileLocation
+    - oauthConfig
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: rfc-7636
+  - sourceId: rfc-8252
+  - sourceId: rfc-9700
+requires:
+  - userAuthentication
+agentConditions:
+  - App or single-page app uses OAuth or OIDC as a public client
+audit:
+  mode: ai-assisted
+  discover:
+    - "Authorisation requests: response_type=code, code_challenge, code_challenge_method, S256, PKCE, flutter_appauth, AppAuth, react-native-app-auth, oidc-client, SPA auth SDKs"
+    - "Legacy grants: response_type=token, id_token token, grant_type=password, implicit flow, ROPC"
+  procedure:
+    - Find the authorisation request for each public client (mobile app, SPA, desktop)
+    - Confirm response_type is code and that code_challenge with S256 is sent
+    - Confirm the token exchange sends the matching code_verifier
+    - Rule out confidential server clients, and SDKs that enforce PKCE S256 by default in a version that is evidenced
+  validEquivalents:
+    - AppAuth or provider SDK that enforces PKCE S256 by default
+    - Confidential backend client authenticating with a client secret
+  failSignals:
+    - Implicit flow or response_type=token in use
+    - Authorisation code request sent without code_challenge
+  passSignals:
+    - Authorisation code with PKCE S256 for every public client
+    - No implicit or password grant

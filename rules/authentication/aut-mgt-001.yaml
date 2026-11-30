@@ -1,0 +1,68 @@
+id: AUT-MGT-001
+version: 1.0.0
+title: Sensitive account changes require recent reauthentication
+category: authentication
+subcategory: account-management
+status: active
+classification: recommendation
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - web
+  - ios
+  - android
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - ai-assisted
+implementationStatus: ai-instructed
+applicability:
+  allowsAccountChanges: true
+intent: Email, password, and payout changes after a stolen session are takeover steps.
+checks:
+  - Check step-up auth for credential, email, phone, and payout changes
+acceptanceCriteria:
+  - Reauthentication occurs within a recent window
+  - Notifications are sent to the old address
+exceptions:
+  - Low-risk profile edits
+falsePositiveIndicators:
+  - Provider-managed step-up
+evidence:
+  required:
+    - flowDescription
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-cheatsheets
+  - sourceId: owasp-asvs
+requires:
+  - userAuthentication
+audit:
+  mode: ai-assisted
+  discover:
+    - "Account change endpoints: changeEmail, updateEmail, changePassword, updatePhone, changePayout, updateBankAccount, payout_account, /account/email"
+    - "Reauthentication checks: reauthenticate, recentAuth, auth_time, max_age, confirmPassword, step_up, sudo"
+  procedure:
+    - List routes that change email, password, phone number or payout destination
+    - Check each for a reauthentication step and a recency check on the authentication time
+    - Check that a notification is sent to the old email or phone after the change
+    - Rule out low-risk profile edits that do not touch credentials or payouts
+  validEquivalents:
+    - Step-up through an identity provider with a recent auth_time check
+    - Confirmation through an existing second factor
+  failSignals:
+    - Email or payout change accepted with only a valid session
+    - No notification to the old address after an email change
+  passSignals:
+    - Recent reauthentication required and checked server-side
+    - Notification sent to the old address
+  runtimeCheck: With a session older than the reauthentication window, change the email or payout destination without reauthenticating; expect rejection.

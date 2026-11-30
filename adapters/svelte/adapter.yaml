@@ -1,0 +1,24 @@
+name: svelte
+title: Svelte (with SvelteKit notes)
+kind: framework
+status: guidance
+detects:
+  files: ["**/*.svelte", "svelte.config.{js,ts}", "src/routes/**/+*.{ts,js,svelte}", "src/hooks.server.{ts,js}"]
+  dependencies: ["svelte", "@sveltejs/kit"]
+  content: ["$state(", "$derived(", "$props(", "$app/navigation", "$app/state", "$app/forms", "$env/static/private", "$env/dynamic/public"]
+capabilities:
+  detection: true
+  aiGuidance: true
+  staticValidators:
+    - SEC-STO-006
+    - SEC-WEB-001
+  runtime: false
+limitations:
+  - "Executable validators: SEC-STO-006, SEC-WEB-001. JavaScript, TypeScript, JSX and TSX are parsed with the TypeScript compiler AST for part of these checks; HTML, Vue and Svelte templates and other languages are matched by patterns. Everything else is review-only."
+  - "Covers Svelte 4 and 5 and SvelteKit 2 notes. Svelte 5 runes are the idiomatic style; legacy stores and `$:` are valid in older code."
+  - "Does not cover Svelte Native or other non-browser Svelte targets."
+versionNotes:
+  - "Svelte 5 runes ($state, $derived, $effect, $props) are current. Svelte 4 used stores and reactive $: statements."
+  - "SvelteKit 2 uses $app/state (page, navigating, updated) in newer releases; $app/stores is the older API. Verify against current docs."
+  - "SvelteKit CSP is configured in svelte.config.js under kit.csp. Verify option names against current docs."
+guidance: guidance.md

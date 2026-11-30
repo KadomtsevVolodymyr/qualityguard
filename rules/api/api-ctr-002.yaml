@@ -1,0 +1,64 @@
+id: API-CTR-002
+version: 1.0.0
+title: Consumer-facing contract tests exist
+category: api
+subcategory: ctr
+status: active
+classification: recommendation
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  publishesApiContract: true
+intent: Automated contract checks catch breaking changes before release.
+checks:
+  - Check CI runs schema diff or consumer-driven contract tests against the previous released contract.
+acceptanceCriteria:
+  - A breaking contract change fails the pipeline.
+exceptions:
+  - Single-repo APIs with a generated client verified by type checks.
+falsePositiveIndicators:
+  - Another system already gates contract diffs.
+evidence:
+  required:
+    - fileLocation
+    - affectedEndpoint
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: openapi-spec
+requires:
+  - httpServer
+agentConditions:
+  - Project publishes an API contract that external or separate clients rely on
+audit:
+  mode: ai-assisted
+  discover:
+    - "CI workflows: .github/workflows, .gitlab-ci.yml, Jenkinsfile, bitrise.yml, azure-pipelines.yml steps mentioning oasdiff, openapi-diff, buf breaking, graphql-inspector, pact, schemathesis, dredd"
+    - "Contract test directories: pact/, contracts/, tests with Pact or consumer contract fixtures"
+  procedure:
+    - Locate CI pipeline definitions and check for a schema diff or contract test step.
+    - Confirm the step compares against the previously released contract (a tag, baseline file or registry), not the working copy.
+    - Confirm a breaking change fails the job (non-zero exit), not only a warning.
+  validEquivalents:
+    - buf breaking or oasdiff step with failing exit on breaking changes
+    - Consumer-driven contract tests (Pact) verified in CI
+    - Another system gates contract diffs and that gate is documented
+  failSignals:
+    - Contract is published but no CI job compares it with a previous version
+    - Schema diff step present but set to warning-only for breaking changes
+  passSignals:
+    - A CI job fails when a breaking change is detected against the released contract

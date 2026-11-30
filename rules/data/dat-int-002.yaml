@@ -1,0 +1,64 @@
+id: DAT-INT-002
+version: 1.0.0
+title: Null and missing field tolerance
+category: data
+subcategory: data-integrity
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  persistedUserData: true
+intent: Avoid crashes on additive API changes.
+checks:
+  - Check parsers tolerate unknown and optional fields.
+acceptanceCriteria:
+  - Unknown fields are ignored and missing optional fields handled.
+exceptions:
+  - Strict regulated payloads.
+falsePositiveIndicators:
+  - The behavior 'Null and missing field tolerance' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-masvs
+  - sourceId: rfc-http
+requires:
+  - httpClient
+audit:
+  mode: ai-assisted
+  discover:
+    - Model classes and decoders (fromJson, Codable init(from:), @JsonKey, @SerialName, Gson TypeAdapter, enum parsing with valueOf or fromValue, as! casts, ! force unwraps on decoded fields)
+  procedure:
+    - Read the model decoders and list which fields are required, optional or nullable.
+    - Check unknown keys are ignored rather than rejected, unless the payload is documented as strict.
+    - Check unknown enum values fall back to a default case, and missing optional fields have defaults.
+  validEquivalents:
+    - Strict decoding for a documented regulated payload
+    - Server contract versioned so additive fields never occur
+  failSignals:
+    - Unknown enum value throws and breaks the whole list
+    - Optional field force-cast or force-unwrapped
+    - Decoder rejects unknown keys on a field-additive API
+  passSignals:
+    - Unknown enum maps to an Unknown case
+    - Missing optional fields default to safe values

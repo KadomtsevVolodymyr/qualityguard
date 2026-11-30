@@ -1,0 +1,58 @@
+id: APL-IAP-007
+version: 1.0.0
+title: Subscription offers ongoing value for at least 7 days
+category: store-compliance
+subcategory: payments
+status: active
+classification: mandatory
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+technologies:
+  - universal
+verificationMethods:
+  - manual
+implementationStatus: manual-only
+applicability:
+  appOffersSubscriptions: true
+intent: 3.1.2(a) requires subscriptions to give ongoing value, with a minimum period of 7 days, and be available on all the user's devices.
+checks:
+  - Review subscription product durations and cross-device entitlement behavior.
+acceptanceCriteria:
+  - Period is at least 7 days and entitlement follows the account.
+exceptions:
+  - None.
+falsePositiveIndicators:
+  - Introductory periods shorter than 7 days within a longer plan.
+evidence:
+  required:
+    - productConfig
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-app-review-guidelines
+    section: 3.1.2(a)
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+audit:
+  mode: manual
+  discover:
+    - No reliable source signal; judgment about subscription content value.
+  procedure:
+    - A human reviews each auto-renewing subscription and lists the ongoing content or service it delivers.
+    - Confirm the ongoing value lasts at least 7 days per subscription period, not a one-off delivery.
+    - Record the judgment with the product identifier.
+  validEquivalents:
+    - Recurring content updates or a service that is used across the subscription period.
+  failSignals:
+    - Subscription grants a one-time item with no ongoing value.
+  passSignals:
+    - Each subscription has ongoing content or service for at least 7 days.
+  manualEvidence: A human writes, per subscription product ID, the ongoing value offered and its duration, and keeps it with the release notes. Do not automate App Store Connect.

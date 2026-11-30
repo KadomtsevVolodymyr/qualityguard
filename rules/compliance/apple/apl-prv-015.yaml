@@ -1,0 +1,77 @@
+id: APL-PRV-015
+version: 1.0.0
+title: App Tracking Transparency used when tracking
+category: store-compliance
+subcategory: privacy
+status: active
+classification: mandatory
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appTracksUsersAcrossAppsOrSites: true
+intent: 5.1.2(i) directs apps that track to use App Tracking Transparency.
+checks:
+  - Detect tracking SDKs or advertising-identifier use and confirm an ATT request precedes it.
+  - Whether your data flows count as tracking is a legal determination.
+acceptanceCriteria:
+  - Tracking begins only after ATT authorisation.
+exceptions:
+  - Apps that do not track as defined by Apple.
+falsePositiveIndicators:
+  - SDK is present but configured for non-tracking use only.
+evidence:
+  required:
+    - sdkList
+    - attRequestLocation
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-app-review-guidelines
+    section: 5.1.2(i)
+    verifiedOn: 2026-11-30
+  - sourceId: apple-app-tracking-transparency
+    section: App Tracking Transparency overview
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+audit:
+  mode: ai-assisted
+  discover:
+    - ios/Runner/Info.plist
+    - "**/*.swift"
+    - "**/*.m"
+    - "**/*.dart"
+    - pubspec.yaml
+    - ios/Podfile.lock
+    - "**/*.xcprivacy"
+    - "**/*tracking*"
+    - "**/*idfa*"
+    - "**/*attribution*"
+    - "**/*ads*"
+  procedure:
+    - "Find tracking signals: ATTrackingManager, requestTrackingAuthorization, ASIdentifierManager, IDFA, app_tracking_transparency package, attribution or ad SDK initialization."
+    - Check NSUserTrackingUsageDescription is present in Info.plist when the tracking API is used.
+    - Check the tracking request is made before IDFA access or cross-app tracking, and that the app handles denied status without tracking.
+    - Check NSPrivacyTracking and NSPrivacyTrackingDomains in PrivacyInfo.xcprivacy agree with what the app does.
+  validEquivalents:
+    - No tracking API used and no IDFA access.
+    - Tracking limited to first-party analytics that does not link data across apps or sites.
+  failSignals:
+    - IDFA or tracking SDK active with no ATT request.
+    - ATT request present but tracking runs when status is denied.
+  passSignals:
+    - ATT request precedes tracking and denied status disables it, or no tracking is present.
+  runtimeCheck: Deny the ATT prompt on a fresh install and confirm no IDFA-based or cross-app tracking traffic is sent.

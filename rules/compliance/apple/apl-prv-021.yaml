@@ -1,0 +1,67 @@
+id: APL-PRV-021
+version: 1.0.0
+title: HealthKit writes accurate and no health info in iCloud
+category: store-compliance
+subcategory: privacy
+status: active
+classification: mandatory
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+technologies:
+  - universal
+verificationMethods:
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appWritesHealthData: true
+intent: 5.1.3(ii) bans writing false or inaccurate data into HealthKit and storing personal health information in iCloud.
+checks:
+  - Review HealthKit write calls for derived or mock values and CloudKit or iCloud storage of health fields.
+acceptanceCriteria:
+  - Only measured or user-confirmed data is written and no health data syncs through iCloud.
+exceptions:
+  - None.
+falsePositiveIndicators:
+  - Mock data confined to test targets.
+evidence:
+  required:
+    - fileLocation
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-app-review-guidelines
+    section: 5.1.3(ii)
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+audit:
+  mode: ai-assisted
+  discover:
+    - "**/*.swift"
+    - "**/*.dart"
+    - "**/*.kt"
+    - "**/*HealthKit*"
+    - "**/*HKHealthStore*"
+    - "**/*cloudkit*"
+    - "**/*iCloud*"
+    - "**/*ubiquitous*"
+    - ios/Runner/Info.plist
+  procedure:
+    - "Find HealthKit write calls: HKHealthStore save, and health plugin writes."
+    - Check whether the written values match what the app actually measured or the user entered (no fabricated entries).
+    - Check health data is not stored in iCloud (CloudKit, iCloud Documents, NSUbiquitousKeyValueStore) or sent to iCloud-synced storage.
+  validEquivalents:
+    - Writes of user-entered or device-measured values only.
+  failSignals:
+    - Health values stored in iCloud or NSUbiquitousKeyValueStore.
+    - Synthetic health values written to HealthKit.
+  passSignals:
+    - Only accurate values written, and no health data in iCloud.

@@ -1,0 +1,66 @@
+id: WEB-SEC-005
+version: 1.0.0
+title: Service worker update strategy
+category: web
+subcategory: csp-pwa-seo
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  webApp: true
+intent: Prevent stuck stale versions.
+checks:
+  - Check service worker updates and clients are prompted or refreshed.
+acceptanceCriteria:
+  - New version activates.
+exceptions:
+  - No service worker.
+falsePositiveIndicators:
+  - The behavior 'Service worker update strategy' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: mdn-csp
+  - sourceId: web-pwa
+  - sourceId: google-seo
+requires:
+  - serviceWorkerPwa
+audit:
+  mode: ai-assisted
+  discover:
+    - "**/service-worker.js"
+    - "**/sw.js"
+    - serviceWorker.register, navigator.serviceWorker
+    - skipWaiting, clients.claim, controllerchange, registration.update
+    - Workbox or framework PWA plugin config, cache name constants
+  procedure:
+    - Find the service worker registration and the worker file.
+    - "Check how a new worker activates: skipWaiting with a reload path, or a user prompt. A new worker that waits with no path is a finding."
+    - Check cache names include a version and that the activate handler deletes old caches.
+  validEquivalents:
+    - Workbox or framework PWA plugin that manages update prompts and cache cleanup
+    - No service worker, per exceptions
+  failSignals:
+    - Cache names never change and the activate handler does not delete old caches
+    - New worker waits indefinitely with no prompt, skipWaiting or reload path
+  passSignals:
+    - New worker activates through skipWaiting with a reload or a user prompt, and old caches are removed on activate
+  runtimeCheck: Deploy a second version over the first and confirm a returning client receives the new assets after the defined update flow.

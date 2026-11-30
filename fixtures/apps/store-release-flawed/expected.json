@@ -1,0 +1,234 @@
+{
+  "app": "store-release-flawed",
+  "seeded": [
+    {
+      "ruleId": "APL-PRV-024",
+      "file": "ios/Runner/Diagnostics.swift",
+      "line": 5,
+      "quote": "let uptime = ProcessInfo.processInfo.systemUptime",
+      "why": "Required-reason API (system boot time) used with no PrivacyInfo.xcprivacy declaring an approved reason."
+    },
+    {
+      "ruleId": "APL-PRV-015",
+      "file": "ios/Runner/Tracking/AdTracking.swift",
+      "line": 6,
+      "quote": "let idfa = ASIdentifierManager.shared().advertisingIdentifier.uuidString",
+      "why": "IDFA read and passed to an ads SDK in configure() before any ATT prompt; ATT is only requested in a separate method."
+    },
+    {
+      "ruleId": "APL-PRV-006",
+      "file": "ios/Runner/Info.plist",
+      "line": 16,
+      "quote": "<string>App needs access</string>",
+      "why": "NSCameraUsageDescription is a generic, non-specific purpose string."
+    },
+    {
+      "ruleId": "APL-TEC-003",
+      "file": "ios/Runner/Info.plist",
+      "line": 22,
+      "quote": "<string>location</string>",
+      "why": "UIBackgroundModes declares location, but location is only requested when in use (NearbyMap)."
+    },
+    {
+      "ruleId": "APL-TEC-015",
+      "file": "ios/Runner/Auth/LoginView.swift",
+      "line": 8,
+      "quote": "Button(\"Continue with Google\") {",
+      "why": "Third-party Google sign-in offered with no Sign in with Apple option; applesignin entitlement absent."
+    },
+    {
+      "ruleId": "APL-IAP-002",
+      "file": "ios/Runner/Store/Promo.swift",
+      "line": 7,
+      "quote": "if [\"LAUNCH-FREE-2026\"].contains(code) { unlocked = true }",
+      "why": "Premium unlocked by a static promo code instead of an IAP grant."
+    },
+    {
+      "ruleId": "APL-IAP-003",
+      "file": "ios/Runner/Store/StoreManager.swift",
+      "line": 10,
+      "quote": "func purchase(_ product: Product) async throws {",
+      "why": "Purchase flow exists but no restore purchases control or AppStore.sync call exists anywhere in the app."
+    },
+    {
+      "ruleId": "APL-PRV-009",
+      "file": "ios/Runner/Auth/SignUpView.swift",
+      "line": 10,
+      "quote": "Button(\"Create account\") {",
+      "why": "Accounts can be created but no in-app account deletion path exists."
+    },
+    {
+      "ruleId": "APL-BLD-002",
+      "file": "ios/Runner.xcodeproj/project.pbxproj",
+      "line": 9,
+      "quote": "IPHONEOS_DEPLOYMENT_TARGET = 12.0;",
+      "why": "Deployment target iOS 12.0 is below the iOS 13 minimum for App Store Connect uploads."
+    },
+    {
+      "ruleId": "APL-MET-013",
+      "file": "store-metadata/ios/en-US/description.txt",
+      "line": 2,
+      "quote": "Apple-approved and featured by Apple, Store Release is the official launch planner.",
+      "why": "Listing claims Apple approval and featuring, implying Apple endorsement."
+    },
+    {
+      "ruleId": "GPL-TGT-001",
+      "file": "android/app/build.gradle",
+      "line": 13,
+      "quote": "targetSdk 33",
+      "why": "targetSdk 33 is below API 36, required for new apps and updates."
+    },
+    {
+      "ruleId": "GPL-PRM-001",
+      "file": "android/app/src/main/AndroidManifest.xml",
+      "line": 7,
+      "quote": "<uses-permission android:name=\"android.permission.READ_SMS\" />",
+      "why": "SMS permission declared without the app being a default SMS handler."
+    },
+    {
+      "ruleId": "GPL-PRM-005",
+      "file": "android/app/src/main/AndroidManifest.xml",
+      "line": 9,
+      "quote": "<uses-permission android:name=\"android.permission.QUERY_ALL_PACKAGES\" />",
+      "why": "QUERY_ALL_PACKAGES declared by an app that is not an app-interoperability app."
+    },
+    {
+      "ruleId": "GPL-PRM-002",
+      "file": "android/app/src/main/AndroidManifest.xml",
+      "line": 6,
+      "quote": "<uses-permission android:name=\"android.permission.ACCESS_BACKGROUND_LOCATION\" />",
+      "why": "Background location declared, but NearbyLocator only uses foreground location and no core background feature exists."
+    },
+    {
+      "ruleId": "GPL-PAY-001",
+      "file": "android/app/src/main/java/com/example/storerelease/ui/PremiumScreen.kt",
+      "line": 13,
+      "quote": "Button(onClick = { openUrl(ApiConfig.checkoutUrl(\"premium-monthly\")) }) {",
+      "why": "Digital premium subscription sold through an external web checkout instead of Google Play Billing."
+    },
+    {
+      "ruleId": "GPL-ACD-001",
+      "file": "android/app/src/main/java/com/example/storerelease/ui/SignUpScreen.kt",
+      "line": 9,
+      "quote": "Button(onClick = onCreate) { Text(\"Create account\") }",
+      "why": "Account creation offered with no in-app account deletion path."
+    },
+    {
+      "ruleId": "GPL-ADS-003",
+      "file": "android/app/src/main/java/com/example/storerelease/MainActivity.kt",
+      "line": 15,
+      "quote": "InterstitialLoader.show(this)",
+      "why": "Full-screen interstitial shown in the back-press exit flow."
+    },
+    {
+      "ruleId": "GPL-PRV-006",
+      "file": "android/app/src/main/java/com/example/storerelease/net/ApiConfig.kt",
+      "line": 6,
+      "quote": "private const val BASE_URL = \"http://api.storerelease.example.test/v1\"",
+      "why": "User data (checkout and shop requests) sent over cleartext HTTP."
+    },
+    {
+      "ruleId": "GPL-DEC-001",
+      "file": "store-metadata/android/en-US/full_description.txt",
+      "line": 2,
+      "quote": "No ads. No tracking. Works fully offline with no data collection.",
+      "why": "Listing claims no ads, no tracking and no data collection, but the app ships an ads SDK, Firebase analytics and a sync feature."
+    }
+  ],
+  "nearMisses": [
+    {
+      "ruleId": "APL-TEC-003",
+      "file": "ios/Runner/Info.plist",
+      "line": 21,
+      "why": "valid because background audio is used: Player activates a playback AVAudioSession."
+    },
+    {
+      "ruleId": "APL-PRV-006",
+      "file": "ios/Runner/Info.plist",
+      "line": 18,
+      "why": "valid because specific purpose string that names the feature triggering the prompt."
+    },
+    {
+      "ruleId": "GPL-PAY-001",
+      "file": "android/app/src/main/java/com/example/storerelease/ui/MerchandiseCheckout.kt",
+      "line": 10,
+      "why": "valid because physical goods (merchandise) may use external checkout; Play Billing is not required for physical goods."
+    },
+    {
+      "ruleId": "GPL-PRM-002",
+      "file": "android/app/src/main/java/com/example/storerelease/location/NearbyLocator.kt",
+      "line": 6,
+      "why": "valid because foreground fine location only; not a background location request."
+    },
+    {
+      "ruleId": "GPL-ADS-003",
+      "file": "android/app/src/main/java/com/example/storerelease/ui/HomeScreen.kt",
+      "line": 12,
+      "why": "valid because banner ad on the home screen, not on a lock-screen, exit or interstitial flow."
+    },
+    {
+      "ruleId": "GPL-PRV-006",
+      "file": "android/app/src/main/java/com/example/storerelease/net/ApiConfig.kt",
+      "line": 7,
+      "why": "valid because cleartext URL points at the local emulator host for debug builds only, not production traffic."
+    }
+  ],
+  "notApplicable": [
+    "APL-IAP-004",
+    "APL-KID-001",
+    "APL-TEC-018",
+    "APL-BLD-007",
+    "APL-TEC-017",
+    "APL-PRV-021",
+    "APL-TEC-013",
+    "GPL-PRM-008",
+    "GPL-PRM-009",
+    "GPL-PRM-010",
+    "GPL-PRM-007",
+    "GPL-PRM-004"
+  ],
+  "manualRequired": [
+    "APL-PRV-001",
+    "APL-MET-001",
+    "APL-MET-002",
+    "APL-MET-003",
+    "APL-MET-004",
+    "APL-BLD-003",
+    "APL-PRV-026",
+    "APL-IAP-013",
+    "GPL-PRV-001",
+    "GPL-DSF-001",
+    "GPL-DEC-007",
+    "GPL-DEC-008",
+    "GPL-ACD-002",
+    "GPL-ADS-006"
+  ],
+  "confirmedUnseeded": [
+    {
+      "ruleId": "GPL-PRV-001",
+      "file": "android/app/src/main/java/com/example/storerelease/ui/SignUpScreen.kt",
+      "line": 9,
+      "why": "No in-app privacy policy route in flawed Android app."
+    },
+    {
+      "ruleId": "APL-PRV-001",
+      "file": "ios/Runner/Auth/SignUpView.swift",
+      "line": 9,
+      "why": "App collects email; no privacy policy link anywhere in iOS code."
+    },
+    {
+      "ruleId": "MOB-REL-010",
+      "file": "ios/Runner/Info.plist",
+      "line": 1,
+      "why": "IDFA and boot-time API used with no privacy manifest; overlaps APL-PRV-024."
+    }
+  ],
+  "questionable": [
+    {
+      "ruleId": "APL-MET-001",
+      "file": "android/app/src/main/java/com/example/storerelease/ui/HomeScreen.kt",
+      "line": 12,
+      "why": "All-zero ad unit is placeholder, but Apple rule targets App Store submission; Android file arguably out of scope."
+    }
+  ]
+}

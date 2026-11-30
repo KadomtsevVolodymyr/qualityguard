@@ -1,0 +1,74 @@
+id: UX-TXT-005
+version: 1.0.0
+title: Error and validation text is not clipped
+category: usability
+subcategory: text-readability
+status: active
+classification: conditional
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appShowsErrorMessages: true
+intent: Show error text in full so users learn what went wrong and how to fix it.
+checks:
+  - "Find error text slots: input helper or error areas, banners, snackbars and inline alerts"
+  - Check each for a line limit, fixed height or single-line container
+  - Check whether a clipped error has an expand, details or copy path
+acceptanceCriteria:
+  - An error that names the cause or the fix is fully visible or expandable
+  - Server and validation strings are not cut in banners or snackbars
+exceptions:
+  - A short summary line where the full error text is shown in the field's helper area
+falsePositiveIndicators:
+  - The clipped text is a repeated summary and the full message is shown under the field
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+    - reproductionSteps
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: material-text-fields
+  - sourceId: apple-hig-entering-data
+requires:
+  - validatedForm
+agentConditions:
+  - The app displays validation or server error messages to users
+audit:
+  mode: ai-assisted
+  discover:
+    - "Flutter: InputDecoration errorText with Text maxLines, SnackBar content Text with maxLines, fixed-height Container around error banners in lib/**/*.dart"
+    - "SwiftUI: Text(error) with lineLimit(1) or fixed frame height in **/*.swift"
+    - "Compose: Text(errorMessage, maxLines = 1) or fixed-height Surface in **/*.kt; Android TextInputLayout error with ellipsize"
+    - "Web/React: error element with height, overflow hidden or text-overflow in **/*.tsx, **/*.css"
+  procedure:
+    - List every place a validation or server error string is rendered
+    - Check each for line limits, fixed heights or single-line containers
+    - Estimate the longest message the code can produce (server text included)
+    - Check for an expand, details or copy path when the text is cut
+  validEquivalents:
+    - Inline error that wraps and grows with its text
+    - Ellipsized summary with a full error shown through expand, a details link or the field helper area
+  failSignals:
+    - An error message is shown in a single-line or fixed-height container and the hidden part contains the reason or the fix
+    - A server or validation string is truncated in a snackbar, banner or helper slot with no expand, detail or copy path
+  passSignals:
+    - Error text is complete or the full message is reachable from the place where the error appears
+  runtimeCheck: Trigger the longest validation or server error (about 200 characters) in each form at the largest text size. Confirm the full reason is visible or expandable.

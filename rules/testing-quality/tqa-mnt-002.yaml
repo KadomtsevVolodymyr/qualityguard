@@ -1,0 +1,64 @@
+id: TQA-MNT-002
+version: 1.0.0
+title: Widget and element lookups survive layout refactors
+category: testing
+subcategory: maintainability
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+  - flutter
+  - playwright
+  - cypress
+verificationMethods:
+  - ai-assisted
+  - static
+implementationStatus: ai-instructed
+applicability:
+  hasAutomatedTests: true
+requires:
+  - automatedTests
+audit:
+  mode: ai-assisted
+  discover:
+    - "Flutter: find.byType(...).at(, find.descendant chains, tester.widget<Container>(, find.byWidgetPredicate; Playwright and Cypress: nth-child chains, .eq(2) after a class selector, XPath positional indexes; XCUITest: element(boundBy:); Espresso: onChildView chains with withIndex; Testing Library: querySelector chains"
+  procedure:
+    - List finders that use position, depth, type or index.
+    - For each, check whether a key, role, label, test id or text finder would identify the same element.
+    - Check whether the position is the behavior under test.
+  validEquivalents:
+    - Ordered list item lookup where order is the behavior
+  failSignals:
+    - Button found through nth-child of three nested wrappers
+    - Flutter finder relies on the index of the third Container
+  passSignals:
+    - Finders use keys, roles, labels or test ids
+intent: Lookups by position or nesting break when a wrapper is added, even though the user-visible behavior did not change.
+checks:
+  - List finders that depend on tree position, element type or depth.
+  - Check that a semantic alternative exists.
+acceptanceCriteria:
+  - Finders use keys, roles, labels or test ids, and positional lookups appear only where order is the behavior under test.
+exceptions:
+  - Positional lookup of list items where order is the behavior
+falsePositiveIndicators:
+  - Positional lookup inside a fixed-order component that is itself under test
+evidence:
+  required:
+    - fileLocation
+    - fragileFinder
+    - semanticAlternative
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references: []

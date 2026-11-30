@@ -1,0 +1,65 @@
+id: TPS-RES-002
+version: 1.0.0
+title: "Payment provider outage leaves no order in an unknown state"
+category: payments
+subcategory: third-party-resilience
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - "ios"
+  - "android"
+  - "web"
+technologies:
+  - "universal"
+verificationMethods:
+  - "static"
+  - "runtime"
+implementationStatus: ai-instructed
+applicability:
+  hasPaymentFlow: true
+intent: "When the payment provider times out, the order must become pending with a recovery path rather than appearing unpaid or charged without a record."
+checks:
+  - "Find the payment call and its timeout and error branches on the client and server"
+  - "Check a timeout after the charge request is sent leads to a pending or verify-later state, not a retry that can double charge"
+  - "Check the user gets a status screen or message with a way to check the order later"
+acceptanceCriteria:
+  - "A payment-provider timeout produces a pending order that is reconciled later, and the user is told the status is unknown rather than failed"
+exceptions:
+  - "Flows that never call a payment provider synchronously"
+falsePositiveIndicators:
+  - "Idempotency key reused on retry"
+  - "Pending status reconciled by webhook"
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references: []
+requires:
+  - "paymentProvider"
+audit:
+  mode: ai-assisted
+  discover:
+    - "\"**/*.{dart,ts,tsx,js,jsx,swift,kt,py,go,rb}\""
+    - "Identifiers: PaymentIntent, charge, createPayment, checkout.session, Stripe, Braintree, Adyen, PayPal, timeout, catch"
+  procedure:
+    - "Trace the payment request from the client call to the provider call and back"
+    - "Check the timeout and error branches for a state the user is told about"
+    - "Check that a retry after timeout reuses the same idempotency key or checks status first"
+    - "Report only when a timeout can lead to a double charge or to an order shown as failed while the charge succeeded"
+  validEquivalents:
+    - "Pending status with webhook reconciliation"
+    - "Status poll before any retry"
+  failSignals:
+    - "Timeout shows Payment failed and the user taps Pay again, creating a second charge request with a new key"
+    - "Timeout marks the order cancelled on the server while the provider later captures the funds"
+  passSignals:
+    - "Timeouts yield a pending state that is verified before any retry, and the user sees a status message"

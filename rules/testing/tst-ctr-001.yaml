@@ -1,0 +1,64 @@
+id: TST-CTR-001
+version: 1.0.0
+title: Consumer contract tests for service boundaries
+category: testing
+subcategory: ctr
+status: active
+classification: recommendation
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  callsInternalServices: true
+intent: Services deployed independently need an automated check that interfaces still match.
+checks:
+  - Check producers and consumers share verified contracts or schema checks.
+acceptanceCriteria:
+  - Incompatible interface changes fail before release.
+exceptions:
+  - Monorepo with atomic deploys and type-checked clients.
+falsePositiveIndicators:
+  - Shared generated client guarantees compatibility.
+evidence:
+  required:
+    - fileLocation
+    - affectedTestOrFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: martin-fowler-testing
+requires:
+  - httpClient
+audit:
+  mode: ai-assisted
+  discover:
+    - "**/*.{pact.json,pact}"
+    - pact, Pact, consumer contract, contract test folders
+    - "OpenAPI or Swagger specs: openapi.yaml, openapi.json, swagger.json"
+    - "protobuf files: *.proto and buf.yaml; GraphQL schema snapshots"
+    - "CI steps: pact-broker can-i-deploy, buf breaking, oasdiff, schema diff"
+  procedure:
+    - Identify calls from this service to other internal services (HTTP or gRPC clients pointing at internal hosts).
+    - "Find the contract artifact shared between producer and consumer: Pact files, an OpenAPI or proto spec, or a schema snapshot."
+    - Confirm CI verifies compatibility when the interface changes (can-i-deploy, buf breaking, oasdiff or equivalent).
+  validEquivalents:
+    - Monorepo with atomic deploys and type-checked shared clients (per exceptions)
+    - Shared generated client produced from the same spec as the server
+  failSignals:
+    - Services call each other with no contract or spec, and CI has no compatibility check
+    - Producer changes an interface and no consumer or spec check runs before release
+  passSignals:
+    - Producer and consumer verify a shared contract in CI, and an incompatible change fails the build

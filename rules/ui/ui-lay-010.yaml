@@ -1,0 +1,71 @@
+id: UI-LAY-010
+version: 1.0.0
+title: Sticky and overlay bars do not hide content
+category: usability
+subcategory: layout
+status: active
+classification: conditional
+severity: low
+fixRisk: low
+autofix: conditional
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - runtime
+implementationStatus: ai-instructed
+applicability:
+  appHasFixedBars: true
+intent: Add padding so the last item is reachable.
+checks:
+  - Scroll to end
+  - Check bottom padding
+acceptanceCriteria:
+  - Last item is visible above bars
+  - Scrolling reaches all content
+exceptions:
+  - Overlays intentionally translucent
+falsePositiveIndicators:
+  - Scaffold handles padding
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+    - reproductionSteps
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: apple-hig-layout
+  - sourceId: material-design
+requires: []
+audit:
+  mode: runtime
+  discover:
+    - "Flutter: Scaffold bottomNavigationBar, bottomSheet, ListView padding in lib/**/*.dart"
+    - "SwiftUI: .toolbar, safeAreaInset(edge: .bottom), TabView in **/*.swift"
+    - "Compose: Scaffold bottomBar, contentPadding in **/*.kt"
+    - "Web: position:fixed or sticky bars, padding-bottom on scroll containers in **/*.css, **/*.tsx"
+  procedure:
+    - Find fixed, sticky or overlay bars (bottom navigation, action bars, floating buttons, sticky footers).
+    - Check whether the scrollable content below has bottom padding or uses a Scaffold or inset that reserves the bar's height.
+    - Rule out a Scaffold, safeAreaInset or framework layout that already reserves space before reporting.
+    - Scroll to the end on the flagged screens to confirm (runtimeCheck).
+  validEquivalents:
+    - Scaffold or safeAreaInset that reserves space for the bar
+    - Translucent overlays that are intentionally drawn over content (listed as an exception)
+    - Scroll content that ends above the bar through explicit padding
+  failSignals:
+    - The last list item or form field can be scrolled only partly, or not at all, because a fixed bar covers it
+    - A floating action button hides the final content row with no padding
+  passSignals:
+    - Scrolling reaches the last item and it is visible above the bar
+  runtimeCheck: Open each screen with a fixed bottom bar or floating button, scroll to the end, and confirm the last item and its controls are fully visible and tappable above the bar.

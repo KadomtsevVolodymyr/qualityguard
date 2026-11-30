@@ -1,0 +1,68 @@
+id: ACC-VIS-005
+version: 1.0.0
+title: Touch target size
+category: accessibility
+subcategory: visual
+status: active
+classification: conditional
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - runtime
+implementationStatus: ai-instructed
+applicability:
+  appHasTouchControls: true
+intent: Meet minimum target size.
+checks:
+  - Measure controls
+acceptanceCriteria:
+  - Targets reach minimum size or have spacing
+exceptions:
+  - Inline text links
+falsePositiveIndicators:
+  - Hit area extended
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+    - reproductionSteps
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: wcag22
+  - sourceId: material-a11y
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "Flutter: IconButton, InkWell, GestureDetector, minimumSize, padding, SizedBox in lib/**/*.dart"
+    - "SwiftUI: Button frame, contentShape, .frame(minWidth:) in **/*.swift"
+    - "Compose: IconButton, Modifier.minimumInteractiveComponentSize, Modifier.size in **/*.kt"
+    - "Web: button, a, input, checkbox CSS width, height and padding in **/*.css, **/*.tsx"
+  procedure:
+    - List controls with a small visual size (icon buttons, checkboxes, close buttons, chips, inline links in lists).
+    - Read the declared hit size and any hit-area extension (hit slop, contentShape, minimumInteractiveComponentSize, padding).
+    - Check the spacing between adjacent targets.
+    - "Apply the threshold: WCAG 2.2 SC 2.5.8 (AA) asks for at least 24 by 24 CSS pixels, or spacing that clears a 24 pixel circle. Inline text links within running text are excluded."
+  validEquivalents:
+    - Target at least 24 by 24 CSS px (or the platform equivalent) with no extra spacing needed
+    - Target smaller than 24 px with adjacent spacing that meets the spacing exception
+    - Inline text links listed as an exception
+  failSignals:
+    - A control's hit area is below 24 by 24 CSS px (or platform equivalent) and no hit-area extension or spacing applies
+    - Two adjacent small targets have no spacing
+  passSignals:
+    - Each control meets the minimum size or has extended hit area or spacing

@@ -1,0 +1,34 @@
+name: django
+title: Django (and Django REST Framework)
+kind: framework
+status: guidance
+detects:
+  files:
+    - manage.py
+    - pyproject.toml
+    - requirements.txt
+  dependencies:
+    - Django
+    - djangorestframework
+  content:
+    - "INSTALLED_APPS"
+    - "django.db"
+capabilities:
+  detection: true
+  aiGuidance: true
+  staticValidators:
+    - AUT-PWD-001
+    - PRD-DBG-001
+    - SEC-INJ-001
+    - SEC-INJ-006
+    - SEC-WEB-005
+    - SES-LIF-007
+  runtime: false
+limitations:
+  - "Executable validators: AUT-PWD-001, PRD-DBG-001, SEC-INJ-001, SEC-INJ-006, SEC-WEB-005, SES-LIF-007. Executable checks are pattern-based (no language parser is used) and are limited to the listed rules. Everything else is review-only."
+  - "Covers Django REST Framework only at the level of permissions, throttling and serializers."
+versionNotes:
+  - "Django 5.2 is an LTS release; verify support window against the Django release schedule."
+  - "CONN_HEALTH_CHECKS is available from Django 4.1."
+  - "Django 5.x requires Python 3.10 or newer."
+guidance: guidance.md

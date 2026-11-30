@@ -1,0 +1,69 @@
+id: TQA-GLD-007
+version: 1.0.0
+title: Image comparison tolerance is tight enough to catch visible changes
+category: testing
+subcategory: golden-snapshot
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+  - backend
+technologies:
+  - universal
+  - flutter
+  - playwright
+verificationMethods:
+  - ai-assisted
+  - static
+implementationStatus: ai-instructed
+applicability:
+  hasAutomatedTests: true
+requires:
+  - automatedTests
+audit:
+  mode: ai-assisted
+  discover:
+    - "Flutter: goldenFileComparator subclass with tolerance, LocalFileComparator overrides"
+    - "Playwright: maxDiffPixels, maxDiffPixelRatio, threshold in toHaveScreenshot"
+    - "Jest: jest-image-snapshot failureThreshold and failureThresholdType; swift-snapshot-testing precision and perceptualPrecision; pytest-mpl tolerance"
+  procedure:
+    - Find comparison settings in config and shared helpers.
+    - Record the tolerance value and its unit (pixels, ratio, perceptual precision).
+    - If an existing run environment is available, measure noise with two runs and a deliberate small change (runtime evidence only).
+    - Report a value as a finding only when the tolerance is demonstrably wider than the measured noise or wide enough to pass a clear change.
+  validEquivalents:
+    - Small tolerance for measured anti-aliasing noise
+    - Perceptual comparison with documented precision
+  failSignals:
+    - Tolerance large enough that a visibly different button color passes
+    - Precision set so low that full-screen goldens cannot detect a layout shift
+  passSignals:
+    - Tolerance documented and tested with a deliberate change
+    - Threshold matches measured noise
+intent: A loose threshold lets a visible color or spacing change pass the comparison, which makes the golden suite decorative.
+checks:
+  - Read the tolerance or threshold for each comparison.
+  - Check it against the rendering noise measured in the same environment.
+acceptanceCriteria:
+  - Tolerance is documented and small enough that a visible change to a button color or spacing fails, with the threshold proven by a deliberate change in a check run.
+exceptions:
+  - Tolerance set for a known anti-aliasing difference measured on the pinned environment
+falsePositiveIndicators:
+  - Default threshold in a framework that already compares perceptually
+evidence:
+  required:
+    - fileLocation
+    - toleranceValue
+    - measuredNoise
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references: []

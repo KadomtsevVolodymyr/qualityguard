@@ -1,0 +1,69 @@
+id: TPS-RES-004
+version: 1.0.0
+title: "Map and location provider outage keeps address entry possible"
+category: mobile
+subcategory: third-party-resilience
+status: active
+classification: conditional
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - "ios"
+  - "android"
+  - "web"
+technologies:
+  - "universal"
+verificationMethods:
+  - "static"
+  - "manual"
+  - "runtime"
+implementationStatus: ai-instructed
+applicability:
+  usesMaps: true
+intent: "When maps or geocoding are down, users must still be able to enter an address manually and complete the flow."
+checks:
+  - "Find map tiles, places autocomplete and geocoding calls and their error branches"
+  - "Check the address form remains usable with manual entry when the provider fails"
+  - "Check the map view shows a placeholder rather than a blank or broken layout"
+acceptanceCriteria:
+  - "Address entry and checkout remain possible when the map or geocoding provider fails, with a placeholder where the map would be"
+exceptions:
+  - "Apps where map display is the product and no alternative is meaningful, with a clear message"
+falsePositiveIndicators:
+  - "Manual address fields always present"
+  - "Provider failure falls back to a coordinate-less address"
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references: []
+requires:
+  - "httpClient"
+agentConditions:
+  - "App uses a map or geocoding provider for input or display"
+audit:
+  mode: ai-assisted
+  discover:
+    - "\"**/*.{dart,ts,tsx,js,jsx,swift,kt,vue}\""
+    - "Identifiers: GoogleMap, MapKit, MKMapView, Mapbox, Leaflet, places autocomplete, geocode, Geocoder, CLGeocoder, PlacesClient"
+  procedure:
+    - "Find map and geocoding call sites and their error handling"
+    - "Check whether the form fields remain editable when the provider fails"
+    - "Check the layout of the map area on failure"
+    - "Report only when a provider failure blocks the address step or leaves a broken map area"
+  validEquivalents:
+    - "Manual entry always available"
+    - "Placeholder with retry for the map view"
+  failSignals:
+    - "Checkout waits for the place lookup to succeed before showing the address form"
+    - "Map area collapses to zero height with no message when tiles fail to load"
+  passSignals:
+    - "Manual entry works and the map area shows a placeholder when the provider fails"
+  runtimeCheck: "Block the map and geocoding endpoints, open the address step and try to complete it with manual entry."

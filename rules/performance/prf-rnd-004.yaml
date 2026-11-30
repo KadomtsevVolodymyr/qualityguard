@@ -1,0 +1,65 @@
+id: PRF-RND-004
+version: 1.0.0
+title: Shrink-wrapped nested scrollables avoided
+category: performance
+subcategory: rendering-main-thread
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  uiScreens: true
+intent: Avoid layouts that defeat virtualization.
+checks:
+  - Check lists are not nested in shrink-wrapped scroll views of unbounded size.
+acceptanceCriteria:
+  - Nested lists keep lazy building.
+exceptions:
+  - Small bounded content.
+falsePositiveIndicators:
+  - The behavior 'Shrink-wrapped nested scrollables avoided' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: flutter-perf
+  - sourceId: android-perf
+  - sourceId: apple-perf
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "Flutter: shrinkWrap: true on ListView, GridView, CustomScrollView inside another scrollable"
+    - "Android: NestedScrollView, nested RecyclerView inside ScrollView or NestedScrollView without fixed height, verticalScroll inside LazyColumn"
+    - "iOS: UITableView inside UIScrollView with automatic height, nested UICollectionView in a stack view"
+  procedure:
+    - Find scrollable views nested inside another scrollable view.
+    - Check whether the inner view is shrink-wrapped or measured to its full content height.
+    - Check whether the inner list size is bounded (small fixed content) or grows with data.
+  validEquivalents:
+    - Inner scroll with a bounded height and a lazy builder
+    - Small fixed content (a few rows) inside a scroll view
+  failSignals:
+    - Shrink-wrapped inner list of unbounded length inside a scroll view
+    - Inner RecyclerView measured to full height in a ScrollView
+  passSignals:
+    - Inner list has a bounded height or uses the parent as the only scroller
+    - Nested content is small and fixed

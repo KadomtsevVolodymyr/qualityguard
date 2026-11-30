@@ -1,0 +1,67 @@
+id: ACC-SRD-002
+version: 1.0.0
+title: Roles and states are exposed
+category: accessibility
+subcategory: screen-reader
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appHasCustomControls: true
+intent: Expose role, selected, checked, expanded and disabled state.
+checks:
+  - Inspect custom widgets and gesture detectors
+  - Check semantic role and state
+acceptanceCriteria:
+  - Custom controls announce role and state
+  - State changes are announced
+exceptions:
+  - Native controls
+falsePositiveIndicators:
+  - Library adds semantics
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: wcag22
+  - sourceId: wai-aria-apg
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "Custom widgets: GestureDetector, CustomPaint with onTap, InkWell with custom state, Semantics(button:, checked:, selected:, expanded:) in lib/**/*.dart"
+    - "Native: accessibilityTraits, accessibilityValue, UIAccessibilityTraits, Modifier.semantics, role in **/*.swift, **/*.kt"
+    - "Web: role=, aria-checked, aria-selected, aria-expanded, aria-disabled, aria-pressed in **/*.tsx, **/*.vue"
+  procedure:
+    - Find custom controls (toggles, tabs, accordions, custom checkboxes, segmented controls, cards acting as buttons).
+    - Check that each exposes its role and state (checked, selected, expanded, disabled) through semantics or ARIA.
+    - Check that state changes update the exposed value and are announced when they change.
+    - Rule out native controls and library widgets that already expose role and state, after reading the library version used.
+  validEquivalents:
+    - Native switch, checkbox, tab or button controls
+    - Library widgets that set semantics for role and state
+    - Custom control with equivalent semantics declared at the call site
+  failSignals:
+    - A custom toggle or tab has no role or state, so assistive technology reads it as plain text or a generic element
+    - A state change (selected, checked, expanded) does not update the exposed value
+  passSignals:
+    - Custom controls expose role, state and changes to assistive technology

@@ -1,0 +1,68 @@
+id: ACC-FOC-005
+version: 1.0.0
+title: Focus after route change
+category: accessibility
+subcategory: focus
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - runtime
+implementationStatus: ai-instructed
+applicability:
+  appHasNavigation: true
+intent: Move focus to new content.
+checks:
+  - Navigate with screen reader
+acceptanceCriteria:
+  - Focus or announcement lands on new screen title
+exceptions:
+  - Native navigation
+falsePositiveIndicators:
+  - Router handles
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+    - reproductionSteps
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: wcag22
+  - sourceId: wai-aria-apg
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "Web routers: next/navigation, react-router navigate, vue-router afterEach, document.title updates, focus() after navigation in **/*.tsx, **/*.ts"
+    - "Flutter: Navigator push, GoRouter, route observers, Semantics with header or focus request in lib/**/*.dart"
+    - "SwiftUI: NavigationStack, navigationTitle, accessibility focus or announcement after push in **/*.swift"
+    - "Compose: NavHost, LaunchedEffect with focus on destination in **/*.kt"
+  procedure:
+    - Find route transitions in single-page or in-app navigation.
+    - Check whether focus or an announcement moves to the new screen title or main content after navigation.
+    - Check whether the framework already moves focus (native navigation, a router's route announcer) before reporting.
+    - Confirm with a screen reader or keyboard run across two routes (runtimeCheck) when the code is unclear.
+  validEquivalents:
+    - Native platform navigation that moves focus to the new screen title by default
+    - Router that announces the route change (route announcer) and updates the title
+    - Native navigation listed as an exception
+  failSignals:
+    - After an in-app route change, focus stays on the element that was activated on the previous screen
+    - The page title does not change and no announcement is made on route change
+  passSignals:
+    - After route change, focus or an announcement lands on the new screen title or main content

@@ -1,0 +1,72 @@
+id: SEC-WEB-004
+version: 1.0.0
+title: State-changing requests protected against CSRF
+category: security
+subcategory: web
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - web
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  usesCookieAuth: true
+intent: Cookie-authenticated browsers send credentials automatically, so unsafe requests need CSRF defenses.
+checks:
+  - Check anti-CSRF tokens or SameSite plus origin verification on POST, PUT, PATCH, DELETE
+  - Ensure GET has no side effects
+acceptanceCriteria:
+  - Unsafe methods require CSRF token or equivalent validated header
+  - GET endpoints are side-effect free
+exceptions:
+  - APIs using only bearer tokens in Authorization header
+falsePositiveIndicators:
+  - Framework-level CSRF middleware enabled globally
+evidence:
+  required:
+    - fileLocation
+    - endpoint
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-top10
+  - sourceId: owasp-cheatsheets
+  - sourceId: owasp-asvs
+requires:
+  - webUi
+audit:
+  mode: ai-assisted
+  discover:
+    - "CSRF middleware: csurf, csrf_protect, Django CsrfViewMiddleware, Rails protect_from_forgery, Spring csrf(), ASP.NET ValidateAntiForgeryToken, Laravel VerifyCsrfToken"
+    - "Cookie session config: SameSite attribute, session cookie settings in framework config"
+    - "State-changing routes: POST, PUT, PATCH, DELETE handlers; GET handlers that write data"
+  procedure:
+    - Check whether the framework CSRF protection is enabled globally or disabled on specific routes
+    - List unsafe-method routes and whether each validates a CSRF token or a same-origin check
+    - Check GET handlers for side effects such as writes, deletions, or state changes
+    - Check SameSite on session cookies; Lax or Strict reduces exposure but does not remove the need for token checks on exempted routes
+  validEquivalents:
+    - Bearer token auth in the Authorization header with no cookie session
+    - JSON API that requires a custom header and rejects simple cross-site requests
+  failSignals:
+    - Session cookie auth on POST routes with CSRF middleware disabled
+    - csrf_exempt on a state-changing view with no other check
+    - GET route that deletes or updates data
+  passSignals:
+    - CSRF middleware enabled globally
+    - Unsafe routes validate token or Origin
+agentConditions:
+  - Application uses cookie-based session authentication

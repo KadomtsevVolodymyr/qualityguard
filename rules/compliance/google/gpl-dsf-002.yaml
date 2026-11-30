@@ -1,0 +1,66 @@
+id: GPL-DSF-002
+version: 1.0.0
+title: Data safety answers match actual code behaviour
+category: store-compliance
+subcategory: data-safety
+status: active
+classification: mandatory
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  androidAppPublishedToGooglePlay: true
+intent: The developer alone is responsible for complete and accurate declarations; inaccuracies can lead to enforcement.
+checks:
+  - Inventory data leaving the device in first-party code and compare with declared data types.
+  - The submitted form itself is manual; this rule supplies the code-derived inventory.
+acceptanceCriteria:
+  - Declared types cover everything found in code.
+exceptions:
+  - Data processed only on device.
+falsePositiveIndicators:
+  - Collection behind a disabled build flavor.
+evidence:
+  required:
+    - dataInventory
+    - declaredTypes
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: google-play-data-safety
+    section: Overview
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+agentConditions:
+  - App sends user or device data off the device
+audit:
+  mode: ai-assisted
+  discover:
+    - "HTTP clients: Retrofit, OkHttp, HttpURLConnection, Ktor, Dio, http.post, fetch, axios"
+    - "analytics and crash calls: logEvent, FirebaseAnalytics, Crashlytics, Sentry, Amplitude, Mixpanel"
+    - request body models with email, phone, location, device or account identifiers
+  procedure:
+    - Build an inventory of data fields that first-party code sends off the device (requests, analytics events, logs).
+    - Map each field to a Data safety data type.
+    - Compare the inventory with the data types declared in Play Console (human step; see manualEvidence).
+  validEquivalents:
+    - Data processed only on the device
+    - Collection behind a disabled build flavor
+  failSignals:
+    - Data type sent off device has no matching declaration
+  passSignals:
+    - Every off-device data type maps to a declared type
+  manualEvidence: "Play Console: Data safety declared data types (verify menu path). Supply the saved list of declared types so the code inventory can be compared. The submitted form itself is not visible from code."

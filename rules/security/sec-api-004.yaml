@@ -1,0 +1,70 @@
+id: SEC-API-004
+version: 1.0.0
+title: Error responses do not leak internals
+category: security
+subcategory: api
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: static-validator
+applicability:
+  exposesHttpApi: true
+intent: Stack traces and SQL errors help attackers map the system.
+checks:
+  - Trigger errors and inspect responses for stack traces, queries, and paths
+  - Check debug mode in production
+acceptanceCriteria:
+  - Clients receive generic errors with correlation IDs
+  - Debug mode is off in production
+exceptions:
+  - Development environments
+falsePositiveIndicators:
+  - Internal error pages behind VPN
+evidence:
+  required:
+    - responseSample
+    - configLocation
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-api-top10
+  - sourceId: owasp-top10
+  - sourceId: owasp-cheatsheets
+requires:
+  - httpServer
+audit:
+  mode: runtime
+  discover:
+    - "Global error handlers: Express app.use((err, req, res, next)), FastAPI exception_handler, Django DEBUG setting, Rails config.consider_all_requests_local, Spring @ControllerAdvice, ASP.NET UseExceptionHandler"
+    - "Debug flags and env config: DEBUG=True, debug: true, showStack, development-only error pages"
+    - Response serializers that include error.stack, message from DB drivers, or file paths
+  procedure:
+    - Find the global error handler and the production debug or stack-trace setting
+    - Verify the production config path sets debug off, reading env defaults rather than hardcoded true
+    - Check error responses return a generic message plus a correlation or request ID, and that the full error is logged server-side
+    - Trigger a controlled invalid request in a non-production build and inspect the response body
+  validEquivalents:
+    - Stack traces returned only when NODE_ENV or equivalent is development
+    - Errors returned as RFC 7807 problem details without internals
+  failSignals:
+    - Production config sets DEBUG or showStack to true
+    - Response body contains a stack trace, SQL text, or absolute file path
+    - Unhandled exception returns framework default HTML error page with traceback
+  passSignals:
+    - Generic error body with a correlation ID
+    - Debug flag resolves to false in production config
+  runtimeCheck: Send malformed JSON and an invalid ID to a read endpoint on a production-like build; confirm the body has no stack, SQL, or path and includes a request ID.

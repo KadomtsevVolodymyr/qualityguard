@@ -1,0 +1,71 @@
+id: UX-OFF-004
+version: 1.0.0
+title: Automatic recovery when connectivity returns
+category: usability
+subcategory: offline
+status: active
+classification: recommendation
+severity: low
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appUsesNetwork: true
+intent: Reduce manual retries after a connection drop.
+checks:
+  - Find screens that show an error or offline state after a request failed
+  - Check connectivity regain is observed (connectivity listener, app resume, or a timed retry) and triggers a reload or retry
+  - Check automatic retry does not duplicate writes
+acceptanceCriteria:
+  - A screen in an offline or error state recovers or offers a retry once the network returns
+  - Automatic recovery never repeats a non-idempotent write
+exceptions:
+  - Screens where automatic retry is unsafe, such as payments or irreversible actions, which must ask the user
+falsePositiveIndicators:
+  - Recovery handled centrally by the data layer that refetches stale queries on reconnect (trace the data layer)
+  - Retry button is shown and the retry is user-triggered by design
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-hig-loading
+  - sourceId: material-design
+requires:
+  - httpClient
+audit:
+  mode: runtime
+  discover:
+    - "Connectivity: connectivity_plus onConnectivityChanged, NWPathMonitor, NetworkCallback onAvailable, window online event, navigator.onLine"
+    - "Lifecycle: AppLifecycleState.resumed, scenePhase active, ON_RESUME, visibilitychange"
+    - "Data refetch: react-query refetchOnReconnect, Riverpod or Bloc retry on reconnect, retry or backoff helpers"
+  procedure:
+    - Find screens that end in an error or offline state and the code that re-requests data
+    - "Check which trigger re-requests: connectivity change, app resume, timer or manual retry"
+    - Check the re-request only repeats idempotent reads, and writes are retried only through a guarded queue
+    - Run the runtime check to confirm recovery on the device
+  validEquivalents:
+    - Retry button shown on the error state with a clear label
+    - Central data layer that refetches on reconnect and stops retrying after a bounded number of attempts
+  failSignals:
+    - Screen stays in the offline error state after connectivity returns and offers no retry
+    - Automatic retry resubmits a create or payment request
+  passSignals:
+    - Screen refreshes or shows a retry action after connectivity returns
+    - Automatic retries are limited to reads or guarded writes
+  runtimeCheck: Open a screen that loads data, enable airplane mode, trigger a refresh so the request fails, then disable airplane mode without touching the screen. Pass when the screen reloads or shows a retry control within a few seconds of connectivity returning. Confirm that no write action was sent twice.

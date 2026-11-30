@@ -1,0 +1,68 @@
+id: PAY-PUR-007
+version: 1.0.0
+title: Transaction updates listener active at launch
+category: payments
+subcategory: purchases
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  inAppPurchases: true
+intent: Catch purchases completed outside the flow.
+checks:
+  - Check the transaction or purchase update listener is registered at app start.
+acceptanceCriteria:
+  - Interrupted purchases are processed on next launch.
+exceptions:
+  - Paywall SDKs that register listeners internally.
+falsePositiveIndicators:
+  - The behavior 'Transaction updates listener active at launch' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: storekit-docs
+  - sourceId: play-billing
+  - sourceId: app-store-review
+requires:
+  - purchases
+audit:
+  mode: ai-assisted
+  discover:
+    - "**/*.{dart,kt,java,swift,m,ts,tsx,js}"
+    - Transaction.updates, SKPaymentQueue.default().add, addTransactionObserver, PurchasesUpdatedListener, purchaseStream
+    - AppDelegate didFinishLaunching, Application.onCreate, main() or app entry init code
+    - listener registration inside a screen or widget lifecycle (initState, onMounted, useEffect)
+  procedure:
+    - Find where the purchase update listener or transaction observer is registered.
+    - Confirm registration happens in app startup code (app entry, Application or AppDelegate, or a root provider), not only inside a paywall screen.
+    - Confirm the handler processes updates regardless of the current screen and finishes or acknowledges them.
+    - Check whether a purchase SDK registers its own listener at configure time before reporting.
+  validEquivalents:
+    - Purchase SDK that registers its transaction listener internally when configured at startup
+    - Launch-time processing of unfinished transactions through an equivalent recovery routine
+  failSignals:
+    - Listener is registered only inside a paywall or purchase screen and removed on dispose
+    - Updates that arrive when the user is not on the paywall are ignored
+  passSignals:
+    - Listener is registered during app startup and handles updates on every screen
+  runtimeCheck: Start a sandbox purchase, force-quit the app before completion, relaunch on a different screen, and confirm the purchase is processed and entitlement granted without a new purchase attempt.

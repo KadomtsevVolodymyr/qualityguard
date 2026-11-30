@@ -1,0 +1,67 @@
+id: GPL-ADS-001
+version: 1.0.0
+title: Ads do not block use or imitate controls
+category: store-compliance
+subcategory: ads
+status: active
+classification: mandatory
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  androidAppShowsAds: true
+intent: Apps cannot require clicking an ad or submitting information for advertising before use, or use false dismiss buttons or ads over functional taps.
+checks:
+  - Review ad placements and dismiss behavior.
+acceptanceCriteria:
+  - Ads are dismissible and do not overlay functional controls.
+exceptions:
+  - None.
+falsePositiveIndicators:
+  - Opt-in rewarded ads.
+evidence:
+  required:
+    - screenLocation
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: google-play-ads-policy
+    section: Disruptive Ads
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+agentConditions:
+  - App displays ads from an SDK or house ads
+audit:
+  mode: ai-assisted
+  discover:
+    - "ad SDK setup: GADMobileAds, MobileAds, AppLovin, IronSource, Unity Ads, AdView, BannerAd, InterstitialAd"
+    - layouts with ad containers
+    - dismiss or close controls and click listeners
+    - overlay or dialog windows
+  procedure:
+    - Locate every ad placement and its view hierarchy or z-order relative to functional controls.
+    - Check whether any ad must be clicked, watched or submitted with information before the user can continue.
+    - Check for fake dismiss controls or ads placed over functional taps.
+  validEquivalents:
+    - Opt-in rewarded ads that the user chose to watch
+    - Ad containers that do not overlap any functional control
+  failSignals:
+    - Ad must be clicked or submitted before use
+    - Ad overlays functional controls
+    - Dismiss control is fake or absent
+  passSignals:
+    - Ads are dismissible and do not cover functional controls

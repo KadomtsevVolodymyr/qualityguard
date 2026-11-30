@@ -1,0 +1,68 @@
+id: MOB-PLT-006
+version: 1.0.0
+title: Process death state restored
+category: mobile
+subcategory: platform-lifecycle
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  runtimePermissions: true
+intent: Prevent lost state after background kill.
+checks:
+  - Check essential UI state is saved with saved-state or restoration APIs.
+acceptanceCriteria:
+  - App resumes at same screen with input.
+exceptions:
+  - Stateless screens.
+falsePositiveIndicators:
+  - The behavior 'Process death state restored' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: android-permissions
+  - sourceId: android-saved-state
+  - sourceId: apple-perf
+requires:
+  - mobileApp
+audit:
+  mode: runtime
+  discover:
+    - "Android: SavedStateHandle, onSaveInstanceState, rememberSaveable, ViewModel, Bundle, savedInstanceState"
+    - "iOS: encodeRestorableState, decodeRestorableState, NSUserActivity, stateRestorationActivity, restorationIdentifier"
+    - "Flutter: RestorationMixin, restorationId, RestorableInt; React Native and Expo: AsyncStorage or stored navigation state"
+  procedure:
+    - Identify the screens with essential state (in-progress form input, selection, navigation position).
+    - Check that state is written through a saved-state or restoration API, or to storage, before the process can be killed.
+    - Check that state is read back on relaunch and that the screen shows the restored values.
+  validEquivalents:
+    - Stateless screens
+    - State kept in a persisted store restored at launch
+    - Framework restoration that covers the screen
+  failSignals:
+    - Form input held only in widget or view memory with no save or restore
+    - Restored navigation opens the initial screen after process death
+  passSignals:
+    - Essential input saved and restored after process death
+    - Navigation position restored
+  runtimeCheck: "Fill a form partially and navigate to another app. Kill the app (Android: enable 'Don't keep activities' or adb shell am kill; iOS: terminate from the app switcher after a memory warning or with Xcode). Relaunch and confirm the same screen and input values."

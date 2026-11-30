@@ -1,0 +1,68 @@
+id: SEC-STO-006
+version: 1.0.0
+title: Web storage not used for long-lived credentials
+category: security
+subcategory: secure-storage
+status: active
+classification: recommendation
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - ai-assisted
+implementationStatus: static-validator
+applicability:
+  storesTokensInBrowser: true
+intent: Tokens in localStorage are readable by any injected script, so prefer HttpOnly cookies for long-lived credentials.
+checks:
+  - Check localStorage and sessionStorage for refresh tokens or session IDs
+  - Review XSS exposure of the app
+acceptanceCriteria:
+  - Long-lived tokens are in HttpOnly Secure cookies or held in memory
+  - Tradeoffs are documented if storage is used
+exceptions:
+  - SPAs with strict CSP and short-lived access tokens held only in memory
+falsePositiveIndicators:
+  - Non-sensitive preferences in localStorage
+evidence:
+  required:
+    - fileLocation
+    - storageKey
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-top10
+  - sourceId: owasp-cheatsheets
+requires:
+  - webUi
+audit:
+  mode: ai-assisted
+  discover:
+    - localStorage.setItem, sessionStorage.setItem, IndexedDB writes with token keys
+    - Keys named token, refresh, jwt, session, access_token, auth, id_token
+    - "Cookie setters: document.cookie assignments and server Set-Cookie headers, to check HttpOnly and Secure flags"
+  procedure:
+    - Find writes to Web Storage and IndexedDB whose keys or values include auth tokens or session IDs
+    - Classify each token as short-lived (access token in memory) or long-lived (refresh token or session)
+    - Check whether long-lived credentials are instead set as HttpOnly, Secure, SameSite cookies by the server
+    - Review XSS exposure of the app (see SEC-WEB-001 and SEC-WEB-002) to judge the risk of script-readable storage
+  validEquivalents:
+    - Access token held in memory only with refresh via HttpOnly cookie
+    - Preferences only in localStorage with no credentials
+  failSignals:
+    - refresh_token stored in localStorage
+    - Session ID in sessionStorage used as the only credential
+  passSignals:
+    - Long-lived credentials only in HttpOnly Secure cookies
+    - Access token kept in memory
+agentConditions: []

@@ -1,0 +1,65 @@
+id: CST-REQ-001
+version: 1.0.0
+title: "Screen data is not refetched on every rebuild or focus change"
+category: networking
+subcategory: resource-cost
+status: active
+classification: recommendation
+severity: low
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - "ios"
+  - "android"
+  - "web"
+technologies:
+  - "universal"
+verificationMethods:
+  - "static"
+  - "runtime"
+implementationStatus: ai-instructed
+applicability:
+  usesNetworkData: true
+intent: "Triggering a network request from a build method or an unstable effect repeats the same call dozens of times per minute."
+checks:
+  - "Find network calls placed in build, render, initState-equivalents that rerun, or effects without stable dependencies"
+  - "Check the same request is not repeated on each rebuild with identical parameters"
+  - "Check focus or resume handlers do not refetch unchanged data without a freshness rule"
+acceptanceCriteria:
+  - "A given screen issues each identical request once per freshness window, not once per rebuild or focus"
+exceptions:
+  - "Requests that intentionally refresh on each visit with a documented reason"
+falsePositiveIndicators:
+  - "Query cache with staleTime"
+  - "Fetch guarded by a key comparison"
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references: []
+requires:
+  - "httpClient"
+audit:
+  mode: ai-assisted
+  discover:
+    - "\"**/*.{dart,tsx,jsx,vue,svelte,swift,kt}\""
+    - "Identifiers: FutureBuilder(future: fetch, useEffect without deps, watch(, onResume, didChangeDependencies, ObserveAsState, LaunchedEffect"
+  procedure:
+    - "Find network calls placed inside rebuild paths or effects"
+    - "Check the dependency keys and whether they change on every rebuild"
+    - "Check resume and focus refetch conditions"
+    - "Report only when identical requests repeat without a user-driven reason"
+  validEquivalents:
+    - "Request stored in state keyed by id"
+    - "Cache with freshness rule"
+  failSignals:
+    - "FutureBuilder is created inside build, so every parent rebuild re-sends the same profile request"
+    - "useEffect without dependencies calls the list endpoint on every render"
+  passSignals:
+    - "Requests run once per key and freshness window"

@@ -1,0 +1,63 @@
+id: HYG-SDK-001
+version: 1.0.0
+title: "Unused SDK packages are removed from dependencies and launch code"
+category: production
+subcategory: project-hygiene
+status: active
+classification: recommendation
+severity: low
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - "ios"
+  - "android"
+  - "web"
+technologies:
+  - "universal"
+verificationMethods:
+  - "static"
+implementationStatus: ai-instructed
+applicability:
+  hasDependencies: true
+intent: "An SDK that is declared and initialized but no longer used adds startup cost, permissions surface and data-collection disclosure obligations."
+checks:
+  - "Compare declared third-party SDK dependencies against their imports or initialization calls"
+  - "Check SDKs that are initialized at launch but have no feature consuming them"
+  - "Check removed SDKs are also removed from manifests, permissions and privacy declarations"
+acceptanceCriteria:
+  - "Every declared SDK is imported and used by a feature, and an unused SDK is removed along with its manifest entries"
+exceptions:
+  - "SDKs loaded for native side effects such as attribution, registered in the platform project and documented"
+falsePositiveIndicators:
+  - "SDK used through a plugin registration"
+  - "Build-time tool dependency not shipped"
+evidence:
+  required:
+    - fileLocation
+    - affectedConfiguration
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references: []
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "\"pubspec.yaml\", \"package.json\", \"build.gradle*\", \"libs.versions.toml\", \"Podfile\", \"Package.swift\""
+    - "For each SDK, search imports and init calls in source"
+  procedure:
+    - "List declared third-party SDK dependencies in the manifest or build files"
+    - "Search source for their imports, initialization and public API calls"
+    - "Check whether a live feature uses each one"
+    - "Report only SDKs with no use in source and with an initialization call still running at launch"
+  validEquivalents:
+    - "Plugin registered in native code only"
+    - "Dev-only dependency"
+  failSignals:
+    - "Crash SDK declared and initialized at launch while no code captures errors through it and its manifest permission remains"
+    - "Old attribution SDK still initialized in main, although no feature reads from it"
+  passSignals:
+    - "Each shipped SDK has a live use and manifest or privacy entries match what is actually used"

@@ -1,0 +1,65 @@
+id: DLC-EXP-001
+version: 1.0.0
+title: "Data export includes all user-owned data from every store"
+category: privacy
+subcategory: data-lifecycle
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - "universal"
+technologies:
+  - "universal"
+verificationMethods:
+  - "static"
+  - "manual"
+implementationStatus: ai-instructed
+applicability:
+  hasUserAccounts: true
+intent: "A user export that covers only the main database omits data held in files, caches, analytics or third-party services the app controls."
+checks:
+  - "Find the export function or endpoint and list the data types it includes"
+  - "Compare against the stores that hold user-owned data: primary database, uploaded files, messages, derived records and sync stores"
+  - "Check the export is generated for the authenticated user only and is complete for their own records"
+acceptanceCriteria:
+  - "The export contains every user-owned data type the app stores or can retrieve, or the omissions are documented in the privacy policy"
+exceptions:
+  - "Apps that hold no user-owned data beyond an anonymous session"
+falsePositiveIndicators:
+  - "Export assembled from a registry of data owners"
+  - "Export references files and states what is excluded"
+evidence:
+  required:
+    - fileLocation
+    - affectedConfiguration
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references: []
+requires:
+  - "userAuthentication"
+agentConditions:
+  - "The app offers a data export, or a data access request process"
+audit:
+  mode: ai-assisted
+  discover:
+    - "\"**/*.{dart,kt,java,swift,ts,tsx,js,py,go,rb,php}\""
+    - "Identifiers: export, exportData, downloadMyData, data-export, dataRequest, gdpr, portability, takeout"
+  procedure:
+    - "Find the export implementation and the data it queries"
+    - "List the user data stores in the code: tables, files, caches, uploads"
+    - "Compare the two lists and note missing user-owned stores"
+    - "Report only when a user-owned store with personal data is absent from the export and the omission is not documented"
+  validEquivalents:
+    - "Export via a documented registry"
+    - "Data stores excluded with a privacy notice"
+  failSignals:
+    - "Export zips profile JSON but skips uploaded documents stored in object storage"
+    - "Export omits messages sent by the user, which are stored in a separate table"
+  passSignals:
+    - "Export covers every user-owned store, or documented exclusions exist"

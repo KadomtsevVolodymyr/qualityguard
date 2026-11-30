@@ -1,0 +1,70 @@
+id: UX-INT-002
+version: 1.0.0
+title: Web text inputs do not trigger zoom or layout shift on focus
+category: usability
+subcategory: interaction-quality
+status: active
+classification: recommendation
+severity: low
+fixRisk: low
+autofix: conditional
+owner: qualityguard-core
+platforms:
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appHasWebTextInputs: true
+intent: Stop mobile browsers from zooming into small text inputs, which shifts the page under the user.
+checks:
+  - Find input, textarea and select font-size declarations on mobile breakpoints
+  - Check for a viewport meta tag that also limits zoom in the same page
+  - Check whether the font size is below 16 px on the element that receives focus
+acceptanceCriteria:
+  - Text inputs on mobile use 16 px or larger so focus does not trigger an automatic zoom
+  - The page does not shift on focus of a text input
+exceptions:
+  - Inputs that are desktop-only
+falsePositiveIndicators:
+  - The browser does not auto-zoom because the input is already at 16 px or larger
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+    - reproductionSteps
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: mdn-autocomplete
+requires:
+  - editableTextInput
+  - webUi
+agentConditions:
+  - The web app has text inputs that users use on mobile
+audit:
+  mode: ai-assisted
+  discover:
+    - "CSS: font-size on input, textarea, select in **/*.css, **/*.scss, styled-components or CSS modules"
+    - "Tailwind: text-sm, text-xs or text-[13px] classes on input, textarea or select in **/*.tsx"
+    - "HTML: meta name=viewport in index.html or layout files"
+  procedure:
+    - List input, textarea and select font-size rules that apply on mobile widths
+    - Check the computed size for focusable fields
+    - Check the viewport meta for maximum-scale or user-scalable restrictions
+    - Rule out inputs that are desktop-only
+  validEquivalents:
+    - Input font-size of 16 px or larger on mobile breakpoints
+    - Input with a smaller size on a desktop-only breakpoint
+  failSignals:
+    - An input on mobile has font-size below 16 px, so iOS Safari zooms the page on focus and the layout jumps
+  passSignals:
+    - Mobile inputs are 16 px or larger and focusing an input does not shift the page
+  runtimeCheck: On an iOS Safari or Android Chrome emulator at 390 px width, focus each text input on a mobile form. Confirm the page does not zoom or shift.

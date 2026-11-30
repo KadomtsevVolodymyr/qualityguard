@@ -1,0 +1,68 @@
+id: PAY-PUR-008
+version: 1.0.0
+title: Purchase tied to user account
+category: payments
+subcategory: purchases
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  inAppPurchases: true
+intent: Avoid wrong-account entitlements.
+checks:
+  - Check purchases are linked using appAccountToken or obfuscated account id.
+acceptanceCriteria:
+  - Purchase maps to the signed-in user.
+exceptions:
+  - Anonymous device-bound purchases.
+falsePositiveIndicators:
+  - The behavior 'Purchase tied to user account' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: storekit-docs
+  - sourceId: play-billing
+  - sourceId: app-store-review
+requires:
+  - purchases
+audit:
+  mode: ai-assisted
+  discover:
+    - "**/*.{dart,kt,java,swift,ts,tsx,js}"
+    - appAccountToken, Product.PurchaseOption.appAccountToken, applicationUsername
+    - setObfuscatedAccountId, setObfuscatedProfileId, BillingFlowParams
+    - Purchases.configure with appUserID, logIn, identify calls of a purchase SDK
+    - purchase request construction code that is passed the signed-in user id
+  procedure:
+    - Find where the purchase request is constructed for each platform.
+    - Confirm the request sets appAccountToken (StoreKit 2 or applicationUsername for StoreKit 1) on iOS and obfuscatedAccountId or obfuscatedProfileId on Android, derived from the signed-in user.
+    - Or confirm the purchase SDK is initialized with the signed-in user id before purchase.
+    - Confirm the backend links the purchase record to that user id, not to a device id.
+  validEquivalents:
+    - Purchase SDK logged in with the app user id before purchase
+    - Anonymous device-bound purchases that the project documents as an exception
+  failSignals:
+    - Purchase request carries no account identifier and entitlement is stored only per device
+    - Account identifier is a constant or hardcoded value
+  passSignals:
+    - Purchase request carries a per-user identifier and the backend records that identifier with the purchase

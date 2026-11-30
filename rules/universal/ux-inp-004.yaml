@@ -1,0 +1,79 @@
+id: UX-INP-004
+version: 1.0.0
+title: Duplicate submission protection
+category: usability
+subcategory: forms
+status: active
+classification: conditional
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+requires:
+  - editableTextInput
+applicability:
+  requiresEditableTextInput: true
+intent: Prevent a repeated tap from submitting the same form twice.
+checks:
+  - Find submit handlers for forms and text-entry actions
+  - Check the handler ignores repeat activations while a request is pending (pending flag, disabled control, or in-flight guard)
+  - Check a failed request re-enables submission and keeps the entered data
+acceptanceCriteria:
+  - Rapid repeated taps trigger at most one submission
+  - The control shows a pending state while the request runs
+  - A failed request re-enables submission with data preserved
+  - Submit controls that do not fire a request (for example drafts saved locally) are not affected by this rule
+exceptions:
+  - Intentionally repeatable actions such as adding multiple items to a list
+  - Idempotent endpoints where repeated submission is safe and the server dedupes it by a key
+falsePositiveIndicators:
+  - Submission is made idempotent on the server with a request key
+  - Button is disabled by a shared loading wrapper or submit hook that sets the pending state (trace the wrapper)
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: apple-hig
+  - sourceId: material-design
+audit:
+  mode: ai-assisted
+  discover:
+    - "Dart: onPressed on ElevatedButton or FilledButton that calls an async submit, _isSubmitting or isLoading flags, Form.validate followed by a repository call"
+    - "Swift: Button action with Task or async call, @State isSubmitting, .disabled modifier on submit"
+    - "Kotlin/Compose: onClick launching a coroutine, isLoading state, Button enabled parameter"
+    - "Web/React: onSubmit or onClick async handlers, isSubmitting from react-hook-form or Formik, disabled attribute on submit button"
+    - "Idempotency: Idempotency-Key header, request keys, server-side dedupe on the endpoint"
+  procedure:
+    - Find submit handlers and check for a pending flag or disabled state set before the request starts
+    - Check the guard is set synchronously before the first await, so a second tap in the same frame is blocked
+    - Check the failure branch clears the pending flag and keeps the field values
+    - Trace shared submit hooks or wrappers before reporting the absence of a guard
+  validEquivalents:
+    - isSubmitting or isLoading flag that disables the submit control before the request and is cleared in finally
+    - Submission guarded by a single in-flight future or a mutex-style lock
+    - Server-side idempotency key that makes a repeated request a no-op
+  failSignals:
+    - Submit handler starts an async request with no pending state, so repeated taps issue several requests
+    - Pending flag is set after an await, so a second tap can start a second request
+    - Failure branch resets the form fields or leaves the control permanently disabled
+  passSignals:
+    - Pending state is set before the request and the control is disabled or ignores taps until completion
+    - Failure path restores the control and keeps the entered values
+  runtimeCheck: On a form, throttle the network to a slow profile (at least 2 seconds per request), tap the submit control three times quickly, and inspect the network log. Pass when exactly one request is sent and the control shows a pending state. Then force a failure and confirm the control re-enables and the field values remain.

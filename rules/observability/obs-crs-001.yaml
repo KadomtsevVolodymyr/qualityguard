@@ -1,0 +1,65 @@
+id: OBS-CRS-001
+version: 1.0.0
+title: "Uncaught asynchronous errors reach crash reporting in release builds"
+category: observability
+subcategory: support-diagnostics
+status: active
+classification: conditional
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - "ios"
+  - "android"
+  - "web"
+technologies:
+  - "universal"
+verificationMethods:
+  - "static"
+  - "manual"
+implementationStatus: ai-instructed
+applicability:
+  usesCrashReporting: true
+intent: "A crash handler that covers only synchronous or framework errors misses failures in futures, isolates, promises and background callbacks."
+checks:
+  - "Find global error hooks: FlutterError.onError, PlatformDispatcher.onError, runZonedGuarded, window.onerror, unhandledrejection, Thread.setDefaultUncaughtExceptionHandler, Sentry or Crashlytics init"
+  - "Check the async error path (promise rejections, isolate or zone errors) is also reported"
+  - "Check the handler is installed before the first async work at startup"
+acceptanceCriteria:
+  - "Uncaught errors in asynchronous code are reported to the crash tool in release builds"
+exceptions:
+  - "Apps that do no asynchronous work and have a crash SDK that covers all paths automatically, verified in the SDK documentation"
+falsePositiveIndicators:
+  - "SDK auto-capture of unhandled rejections verified"
+  - "Single error zone wrapping runApp"
+evidence:
+  required:
+    - fileLocation
+    - affectedConfiguration
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references: []
+requires:
+  - "analyticsSdk"
+audit:
+  mode: ai-assisted
+  discover:
+    - "\"**/{main,index,App,_app,root}.{dart,ts,tsx,js,jsx,kt,swift}\""
+    - "Identifiers: FlutterError.onError, PlatformDispatcher.instance.onError, runZonedGuarded, window.onerror, unhandledrejection, setDefaultUncaughtExceptionHandler, Sentry.init, Crashlytics"
+  procedure:
+    - "Find the startup code and every global error hook"
+    - "Check whether the async error channel is hooked, either explicitly or by the SDK"
+    - "Check release configuration is the one that enables reporting"
+    - "Report only when a class of uncaught async error has no reporting path in release"
+  validEquivalents:
+    - "SDK automatic capture documented"
+    - "Zone wrapping runApp"
+  failSignals:
+    - "Only FlutterError.onError is set, so exceptions thrown in a Future inside a repository never reach the crash tool"
+    - "No unhandledrejection listener and no SDK auto-capture, so promise failures vanish in production"
+  passSignals:
+    - "Async and isolate errors reach the crash tool in release builds"

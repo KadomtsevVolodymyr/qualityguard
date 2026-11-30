@@ -1,0 +1,65 @@
+id: CST-POL-001
+version: 1.0.0
+title: "Foreground polling pauses when the screen or app is not visible"
+category: performance
+subcategory: resource-cost
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - "ios"
+  - "android"
+  - "web"
+technologies:
+  - "universal"
+verificationMethods:
+  - "static"
+  - "runtime"
+implementationStatus: ai-instructed
+applicability:
+  usesPolling: true
+intent: "Polling that continues while the screen is hidden or the tab is in the background wastes battery, data and server capacity."
+checks:
+  - "Find timers, intervals and recursive timeouts that call the network on a schedule"
+  - "Check each is cancelled on screen dispose, route change or visibility hidden"
+  - "Check the interval is not shorter than the data needs and backs off on repeated empty results"
+acceptanceCriteria:
+  - "Polling stops when the screen is not visible and does not run at a fixed short interval when the data rarely changes"
+exceptions:
+  - "Polling required for live data with a documented interval and a visibility guard"
+falsePositiveIndicators:
+  - "Interval tied to a lifecycle observer"
+  - "Realtime channel used instead of polling"
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references: []
+requires:
+  - "httpClient"
+audit:
+  mode: ai-assisted
+  discover:
+    - "\"**/*.{dart,kt,java,swift,ts,tsx,js,jsx,vue}\""
+    - "Identifiers: Timer.periodic, setInterval, Timer.scheduleRepeating, Timer(, refetchInterval, Observable.interval, visibilitychange, AppLifecycleState"
+  procedure:
+    - "Find each periodic timer or interval that performs a request"
+    - "Check its cancellation on dispose, unmount, route pop or hidden visibility"
+    - "Check the interval value against the data's freshness need"
+    - "Report only when the request keeps running with no visible screen or at a rate that wastes resources for no user benefit"
+  validEquivalents:
+    - "Interval cancelled on dispose"
+    - "Realtime subscription instead of polling"
+  failSignals:
+    - "Dashboard polls every 2 seconds and keeps polling after the user navigates away"
+    - "Background tab keeps calling an endpoint every 5 seconds through setInterval with no visibility check"
+  passSignals:
+    - "Polling runs only while visible at an interval matched to the data"

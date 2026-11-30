@@ -1,0 +1,66 @@
+id: GPL-PRV-001
+version: 1.0.0
+title: Privacy policy linked in Play Console and in the app
+category: store-compliance
+subcategory: privacy
+status: active
+classification: mandatory
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  androidAppPublishedToGooglePlay: true
+intent: The User Data policy requires linking a privacy policy in Play Console and within the app, even if no personal data is accessed.
+checks:
+  - Find an in-app route to the policy.
+  - Console link is manual.
+acceptanceCriteria:
+  - In-app link and console link both resolve.
+exceptions:
+  - None.
+falsePositiveIndicators:
+  - Link from a shared About screen.
+evidence:
+  required:
+    - fileLocation
+    - policyUrl
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: google-play-user-data-policy
+    section: Privacy Policy
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+agentConditions:
+  - App publishes a privacy policy
+audit:
+  mode: ai-assisted
+  discover:
+    - strings.xml, Info.plist and config files with privacy policy URLs
+    - Settings, About, onboarding and account screens with privacy links
+    - Intent or url_launcher calls that open the policy URL
+  procedure:
+    - Find an in-app route to the privacy policy (settings, About, onboarding or sign-up) and extract its URL.
+    - Confirm the route opens the policy URL rather than a placeholder.
+    - Compare the URL with the one entered in Play Console (human step; see manualEvidence).
+  validEquivalents:
+    - Link from a shared About or settings module used by the app
+  failSignals:
+    - No in-app route to a privacy policy
+    - In-app link is a placeholder or broken
+  passSignals:
+    - In-app link resolves to the policy URL and the same URL is in Play Console
+  manualEvidence: "Play Console: privacy policy URL field for the app (verify menu path). Supply the URL as saved and confirm it matches the in-app link."

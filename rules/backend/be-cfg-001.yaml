@@ -1,0 +1,63 @@
+id: BE-CFG-001
+version: 1.0.0
+title: Fail fast on invalid configuration
+category: backend
+subcategory: cfg
+status: active
+classification: recommendation
+severity: low
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  readsEnvironmentConfig: true
+intent: Missing or malformed configuration should stop startup, not surface as runtime errors later.
+checks:
+  - Verify required environment values are parsed and validated at boot with clear error messages.
+acceptanceCriteria:
+  - The process refuses to start when required settings are absent or invalid.
+exceptions:
+  - Optional settings with documented safe defaults.
+falsePositiveIndicators:
+  - A framework config schema validates values before the app starts.
+evidence:
+  required:
+    - fileLocation
+    - affectedHandler
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: twelve-factor
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "Environment reads: process.env, os.environ, os.Getenv, System.getenv, ProcessInfo.processInfo.environment, Platform.environment, dotenv, pydantic BaseSettings, zod env schemas, @nestjs/config, Viper"
+    - "Config bootstrap files: main, server, app entry points, config/ directory"
+  procedure:
+    - List all required settings the app reads (database URLs, secrets, API keys, ports) from the entry point and config modules.
+    - Check whether the boot path validates presence and type of each required value and throws or exits with a message naming the missing key.
+    - Confirm the validation runs before the server starts listening or the worker begins consuming.
+  validEquivalents:
+    - Schema validation library (zod, pydantic, envalid, Joi, class-validator) that runs at import or startup
+    - Framework config validation that fails boot on missing keys
+    - Optional settings with a safe documented default (for example PORT falling back to 3000) while required secrets are validated at startup
+  failSignals:
+    - Required setting read as process.env.X and used without a presence check, so a missing value yields undefined at runtime
+    - Numeric or URL settings parsed with no validation, e.g. Number(env.PORT) with no NaN check
+    - Startup succeeds with an empty secret or default credential for a required setting
+  passSignals:
+    - Boot-time schema fails with a message naming each missing or invalid key
+    - Optional settings have documented safe defaults in one place

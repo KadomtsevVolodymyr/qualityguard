@@ -1,0 +1,69 @@
+id: PAY-PUR-001
+version: 1.0.0
+title: Purchase completion acknowledged and finished
+category: payments
+subcategory: purchases
+status: active
+classification: conditional
+severity: critical
+fixRisk: high
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  inAppPurchases: true
+intent: Prevent refunds of unacknowledged Play purchases and stuck StoreKit transactions.
+checks:
+  - Check Android purchases are acknowledged within three days and iOS transactions are finished after delivery.
+acceptanceCriteria:
+  - Every delivered purchase is acknowledged or finished.
+exceptions:
+  - Consumables handled by an equivalent server flow.
+falsePositiveIndicators:
+  - The behavior 'Purchase completion acknowledged and finished' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: storekit-docs
+  - sourceId: play-billing
+  - sourceId: app-store-review
+requires:
+  - purchases
+audit:
+  mode: ai-assisted
+  discover:
+    - "**/*.{dart,kt,java,swift,m,ts,tsx,js}"
+    - BillingClient, acknowledgePurchase, consumeAsync, queryPurchasesAsync
+    - SKPaymentQueue, finishTransaction, Transaction.finish(), SKPaymentTransactionObserver
+    - in_app_purchase completePurchase, purchases_flutter, RevenueCat, react-native-iap finishTransaction
+  procedure:
+    - Locate every place where a successful purchase result is delivered to app code (purchase listener, PurchasesUpdatedListener, paymentQueue(_:updatedTransactions:), Transaction.updates, purchaseStream).
+    - For each success path, confirm that acknowledgePurchase (Android non-consumable or subscription), consumeAsync (Android consumable) or finishTransaction / Transaction.finish() (iOS) is called after the entitlement or delivery is persisted.
+    - Check the call is not skipped on an early return or error branch of the same handler.
+    - Before reporting, search the project for a purchase SDK (RevenueCat, Adapty, Superwall, paywall SDKs) and confirm whether it finishes and acknowledges transactions itself; if it does, the rule passes for that flow.
+  validEquivalents:
+    - Purchase SDK configured to finish or acknowledge transactions automatically
+    - Server-side acknowledgement through the Google Play Developer API or App Store Server API, when it runs within three days of purchase
+  failSignals:
+    - A success callback grants access but no acknowledge, consume or finish call exists anywhere in the purchase flow
+    - Consumable products are never consumed on Android, so repeat purchases fail with ITEM_ALREADY_OWNED
+  passSignals:
+    - Every success path calls acknowledgePurchase, consumeAsync, finishTransaction or Transaction.finish() after delivery
+    - Acknowledgement or finish is reached on app relaunch for transactions left pending by an interrupted flow
+  runtimeCheck: "In a sandbox build, buy a consumable and a non-consumable on each platform, kill the app before the purchase callback completes, relaunch, and confirm the purchase is acknowledged or finished (Play: acknowledgementState is ACKNOWLEDGED; iOS: no unfinished transaction is returned by Transaction.unfinished)."

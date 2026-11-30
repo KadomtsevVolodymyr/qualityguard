@@ -1,0 +1,65 @@
+id: OBS-TRC-002
+version: 1.0.0
+title: Trace sampling and cost controls
+category: observability
+subcategory: trc
+status: active
+classification: optional
+severity: low
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - ai-assisted
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  usesTracing: true
+intent: Tracing everything is expensive while tracing nothing hides rare failures.
+checks:
+  - Check sampling strategy keeps errors and slow requests and bounds volume.
+acceptanceCriteria:
+  - Trace volume is bounded and errors are retained.
+exceptions:
+  - Low-volume services.
+falsePositiveIndicators:
+  - Collector tail-sampling configured outside repository.
+evidence:
+  required:
+    - fileLocation
+    - affectedComponent
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: opentelemetry-docs
+  - sourceId: w3c-trace-context
+requires: []
+agentConditions:
+  - Project uses distributed tracing
+audit:
+  mode: ai-assisted
+  discover:
+    - "sampler config: ParentBased, TraceIdRatioBased, OTEL_TRACES_SAMPLER, OTEL_TRACES_SAMPLER_ARG"
+    - tail sampling or collector config in the repository
+    - custom sampler classes and sample_rate settings
+  procedure:
+    - Find the sampler configuration for production.
+    - Confirm trace volume is bounded by a ratio or a limit.
+    - Confirm errors and slow requests are retained, through tail sampling or always-sample rules.
+  validEquivalents:
+    - Collector tail sampling configured outside the repository and documented
+    - Low-volume services (per exceptions)
+  failSignals:
+    - Production sampler is always-on with no limit
+    - Sampler drops errors along with routine traces
+  passSignals:
+    - Production sampler bounds volume and keeps error and slow traces

@@ -1,0 +1,66 @@
+id: SEC-WHK-006
+version: 1.0.0
+title: Outgoing webhooks sign payloads
+category: security
+subcategory: webhooks
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - ai-assisted
+implementationStatus: ai-instructed
+applicability:
+  sendsWebhooks: true
+intent: Receivers need a way to authenticate your callbacks.
+checks:
+  - Check outgoing requests include timestamped signatures
+  - Verify secret per subscriber
+acceptanceCriteria:
+  - Deliveries carry signature and timestamp headers
+  - Docs describe verification
+exceptions:
+  - Internal callbacks over mutual TLS
+falsePositiveIndicators:
+  - Gateway signing
+evidence:
+  required:
+    - fileLocation
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-api-top10
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "Outgoing webhook senders: outbound POST to customer URLs, delivery workers, webhook dispatch services, HTTP calls using subscriber endpoints"
+    - "Signature generation: HMAC with subscriber secret, X-Signature headers, timestamp header fields"
+    - Subscriber secret storage and documentation files describing webhook verification
+  procedure:
+    - Find the code that sends webhooks to subscribers and list the headers it sets
+    - Check each delivery includes a signature over the body and a timestamp, computed with a secret that is unique per subscriber
+    - Check that the secret is stored securely and that the docs describe how receivers verify the signature and reject old timestamps
+    - Flag deliveries with no signature header
+  validEquivalents:
+    - Signing performed by a gateway or delivery service with the same guarantees
+    - Standard signing scheme from a webhook library such as Svix
+  failSignals:
+    - Outgoing POST with no signature header
+    - One shared secret across all subscribers with no rotation path
+    - No documentation of verification for receivers
+  passSignals:
+    - HMAC signature and timestamp on every delivery
+    - Per-subscriber secret stored securely
+agentConditions: []

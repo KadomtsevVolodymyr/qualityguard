@@ -1,0 +1,64 @@
+id: API-PAG-004
+version: 1.0.0
+title: Cursor pagination for large or fast-changing data
+category: api
+subcategory: pag
+status: active
+classification: recommendation
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  exposesListEndpoints: true
+intent: Deep offset pagination is slow and unstable on large mutable collections.
+checks:
+  - Check endpoints over large tables use keyset or cursor pagination instead of unbounded OFFSET.
+acceptanceCriteria:
+  - Page latency does not grow linearly with page depth.
+exceptions:
+  - Small tables or UIs that need random page jumps with bounded depth.
+falsePositiveIndicators:
+  - Offset depth is capped by a documented maximum.
+evidence:
+  required:
+    - fileLocation
+    - affectedEndpoint
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-api-top10
+requires:
+  - httpServer
+  - listEndpoints
+audit:
+  mode: ai-assisted
+  discover:
+    - "Offset pagination: OFFSET, .offset(, skip(, skip=, page * size, Pageable with page numbers, offset query param"
+    - "Large tables: table size hints in migrations or docs, collections with append-heavy writes (events, logs, messages, transactions)"
+  procedure:
+    - Find list endpoints that paginate with OFFSET or skip on tables likely to grow large or change often.
+    - Check whether a maximum page depth is enforced or keyset/cursor pagination is used instead.
+    - Check whether the table is small or the UI needs random page jumps with bounded depth before reporting.
+  validEquivalents:
+    - Keyset pagination with indexed sort columns
+    - Offset depth capped by a documented maximum
+    - Small reference tables
+  failSignals:
+    - Unbounded OFFSET on an append-heavy table with no depth cap
+    - Page depth parameter accepted with no upper limit on a large collection
+  passSignals:
+    - Large or mutable collections use cursor or keyset pagination
+    - Offset depth is capped and documented

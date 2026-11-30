@@ -1,0 +1,64 @@
+id: WEB-SEC-003
+version: 1.0.0
+title: Security headers set
+category: web
+subcategory: csp-pwa-seo
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  webApp: true
+intent: Reduce attack surface.
+checks:
+  - Check Strict-Transport-Security, X-Content-Type-Options and X-Frame-Options or CSP frame-ancestors are set on HTML responses.
+acceptanceCriteria:
+  - Headers present.
+exceptions:
+  - Headers set by CDN.
+falsePositiveIndicators:
+  - The behavior 'Security headers set' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: mdn-csp
+  - sourceId: web-pwa
+  - sourceId: google-seo
+requires:
+  - webUi
+audit:
+  mode: ai-assisted
+  discover:
+    - "**/*.{ts,js,mjs,cjs,py,go,rb,php,java,cs,conf,toml,json,yaml,yml}"
+    - Strict-Transport-Security, X-Content-Type-Options, X-Frame-Options, Referrer-Policy, Permissions-Policy header names
+    - frame-ancestors directive in CSP config
+    - helmet(), next.config headers(), hosting header rules, reverse proxy config
+  procedure:
+    - Search the repository for each named security header in middleware, framework config, hosting config and proxy config.
+    - "Confirm HSTS, X-Content-Type-Options: nosniff and an anti-framing control (X-Frame-Options or CSP frame-ancestors) apply to HTML responses."
+    - Before reporting, check CDN or proxy configuration in the repository, because headers are often set there.
+  validEquivalents:
+    - Headers set by the CDN, hosting platform or reverse proxy config in the repository
+    - Framing intentionally allowed for a documented embed use case
+  failSignals:
+    - None of HSTS, X-Content-Type-Options or an anti-framing control is set for HTML responses
+  passSignals:
+    - HSTS, X-Content-Type-Options and an anti-framing control are present on HTML responses
+  runtimeCheck: "Run curl -sI against the main page and confirm Strict-Transport-Security, X-Content-Type-Options: nosniff and X-Frame-Options or a CSP frame-ancestors directive are returned."

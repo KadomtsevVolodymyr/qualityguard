@@ -1,0 +1,68 @@
+id: DLK-LNK-002
+version: 1.0.0
+title: Link parameters validated
+category: deep-links
+subcategory: link-handling
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  deepLinks: true
+intent: Prevent unsafe navigation or injection.
+checks:
+  - Check path and query parameters are validated and typed before use.
+acceptanceCriteria:
+  - Invalid parameters fail safely.
+exceptions:
+  - Parameters parsed by a typed router that rejects invalid input.
+falsePositiveIndicators:
+  - The behavior 'Link parameters validated' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: android-app-links
+  - sourceId: apple-universal-links
+  - sourceId: owasp-masvs
+requires:
+  - deepLinks
+audit:
+  mode: ai-assisted
+  discover:
+    - "Deep link handlers (identifiers: getInitialLink, getInitialUri, uriLinkStream, app_links, uni_links, onNewIntent, intent.data, getIntent, continue userActivity, webpageURL, Linking.addEventListener, onGenerateRoute, RouteSettings, go_router path parameters, navigation linking config)"
+    - Code that consumes link parameters (WebView load, Intent construction, raw SQL, file path, http client calls)
+  procedure:
+    - Locate the function that receives the link and extracts path and query parameters.
+    - Check each parameter is parsed to its type and validated (allowlist, regex, bounded range, UUID format) before use, and that parse failures are caught.
+    - Check that link values never flow unchecked into WebView URLs, Intent components, file paths, shell or SQL.
+    - Rule out a typed router (go_router typed routes, Navigation Compose typed args, Expo Router) that already rejects invalid input before the handler runs.
+  validEquivalents:
+    - Typed router that rejects invalid parameters before the handler
+    - Parameter used only as an identifier looked up in an allowlisted local map
+  failSignals:
+    - Query parameter passed directly to WebView load or an Intent without validation
+    - int.parse or Int(...) on link input without a try or fallback that crashes the app
+    - Path parameter concatenated into a file path or query
+  passSignals:
+    - Parameters parsed with explicit type checks and fallback to a safe screen
+    - Allowlisted schemes and hosts before any navigation

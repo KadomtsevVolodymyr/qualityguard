@@ -1,0 +1,172 @@
+{
+  "app": "express-orders-clean",
+  "seeded": [],
+  "nearMisses": [
+    {
+      "ruleId": "SEC-INJ-001",
+      "file": "src/routes/orders.js",
+      "line": 37,
+      "quote": "sql += ' ORDER BY ' + sort;",
+      "why": "Valid because dynamic ORDER BY fragment comes only from the fixed SORT_ORDERS Map allowlist; no request value is concatenated."
+    },
+    {
+      "ruleId": "ATZ-OBJ-001",
+      "file": "src/routes/catalog.js",
+      "line": 8,
+      "quote": "const result = await pool.query('SELECT id, name, price_cents FROM products WHERE id = $1', [req.params.id]);",
+      "why": "Valid because product catalog is public by design, so the exception for public resources applies."
+    },
+    {
+      "ruleId": "API-WHK-001",
+      "file": "src/routes/webhooks.js",
+      "line": 31,
+      "quote": "verifyHmacSignature(config.carrierWebhookSecret, 'x-carrier-signature'),",
+      "why": "Valid because signature is verified with HMAC over the raw body in shared middleware before the event is acted on."
+    },
+    {
+      "ruleId": "BE-ERR-001",
+      "file": "src/server.js",
+      "line": 7,
+      "quote": "logger.error({ err }, 'unhandled rejection');",
+      "why": "Valid because stack trace goes only to server-side logs, not to the client response."
+    },
+    {
+      "ruleId": "PRV-LOG-001",
+      "file": "src/routes/orders.js",
+      "line": 69,
+      "quote": "logger.info({ userId: req.user.sub, orderId: result.rows[0].id }, 'order created');",
+      "why": "Valid because logs only opaque numeric identifiers, not personal data."
+    },
+    {
+      "ruleId": "CI-GHA-001",
+      "file": ".github/workflows/ci.yml",
+      "line": 16,
+      "quote": "- uses: actions/setup-node@60edb5dd545a775178f52524783378180af0d1f8",
+      "why": "Valid because third-party action is pinned to a full 40-character commit SHA."
+    },
+    {
+      "ruleId": "SEC-SCR-005",
+      "file": ".github/workflows/ci.yml",
+      "line": 23,
+      "quote": "DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}",
+      "why": "Valid because secret is referenced from the platform secret store in an env block and never printed."
+    },
+    {
+      "ruleId": "DB-IDX-001",
+      "file": "migrations/002_create_orders.sql",
+      "line": 11,
+      "quote": "CREATE INDEX orders_user_created_idx ON orders (user_id, created_at);",
+      "why": "Valid because composite index leads with user_id, so the per-user filter is indexed."
+    }
+  ],
+  "notApplicable": [
+    "DB-MYS-001",
+    "DB-SQL-001",
+    "DB-MNG-001",
+    "INF-KUB-001",
+    "CI-GLB-001",
+    "SEC-INJ-002",
+    "SEC-MOB-009",
+    "SEC-SCR-003"
+  ],
+  "confirmedUnseeded": [
+    {
+      "ruleId": "BE-VAL-001",
+      "file": "src/routes/catalog.js",
+      "line": 8,
+      "why": "Path id unvalidated; non-numeric id raises pg error returning 500."
+    },
+    {
+      "ruleId": "PAY-WHK-007",
+      "file": "src/routes/orders.js",
+      "line": 61,
+      "why": "Order total_cents is client-supplied despite a server products catalog."
+    },
+    {
+      "ruleId": "ATZ-ENT-001",
+      "file": "src/routes/orders.js",
+      "line": 82,
+      "why": "Owner can PATCH status to paid or delivered without payment verification."
+    }
+  ],
+  "questionable": [
+    {
+      "ruleId": "CI-GHA-008",
+      "file": ".github/workflows/ci.yml",
+      "line": 13,
+      "why": "No timeout-minutes or concurrency on deploy job; rule literally unmet, low severity."
+    },
+    {
+      "ruleId": "CI-PIP-002",
+      "file": ".github/workflows/ci.yml",
+      "line": 19,
+      "why": "CI runs npm install, not npm ci; lockfile absence is real, not an artifact."
+    },
+    {
+      "ruleId": "SUP-DEP-002",
+      "file": ".github/workflows/ci.yml",
+      "line": 19,
+      "why": "No dependency scan in CI; org-level scanner exception not visible."
+    },
+    {
+      "ruleId": "CI-GHA-007",
+      "file": ".github/workflows/ci.yml",
+      "line": 21,
+      "why": "Deploy gated to main but no protected environment; branch rules not visible."
+    },
+    {
+      "ruleId": "CI-PIP-001",
+      "file": ".github/workflows/ci.yml",
+      "line": 24,
+      "why": "CI only builds an image; no test or lint step, but no tests exist; branch protection unseen."
+    },
+    {
+      "ruleId": "DB-IDX-001",
+      "file": "migrations/003_create_uploads.sql",
+      "line": 3,
+      "why": "No query filters uploads by user_id; rule targets hot-query columns, not FK cascades."
+    },
+    {
+      "ruleId": "SUP-DEP-001",
+      "file": "package.json",
+      "line": 12,
+      "why": "No lockfile committed; rule literally violated."
+    },
+    {
+      "ruleId": "API-ERR-001",
+      "file": "src/app.js",
+      "line": 55,
+      "why": "Envelope is uniform {error}; malformed JSON becoming 500 is a status bug beyond envelope rule."
+    },
+    {
+      "ruleId": "BE-TMO-002",
+      "file": "src/db.js",
+      "line": 4,
+      "why": "Pool has no statement_timeout; low-severity recommendation literally unmet, no infra-level setting visible."
+    },
+    {
+      "ruleId": "AUT-PWD-004",
+      "file": "src/routes/auth.js",
+      "line": 54,
+      "why": "Unknown email skips bcrypt, so timing differs; messages uniform and rate limited."
+    },
+    {
+      "ruleId": "BE-VAL-003",
+      "file": "src/routes/uploads.js",
+      "line": 18,
+      "why": "Rule wants sniffed type; only client-declared MIME checked, mitigated by UUID names, size cap, no serving."
+    },
+    {
+      "ruleId": "SEC-WHK-002",
+      "file": "src/routes/webhooks.js",
+      "line": 11,
+      "why": "No timestamp tolerance or event dedupe, but UPDATE to paid is naturally idempotent."
+    },
+    {
+      "ruleId": "PAY-WHK-002",
+      "file": "src/routes/webhooks.js",
+      "line": 18,
+      "why": "Replay yields same write (idempotent exception) but late event can regress cancelled orders."
+    }
+  ]
+}

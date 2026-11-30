@@ -1,0 +1,62 @@
+id: GPL-PRM-006
+version: 1.0.0
+title: Photo and video permissions only when pickers are insufficient
+category: store-compliance
+subcategory: permissions
+status: active
+classification: mandatory
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  androidAppRequestsReadMediaImagesOrVideo: true
+intent: Apps targeting API 33+ may request READ_MEDIA_IMAGES or READ_MEDIA_VIDEO only if the photo picker is insufficient for core functionality.
+checks:
+  - Find the permissions and whether a picker is used.
+acceptanceCriteria:
+  - Picker used or declaration justifies.
+exceptions:
+  - Gallery and editing apps.
+falsePositiveIndicators:
+  - None.
+evidence:
+  required:
+    - manifestEntry
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: google-play-permissions-policy
+    section: Photo and Video Permissions
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+agentConditions:
+  - App requests access to photos or videos
+audit:
+  mode: ai-assisted
+  discover:
+    - READ_MEDIA_IMAGES, READ_MEDIA_VIDEO, READ_EXTERNAL_STORAGE in manifests
+    - PickVisualMedia, Photo Picker, image_picker, file_picker, PHPickerViewController
+    - targetSdkValue in build.gradle
+  procedure:
+    - Check the manifest for READ_MEDIA_IMAGES or READ_MEDIA_VIDEO and the targetSdk value.
+    - Check whether the app uses the photo picker for the same task.
+    - Confirm the core need that the picker does not meet, if broad access is kept.
+  validEquivalents:
+    - Gallery and photo-editing apps with a justified need (source exception)
+  failSignals:
+    - Broad media permission used where the picker suffices
+  passSignals:
+    - Picker is used, or the permission is justified by a need the picker cannot meet

@@ -1,0 +1,71 @@
+id: UX-DST-008
+version: 1.0.0
+title: Sign-out and reset warn about local data loss
+category: usability
+subcategory: destructive
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appStoresLocalOnlyData: true
+intent: Warn when logging out or resetting would discard unsynced data.
+checks:
+  - Check sign-out, log-out, reset and clear-local-data handlers for unsynced local records or pending write queues
+  - Check whether the warning is shown only when unsynced data would be discarded
+  - Check safe sign-out with nothing pending proceeds without an extra step
+acceptanceCriteria:
+  - User is warned before unsynced or local-only data is discarded by sign-out or reset
+  - Sign-out with no pending data proceeds without an extra warning
+exceptions:
+  - Apps where all data is server-backed and no local write queue exists
+falsePositiveIndicators:
+  - A sync flush runs automatically before sign-out and completes before data is cleared
+  - The warning is provided by a shared session manager that checks pending writes (trace it before reporting)
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-hig-alerts
+  - sourceId: material-dialogs
+requires:
+  - userAuthentication
+  - localPersistence
+audit:
+  mode: ai-assisted
+  discover:
+    - "Identifiers: signOut, logout, logOut, reset, clearData, clearAll, wipe, resetApp, pendingWrites, outbox, syncQueue, unsynced, dirty"
+    - "Storage: sqflite, drift, Hive, Isar, shared_preferences, Core Data, Room, SQLite, AsyncStorage, localStorage, IndexedDB write paths"
+    - "Frameworks: Firebase Auth signOut, Supabase auth signOut, Dio or fetch sync queues"
+  procedure:
+    - Find sign-out and reset handlers and the code that clears local storage they call
+    - Find the local write queue, dirty flags or unsynced record markers that exist at that moment
+    - Check the handler checks for pending data before clearing and shows a warning naming the loss when pending data exists
+    - Check an automatic flush before sign-out is awaited to completion, not fired and forgotten
+  validEquivalents:
+    - Sign-out that flushes pending writes first and clears only after the flush succeeds
+    - Warning dialog that appears only when pending local records exist
+  failSignals:
+    - Sign-out or reset clears local database or storage with pending or dirty records and no warning
+    - Warning is shown on every sign-out even when no unsynced data exists, and the user cannot proceed without extra steps
+  passSignals:
+    - Pending local data triggers a warning that states the loss before clearing
+    - Sign-out with nothing pending clears data without an extra step

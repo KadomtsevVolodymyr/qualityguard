@@ -1,0 +1,65 @@
+id: DB-MIG-001
+version: 1.0.0
+title: Schema changes live in versioned migrations
+category: database
+subcategory: mig
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - postgresql
+  - mysql
+  - sqlite
+  - mongodb
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  usesSchemaMigrations: true
+intent: Manual schema edits cause environment drift and unrepeatable deployments.
+checks:
+  - Check all schema changes are expressed as ordered migration files in the repository.
+acceptanceCriteria:
+  - A fresh database can be built from migrations alone.
+exceptions:
+  - Local throwaway databases.
+falsePositiveIndicators:
+  - Schema is managed by an equivalent declarative tool.
+evidence:
+  required:
+    - fileLocation
+    - affectedQueryOrSchema
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: expand-contract-fowler
+requires:
+  - schemaMigrations
+audit:
+  mode: ai-assisted
+  discover:
+    - "Migration folders: migrations/, db/migrate, alembic/versions, flyway sql folders, prisma/migrations, supabase/migrations, knex migrations, liquibase changelogs, EF Core Migrations"
+    - "Schema drift signals: manual ALTER statements in README or scripts, schema dumps not generated from migrations, seed scripts that create tables"
+  procedure:
+    - Confirm migration files exist and are ordered (timestamps or sequence numbers) and that the migration tool records applied versions.
+    - "Look for schema changes made outside migrations: raw DDL in application startup code, ad hoc SQL scripts in docs, schema changed by hand in environment notes."
+    - Check that a fresh database can be built from migrations alone (a bootstrap or test step that runs all migrations).
+  validEquivalents:
+    - Declarative schema tool (Prisma, Atlas, Terraform db provider) that generates the migration
+    - Local throwaway database created manually for experiments
+  failSignals:
+    - Tables created only by a SQL file run manually with no migration entry
+    - Application startup runs CREATE TABLE IF NOT EXISTS for production tables
+    - Migration files missing for columns present in the models
+  passSignals:
+    - All schema changes exist as ordered migrations and a fresh build from migrations succeeds

@@ -1,0 +1,65 @@
+id: INF-IAC-003
+version: 1.0.0
+title: Storage buckets are not public by default
+category: infrastructure
+subcategory: iac
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - infrastructure
+technologies:
+  - terraform
+  - universal
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: static-validator
+applicability:
+  definesCloudStorage: true
+intent: Public buckets are a frequent source of data leaks.
+checks:
+  - Check buckets block public access unless serving intentionally public assets.
+acceptanceCriteria:
+  - Private data buckets deny anonymous access.
+exceptions:
+  - Static website or CDN origin buckets.
+falsePositiveIndicators:
+  - Access goes through signed URLs only.
+evidence:
+  required:
+    - fileLocation
+    - affectedResource
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: terraform-docs
+requires: []
+agentConditions:
+  - Project defines cloud storage buckets or containers
+audit:
+  mode: ai-assisted
+  discover:
+    - "Bucket resources: aws_s3_bucket, aws_s3_bucket_public_access_block, aws_s3_bucket_policy, google_storage_bucket, google_storage_bucket_iam_member with allUsers or allAuthenticatedUsers, azurerm_storage_account with allow_blob_public_access"
+    - 'Public markers: acl = "public-read", public_read, uniform_bucket_level_access = false, Principal "*"'
+  procedure:
+    - List all bucket and storage account definitions in the repo.
+    - Check each has public access blocked (public access block, uniform bucket-level access, allow_blob_public_access = false) unless it serves intentionally public assets.
+    - Rule out static website or CDN origin buckets and access through signed URLs only.
+  validEquivalents:
+    - Public access block enabled on the bucket
+    - Static website bucket fronted by CDN with origin access control
+    - Access only through pre-signed URLs
+  failSignals:
+    - acl = "public-read" on a bucket holding user uploads
+    - Bucket policy with Principal "*" and s3:GetObject on private data
+    - allUsers granted objectViewer on a private data bucket
+  passSignals:
+    - Private data buckets block public access and deny anonymous reads

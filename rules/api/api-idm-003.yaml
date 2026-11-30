@@ -1,0 +1,63 @@
+id: API-IDM-003
+version: 1.0.0
+title: Idempotent semantics for PUT and DELETE
+category: api
+subcategory: idm
+status: active
+classification: conditional
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  exposesHttpApi: true
+intent: Repeating PUT or DELETE should leave the same state and not fail unpredictably.
+checks:
+  - Check PUT replaces fully and DELETE of a missing resource has a defined, stable outcome.
+acceptanceCriteria:
+  - Repeated calls produce the same server state.
+exceptions:
+  - Soft-delete flows that deliberately record each attempt.
+falsePositiveIndicators:
+  - Documented 404 on repeat delete is stable and acceptable.
+evidence:
+  required:
+    - fileLocation
+    - affectedEndpoint
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: rfc-9110
+requires:
+  - httpServer
+audit:
+  mode: ai-assisted
+  discover:
+    - "PUT handlers: router.put, @Put, PUT routes, method PUT in route tables, update handlers that replace the resource"
+    - "DELETE handlers: router.delete, @Delete, DELETE routes, delete methods returning 404 or 204 on repeat"
+  procedure:
+    - List PUT handlers and check whether they replace the full resource or merge partial fields (merge on PUT is a defect unless documented).
+    - List DELETE handlers and check what a repeated delete returns for an already-deleted resource.
+    - Check the outcome is stable (always 204, or always 404) and that repeating does not change other state.
+  validEquivalents:
+    - Documented 404 on repeat DELETE that is stable
+    - Soft-delete recording each attempt by design
+  failSignals:
+    - PUT that merges partial data so omitted fields keep varying values
+    - DELETE that returns 204 the first time and 500 on repeat
+    - Repeated DELETE triggers a side effect each time
+  passSignals:
+    - Repeated PUT with the same body leaves the same state
+    - Repeated DELETE returns the same documented status with no extra side effects

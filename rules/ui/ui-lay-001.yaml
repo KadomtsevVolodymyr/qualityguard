@@ -1,0 +1,74 @@
+id: UI-LAY-001
+version: 1.0.0
+title: Content respects safe areas and insets
+category: usability
+subcategory: layout
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - runtime
+implementationStatus: ai-instructed
+applicability:
+  appHasScreens: true
+intent: Prevent content under notches, bars and gesture areas.
+checks:
+  - Check use of safe area and window insets
+  - Test notched devices
+acceptanceCriteria:
+  - Interactive content avoids system bars and cutouts
+  - Edge-to-edge only for backgrounds
+exceptions:
+  - Immersive media
+falsePositiveIndicators:
+  - Scaffold supplies insets
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+    - reproductionSteps
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-hig-layout
+  - sourceId: android-edge-to-edge
+requires:
+  - mobileApp
+audit:
+  mode: ai-assisted
+  discover:
+    - "Flutter: SafeArea, MediaQuery.padding, Scaffold(extendBody/extendBodyBehindAppBar) in lib/**/*.dart"
+    - "SwiftUI: ignoresSafeArea, safeAreaInset in **/*.swift"
+    - "UIKit: safeAreaLayoutGuide, additionalSafeAreaInsets in **/*.swift"
+    - "Compose: WindowInsets, systemBarsPadding, enableEdgeToEdge in **/*.kt"
+    - "Android Views: fitsSystemWindows, setOnApplyWindowInsetsListener in **/*.java and **/*.kt"
+  procedure:
+    - List every screen or route that opts out of the default safe area (ignoresSafeArea, extendBodyBehindAppBar, enableEdgeToEdge, full-bleed containers).
+    - For each such screen, confirm interactive widgets (buttons, fields, lists' first and last items) are placed in a child that applies the inset padding, or that the inset is added explicitly.
+    - Check that a shared wrapper (Scaffold, NavigationStack, root layout) does not already apply insets before reporting a finding.
+    - Record file path and line for each interactive element that can sit under a status bar, cutout or gesture area.
+  validEquivalents:
+    - Background or decorative layers that extend edge to edge while interactive content is padded inside SafeArea or WindowInsets
+    - A Scaffold, Material AppBar or NavigationStack that already applies system bar padding to its body
+    - Immersive media screens listed as an exception in the rule
+  failSignals:
+    - An interactive control or text is positioned under the status bar, notch or home indicator, with no inset padding on it or any ancestor
+    - A bottom action button sits in the gesture area with no bottom inset applied
+    - Edge-to-edge is enabled globally but no screen adds insets to its content
+  passSignals:
+    - All interactive content is inside SafeArea, WindowInsets or an equivalent container
+    - Only backgrounds or media extend under system bars
+  runtimeCheck: On a device with a notch or cutout and on an Android device with gesture navigation, open each screen that extends edge to edge and confirm no control or text is hidden under the status bar, cutout or home indicator. Note device model and OS version for each finding.

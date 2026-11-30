@@ -1,0 +1,62 @@
+id: API-WHK-004
+version: 1.0.0
+title: Webhook timestamp tolerance against replay
+category: api
+subcategory: whk
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  receivesWebhooks: true
+intent: Old captured requests should not be replayable indefinitely.
+checks:
+  - Verify signed timestamps are checked within a tolerance window.
+acceptanceCriteria:
+  - Deliveries outside the window are rejected.
+exceptions:
+  - Providers that sign no timestamp.
+falsePositiveIndicators:
+  - Dedupe by event ID already bounds replay.
+evidence:
+  required:
+    - fileLocation
+    - affectedEndpoint
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: standard-webhooks
+requires:
+  - httpServer
+  - webhookReceiver
+audit:
+  mode: ai-assisted
+  discover:
+    - "Timestamp fields: t= in Stripe-Signature, svix-timestamp, X-Timestamp, timestamp header parsing, Date.now() comparisons with header values, abs(now - ts)"
+    - "Tolerance constants: tolerance, toleranceSeconds, maxAge, 300 seconds or 5 minute windows"
+  procedure:
+    - Check whether the provider signs a timestamp and whether the handler reads it.
+    - If it does, check the handler compares the timestamp with the current time within a tolerance window and rejects outside it.
+    - Rule out event-id deduplication that already bounds replay (see API-WHK-002).
+  validEquivalents:
+    - Provider SDK verification with default tolerance
+    - Event-id deduplication that makes replays harmless
+  failSignals:
+    - Signed timestamp present in header but never compared with current time
+    - Tolerance check uses a window of days or no window at all
+  passSignals:
+    - Deliveries outside a documented tolerance window are rejected

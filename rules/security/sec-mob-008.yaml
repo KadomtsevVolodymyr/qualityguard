@@ -1,0 +1,68 @@
+id: SEC-MOB-008
+version: 1.0.0
+title: Sensitive screens hidden in app switcher and screenshots
+category: security
+subcategory: mobile-platform
+status: active
+classification: recommendation
+severity: low
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - ai-assisted
+implementationStatus: ai-instructed
+applicability:
+  showsSensitiveScreens: true
+intent: Sensitive content can leak via recents thumbnails and screen capture.
+checks:
+  - Check FLAG_SECURE or equivalent and snapshot blurring on sensitive screens
+acceptanceCriteria:
+  - Sensitive screens obscure content when backgrounded
+  - Policy is deliberate for each screen
+exceptions:
+  - Non-sensitive screens
+falsePositiveIndicators:
+  - Accessibility needs documented
+evidence:
+  required:
+    - fileLocation
+    - screen
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-masvs
+requires:
+  - mobileApp
+audit:
+  mode: ai-assisted
+  discover:
+    - "Android: WindowManager.LayoutParams.FLAG_SECURE, window.setFlags, Compose secure flag, screenshot protection APIs"
+    - "iOS: UIApplicationWillResignActive handlers, sceneWillResignActive, blur overlay views, isSecureTextEntry"
+    - "Flutter: FlutterSecureScreen or screen protection plugins; React Native screenshot prevention packages"
+  procedure:
+    - "Identify screens that show sensitive data: balances, card numbers, health data, tokens, personal documents, OTP codes"
+    - For each screen, check whether FLAG_SECURE or equivalent is set when it is shown, and whether a blur or placeholder is shown when the app is backgrounded
+    - Check that the policy is applied per screen rather than being disabled globally
+    - Exclude screens that are intentionally shareable or that show only non-sensitive content
+  validEquivalents:
+    - Global secure flag applied to the whole app when sensitive screens exist
+    - Blur or placeholder overlay applied on background transition
+  failSignals:
+    - Sensitive screen with no FLAG_SECURE and no background obscuring
+    - FLAG_SECURE removed from a screen that previously had it
+  passSignals:
+    - Sensitive screens set FLAG_SECURE or obscure content on background
+    - Non-sensitive screens are not blocked without reason
+agentConditions:
+  - App displays sensitive screens such as financial or health data

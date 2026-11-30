@@ -1,0 +1,69 @@
+id: SEC-BAS-007
+version: 1.0.0
+title: Backend as a service enforces app attestation or abuse controls
+category: security
+subcategory: backend-as-a-service
+status: active
+classification: optional
+severity: low
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: manual-only
+applicability:
+  usesFirebase: true
+intent: App Check or equivalent reduces unauthorized client use of backend resources.
+checks:
+  - Check App Check enforcement or comparable attestation for sensitive services
+acceptanceCriteria:
+  - Attestation is enforced on high-cost services
+  - Debug tokens are not shipped
+exceptions:
+  - Low-risk public data
+falsePositiveIndicators:
+  - Alternate abuse controls in gateway
+evidence:
+  required:
+    - configLocation
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: firebase-rules
+requires:
+  - backendAsAService
+audit:
+  mode: manual
+  discover:
+    - "Firebase App Check usage in client code: initializeAppCheck, AppCheck, FirebaseAppCheck, debug provider, DeviceCheck, Play Integrity"
+    - "Debug token files and env entries: debug token, APP_CHECK_DEBUG_TOKEN"
+    - Backend enforcement config in firebase.json or Cloud console settings
+  procedure:
+    - Check whether App Check is initialized in each client app and which provider is used
+    - Check whether debug providers or debug tokens are compiled into release builds
+    - Confirm the enforcement setting for high-cost services is documented in the repo, and mark the console state as manual evidence
+    - Verify the rule is not satisfied only by a gateway that the repo does not describe
+  validEquivalents:
+    - Equivalent attestation such as Play Integrity or DeviceCheck enforced for the same services
+    - Abuse controls enforced at a gateway with documented config
+  failSignals:
+    - Debug App Check provider or debug token included in a release build
+    - High-cost callable functions with no App Check or equivalent attestation and no gateway control
+  passSignals:
+    - App Check enforced on Firestore, Functions, and Storage with production provider
+    - No debug tokens in release configuration
+  manualEvidence: Firebase console App Check page showing enforcement state per service and the provider per app, plus a release build's debug-provider setting.
+agentConditions:
+  - Service handles only low-risk public data

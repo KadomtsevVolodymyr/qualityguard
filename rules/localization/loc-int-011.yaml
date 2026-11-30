@@ -1,0 +1,65 @@
+id: LOC-INT-011
+version: 1.0.0
+title: Locale-aware sorting and case
+category: localization
+subcategory: internationalization
+status: active
+classification: recommendation
+severity: low
+fixRisk: trivial
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  multiLocale: true
+intent: Avoid wrong ordering.
+checks:
+  - Check sorting and case conversion pass the locale.
+acceptanceCriteria:
+  - Sort follows locale rules.
+exceptions:
+  - Identifier sorting.
+falsePositiveIndicators:
+  - The behavior 'Locale-aware sorting and case' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: android-l10n
+  - sourceId: unicode-cldr
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "Case conversion: toLowerCase(), toUpperCase(), toLocaleLowerCase(), lowercased(), uppercased(), toLowerCase in **/*.dart, **/*.swift, **/*.kt, **/*.ts, **/*.tsx"
+    - "Sorting: sort(, sorted(, compareTo, sortedBy, localeCompare, Intl.Collator, String.compare, Comparator in the same files"
+    - "Locale-aware APIs: toLocaleLowerCase(locale), Collator.getInstance(locale), Intl.Collator(locale)"
+  procedure:
+    - Find user-visible sorting (lists of names, cities, products, contacts) and case conversion of user-facing text.
+    - Check whether the sort uses a locale-aware comparator (localeCompare, Collator, sortedWith with a locale collator).
+    - Check whether case conversion of user-visible text passes the locale (for example Turkish dotted and dotless i).
+    - Rule out identifier sorting and machine-readable keys, which the rule lists as an exception.
+  validEquivalents:
+    - Locale-aware comparator (localeCompare, Collator with locale, Intl.Collator)
+    - Case conversion with an explicit locale where the language needs it
+    - Sorting of identifiers, codes or keys listed as an exception
+  failSignals:
+    - A user-visible list of localized names is sorted with a plain code-point comparison, which puts accented or non-ASCII names in the wrong place
+    - Case conversion of user-visible text ignores the locale in a language where it changes the result
+  passSignals:
+    - User-visible sorting and case conversion use locale-aware comparators or pass the locale

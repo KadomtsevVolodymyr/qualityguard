@@ -1,0 +1,66 @@
+id: ACC-FOC-002
+version: 1.0.0
+title: Visible focus indicator
+category: accessibility
+subcategory: focus
+status: active
+classification: conditional
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - runtime
+implementationStatus: ai-instructed
+applicability:
+  webApp: true
+intent: Show where focus is.
+checks:
+  - Check outline styles
+  - Tab through
+acceptanceCriteria:
+  - Focus indicator is visible on all controls
+exceptions:
+  - Native styles
+falsePositiveIndicators:
+  - Custom indicator contrast ok
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+    - reproductionSteps
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: wcag22
+requires:
+  - webUi
+audit:
+  mode: ai-assisted
+  discover:
+    - "Focus styles: outline: none, outline: 0, outline-width: 0, :focus { outline } rules in **/*.css, **/*.scss, styled-components and CSS-in-JS in **/*.tsx"
+    - "Replacement focus styles: :focus-visible, box-shadow or border on :focus in the same files"
+    - "Global resets: *, button, input rules with outline removal"
+  procedure:
+    - "Search for rules that remove the outline (outline: none or 0) on focusable elements."
+    - For each, check whether a visible replacement (focus ring, border or shadow with sufficient contrast) applies on :focus or :focus-visible.
+    - Check global resets that remove outlines from all elements.
+    - Rule out native styles that the browser draws (the rule lists them as an exception) and a library focus style that is kept.
+  validEquivalents:
+    - Outline removed and replaced by a visible focus style of adequate contrast
+    - Browser default focus ring left in place
+    - Native styles listed as an exception
+  failSignals:
+    - Focusable controls have outline removed and no replacement focus style
+    - A global reset removes focus outlines from links, buttons and inputs
+  passSignals:
+    - Every focusable control shows a visible focus indicator when focused

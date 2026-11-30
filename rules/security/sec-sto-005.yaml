@@ -1,0 +1,68 @@
+id: SEC-STO-005
+version: 1.0.0
+title: No sensitive data in external or shared storage
+category: security
+subcategory: secure-storage
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - ai-assisted
+implementationStatus: ai-instructed
+applicability:
+  writesFilesOnDevice: true
+intent: Files on shared storage are readable by other apps and users, so sensitive content must not be written there.
+checks:
+  - Inspect writes to external storage, shared containers, and Downloads
+  - Check exported file providers
+acceptanceCriteria:
+  - Sensitive files live in app-private storage
+  - Shared exports are user-initiated
+exceptions:
+  - User-initiated exports
+falsePositiveIndicators:
+  - Non-sensitive media saved to gallery by user action
+evidence:
+  required:
+    - fileLocation
+    - storagePath
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-masvs
+requires:
+  - localPersistence
+audit:
+  mode: ai-assisted
+  discover:
+    - "Android external storage: getExternalStorageDirectory, Environment.getExternalStoragePublicDirectory, MediaStore inserts with sensitive names, /sdcard paths, READ_EXTERNAL_STORAGE usage for writes"
+    - "iOS shared containers: App Groups container writes, Documents exposed through file sharing (UIFileSharingEnabled, LSSupportsOpeningDocumentsInPlace)"
+    - "Exported files: FileProvider paths, share sheets carrying generated PDFs or CSVs with personal data"
+  procedure:
+    - List file write call sites and the target directory
+    - Flag writes of sensitive content (tokens, PII, health, financial records, private messages) to external, public, or shared directories
+    - Check exported or shared files are created only on explicit user action
+    - Check FileProvider paths do not expose the app-private directory root
+  validEquivalents:
+    - Non-sensitive media saved to gallery by user action
+    - Sensitive export created in app cache and shared once by user action
+  failSignals:
+    - Token or database written to getExternalStorageDirectory
+    - Personal data CSV written to Downloads without user action
+  passSignals:
+    - Sensitive files written only to app-private storage
+    - Shared exports created only from explicit user action
+agentConditions: []

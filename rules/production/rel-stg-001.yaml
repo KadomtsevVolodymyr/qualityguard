@@ -1,0 +1,61 @@
+id: REL-STG-001
+version: 1.0.0
+title: Staged rollout for risky releases
+category: production
+subcategory: stg
+status: active
+classification: recommendation
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - universal
+technologies:
+  - universal
+verificationMethods:
+  - manual
+  - ai-assisted
+implementationStatus: ai-instructed
+applicability:
+  shipsToProduction: true
+intent: Exposing every user at once maximises incident impact.
+checks:
+  - Check canary, percentage rollout or feature flag staging is available for risky changes.
+acceptanceCriteria:
+  - Problem releases can be halted before reaching all users.
+exceptions:
+  - Small user base.
+falsePositiveIndicators:
+  - Store phased release is enabled.
+evidence:
+  required:
+    - fileLocation
+    - affectedConfiguration
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: google-sre-book
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "rollout settings: rollout percentage, staged rollout fraction, canary, traffic split, weight, blue-green, progressive delivery config"
+    - Fastlane or CI settings for Play staged rollout (rollout fraction) and phased release
+    - "Kubernetes or deploy strategy config: canary, rollingUpdate settings, analysis templates"
+  procedure:
+    - Find release automation and rollout configuration in the repository.
+    - Confirm risky releases can go to a partial audience (canary, staged percentage, or flag-based staging) and that a rollout can be halted.
+    - Check whether store phased release or staged rollout is configured in the release lane where the platform supports it.
+  validEquivalents:
+    - Store phased release or Play staged rollout enabled for the release
+    - Small user base (per exceptions)
+  failSignals:
+    - Every release goes to 100 percent with no canary, staged or phased option
+    - No documented way to halt a rollout in progress
+  passSignals:
+    - Rollout configuration supports partial traffic or a staged percentage, with a documented halt action
+  manualEvidence: Store or platform console setting showing phased or staged release enabled for the last production release.

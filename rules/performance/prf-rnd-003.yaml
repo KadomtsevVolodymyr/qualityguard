@@ -1,0 +1,67 @@
+id: PRF-RND-003
+version: 1.0.0
+title: Large lists are virtualized
+category: performance
+subcategory: rendering-main-thread
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  uiScreens: true
+intent: Avoid building every row at once.
+checks:
+  - Check long lists use lazy builders or recycling views.
+acceptanceCriteria:
+  - Offscreen rows are not built eagerly.
+exceptions:
+  - Lists with a handful of fixed rows.
+falsePositiveIndicators:
+  - The behavior 'Large lists are virtualized' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: flutter-perf
+  - sourceId: android-perf
+  - sourceId: apple-perf
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "Flutter: ListView(children:, Column with map(...).toList() inside SingleChildScrollView, ListView.builder, SliverList.builder"
+    - "Android: LinearLayout or ScrollView with addView in a loop, RecyclerView, LazyColumn, LazyRow"
+    - "iOS: UIStackView with addArrangedSubview in a loop, UITableView, UICollectionView, List, ForEach"
+    - "Web: map() of many items into DOM without virtualization (react-window, react-virtualized, cdk-virtual-scroll, vue-virtual-scroller)"
+  procedure:
+    - Find lists or grids that render data collections and check whether they use a lazy builder, recycler or virtualization.
+    - "Check the collection size: a list of a fixed handful of items is acceptable; a list that grows with data is not."
+    - Rule out a list that is paged to a small fixed size by the data layer before reporting.
+  validEquivalents:
+    - List with a fixed small number of rows (documented)
+    - Lazy builder or recycler that builds visible rows only
+    - Data layer that caps list length to a page size
+  failSignals:
+    - Unbounded collection mapped to a non-lazy child list or column
+    - Recycler or lazy list replaced with an eager container for dynamic data
+  passSignals:
+    - Lazy builder, RecyclerView, LazyColumn or virtualized list used for dynamic data

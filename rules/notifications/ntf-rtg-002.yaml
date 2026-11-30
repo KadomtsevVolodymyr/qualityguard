@@ -1,0 +1,67 @@
+id: NTF-RTG-002
+version: 1.0.0
+title: Background tap opens target screen
+category: notifications
+subcategory: routing-states
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  pushNotifications: true
+intent: Route users to relevant content.
+checks:
+  - Check tapping a notification in background navigates to the intended destination.
+acceptanceCriteria:
+  - Tap opens correct screen with payload data.
+exceptions:
+  - Notifications with no destination.
+falsePositiveIndicators:
+  - The behavior 'Background tap opens target screen' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: fcm-docs
+  - sourceId: apns-docs
+  - sourceId: android-app-links
+requires:
+  - pushNotifications
+audit:
+  mode: runtime
+  discover:
+    - "Tap handlers: FirebaseMessaging.onMessageOpenedApp, userNotificationCenter(_:didReceive:withCompletionHandler:), Notification tap listeners in lib/**/*.dart, **/*.swift, **/*.kt"
+    - "Routing: route or deep-link parsing from the payload data (route, screen, id) in the same handlers"
+    - "Native intents: PendingIntent contentIntent with extras in **/*.kt"
+  procedure:
+    - Find the handler that runs when a notification is tapped while the app is in the background.
+    - Check it reads the destination from the payload and routes to that screen with the payload's IDs.
+    - Check missing or unknown destinations fall back to a safe default screen (see NTF-RTG-005).
+    - Confirm the behavior on device (runtimeCheck). Notifications with no destination are excluded.
+  validEquivalents:
+    - Tap handler that routes using the payload destination and IDs
+    - Notifications with no destination, listed as an exception
+  failSignals:
+    - Tapping a background notification opens the app home screen instead of the payload's destination
+    - The tap handler is not registered, so the app is only opened
+  passSignals:
+    - A background tap opens the intended screen with the payload data
+  runtimeCheck: Send a test notification with a known destination and payload ID to a device with the app in the background. Tap it and confirm the intended screen opens with the correct item. Repeat for each notification type that has a destination.

@@ -1,0 +1,63 @@
+id: WEB-SSR-008
+version: 1.0.0
+title: Streaming and loading states provided
+category: web
+subcategory: ssr-routing
+status: active
+classification: recommendation
+severity: low
+fixRisk: trivial
+autofix: none
+owner: qualityguard-core
+platforms:
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  serverRendering: true
+intent: Reduce perceived delay.
+checks:
+  - Check loading skeletons or suspense are present.
+acceptanceCriteria:
+  - Loading is indicated.
+exceptions:
+  - Instant static pages.
+falsePositiveIndicators:
+  - The behavior 'Streaming and loading states provided' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: react-hydrate
+  - sourceId: web-perf
+  - sourceId: mdn-csp
+requires:
+  - webUi
+audit:
+  mode: ai-assisted
+  discover:
+    - Suspense boundaries, loading.tsx, loading route files
+    - Skeleton, Spinner, CircularProgress, isLoading, isPending flags
+    - streaming or progressive render configuration
+  procedure:
+    - Find routes and components that wait on data.
+    - Confirm a skeleton or spinner is shown while data is pending.
+    - Confirm the loading state is cleared on success and on error.
+  validEquivalents:
+    - Static pages with no data wait
+    - Framework-level loading UI for the route segment
+  failSignals:
+    - Page shows blank content during a multi-second data wait with no indicator
+    - Loading indicator never clears after an error
+  passSignals:
+    - A loading indicator or skeleton shows during data waits and is replaced by content or an error state

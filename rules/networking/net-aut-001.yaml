@@ -1,0 +1,71 @@
+id: NET-AUT-001
+version: 1.0.0
+title: Single-flight token refresh
+category: networking
+subcategory: token-refresh
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  tokenRefresh: true
+intent: Prevent parallel refresh calls invalidating each other.
+checks:
+  - Verify concurrent 401 responses share one in-flight refresh.
+acceptanceCriteria:
+  - N parallel 401s trigger exactly one refresh request.
+exceptions:
+  - Servers allowing reusable refresh tokens, documented.
+falsePositiveIndicators:
+  - The behavior 'Single-flight token refresh' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: oauth-rfc6749
+  - sourceId: owasp-masvs
+requires:
+  - tokenSession
+  - httpClient
+audit:
+  mode: runtime
+  discover:
+    - HTTP client, interceptor and API layer files (**/{api,http,client,network,auth,session,token}*.{ts,tsx,js,dart,swift,kt,java})
+    - "Identifiers: 401, Unauthorized, refreshToken, refresh(, interceptors.response, QueuedInterceptor, Authenticator (OkHttp), RequestInterceptor (Alamofire), Completer, inFlight, pendingRefresh"
+  procedure:
+    - Locate the code path that handles HTTP 401 and calls the refresh endpoint.
+    - Check whether a shared in-flight refresh (stored Future/Promise/Task/Completer, mutex, lock or serial queue) is created once and reused by every concurrent caller.
+    - Before reporting, check whether the HTTP library already serializes refreshes (Dio QueuedInterceptor, OkHttp Authenticator, Alamofire RequestInterceptor) or the file imports a shared refresh coordinator; if so, follow the import and judge that code instead.
+    - Confirm a second 401 arriving while a refresh is running awaits the existing refresh rather than starting another one.
+  validEquivalents:
+    - Mutex, lock or serial queue around the refresh call
+    - OkHttp Authenticator, which OkHttp synchronizes per connection
+    - Dio QueuedInterceptor or Alamofire RequestInterceptor with one refresh in progress
+    - Shared refresh coordinator exposing a single guarded refresh method
+  failSignals:
+    - Each 401 handler calls the refresh endpoint directly with no stored pending refresh
+    - No lock, queue or shared future exists anywhere in the refresh path
+    - Refresh is started inside a per-request loop over queued requests
+  passSignals:
+    - One stored in-flight refresh promise/future/completer is awaited by all callers
+    - Refresh runs inside a serialized interceptor or authenticator
+  runtimeCheck: Issue 5 or more concurrent requests while the access token is expired against a test backend; count calls to the refresh endpoint in server logs or a proxy. Expect exactly one refresh request.

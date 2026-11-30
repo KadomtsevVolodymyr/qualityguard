@@ -1,0 +1,63 @@
+id: CNS-UNT-001
+version: 1.0.0
+title: "Same measurement uses the same units and labels on every screen"
+category: usability
+subcategory: cross-feature-consistency
+status: active
+classification: conditional
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - "universal"
+technologies:
+  - "universal"
+verificationMethods:
+  - "static"
+  - "manual"
+implementationStatus: ai-instructed
+applicability:
+  showsMeasurements: true
+intent: "A quantity shown in kilograms on one screen and pounds on another, or shown with no unit, leads users to enter or read the wrong value."
+checks:
+  - "Find measurement displays and inputs for the same field: weight, distance, volume, temperature, dimensions, storage size"
+  - "Check each screen takes the unit system from the same user preference source"
+  - "Check every numeric measurement shows its unit label"
+acceptanceCriteria:
+  - "A given quantity uses one unit system and a visible unit label on every screen, and changing the preference applies everywhere"
+exceptions:
+  - "Screens that intentionally show a converted value with its own explicit unit label"
+falsePositiveIndicators:
+  - "Single unit preference read by all formatters"
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references: []
+requires: []
+agentConditions:
+  - "App displays or accepts measured quantities such as weight, distance, volume or size"
+audit:
+  mode: ai-assisted
+  discover:
+    - "\"**/*.{dart,ts,tsx,js,jsx,swift,kt,vue}\""
+    - "Identifiers: weight, distance, height, volume, unit, kg, lb, km, mi, metric, imperial, useMetric"
+  procedure:
+    - "List the measurement fields shown or entered across screens"
+    - "Compare the unit source and the unit label for each field"
+    - "Check whether a preference change updates every display"
+    - "Report only when the same quantity is shown in different units, or with no unit, in a way that could mislead"
+  validEquivalents:
+    - "Unit preference applied through one formatter"
+    - "Converted value shown with an explicit label such as 'approx. 70 kg'"
+  failSignals:
+    - "Weight entered in kg on the form is shown in lb on the profile with no unit label"
+    - "Unit preference is switched in settings, but one chart keeps metric values"
+  passSignals:
+    - "Each quantity uses one unit source and carries a visible unit label on every screen"

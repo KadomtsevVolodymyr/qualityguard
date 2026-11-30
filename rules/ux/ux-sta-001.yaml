@@ -1,0 +1,72 @@
+id: UX-STA-001
+version: 1.0.0
+title: Loading state for async content
+category: usability
+subcategory: async-states
+status: active
+classification: conditional
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  screenLoadsRemoteData: true
+intent: Show users that content is on its way instead of a blank screen.
+checks:
+  - Find screens that fetch data on entry, on tab selection or on pull
+  - Verify a loading indicator or skeleton is visible between request start and first content
+  - Check the indicator is removed on success and on failure
+acceptanceCriteria:
+  - A loading indicator appears within a short delay of the request starting
+  - The indicator is removed on success and on failure
+exceptions:
+  - Content served from a synchronous local cache that renders instantly
+falsePositiveIndicators:
+  - Loading UI is provided by a shared page scaffold or route wrapper that shows the loading state for all data screens
+  - Request is fire-and-forget and does not block visible content
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: apple-hig-loading
+  - sourceId: material-design
+requires:
+  - httpClient
+audit:
+  mode: ai-assisted
+  discover:
+    - "Dart: FutureBuilder, StreamBuilder, CircularProgressIndicator, Shimmer or skeleton widgets, Bloc or Riverpod loading states"
+    - "Swift: ProgressView, .task with isLoading state, redacted placeholders"
+    - "Kotlin/Compose: CircularProgressIndicator, isLoading state flows, Shimmer placeholders"
+    - "Web/React: isLoading or isPending from react-query or SWR, Suspense fallbacks, skeleton components"
+  procedure:
+    - List screens whose first render depends on a remote request
+    - Check the request start sets a visible loading state (indicator, skeleton or placeholder) before content arrives
+    - Check the loading state clears on success and on error
+    - Trace shared scaffolds or route wrappers before reporting a missing loading state
+    - Report only when the initial or primary load shows no feedback; missing spinners on secondary pagination loads are not findings when data still loads
+  validEquivalents:
+    - Skeleton placeholder layout matching the content shape
+    - Suspense fallback or FutureBuilder waiting branch that shows a progress indicator
+  failSignals:
+    - Screen renders an empty body with no indicator while the first request is in flight
+    - Loading flag is set and never cleared after an error
+  passSignals:
+    - A progress indicator or skeleton is visible from request start until content or error appears
+    - Loading state is cleared on both outcomes

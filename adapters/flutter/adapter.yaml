@@ -1,0 +1,71 @@
+name: flutter
+title: Flutter (with Dart notes)
+kind: framework
+status: guidance
+detects:
+  files:
+    - "**/pubspec.yaml"
+    - "**/analysis_options.yaml"
+    - "**/lib/main.dart"
+    - "**/lib/**/*.dart"
+  dependencies:
+    - flutter
+    - go_router
+    - dio
+    - http
+    - shared_preferences
+    - flutter_secure_storage
+    - app_links
+    - uni_links
+    - permission_handler
+    - in_app_purchase
+    - purchases_flutter
+    - firebase_messaging
+    - firebase_crashlytics
+    - sentry_flutter
+    - flutter_bloc
+    - riverpod
+    - provider
+  content:
+    - MaterialApp
+    - CupertinoApp
+    - WidgetsBindingObserver
+    - AppLifecycleListener
+    - PopScope
+    - WillPopScope
+    - FlutterError.onError
+    - PlatformDispatcher.instance.onError
+capabilities:
+  detection: true
+  aiGuidance: true
+  staticValidators:
+    - MEM-LCY-001
+    - MEM-LCY-002
+    - MEM-LCY-003
+    - MEM-LCY-005
+    - MOB-PLT-005
+    - MOB-REL-001
+    - MOB-REL-002
+    - MOB-REL-003
+    - MOB-REL-004
+    - MOB-REL-005
+    - MOB-REL-007
+    - MOB-REL-009
+    - MOB-REL-010
+    - PRV-LOG-001
+    - SEC-TLS-001
+    - STO-LOC-001
+    - SUP-DEP-003
+    - UX-INP-001
+    - UX-INP-003
+  runtime: false
+limitations:
+  - "Executable checks cover Dart sources by pattern matching only (no Dart parser is available); Android manifest, Gradle and iOS Info.plist checks use structured scanning. All other concerns are review-only. Registered validators: MEM-LCY-001, MEM-LCY-002, MEM-LCY-003, MEM-LCY-005, MOB-PLT-005, MOB-REL-001, MOB-REL-002, MOB-REL-003, MOB-REL-004, MOB-REL-005, MOB-REL-007, MOB-REL-009, MOB-REL-010, PRV-LOG-001, SEC-TLS-001, STO-LOC-001, SUP-DEP-003, UX-INP-001, UX-INP-003."
+  - Detection is driven by pubspec.yaml; Dart-only packages without a Flutter SDK dependency are not classified as flutter.
+  - Guidance does not cover Flame, Flutter Web-specific behavior, or desktop embedders in depth.
+  - Plugin-specific APIs change often; treat plugin identifiers as hints and verify against current pub.dev docs.
+versionNotes:
+  - Written for Flutter 3.x stable. PopScope (3.12+), onPopInvokedWithResult (3.22+), AppLifecycleListener (3.13+), context.mounted (3.7+) and MediaQuery.viewInsetsOf (3.10+) are assumed available.
+  - WillPopScope is deprecated in favor of PopScope; do not recommend it for new code.
+  - Verify all identifiers against current docs before reporting a version-dependent finding.
+guidance: guidance.md

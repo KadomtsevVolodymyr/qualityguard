@@ -1,0 +1,69 @@
+id: SES-LIF-001
+version: 1.0.0
+title: Session cookies set Secure, HttpOnly, and SameSite
+category: authentication
+subcategory: session-lifecycle
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - web
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: static-validator
+applicability:
+  usesSessionCookies: true
+intent: Cookie attributes limit theft by scripts, network sniffing, and cross-site sending.
+checks:
+  - Inspect Set-Cookie attributes for session and auth cookies
+  - Check __Host- prefix usage where applicable
+acceptanceCriteria:
+  - Auth cookies carry Secure, HttpOnly, and SameSite Lax or Strict
+  - Scope is as narrow as possible
+exceptions:
+  - Cookies that must be script-readable and hold no secrets
+falsePositiveIndicators:
+  - Attributes set by framework config
+evidence:
+  required:
+    - cookieConfig
+    - headerEvidence
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-top10
+  - sourceId: rfc-6265
+  - sourceId: owasp-cheatsheets
+requires:
+  - tokenSession
+audit:
+  mode: ai-assisted
+  discover:
+    - "Cookie writes: res.cookie, setCookie, Set-Cookie, cookies().set, response.set_cookie, SESSION_COOKIE_*, express-session cookie options, cookie-session"
+    - "Cookie attribute config: secure, httpOnly, sameSite, __Host-, __Secure-"
+  procedure:
+    - Find every cookie that carries a session or auth token
+    - Check its attributes in code, framework configuration or a captured Set-Cookie header
+    - Check for Secure, HttpOnly and SameSite Lax or Strict
+    - Rule out attributes applied by framework configuration when that configuration is evidenced
+  validEquivalents:
+    - Framework session cookie with secure, httpOnly and sameSite set by configuration
+    - Non-secret, script-readable cookies such as UI preferences
+  failSignals:
+    - Session cookie set without HttpOnly
+    - Auth cookie with SameSite=None and no Secure flag
+  passSignals:
+    - Auth cookies carry Secure, HttpOnly and SameSite Lax or Strict
+    - __Host- prefix used where applicable
+  runtimeCheck: Log in and inspect the Set-Cookie header of the session cookie; confirm Secure, HttpOnly and SameSite are present.

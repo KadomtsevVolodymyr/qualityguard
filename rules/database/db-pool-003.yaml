@@ -1,0 +1,66 @@
+id: DB-POOL-003
+version: 1.0.0
+title: Pooling proxy for serverless runtimes
+category: database
+subcategory: pool
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - postgresql
+  - mysql
+verificationMethods:
+  - static
+  - ai-assisted
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  usesServerlessCompute: true
+intent: Each short-lived function instance opening direct connections overwhelms the database.
+checks:
+  - Check serverless functions use a pooler, data API or a tiny per-instance pool.
+acceptanceCriteria:
+  - Connection count scales with the proxy, not with function concurrency.
+exceptions:
+  - Low-concurrency internal functions.
+falsePositiveIndicators:
+  - Database is a serverless offering with built-in pooling.
+evidence:
+  required:
+    - fileLocation
+    - affectedQueryOrSchema
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: postgres-docs
+requires:
+  - sqlDatabase
+agentConditions:
+  - Application code runs on serverless functions (AWS Lambda, Vercel, Cloud Functions, Cloud Run or similar) that open database connections
+audit:
+  mode: ai-assisted
+  discover:
+    - "Serverless config: serverless.yml, vercel.json, netlify.toml, Lambda handler exports, functions/ folders, Cloud Functions index.js exports, app.yaml with serverless runtime"
+    - "Connection setup at module scope in function code: new Pool( at top level, createConnection in handler, prisma client instantiation per invocation, RDS Proxy or PgBouncer endpoints in env config"
+  procedure:
+    - Identify the serverless functions and where they create database clients (module scope or per invocation).
+    - Check for a pooler endpoint (RDS Proxy, PgBouncer, Supavisor, Data API) or a per-instance pool capped at one or two connections.
+    - Check the database has a connection proxy or data API in infrastructure code before reporting.
+  validEquivalents:
+    - Database HTTP data API used from the function
+    - RDS Proxy or PgBouncer endpoint in the connection string
+    - Low-concurrency internal function with a documented small pool
+  failSignals:
+    - Each Lambda invocation creates a new pool of 10 direct connections to the database
+    - Direct database host in a function with unbounded concurrency and no proxy
+  passSignals:
+    - Functions connect through a pooler or data API, or use a tiny per-instance pool

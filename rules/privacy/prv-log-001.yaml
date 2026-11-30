@@ -1,0 +1,70 @@
+id: PRV-LOG-001
+version: 1.0.0
+title: No PII in application logs
+category: privacy
+subcategory: pii-leakage
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - ai-assisted
+implementationStatus: static-validator
+applicability:
+  writesLogs: true
+intent: Logs spread widely and live long.
+checks:
+  - Check log calls for emails, tokens, names, and payloads
+acceptanceCriteria:
+  - PII and secrets are redacted or omitted
+  - Logger has masking
+exceptions:
+  - Security audit logs with controlled access
+falsePositiveIndicators:
+  - Redaction middleware
+evidence:
+  required:
+    - fileLocation
+    - logStatement
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: gdpr
+  - sourceId: owasp-cheatsheets
+requires:
+  - structuredLogging
+audit:
+  mode: ai-assisted
+  discover:
+    - "Logging calls: console.log, console.error, logger., logging., log.info, print(, debugPrint, Log.d, Log.i, NSLog, os_log, Timber"
+    - Error handlers and catch blocks that log request bodies, user objects or headers
+  procedure:
+    - Enumerate log statements that interpolate user objects, request bodies, headers or auth values
+    - Check those arguments for emails, phone numbers, names, tokens, session IDs and card data
+    - Check whether the logger has a masking or redaction layer applied before output
+    - Rule out redaction middleware or a logger formatter that masks sensitive keys before reporting
+  validEquivalents:
+    - Logs record opaque user IDs and event names only
+    - Logger configured with a field allowlist or masking formatter
+    - Dedicated security audit log with restricted access and a documented purpose
+  failSignals:
+    - Log prints a full request body containing email or password fields
+    - Authorization header or token value written to a log
+  passSignals:
+    - Logged fields are IDs or event names
+    - Sensitive keys masked by a shared logger formatter
+  runtimeCheck: Submit a login and a profile update using a test email and a test token; search captured log output for those values.

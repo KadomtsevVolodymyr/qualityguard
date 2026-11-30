@@ -1,0 +1,62 @@
+id: TQA-ASR-004
+version: 1.0.0
+title: Tests verify outcomes, not only that a mock was called
+category: testing
+subcategory: assertion-quality
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - ai-assisted
+  - static
+implementationStatus: ai-instructed
+applicability:
+  hasAutomatedTests: true
+requires:
+  - automatedTests
+audit:
+  mode: ai-assisted
+  discover:
+    - toHaveBeenCalled, toHaveBeenCalledWith, verify(, Mockito verify, mocktail verify, mock.assert_called, mock.assert_called_once_with, MockK verify, XCTAssert on mock call arrays, RSpec expect(...).to have_received
+  procedure:
+    - Find tests whose assertions are all on mock or spy interactions.
+    - Check whether the code under test returns a value or changes state that could be asserted.
+    - Record tests that assert no outcome.
+  validEquivalents:
+    - Event emission test where the emitted event is the outcome
+  failSignals:
+    - Save handler test only verifies repository.save was called and never checks the stored record
+    - Payment test asserts gateway.charge called with no assertion on the order status
+  passSignals:
+    - Outcome asserted alongside interactions
+intent: A test that only checks a mock was called passes even when the state the user sees is wrong.
+checks:
+  - Find tests whose only assertions are mock call checks.
+  - Check whether the resulting state or return value is asserted.
+acceptanceCriteria:
+  - Each behavior test asserts a returned value, state or observable effect in addition to any interaction with a collaborator.
+exceptions:
+  - Tests whose behavior is the interaction itself, such as an event being emitted
+falsePositiveIndicators:
+  - Command handlers where the call is the outcome
+evidence:
+  required:
+    - fileLocation
+    - mockAssertion
+    - missingOutcomeAssertion
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references: []

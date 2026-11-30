@@ -1,0 +1,69 @@
+id: APL-IAP-005
+version: 1.0.0
+title: Purchased credits do not expire
+category: store-compliance
+subcategory: payments
+status: active
+classification: mandatory
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+technologies:
+  - universal
+verificationMethods:
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appSellsCreditsOrCurrency: true
+intent: 3.1.1 states purchased credits may not expire.
+checks:
+  - Check wallet logic for expiry, decay or time-boxed balances.
+acceptanceCriteria:
+  - Purchased balances never expire.
+exceptions:
+  - Promotional or earned credits that were not purchased.
+falsePositiveIndicators:
+  - Expiry applies only to free bonus balances.
+evidence:
+  required:
+    - fileLocation
+    - balanceModel
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-app-review-guidelines
+    section: 3.1.1
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+  - purchases
+audit:
+  mode: ai-assisted
+  discover:
+    - "**/*.swift"
+    - "**/*.dart"
+    - "**/*.kt"
+    - "**/*.ts"
+    - "**/*credit*"
+    - "**/*coin*"
+    - "**/*currency*"
+    - "**/*gem*"
+    - "**/*balance*"
+  procedure:
+    - Find consumable currency products (credits, coins, gems) and their grant code.
+    - Search the grant and balance code for expiry fields or timers applied to purchased balance.
+    - Separate purchased balance from earned or free balance before judging expiry.
+  validEquivalents:
+    - Earned or free currency that expires while purchased currency does not.
+  failSignals:
+    - Purchased currency has an expiry timestamp or is deleted after a period.
+  passSignals:
+    - No expiry applied to purchased currency balance.
+  manualEvidence: Confirm the server-side expiry policy for purchased balance with the backend owner; the source alone may not show it.

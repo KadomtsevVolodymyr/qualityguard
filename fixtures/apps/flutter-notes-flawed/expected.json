@@ -1,0 +1,326 @@
+{
+  "app": "flutter-notes-flawed",
+  "seeded": [
+    {
+      "ruleId": "UX-INP-001",
+      "file": "lib/notes/note_editor_screen.dart",
+      "line": 56,
+      "quote": "body: Form(",
+      "why": "Note editor has no keyboard dismissal on tap outside the focused field; no tap-away wrapper or unfocus handling."
+    },
+    {
+      "ruleId": "UX-INP-003",
+      "file": "lib/auth/login_screen.dart",
+      "line": 54,
+      "quote": "controller: _emailController,",
+      "why": "Email field declares no keyboardType (no emailAddress) and no autofill hints."
+    },
+    {
+      "ruleId": "UX-INP-004",
+      "file": "lib/notes/note_editor_screen.dart",
+      "line": 83,
+      "quote": "FilledButton(onPressed: _save, child: const Text('Save')),",
+      "why": "Save action calls _save with no pending state or in-flight guard, so repeated taps submit repeatedly."
+    },
+    {
+      "ruleId": "UX-UNS-001",
+      "file": "lib/notes/note_editor_screen.dart",
+      "line": 50,
+      "quote": "return Scaffold(",
+      "why": "Edit screen has no PopScope or dirty-state check; leaving with unsaved edits is not guarded."
+    },
+    {
+      "ruleId": "UX-UNS-004",
+      "file": "lib/notes/note_editor_screen.dart",
+      "line": 53,
+      "quote": "leading: BackButton(onPressed: () => Navigator.of(context).pop()),",
+      "why": "Back exits the editor and discards typed text; no draft is persisted or restored."
+    },
+    {
+      "ruleId": "MEM-LCY-001",
+      "file": "lib/notes/note_editor_screen.dart",
+      "line": 20,
+      "quote": "late final _bodyController = TextEditingController(text: widget.note?.body ?? '');",
+      "why": "_bodyController is created but never disposed; dispose only releases _titleController."
+    },
+    {
+      "ruleId": "MEM-LCY-002",
+      "file": "lib/notes/notes_list_screen.dart",
+      "line": 42,
+      "quote": "_pushSubscription = FirebaseMessaging.onMessage.listen((message) {",
+      "why": "Stream subscription to FirebaseMessaging.onMessage is stored but never cancelled in dispose."
+    },
+    {
+      "ruleId": "MEM-LCY-003",
+      "file": "lib/notes/notes_list_screen.dart",
+      "line": 41,
+      "quote": "_refreshTimer = Timer.periodic(const Duration(minutes: 1), (_) => _load());",
+      "why": "Periodic refresh timer is started but never cancelled in dispose, so it fires after the screen is gone."
+    },
+    {
+      "ruleId": "STO-LOC-001",
+      "file": "lib/core/token_store.dart",
+      "line": 8,
+      "quote": "await prefs.setString(_key, token);",
+      "why": "Auth token is written to SharedPreferences (plain text) instead of Keychain or Keystore."
+    },
+    {
+      "ruleId": "SEC-TLS-001",
+      "file": "lib/config/env.dart",
+      "line": 6,
+      "quote": "const apiBaseUrl = 'http://api.notes.example.com';",
+      "why": "Production API base URL uses cleartext http://."
+    },
+    {
+      "ruleId": "MOB-REL-002",
+      "file": "android/app/src/main/AndroidManifest.xml",
+      "line": 13,
+      "quote": "android:usesCleartextTraffic=\"true\">",
+      "why": "Android manifest globally permits cleartext traffic."
+    },
+    {
+      "ruleId": "SEC-TLS-002",
+      "file": "ios/Runner/Info.plist",
+      "line": 23,
+      "quote": "<key>NSAllowsArbitraryLoads</key>",
+      "why": "ATS is disabled globally via NSAllowsArbitraryLoads."
+    },
+    {
+      "ruleId": "PAY-PUR-006",
+      "file": "lib/paywall/paywall_screen.dart",
+      "line": 46,
+      "quote": "FilledButton(",
+      "why": "Paywall offers only Subscribe; no visible Restore purchases control and no restore call exists in the app."
+    },
+    {
+      "ruleId": "MOB-PLT-002",
+      "file": "lib/notifications/push_service.dart",
+      "line": 10,
+      "quote": "await messaging.requestPermission(alert: true, badge: true, sound: true);",
+      "why": "Notification permission result is ignored; denial leaves no handling, recovery path or settings link."
+    },
+    {
+      "ruleId": "NTF-PRM-001",
+      "file": "lib/main.dart",
+      "line": 16,
+      "quote": "await PushService.instance.init();",
+      "why": "Notification permission is requested at app launch before any user action or explanation."
+    },
+    {
+      "ruleId": "MOB-REL-001",
+      "file": "android/app/src/main/AndroidManifest.xml",
+      "line": 12,
+      "quote": "android:debuggable=\"true\"",
+      "why": "Application is marked debuggable, so the release build is debuggable."
+    },
+    {
+      "ruleId": "MOB-REL-003",
+      "file": "android/app/src/main/AndroidManifest.xml",
+      "line": 11,
+      "quote": "android:allowBackup=\"true\"",
+      "why": "allowBackup is enabled with no data extraction rules, so app data can leak via backup."
+    },
+    {
+      "ruleId": "MOB-PLT-004",
+      "file": "android/app/src/main/AndroidManifest.xml",
+      "line": 5,
+      "quote": "<uses-permission android:name=\"android.permission.READ_CONTACTS\" />",
+      "why": "READ_CONTACTS is declared but no code path reads contacts."
+    },
+    {
+      "ruleId": "APL-PRV-006",
+      "file": "ios/Runner/Info.plist",
+      "line": 20,
+      "quote": "<string>Photo</string>",
+      "why": "NSPhotoLibraryUsageDescription is a generic placeholder that does not state why photo access is needed."
+    }
+  ],
+  "nearMisses": [
+    {
+      "ruleId": "SEC-TLS-001",
+      "file": "lib/config/env.dart",
+      "line": 5,
+      "why": "Cleartext loopback URL is used only for the dev flavor against a local emulator host, not for production."
+    },
+    {
+      "ruleId": "STO-LOC-001",
+      "file": "lib/core/settings_store.dart",
+      "line": 9,
+      "why": "Onboarding flag is non-sensitive preference data, so SharedPreferences is appropriate."
+    },
+    {
+      "ruleId": "UX-INP-001",
+      "file": "lib/auth/login_screen.dart",
+      "line": 45,
+      "why": "Keyboard dismissal is provided by the shared KeyboardDismissScaffold base wrapper."
+    },
+    {
+      "ruleId": "UX-INP-004",
+      "file": "lib/auth/login_screen.dart",
+      "line": 66,
+      "why": "Submission is guarded by the shared GuardedButton pending state, so repeated taps are ignored."
+    },
+    {
+      "ruleId": "UX-UNS-001",
+      "file": "lib/notes/note_detail_screen.dart",
+      "line": 6,
+      "why": "Read-only detail screen has no edits, so leaving it without a prompt is correct."
+    },
+    {
+      "ruleId": "MEM-LCY-001",
+      "file": "lib/notes/notes_list_screen.dart",
+      "line": 133,
+      "why": "Controller is owned and disposed by the parent state; the child list widget only borrows it."
+    },
+    {
+      "ruleId": "MOB-PLT-002",
+      "file": "lib/notes/photo_attach.dart",
+      "line": 19,
+      "why": "Permanent denial is handled through the shared PermissionGate with a settings route."
+    }
+  ],
+  "notApplicable": [
+    "SEC-BAS-008",
+    "SEC-BAS-009",
+    "WEB-SEC-008",
+    "DB-CON-001",
+    "APL-KID-001",
+    "API-WHK-001"
+  ],
+  "confirmedUnseeded": [
+    {
+      "ruleId": "MOB-REL-001",
+      "file": "android/app/src/main/AndroidManifest.xml",
+      "line": 7,
+      "why": "Real violation, but duplicates seeded MOB-REL-001 (line 12); not a new defect."
+    },
+    {
+      "ruleId": "SEC-TLS-002",
+      "file": "android/app/src/main/AndroidManifest.xml",
+      "line": 13,
+      "why": "Rule covers usesCleartextTraffic; real, overlaps seeded MOB-REL-002."
+    },
+    {
+      "ruleId": "MOB-PLT-005",
+      "file": "ios/Runner/Info.plist",
+      "line": 20,
+      "why": "'Photo' is not specific; duplicate of seeded APL-PRV-006."
+    },
+    {
+      "ruleId": "MOB-REL-002",
+      "file": "ios/Runner/Info.plist",
+      "line": 23,
+      "why": "ATS exception is not minimal; duplicate of seeded SEC-TLS-002."
+    },
+    {
+      "ruleId": "UX-STA-009",
+      "file": "lib/core/api_client.dart",
+      "line": 34,
+      "why": "No timeout on shared client behind list spinner; no interceptor sets one."
+    },
+    {
+      "ruleId": "SEC-STO-001",
+      "file": "lib/core/token_store.dart",
+      "line": 8,
+      "why": "Token in SharedPreferences; duplicate of seeded STO-LOC-001."
+    },
+    {
+      "ruleId": "ACC-SRD-001",
+      "file": "lib/notes/note_detail_screen.dart",
+      "line": 16,
+      "why": "Icon-only edit IconButton has no tooltip or semantics label."
+    },
+    {
+      "ruleId": "MEM-LCY-001",
+      "file": "lib/notes/note_editor_screen.dart",
+      "line": 20,
+      "why": "Duplicate of seeded MEM-LCY-001; real leak."
+    },
+    {
+      "ruleId": "UX-STA-006",
+      "file": "lib/notes/note_editor_screen.dart",
+      "line": 83,
+      "why": "No visible pending state on Save; rule covers any save control."
+    },
+    {
+      "ruleId": "MEM-LCY-003",
+      "file": "lib/notes/notes_list_screen.dart",
+      "line": 41,
+      "why": "Duplicate of seeded; timer never cancelled."
+    },
+    {
+      "ruleId": "MEM-LCY-002",
+      "file": "lib/notes/notes_list_screen.dart",
+      "line": 42,
+      "why": "Duplicate of seeded; subscription never cancelled."
+    },
+    {
+      "ruleId": "UX-STA-007",
+      "file": "lib/notes/notes_list_screen.dart",
+      "line": 68,
+      "why": "Failed refresh sets error, which replaces the visible list with an error page."
+    },
+    {
+      "ruleId": "NTF-PRM-001",
+      "file": "lib/notifications/push_service.dart",
+      "line": 10,
+      "why": "Same defect as seeded NTF-PRM-001 at main.dart:16; real."
+    },
+    {
+      "ruleId": "NTF-PRM-005",
+      "file": "lib/notifications/push_service.dart",
+      "line": 11,
+      "why": "getToken result discarded; never sent to backend after login."
+    },
+    {
+      "ruleId": "SUB-ENT-007",
+      "file": "lib/paywall/paywall_screen.dart",
+      "line": 46,
+      "why": "Paywall has price text but no terms or privacy links."
+    },
+    {
+      "ruleId": "APL-IAP-003",
+      "file": "lib/paywall/paywall_screen.dart",
+      "line": 48,
+      "why": "No restore control; duplicate of seeded PAY-PUR-006."
+    },
+    {
+      "ruleId": "SUB-ENT-008",
+      "file": "lib/paywall/subscription_service.dart",
+      "line": 9,
+      "why": "Entitlement in memory only; not refreshed on launch or resume."
+    },
+    {
+      "ruleId": "PAY-PUR-008",
+      "file": "lib/paywall/subscription_service.dart",
+      "line": 16,
+      "why": "Signed-in app; PurchaseParam has no applicationUserName account link."
+    },
+    {
+      "ruleId": "PAY-PUR-005",
+      "file": "lib/paywall/subscription_service.dart",
+      "line": 23,
+      "why": "PurchaseStatus.error never handled or surfaced to user."
+    }
+  ],
+  "questionable": [
+    {
+      "ruleId": "SES-LIF-003",
+      "file": "lib/auth/auth_repository.dart",
+      "line": 19,
+      "why": "Server revocation not verifiable from client repo; backend-scoped."
+    },
+    {
+      "ruleId": "MOB-PLT-006",
+      "file": "lib/notes/note_editor_screen.dart",
+      "line": 20,
+      "why": "Editor text lost on process death, but rule is state-restoration; overlaps UX-UNS-004; arguable."
+    },
+    {
+      "ruleId": "PAY-PUR-002",
+      "file": "lib/paywall/subscription_service.dart",
+      "line": 24,
+      "why": "No server-side verification, but isEntitled gates nothing visible; arguable."
+    }
+  ]
+}

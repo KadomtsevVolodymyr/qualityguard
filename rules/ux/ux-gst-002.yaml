@@ -1,0 +1,67 @@
+id: UX-GST-002
+version: 1.0.0
+title: Gesture conflicts with system gestures
+category: usability
+subcategory: gestures
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appUsesEdgeGestures: true
+intent: Avoid overriding system edge gestures.
+checks:
+  - Find custom gesture recognizers that start in the left or right screen edge or the top and bottom system edges
+  - Check whether those areas are excluded from the system gesture (Android gesture navigation) or the custom gesture yields to the system back and home gestures
+  - Check iOS interactive pop and Control Center edge areas are not overridden without an opt-out
+acceptanceCriteria:
+  - Custom gestures do not start in system edge areas, or they declare an exclusion or opt-out
+  - System back and home gestures still work on screens with custom edge gestures
+exceptions:
+  - Fullscreen games and immersive media where the app intentionally owns the edges and the screen documents it
+falsePositiveIndicators:
+  - Exclusion rects set through setSystemGestureExclusionRects or the framework equivalent
+  - The custom gesture region sits clearly inside the screen margin
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-hig-gestures
+  - sourceId: android-predictive-back
+audit:
+  mode: ai-assisted
+  discover:
+    - "Android: setSystemGestureExclusionRects, systemGestureExclusionRects, View.setSystemGestureExclusionRects, Compose systemGestureExclusion, HorizontalPager or Dismissible at full width"
+    - "iOS: UIScreenEdgePanGestureRecognizer, interactivePopGestureRecognizer, full-width DragGesture or horizontal swipe handlers, Control Center or home indicator areas"
+    - "Flutter: GestureDetector or Dismissible with full-width horizontal drag, PageView at screen edges, SystemGestureExclusion helpers"
+  procedure:
+    - Find horizontal and vertical drag recognizers whose hit area reaches the screen edge
+    - Check whether exclusion rects, edge insets or safe-area constraints keep the recognizer off the system edges
+    - Check the interactivePopGestureRecognizer or back gesture is not disabled for the whole navigation stack
+    - Confirm the finding by reading the widget or view size at the edges before reporting
+  validEquivalents:
+    - Gesture region inset from the screen edges by a margin larger than the system gesture zone
+    - Exclusion rects declared for the specific custom gesture area
+  failSignals:
+    - Full-width horizontal drag handler on a screen that consumes the back-swipe start region with no exclusion rect
+    - interactivePopGestureRecognizer disabled on a pushed screen with no explicit close control
+  passSignals:
+    - Custom edge-area gestures declare system exclusion rects or inset from the edges
+    - Back gesture works on all pushed screens or is intentionally replaced with a visible close control

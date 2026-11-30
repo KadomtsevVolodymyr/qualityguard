@@ -1,0 +1,91 @@
+{
+  "positives": [
+    {
+      "ruleId": "UX-TXT-001",
+      "file": "positive/price_label.dart",
+      "line": 14,
+      "quote": "maxLines: 1,",
+      "why": "Total price is cut to one line with an ellipsis and no tooltip, detail or copy path, so trailing digits can hide the amount"
+    },
+    {
+      "ruleId": "UX-TXT-005",
+      "file": "positive/error_banner.dart",
+      "line": 14,
+      "quote": "maxLines: 1,",
+      "why": "Validation error is clipped to one line in a 24-unit box with no expand or details path, so the reason is hidden"
+    },
+    {
+      "ruleId": "UX-TXT-004",
+      "file": "positive/confirm_button.dart",
+      "line": 11,
+      "quote": "width: 110,",
+      "why": "Fixed 110-wide button clips the label Confirm purchase to one line with no full text on screen, so the action is unclear"
+    },
+    {
+      "ruleId": "UX-TXT-010",
+      "file": "positive/description_card.dart",
+      "line": 11,
+      "quote": "height: 48,",
+      "why": "Fixed 48-unit height clips a multi-line description at default text size and in longer translations"
+    },
+    {
+      "ruleId": "UX-INT-016",
+      "file": "positive/delete_action.dart",
+      "line": 11,
+      "quote": "icon: const Icon(Icons.delete),",
+      "why": "Icon-only delete control has no tooltip or label, so sighted users cannot learn it deletes before tapping"
+    },
+    {
+      "ruleId": "UI-OVL-003",
+      "file": "positive/payment_feedback.dart",
+      "line": 7,
+      "quote": "duration: Duration(seconds: 1),",
+      "why": "Payment failure message is shown for one second with no persistent copy, so the reason can be missed"
+    },
+    {
+      "ruleId": "UI-TXT-001",
+      "file": "positive/terms_dialog.dart",
+      "line": 7,
+      "quote": "content: Column(",
+      "why": "Dialog body is a non-scrollable column that can exceed the screen, pushing the Accept button out of reach"
+    }
+  ],
+  "negatives": [
+    {
+      "ruleId": "UX-TXT-001",
+      "file": "negative/price_tooltip.dart",
+      "line": 16,
+      "why": "Price is ellipsized but a tooltip exposes the full amount, which is a valid equivalent"
+    },
+    {
+      "ruleId": "UX-TXT-006",
+      "file": "negative/expandable_description.dart",
+      "line": 22,
+      "why": "Preview is limited but a Read more control expands the full description"
+    },
+    {
+      "ruleId": "UX-TXT-006",
+      "file": "negative/order_list_tile.dart",
+      "line": 15,
+      "why": "List preview is truncated but the row opens a detail screen that shows the full note"
+    },
+    {
+      "ruleId": "ACC-TXT-004",
+      "file": "negative/semantic_title.dart",
+      "line": 11,
+      "why": "Visible title is ellipsized while the semantics label carries the full value for screen readers"
+    },
+    {
+      "ruleId": "UX-INT-016",
+      "file": "negative/delete_with_tooltip.dart",
+      "line": 11,
+      "why": "Icon-only delete has a tooltip that names the action"
+    },
+    {
+      "ruleId": "UI-TXT-001",
+      "file": "negative/scrollable_terms.dart",
+      "line": 7,
+      "why": "Dialog body scrolls, so its buttons stay reachable when the content is taller than the screen"
+    }
+  ]
+}

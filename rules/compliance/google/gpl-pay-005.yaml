@@ -1,0 +1,64 @@
+id: GPL-PAY-005
+version: 1.0.0
+title: Pricing and subscription terms clearly disclosed and match Play
+category: store-compliance
+subcategory: payments
+status: active
+classification: mandatory
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  androidAppSellsDigitalGoods: true
+intent: Section 6 requires clear terms and pricing, in-app prices matching the Play billing interface, and listing disclosure of paid features.
+checks:
+  - Check hardcoded prices against product details from Play and paywall copy.
+acceptanceCriteria:
+  - Prices come from Play product details.
+exceptions:
+  - None.
+falsePositiveIndicators:
+  - Marketing copy without prices.
+evidence:
+  required:
+    - fileLocation
+    - paywall
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: google-play-payments-policy
+    section: Section 6 (Pricing and subscription disclosure)
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+agentConditions:
+  - App sells digital goods or subscriptions with displayed prices
+audit:
+  mode: ai-assisted
+  discover:
+    - hardcoded price strings and currency symbols in paywall UI and strings.xml
+    - ProductDetails, formattedPrice, priceAmountMicros, skuDetails, priceString
+    - "subscription terms: billing period, trial, renews, cancel"
+  procedure:
+    - Find hardcoded prices, currency symbols and subscription terms in paywall screens and copy.
+    - Compare each displayed price and term with the product details loaded from Play Billing at runtime.
+    - Check the paywall states the subscription terms clearly before purchase.
+  validEquivalents:
+    - Marketing copy that contains no prices
+  failSignals:
+    - Displayed price differs from the Play product details
+    - Subscription terms missing from the paywall
+  passSignals:
+    - Prices come from Play product details and terms are shown on the paywall

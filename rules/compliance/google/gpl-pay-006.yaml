@@ -1,0 +1,62 @@
+id: GPL-PAY-006
+version: 1.0.0
+title: Randomized item odds disclosed before and near purchase
+category: store-compliance
+subcategory: payments
+status: active
+classification: mandatory
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  androidAppSellsRandomizedItems: true
+intent: Section 7 requires odds disclosure before and close to the time of purchase.
+checks:
+  - Locate loot-box purchase screens and odds.
+acceptanceCriteria:
+  - Odds shown near the purchase action.
+exceptions:
+  - None.
+falsePositiveIndicators:
+  - None.
+evidence:
+  required:
+    - screenLocation
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: google-play-payments-policy
+    section: Section 7 (Randomized items)
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+agentConditions:
+  - App sells randomized items such as loot boxes or gacha
+audit:
+  mode: ai-assisted
+  discover:
+    - loot, lootbox, gacha, random, chance, probability, odds, drop rate, rarity, weighted
+    - "random selection code: Random(), random.choice, weighted random helpers"
+    - purchase screens for random items
+  procedure:
+    - Find purchase screens that sell random items.
+    - Check the odds of each outcome are shown before purchase.
+    - Check the odds are shown near the purchase action.
+  validEquivalents:
+    - Purchase of items with fixed contents
+  failSignals:
+    - Random item purchase with no odds shown before or near the purchase action
+  passSignals:
+    - Odds shown before purchase and near the purchase action

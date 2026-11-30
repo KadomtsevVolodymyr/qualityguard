@@ -1,0 +1,69 @@
+id: DLK-LNK-005
+version: 1.0.0
+title: Auth-gated link resumes after sign-in
+category: deep-links
+subcategory: link-handling
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  deepLinks: true
+intent: Preserve user intent.
+checks:
+  - Check protected links save the destination and resume after login.
+acceptanceCriteria:
+  - Post-login lands on original target.
+exceptions:
+  - Links to public screens.
+falsePositiveIndicators:
+  - The behavior 'Auth-gated link resumes after sign-in' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: android-app-links
+  - sourceId: apple-universal-links
+  - sourceId: owasp-masvs
+requires:
+  - deepLinks
+  - userAuthentication
+agentConditions:
+  - The destination of a deep link requires a signed-in user
+audit:
+  mode: ai-assisted
+  discover:
+    - "Auth guards and redirects (identifiers: redirect, returnTo, redirectTo, next=, pendingRoute, pendingLink, guard, redirectGuard, Navigator push to login, router.replace('/login'))"
+    - Login success handlers
+  procedure:
+    - Find the guard that redirects an unauthenticated user to sign-in when a protected screen is requested by a link.
+    - Check that the target (full route with parameters) is stored before the redirect.
+    - Check that after successful sign-in the stored target is opened, and that the stored target is cleared after use.
+    - Check whether the stored target survives process death if the app supports relaunch.
+  validEquivalents:
+    - Login redirect with return parameter validated against an allowlist of in-app routes
+    - Public screens that need no sign-in
+  failSignals:
+    - Unauthenticated link redirects to home or login with the target lost
+    - Stored target never cleared and reused on the next login
+  passSignals:
+    - Target stored and restored after sign-in
+    - Return target validated to in-app routes only

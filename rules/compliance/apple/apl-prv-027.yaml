@@ -1,0 +1,60 @@
+id: APL-PRV-027
+version: 1.0.0
+title: Children's data handled under COPPA, GDPR and similar laws
+category: store-compliance
+subcategory: kids
+status: active
+classification: conditional
+severity: critical
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+technologies:
+  - universal
+verificationMethods:
+  - manual
+implementationStatus: manual-only
+applicability:
+  appIntendedForChildren: true
+intent: 5.1.4 requires care with children's data and legal compliance, and limits birthdate and parental-contact requests.
+checks:
+  - Review data collection in the child-directed experience and legal basis; legal compliance is a human and counsel determination.
+acceptanceCriteria:
+  - Collection from child users is minimised and documented.
+exceptions:
+  - None.
+falsePositiveIndicators:
+  - App not directed to children.
+evidence:
+  required:
+    - dataInventory
+    - legalReview
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-app-review-guidelines
+    section: 5.1.4
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+audit:
+  mode: manual
+  discover:
+    - "No reliable source signal; applicability and legal basis are decided by a human. Triage: analytics and ad SDKs, account creation for under-13 users."
+  procedure:
+    - Confirm from the product decision whether the app is intended for children.
+    - List the data collected from children and the SDKs that handle it.
+    - A human, with legal input, decides how children's data handling meets the applicable laws. No law text is cited by this rule set.
+    - Record the decision and its owner.
+  validEquivalents:
+    - Children's data handling reviewed and approved by counsel, with the decision recorded.
+  failSignals:
+    - Children's data collected without a documented legal review.
+  passSignals:
+    - Documented legal review of children's data handling exists for the release.
+  manualEvidence: A signed legal review record (owner, date, scope) for children's data handling for this app. This is a legal determination; no automation.

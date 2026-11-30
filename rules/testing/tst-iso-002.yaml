@@ -1,0 +1,67 @@
+id: TST-ISO-002
+version: 1.0.0
+title: Tests never touch production data or services
+category: testing
+subcategory: iso
+status: active
+classification: conditional
+severity: critical
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  hasAutomatedTests: true
+intent: A test pointed at production can corrupt or delete real data.
+checks:
+  - Check test configuration uses dedicated databases, sandbox keys and refuses production hostnames.
+acceptanceCriteria:
+  - Tests fail fast if configured for a production endpoint.
+exceptions:
+  - Read-only synthetic probes designed for production.
+falsePositiveIndicators:
+  - Hostnames are guarded by a safety check in test bootstrap.
+evidence:
+  required:
+    - fileLocation
+    - affectedTestOrFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: martin-fowler-testing
+requires:
+  - automatedTests
+audit:
+  mode: ai-assisted
+  discover:
+    - "test bootstrap and config: setup files, conftest.py, jest setup, test config modules, .env.test or similar"
+    - database URLs, API base URLs and keys referenced from test code
+    - production hostname strings in test code and fixtures
+    - "live key prefixes: sk_live_, pk_live_ in test files"
+  procedure:
+    - Find the test bootstrap that sets the database, API base URL and keys.
+    - Confirm they point to local, dedicated test or sandbox resources.
+    - Check whether the bootstrap refuses production hostnames or live keys with an explicit guard.
+  validEquivalents:
+    - Read-only synthetic probes designed to run against production (per exceptions)
+    - Hostname check in the test bootstrap that aborts on production values
+  failSignals:
+    - Test configuration uses a production database URL or a live key
+    - No guard prevents tests from running against a production host
+  passSignals:
+    - Test bootstrap points only at local or dedicated test resources and aborts when production hostnames or live keys are present
+  runtimeCheck: Run the test suite with a production-like hostname injected through the environment and confirm the bootstrap aborts before any request is sent.

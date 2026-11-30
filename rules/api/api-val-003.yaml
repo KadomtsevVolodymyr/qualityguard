@@ -1,0 +1,62 @@
+id: API-VAL-003
+version: 1.0.0
+title: Closed enumerations and bounds on inputs
+category: api
+subcategory: val
+status: active
+classification: conditional
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  exposesHttpApi: true
+intent: Free-form strings or unbounded numbers where a closed set is expected invite invalid state.
+checks:
+  - Check enum, length, range and format constraints exist on request schemas.
+acceptanceCriteria:
+  - Out-of-range and unknown enum values are rejected.
+exceptions:
+  - Intentionally open text fields such as notes.
+falsePositiveIndicators:
+  - Constraints are enforced by database types and mapped to 4xx errors.
+evidence:
+  required:
+    - fileLocation
+    - affectedEndpoint
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: openapi-spec
+requires:
+  - httpServer
+audit:
+  mode: ai-assisted
+  discover:
+    - "Request schema constraints: enum, z.enum, Literal, @IsIn, @Max, @Min, @MaxLength, maxLength, min_length, Field(max_length=, Range, @Size, Length validators"
+    - "Unbounded input: string fields without length, numeric fields without range, arrays without maxItems, free-form status or type fields"
+  procedure:
+    - List request DTOs and schemas and their string, number and array fields.
+    - Check each field where a closed set or bounded range is expected has an enum or range, and each string has a length or format.
+    - Check whether database column constraints map to 4xx errors before rejecting in the handler.
+  validEquivalents:
+    - Database enum or check constraint mapped to a 4xx error
+    - Intentionally open text fields such as notes with a documented max length
+  failSignals:
+    - status field accepted as any string and stored
+    - Array input with no maximum length
+    - Numeric quantity with no range check, allowing negative or huge values
+  passSignals:
+    - Enums, lengths and ranges exist for constrained fields and violations return 4xx

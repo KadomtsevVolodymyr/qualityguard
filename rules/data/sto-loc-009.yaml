@@ -1,0 +1,66 @@
+id: STO-LOC-009
+version: 1.0.0
+title: Storage quota and disk-full handled
+category: data
+subcategory: local-storage
+status: active
+classification: recommendation
+severity: low
+fixRisk: trivial
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  localPersistence: true
+intent: Avoid crashes when storage is full.
+checks:
+  - Check write failures from low disk or quota are caught.
+acceptanceCriteria:
+  - Disk-full produces recoverable error.
+exceptions:
+  - Read-only apps.
+falsePositiveIndicators:
+  - The behavior 'Storage quota and disk-full handled' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-masvs
+  - sourceId: android-data
+  - sourceId: apple-perf
+requires:
+  - localPersistence
+audit:
+  mode: ai-assisted
+  discover:
+    - Write calls to local storage (writeAsString, writeAsBytes, FileOutputStream, NSFileHandle write, insert, setItem, put, save, box.put)
+    - Error handling around them (try, catch, on FileSystemException, SQLITE_FULL, QuotaExceededError, IOException, NSFileWriteOutOfSpaceError)
+  procedure:
+    - Find each local write and check whether its failure is caught.
+    - Check the failure produces a recoverable error for the user or a retry, and does not crash or enter a loop.
+    - Check localStorage writes that can throw QuotaExceededError are handled.
+  validEquivalents:
+    - Read-only app with no local writes
+    - Write failures propagated to a framework error boundary that shows an error screen
+  failSignals:
+    - Write without try or catch where a full disk would throw
+    - localStorage.setItem without QuotaExceededError handling
+    - Write failure retried in an unbounded loop
+  passSignals:
+    - Write failure caught and shown with a recovery option
+    - Quota errors handled and the app continues

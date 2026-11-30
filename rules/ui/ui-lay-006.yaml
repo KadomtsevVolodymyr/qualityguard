@@ -1,0 +1,72 @@
+id: UI-LAY-006
+version: 1.0.0
+title: Orientation changes do not break layout
+category: usability
+subcategory: layout
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - runtime
+implementationStatus: ai-instructed
+applicability:
+  appSupportsRotation: true
+intent: Support landscape where allowed.
+checks:
+  - Rotate each screen
+  - Check layout
+acceptanceCriteria:
+  - No clipped content in supported orientations
+  - Locks are intentional
+exceptions:
+  - Portrait-only apps
+falsePositiveIndicators:
+  - Manifest lock documented
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+    - reproductionSteps
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-hig-layout
+  - sourceId: android-activity-lifecycle
+requires:
+  - mobileApp
+audit:
+  mode: runtime
+  discover:
+    - "iOS: UISupportedInterfaceOrientations in Info.plist, supportedInterfaceOrientations in **/*.swift, AppDelegate orientation masks"
+    - "Android: android:screenOrientation and android:configChanges in AndroidManifest.xml, setRequestedOrientation in **/*.kt"
+    - "Flutter: SystemChrome.setPreferredOrientations in lib/**/*.dart"
+    - "Layout code: fixed-size frames and fixed-width containers in layout files"
+  procedure:
+    - Read the orientation configuration from the manifest, Info.plist, and Flutter or native code. Record which orientations are allowed.
+    - Check whether the orientation lock is documented as intentional (for example a camera or portrait-only screen).
+    - For each supported orientation, check for fixed-size frames or hard-coded widths that would clip content.
+    - Confirm by rotating the device on each main screen (runtimeCheck) before reporting a layout failure.
+  validEquivalents:
+    - Portrait-only app or screen with a documented, intentional lock
+    - Screens that intentionally lock orientation for camera or media capture
+    - Layouts that adapt through constraints, flex or safe-area aware containers
+  failSignals:
+    - A supported orientation shows clipped, overlapping or unreachable content on a main screen
+    - The app crashes or resets state on rotation because of layout assumptions
+  passSignals:
+    - Every supported orientation shows complete, reachable content
+    - Unsupported orientations are locked by an intentional, documented setting
+  runtimeCheck: On a phone and, if supported, a tablet, rotate the device on each main screen and on each form. Confirm no content is clipped and no control is unreachable, and check that the screen keeps user input after rotation.

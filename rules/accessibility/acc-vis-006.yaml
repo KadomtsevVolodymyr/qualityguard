@@ -1,0 +1,66 @@
+id: ACC-VIS-006
+version: 1.0.0
+title: Respect bold text and high contrast settings
+category: accessibility
+subcategory: visual
+status: active
+classification: optional
+severity: informational
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - runtime
+implementationStatus: ai-instructed
+applicability:
+  appHasText: true
+intent: Honor system display accessibility settings.
+checks:
+  - Enable bold text and increase contrast
+acceptanceCriteria:
+  - UI adapts to those settings
+exceptions:
+  - Custom fonts without bold
+falsePositiveIndicators:
+  - Framework adapts
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+    - reproductionSteps
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-hig-accessibility
+  - sourceId: android-accessibility
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "Flutter: MediaQuery.boldTextOf, MediaQuery.highContrastOf, FontWeight overrides, TextStyle fontWeight fixed in lib/**/*.dart"
+    - "iOS: UIAccessibility.isBoldTextEnabled, isDarkerSystemColorsEnabled, legibilityWeight, colorSchemeContrast in **/*.swift"
+    - "Android: fontWeight adjustments, high-contrast theme checks in **/*.kt"
+  procedure:
+    - Check whether the app reads the system bold-text and increased-contrast settings, directly or through the framework.
+    - If it does not, check whether the framework applies them automatically (for example iOS Dynamic Type weight handling).
+    - Check whether custom fonts without a bold weight are used for text where bold would be applied.
+    - Rule out apps whose framework adapts automatically, after confirming the version and the default behavior.
+  validEquivalents:
+    - Framework that adapts text weight and contrast to the system setting by default
+    - Custom fonts that include a bold weight used for bold text
+    - Custom fonts without bold, listed as an exception
+  failSignals:
+    - Text uses a fixed weight that ignores the system bold setting, and no framework adaptation applies
+    - Increased-contrast setting is ignored on a screen whose text or borders become lower contrast
+  passSignals:
+    - Bold and increased-contrast settings are honored, directly or by the framework

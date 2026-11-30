@@ -1,0 +1,65 @@
+id: MOB-PLT-005
+version: 1.0.0
+title: Usage description strings explain purpose
+category: mobile
+subcategory: platform-lifecycle
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: static-validator
+applicability:
+  runtimePermissions: true
+intent: Meet App Store requirements.
+checks:
+  - Check each iOS usage description is specific and present.
+acceptanceCriteria:
+  - Descriptions state why access is needed.
+exceptions:
+  - Unused APIs.
+falsePositiveIndicators:
+  - The behavior 'Usage description strings explain purpose' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: android-permissions
+  - sourceId: android-saved-state
+  - sourceId: apple-perf
+requires:
+  - runtimePermissions
+audit:
+  mode: ai-assisted
+  discover:
+    - "ios/Runner/Info.plist and app Info.plist (NS*UsageDescription keys: NSCameraUsageDescription, NSMicrophoneUsageDescription, NSPhotoLibraryUsageDescription, NSLocationWhenInUseUsageDescription, NSLocationAlwaysAndWhenInUseUsageDescription, NSContactsUsageDescription, NSCalendarsUsageDescription, NSFaceIDUsageDescription, NSBluetoothAlwaysUsageDescription)"
+    - Code calling the matching API (AVCaptureSession, PHPhotoLibrary, CLLocationManager, CNContactStore, EKEventStore, LAContext, CBCentralManager)
+  procedure:
+    - List the usage keys present in Info.plist and the iOS APIs the code calls.
+    - For each API that needs a key, check the key exists and the string describes the feature (not empty, not generic text such as 'Required').
+    - Check the flutter or React Native plugin's own plist keys before reporting a missing key that the plugin already adds.
+  validEquivalents:
+    - Key provided by a plugin's Info.plist merged at build time
+    - Usage string localized through InfoPlist.strings
+  failSignals:
+    - API that needs access is called with no matching usage key
+    - Usage string empty or generic
+    - Usage string describes a different feature
+  passSignals:
+    - Each used API has a specific usage string
+    - Strings describe the user-visible purpose

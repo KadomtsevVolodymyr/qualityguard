@@ -1,0 +1,65 @@
+id: NTF-PRM-009
+version: 1.0.0
+title: Notification preferences user-controllable
+category: notifications
+subcategory: permission-token
+status: active
+classification: recommendation
+severity: low
+fixRisk: trivial
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  pushNotifications: true
+intent: Respect user choice by category.
+checks:
+  - Check in-app settings let users toggle notification categories.
+acceptanceCriteria:
+  - Preferences are persisted and enforced.
+exceptions:
+  - Transactional-only notifications.
+falsePositiveIndicators:
+  - The behavior 'Notification preferences user-controllable' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: fcm-docs
+  - sourceId: apns-docs
+  - sourceId: android-notif-perm
+requires:
+  - pushNotifications
+audit:
+  mode: ai-assisted
+  discover:
+    - "Settings screens: notification, notifications, push, alerts toggles in **/*.dart, **/*.swift, **/*.kt, **/*.tsx"
+    - "Topic handling: subscribeToTopic, unsubscribeFromTopic, topics in client code and preference storage"
+    - "Preference persistence: SharedPreferences, UserDefaults, AsyncStorage or server-side preference endpoints keyed by notification category"
+  procedure:
+    - Find the in-app notification settings and list the categories the user can toggle.
+    - Check each toggle is persisted (local storage or server) and read back on the next launch.
+    - "Check enforcement: the sending side or the client drops or does not show the disabled categories."
+    - Rule out apps whose notifications are all transactional, which the rule lists as an exception.
+  validEquivalents:
+    - Per-category toggles stored and enforced on send or on display
+    - Transactional-only apps listed as an exception
+  failSignals:
+    - A toggle exists but its value is not saved, or it resets on restart
+    - A disabled category still produces notifications
+  passSignals:
+    - Category toggles persist and are enforced for the affected notifications

@@ -1,0 +1,69 @@
+id: AUT-PWD-002
+version: 1.0.0
+title: Password policy follows modern guidance
+category: authentication
+subcategory: passwords
+status: active
+classification: recommendation
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - web
+  - ios
+  - android
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  usesPasswords: true
+intent: Length and breach screening beat composition rules.
+checks:
+  - Check minimum length, maximum allowing long passphrases, and breached-password checks
+acceptanceCriteria:
+  - Minimum length at least 8 and paste allowed
+  - Known-compromised passwords are rejected
+exceptions:
+  - Provider-enforced policy
+falsePositiveIndicators:
+  - Policy configured in identity provider
+evidence:
+  required:
+    - policyConfig
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: nist-800-63b
+  - sourceId: owasp-asvs
+requires:
+  - userAuthentication
+agentConditions:
+  - Users set passwords in this application
+audit:
+  mode: ai-assisted
+  discover:
+    - "Password validators: minLength, min_length, password.length >=, validatePassword, PasswordValidator, passwordRules, zxcvbn, haveibeenpwned, pwned, breached"
+    - "Signup and change-password inputs: onPaste handlers, preventDefault on paste, maxLength on password fields, autocomplete attributes"
+  procedure:
+    - Find the password length and composition rules applied at registration and change
+    - Check the minimum length, the maximum allowed length and whether paste is permitted
+    - Check whether passwords are screened against known breached lists
+    - Rule out policies enforced by an identity provider when its configuration is evidenced
+  validEquivalents:
+    - Length-based policy with breach screening and paste allowed
+    - Identity provider policy configured and evidenced
+  failSignals:
+    - Paste blocked on password fields
+    - No breached-password screening and a short minimum length
+  passSignals:
+    - Minimum length at least 8 with paste allowed
+    - Known-compromised passwords rejected

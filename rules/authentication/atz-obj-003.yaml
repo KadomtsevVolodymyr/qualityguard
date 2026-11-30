@@ -1,0 +1,67 @@
+id: ATZ-OBJ-003
+version: 1.0.0
+title: Tenant isolation enforced in multi-tenant data access
+category: authentication
+subcategory: object-authorization
+status: active
+classification: conditional
+severity: critical
+fixRisk: high
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  isMultiTenant: true
+intent: Tenant IDs from clients must never be the sole basis for data scoping.
+checks:
+  - Check tenant derived from authenticated identity, not request parameters
+  - Review cache keys and background jobs for tenant context
+acceptanceCriteria:
+  - Every query is scoped by a server-derived tenant
+  - Caches and files are tenant-partitioned
+exceptions:
+  - Single-tenant deployments
+falsePositiveIndicators:
+  - Row-level security enforcing tenant
+evidence:
+  required:
+    - fileLocation
+    - tenantSource
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-api-top10
+  - sourceId: owasp-top10
+requires:
+  - multiTenant
+audit:
+  mode: ai-assisted
+  discover:
+    - "Tenant sources: tenantId, tenant_id, organizationId, orgId, workspaceId, req.params.tenant, X-Tenant-ID header, tenant subdomain parsing"
+    - "Scoped data access: where tenantId, WHERE tenant_id, row-level security, CREATE POLICY, repository scopes, cache keys, object storage prefixes"
+  procedure:
+    - Find where the tenant for each request is derived
+    - Check whether it comes from the authenticated identity or from a client-supplied value
+    - Confirm each query, cache key, queued job and file path includes the server-derived tenant
+    - Rule out row-level security policies that enforce the tenant in the database
+  validEquivalents:
+    - Tenant resolved from the session or token and applied in a shared data layer
+    - Row-level security enforcing tenant isolation
+  failSignals:
+    - Tenant ID taken from a request parameter and used directly in queries
+    - Cache key or file path without a tenant partition
+  passSignals:
+    - Tenant derived from the authenticated identity
+    - Queries, caches and files partitioned by that tenant
+  runtimeCheck: Authenticate as a tenant A user and request tenant B resources by changing the tenant parameter or header; expect rejection.

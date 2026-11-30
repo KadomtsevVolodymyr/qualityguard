@@ -1,0 +1,71 @@
+id: FRM-VAL-009
+version: 1.0.0
+title: Password visibility and paste support
+category: usability
+subcategory: validation
+status: active
+classification: recommendation
+severity: low
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  screenHasPasswordField: true
+intent: Support password managers and let users verify what they typed.
+checks:
+  - Find password fields (obscureText, SecureField, type=password, PasswordVisualTransformation)
+  - Check paste is allowed in the password field
+  - Check a show or hide password control exists with an accessible label
+acceptanceCriteria:
+  - Paste is allowed in password fields
+  - A show or hide password control is available and has an accessible label
+exceptions:
+  - Password fields with a documented regulatory restriction on paste
+falsePositiveIndicators:
+  - Platform password field already supports paste and visibility toggling
+  - Visibility toggle provided by the design system password field (verify the accessible label)
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: wcag22
+  - sourceId: mdn-autocomplete
+requires:
+  - editableTextInput
+audit:
+  mode: ai-assisted
+  discover:
+    - "Dart: obscureText true with suffixIcon visibility toggle, enableInteractiveSelection false on password field, onPaste blocking"
+    - "Swift: SecureField with a separate TextField toggle, textContentType .password, paste blocking"
+    - "Kotlin/Compose: PasswordVisualTransformation, visualTransformation toggle, KeyboardType.Password"
+    - "Web/React: input type password with toggle button, onPaste preventDefault on password input, aria-label on toggle"
+  procedure:
+    - List password fields in sign-in, sign-up and change-password screens
+    - Check no paste blocker applies to the field (onPaste preventDefault, enableInteractiveSelection false, custom paste filters)
+    - Check a show or hide password control exists and has an accessible name
+    - Check the platform password field is not replaced by a custom field that drops these behaviors
+  validEquivalents:
+    - Platform SecureField or password input that supports paste and its own visibility control
+    - Password field with a toggle that announces its state
+  failSignals:
+    - Password field calls preventDefault on paste
+    - Password field has no show or hide control and the field cannot be verified before submit
+  passSignals:
+    - Paste works in password fields
+    - Visibility toggle exists with an accessible label

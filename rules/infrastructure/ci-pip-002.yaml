@@ -1,0 +1,64 @@
+id: CI-PIP-002
+version: 1.0.0
+title: Frozen lockfile installs
+category: infrastructure
+subcategory: pip
+status: active
+classification: conditional
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ci
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  hasCiPipeline: true
+intent: Resolving dependencies afresh in CI makes builds differ from developer machines and admits unreviewed updates.
+checks:
+  - Check CI uses lockfile-respecting install commands such as npm ci or frozen flags.
+acceptanceCriteria:
+  - CI fails when the lockfile and manifest disagree.
+exceptions:
+  - Libraries that intentionally test across dependency ranges.
+falsePositiveIndicators:
+  - Language ecosystem has no lockfile concept.
+evidence:
+  required:
+    - fileLocation
+    - affectedWorkflowJob
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: slsa
+requires:
+  - ciPipeline
+audit:
+  mode: ai-assisted
+  discover:
+    - "Lockfiles in the repo: package-lock.json, yarn.lock, pnpm-lock.yaml, pubspec.lock, Podfile.lock, Gemfile.lock, poetry.lock, uv.lock, go.sum, Cargo.lock, gradle.lockfile"
+    - "Install commands in CI: npm install, npm ci, yarn install, pnpm install, flutter pub get, bundle install, pip install -r, poetry install, go mod download, cargo build"
+  procedure:
+    - Identify the lockfile for the ecosystem; if none exists, the rule does not apply to that ecosystem.
+    - Check CI install commands use the lockfile-respecting form (npm ci, yarn --frozen-lockfile, pnpm install --frozen-lockfile, poetry install --no-update, bundle install --frozen, pubspec.lock committed).
+    - Rule out libraries that intentionally test across dependency ranges.
+    - "When the audited tree has no version-control metadata (a snapshot), a missing lockfile may be an artifact of the snapshot: report UNVERIFIED instead of FAIL"
+  validEquivalents:
+    - npm ci
+    - yarn install --frozen-lockfile
+    - pnpm install --frozen-lockfile
+    - Lockfile committed and used with a frozen flag
+  failSignals:
+    - npm install in CI with package-lock.json present
+    - pip install -r requirements.txt with no pinned versions while poetry.lock exists and is ignored
+  passSignals:
+    - CI installs with the lockfile-respecting command and fails on mismatch

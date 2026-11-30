@@ -1,0 +1,61 @@
+id: PRF-WEB-005
+version: 1.0.0
+title: Below-fold images lazy-loaded
+category: performance
+subcategory: web-vitals-bundle
+status: active
+classification: recommendation
+severity: low
+fixRisk: trivial
+autofix: none
+owner: qualityguard-core
+platforms:
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  webApp: true
+intent: Save initial bandwidth.
+checks:
+  - Check offscreen images use lazy loading.
+acceptanceCriteria:
+  - Offscreen images load on demand.
+exceptions:
+  - Images critical to first view.
+falsePositiveIndicators:
+  - The behavior 'Below-fold images lazy-loaded' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: web-vitals
+  - sourceId: web-perf
+requires:
+  - webUi
+audit:
+  mode: ai-assisted
+  discover:
+    - img tags with loading="lazy" or missing it inside long pages, next/image (lazy by default), Image components, IntersectionObserver-based lazy loaders, loading="eager" attributes, fetchpriority
+  procedure:
+    - Find images placed below the first view (gallery, article body, footer images).
+    - Check they have loading="lazy" or are rendered by a framework component that lazy-loads by default.
+    - Check images in the first view are not lazy-loaded.
+  validEquivalents:
+    - Short page where all images are in the first view
+    - Images critical to the first view, eager by design
+  failSignals:
+    - Long gallery or article with all images eager and no lazy attribute
+    - Hero image marked lazy
+  passSignals:
+    - Below-the-fold images lazy and first-view images eager
+    - Framework lazy default in use

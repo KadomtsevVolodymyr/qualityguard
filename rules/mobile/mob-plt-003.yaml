@@ -1,0 +1,65 @@
+id: MOB-PLT-003
+version: 1.0.0
+title: Permission revoked while running handled
+category: mobile
+subcategory: platform-lifecycle
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  runtimePermissions: true
+intent: Handle settings changes.
+checks:
+  - Check permission is re-checked on resume and before use.
+acceptanceCriteria:
+  - Revoked permission does not crash.
+exceptions:
+  - Install-time-only permissions.
+falsePositiveIndicators:
+  - The behavior 'Permission revoked while running handled' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: android-permissions
+  - sourceId: android-saved-state
+  - sourceId: apple-perf
+requires:
+  - runtimePermissions
+audit:
+  mode: ai-assisted
+  discover:
+    - "Cached permission flags (identifiers: hasPermission, permissionGranted, isAuthorized, _granted, bool granted in state)"
+    - Lifecycle hooks (AppLifecycleState.resumed, onResume, scenePhase, didBecomeActive, WidgetsBindingObserver)
+  procedure:
+    - "Find where permission state is stored and read: once at startup, or re-read before use."
+    - Check that the status is re-checked before each use or on resume after returning from Settings.
+    - Check that the feature handles a revoked state without crashing when the status is read again.
+  validEquivalents:
+    - Status checked immediately before every use
+    - Install-time-only permissions that cannot be revoked at runtime
+  failSignals:
+    - Boolean set once at startup and never updated
+    - Camera or location started without checking the status after a long background period
+  passSignals:
+    - Status re-read on use or on resume
+    - Revoked state produces a prompt or message, not a crash
+  runtimeCheck: Grant the permission, background the app, revoke it in Settings, return and open the feature. Expect a permission message or prompt, not a crash.

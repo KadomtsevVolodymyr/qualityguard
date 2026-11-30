@@ -1,0 +1,76 @@
+id: APL-PRV-009
+version: 1.0.0
+title: In-app account deletion for apps with account creation
+category: store-compliance
+subcategory: privacy
+status: active
+classification: mandatory
+severity: critical
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appSupportsAccountCreation: true
+intent: Guideline 5.1.1(v) states apps supporting account creation must offer account deletion within the app.
+checks:
+  - Confirm an in-app account deletion path exists for every account-creation flow.
+  - Confirm the deletion path removes or deletes the account on the backend, not only signs the user out or deactivates it.
+  - For Sign in with Apple accounts, confirm the deletion path also revokes the Apple token where the provider requires it; the guideline text does not state this, so treat it as best practice.
+acceptanceCriteria:
+  - A signed-in user can start permanent account deletion without leaving the app for a manual process.
+exceptions:
+  - A web handoff may be acceptable only when it still is initiated from within the app; regulated-industry flows may need extra steps.
+falsePositiveIndicators:
+  - Deletion is implemented behind a remote feature flag enabled in production.
+evidence:
+  required:
+    - fileLocation
+    - uiPath
+    - backendEndpoint
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-app-review-guidelines
+    section: 5.1.1(v)
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+  - userAuthentication
+audit:
+  mode: ai-assisted
+  discover:
+    - lib/**/*.dart
+    - "**/*.swift"
+    - "**/*.kt"
+    - "**/*.ts"
+    - "**/*account*"
+    - "**/*delete*"
+    - "**/*auth*"
+    - "**/*settings*"
+  procedure:
+    - "Search for account deletion entry points: deleteAccount, delete account, deleteUser, account removal."
+    - Trace the UI entry point (settings or profile) to the call that deletes the account and to the backend endpoint it reaches.
+    - Check the backend handler deletes or irreversibly anonymizes the user record and its data, not only sets an inactive flag.
+    - For social or Sign in with Apple login, check token revocation is called on deletion.
+  validEquivalents:
+    - Deletion through a web form linked from the app, when the form is reachable in-app and completes the deletion.
+    - Soft delete followed by a scheduled hard delete documented in the deletion flow.
+  failSignals:
+    - Account creation exists with no in-app deletion path.
+    - Deletion only logs the user out or deactivates the account.
+  passSignals:
+    - A reachable in-app deletion removes the account and its data on the backend.
+  runtimeCheck: Create a test account, use the in-app deletion path, then confirm login fails and the backend record is removed or anonymized.
+  manualEvidence: Backend confirmation from the owner of the account store that deletion removes or anonymizes the user's data, with the date and test account used. Not an Apple console check.

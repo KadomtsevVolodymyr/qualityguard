@@ -1,0 +1,64 @@
+id: NET-RTY-004
+version: 1.0.0
+title: Retry-After honored
+category: networking
+subcategory: retry-backoff
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  apiClient: true
+intent: Respect server throttling instructions.
+checks:
+  - Check 429 and 503 handling reads Retry-After before scheduling a retry.
+acceptanceCriteria:
+  - Next attempt is not sent before Retry-After elapses.
+exceptions:
+  - Servers known never to send the header.
+falsePositiveIndicators:
+  - The behavior 'Retry-After honored' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: rfc-http
+  - sourceId: idempotency-key
+  - sourceId: rfc-http-cache
+requires:
+  - httpClient
+audit:
+  mode: ai-assisted
+  discover:
+    - "Status-code handling in HTTP layer (identifiers: 429, 503, Retry-After, retryAfter, Retry-After, RateLimit, retry-after-ms, Retry-After header parsing)"
+  procedure:
+    - Find the handling for 429 and 503 responses.
+    - Check that the Retry-After header (seconds or HTTP date) is parsed and used as the minimum delay before the next attempt.
+    - Check that the computed backoff is not shorter than Retry-After.
+  validEquivalents:
+    - Library policy that reads Retry-After natively
+    - APIs documented never to send the header, with a fallback backoff
+  failSignals:
+    - 429 or 503 retried with the computed delay ignoring Retry-After
+    - Retry-After header parsed but not applied
+  passSignals:
+    - Next attempt waits at least the Retry-After value
+    - Both seconds and HTTP-date formats handled

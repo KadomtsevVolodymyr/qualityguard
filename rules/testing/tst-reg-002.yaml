@@ -1,0 +1,64 @@
+id: TST-REG-002
+version: 1.0.0
+title: Critical business paths have automated tests
+category: testing
+subcategory: reg
+status: active
+classification: recommendation
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  hasCriticalBusinessFlows: true
+intent: Payments, authorization and data-deletion flows deserve explicit protection.
+checks:
+  - Identify critical flows and check each has at least one automated end-to-end or integration test.
+acceptanceCriteria:
+  - Breaking a critical flow fails a test.
+exceptions:
+  - Prototypes with no production users.
+falsePositiveIndicators:
+  - Flow is covered by a contract or higher-level suite.
+evidence:
+  required:
+    - fileLocation
+    - affectedTestOrFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: martin-fowler-testing
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "critical flow code: payment, checkout, subscription, refund, login, authorization, account deletion, data export, password reset"
+    - "end-to-end and integration test folders: e2e, integration, cypress, playwright, integration_test, maestro, detox"
+    - test names that reference the flows
+  procedure:
+    - Identify the critical business flows from routes, feature modules and the examples in intent (payments, authorization, data deletion).
+    - For each flow, find an automated end-to-end or integration test that exercises it.
+    - Confirm that test asserts the outcome of the flow, not only that a screen or endpoint loads.
+    - Report this rule once for the project; do not also report each individual missing-test rule when no automated tests exist
+  validEquivalents:
+    - Flow covered by a contract test or a higher-level suite that runs in CI
+    - Prototype with no production users (per exceptions)
+  failSignals:
+    - A payment, authorization or data deletion flow has no automated test at any level
+  passSignals:
+    - Each identified critical flow has at least one automated end-to-end or integration test that asserts its outcome

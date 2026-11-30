@@ -1,0 +1,65 @@
+id: API-ERR-001
+version: 1.0.0
+title: Consistent machine-readable error format
+category: api
+subcategory: err
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  exposesHttpApi: true
+intent: Clients need one predictable error shape such as RFC 9457 problem details.
+checks:
+  - Verify all error paths return the same envelope with type or code, message and optional field errors.
+acceptanceCriteria:
+  - Every non-2xx response matches the documented error schema.
+exceptions:
+  - Third-party mandated formats on specific callbacks.
+falsePositiveIndicators:
+  - Legacy v1 routes with documented different format.
+evidence:
+  required:
+    - fileLocation
+    - affectedEndpoint
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: rfc-9457
+  - sourceId: rfc-9110
+requires:
+  - httpServer
+audit:
+  mode: ai-assisted
+  discover:
+    - "Global error handlers and filters: exception filters, error middleware, @ControllerAdvice, exception_handler, problem+json, application/problem+json, RFC 9457, error envelopes with code or type fields"
+    - "Ad-hoc error bodies: res.status(4xx).json({ error:, res.json({ message:, JsonResponse with error key, return Response with error dict"
+  procedure:
+    - Find the central error handler and list the envelope it produces.
+    - List routes that build their own error bodies and compare their shape with the central envelope.
+    - Check that every error includes a stable machine-readable code or type, a message, and field errors for validation, then rule out a documented legacy route.
+  validEquivalents:
+    - RFC 9457 problem details applied globally
+    - "Single envelope such as { error: { code, message, details } } used everywhere"
+    - Documented legacy version with its own format
+  failSignals:
+    - "Some routes return { error: string } and others return { message } for the same kind of failure"
+    - Error body missing a machine-readable code on a 4xx path
+    - Framework default HTML or plain-text error page returned to an API client
+  passSignals:
+    - All non-2xx responses share one documented schema with code and message
+    - Validation errors carry the same envelope with a field list

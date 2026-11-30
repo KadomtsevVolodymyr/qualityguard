@@ -1,0 +1,65 @@
+id: NET-TMO-006
+version: 1.0.0
+title: Cancel superseded search requests
+category: networking
+subcategory: timeouts-cancellation
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  apiClient: true
+intent: Prevent out-of-order responses overwriting newer results.
+checks:
+  - Check typeahead or filter requests cancel or discard earlier in-flight calls.
+acceptanceCriteria:
+  - Only the latest query result is rendered.
+exceptions:
+  - Server-side ordered streams.
+falsePositiveIndicators:
+  - The behavior 'Cancel superseded search requests' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: rfc-http
+  - sourceId: rfc-http
+requires:
+  - httpClient
+  - editableTextInput
+audit:
+  mode: ai-assisted
+  discover:
+    - "Search or typeahead code (identifiers: search, query, debounce, onChanged, onTextChange, textChanged, filter, autocomplete, typeahead, switchMap, flatMapLatest, distinctUntilChanged)"
+  procedure:
+    - Find the handler that sends a request for each keystroke or filter change.
+    - Check that a newer query cancels or supersedes the previous in-flight request, for example by switchMap, a cancel token or a request id check.
+    - Check that the rendered result comes from the latest query only.
+  validEquivalents:
+    - switchMap or flatMapLatest style operator
+    - Debounce plus cancel of the previous request
+    - Request id compared before rendering
+  failSignals:
+    - Every keystroke request is awaited and rendered in arrival order
+    - Older response can overwrite newer results
+  passSignals:
+    - Previous request cancelled or ignored when a new query starts
+    - Only the latest query id is rendered

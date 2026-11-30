@@ -1,0 +1,3 @@
+# Definition of done policy
+
+An audit round is complete, and no further changes are recommended, when: (1) no open critical or high finding and no open mandatory violation; (2) no open medium finding unless an explicit decision defers it; (3) no regressions or reopened findings; (4) verification coverage for the chosen audit depth is complete (no applicable rule left unverified, or each such rule has an explicit manual-verification owner); (5) all remediation tasks from the previous round are verified resolved. The report states which criteria are met. Reaching a perfect score is not a completion requirement.

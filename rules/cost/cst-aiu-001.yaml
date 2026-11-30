@@ -1,0 +1,63 @@
+id: CST-AIU-001
+version: 1.0.0
+title: "AI model calls have per-user limits and output size caps"
+category: backend
+subcategory: resource-cost
+status: active
+classification: recommendation
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - "universal"
+technologies:
+  - "universal"
+verificationMethods:
+  - "static"
+  - "runtime"
+implementationStatus: ai-instructed
+applicability:
+  aiProvider: true
+intent: "Unbounded AI API calls from a public endpoint can generate large unplanned spend from a single user or a loop."
+checks:
+  - "Find AI provider calls and the endpoints or jobs that trigger them"
+  - "Check each has a max output token setting and an input size limit"
+  - "Check there is a per-user or per-tenant quota, rate limit or budget check before the call"
+acceptanceCriteria:
+  - "Each AI call has bounded input and output sizes and a per-user or global limit that stops runaway usage"
+exceptions:
+  - "Internal tools with a single trusted user and a documented budget"
+falsePositiveIndicators:
+  - "Quota enforced in gateway"
+  - "Max tokens set on every request"
+evidence:
+  required:
+    - fileLocation
+    - affectedConfiguration
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references: []
+requires:
+  - "aiProvider"
+audit:
+  mode: ai-assisted
+  discover:
+    - "\"**/*.{dart,ts,tsx,js,jsx,py,go,rb,php,java,kt,swift}\""
+    - "Identifiers: max_tokens, maxOutputTokens, max_completion_tokens, messages.create, generateContent, chat.completions.create, rateLimit, quota, budget"
+  procedure:
+    - "List every AI provider call and the request that triggers it"
+    - "Check the request for max output and input length limits"
+    - "Check for per-user or global quota before the call"
+    - "Report only when a user can trigger unbounded calls or unbounded output"
+  validEquivalents:
+    - "Quota middleware before the AI call"
+    - "Fixed max_tokens with truncation handled"
+  failSignals:
+    - "Public chat endpoint forwards any input length and sets no max_tokens, so one request can produce a very long completion"
+    - "Retry loop calls the model on every failure with no cap"
+  passSignals:
+    - "AI calls have bounded sizes and a quota that stops runaway usage"

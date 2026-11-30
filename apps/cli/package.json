@@ -1,0 +1,8 @@
+{
+  "name": "@qualityguard/cli",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "bin": { "qualityguard": "dist/src/main.js" },
+  "dependencies": { "@qualityguard/core": "0.1.0" }
+}

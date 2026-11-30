@@ -1,0 +1,28 @@
+- {id: wcag22, title: "Web Content Accessibility Guidelines (WCAG) 2.2", provider: w3c, url: "https://www.w3.org/TR/WCAG22/", category: accessibility-standard}
+- {id: wai-aria-apg, title: "WAI-ARIA Authoring Practices Guide", provider: w3c, url: "https://www.w3.org/WAI/ARIA/apg/", category: accessibility-guidance}
+- {id: apple-hig-accessibility, title: "Apple HIG - Accessibility", provider: apple, url: "https://developer.apple.com/design/human-interface-guidelines/accessibility", category: accessibility-guidance}
+- {id: apple-hig-layout, title: "Apple HIG - Layout", provider: apple, url: "https://developer.apple.com/design/human-interface-guidelines/layout", category: design-guidance}
+- {id: apple-hig-typography, title: "Apple HIG - Typography", provider: apple, url: "https://developer.apple.com/design/human-interface-guidelines/typography", category: design-guidance}
+- {id: apple-hig-dark-mode, title: "Apple HIG - Dark Mode", provider: apple, url: "https://developer.apple.com/design/human-interface-guidelines/dark-mode", category: design-guidance}
+- {id: apple-hig-alerts, title: "Apple HIG - Alerts", provider: apple, url: "https://developer.apple.com/design/human-interface-guidelines/alerts", category: design-guidance}
+- {id: apple-hig-sheets, title: "Apple HIG - Sheets", provider: apple, url: "https://developer.apple.com/design/human-interface-guidelines/sheets", category: design-guidance}
+- {id: apple-hig-loading, title: "Apple HIG - Loading", provider: apple, url: "https://developer.apple.com/design/human-interface-guidelines/loading", category: design-guidance}
+- {id: apple-hig-launching, title: "Apple HIG - Launching", provider: apple, url: "https://developer.apple.com/design/human-interface-guidelines/launching", category: design-guidance}
+- {id: apple-hig-rtl, title: "Apple HIG - Right to left", provider: apple, url: "https://developer.apple.com/design/human-interface-guidelines/right-to-left", category: design-guidance}
+- {id: apple-hig-motion, title: "Apple HIG - Motion", provider: apple, url: "https://developer.apple.com/design/human-interface-guidelines/motion", category: design-guidance}
+- {id: apple-hig-gestures, title: "Apple HIG - Gestures", provider: apple, url: "https://developer.apple.com/design/human-interface-guidelines/gestures", category: design-guidance}
+- {id: apple-hig-entering-data, title: "Apple HIG - Entering data", provider: apple, url: "https://developer.apple.com/design/human-interface-guidelines/entering-data", category: design-guidance}
+- {id: apple-state-restoration, title: "Apple - Restoring your app's state", provider: apple, url: "https://developer.apple.com/documentation/uikit/restoring-your-app-s-state", category: platform-documentation}
+- {id: android-accessibility, title: "Android - Accessibility overview", provider: google, url: "https://developer.android.com/guide/topics/ui/accessibility", category: accessibility-guidance}
+- {id: android-predictive-back, title: "Android - Predictive back gesture", provider: google, url: "https://developer.android.com/guide/navigation/custom-back/predictive-back-gesture", category: platform-documentation}
+- {id: android-activity-lifecycle, title: "Android - Activity lifecycle", provider: google, url: "https://developer.android.com/guide/components/activities/activity-lifecycle", category: platform-documentation}
+- {id: android-saving-state, title: "Android - Save UI states", provider: google, url: "https://developer.android.com/topic/libraries/architecture/saving-states", category: platform-documentation}
+- {id: android-edge-to-edge, title: "Android - Display content edge-to-edge", provider: google, url: "https://developer.android.com/develop/ui/views/layout/edge-to-edge", category: platform-documentation}
+- {id: android-navigation, title: "Android - Navigation", provider: google, url: "https://developer.android.com/guide/navigation", category: platform-documentation}
+- {id: material-a11y, title: "Material Design - Accessibility", provider: google, url: "https://m3.material.io/foundations/accessible-design/overview", category: accessibility-guidance}
+- {id: material-snackbar, title: "Material Design - Snackbar", provider: google, url: "https://m3.material.io/components/snackbar/overview", category: design-guidance}
+- {id: material-dialogs, title: "Material Design - Dialogs", provider: google, url: "https://m3.material.io/components/dialogs/overview", category: design-guidance}
+- {id: material-bottom-sheets, title: "Material Design - Bottom sheets", provider: google, url: "https://m3.material.io/components/bottom-sheets/overview", category: design-guidance}
+- {id: material-text-fields, title: "Material Design - Text fields", provider: google, url: "https://m3.material.io/components/text-fields/overview", category: design-guidance}
+- {id: mdn-reduced-motion, title: "MDN - prefers-reduced-motion", provider: mozilla, url: "https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion", category: web-documentation}
+- {id: mdn-autocomplete, title: "MDN - HTML autocomplete attribute", provider: mozilla, url: "https://developer.mozilla.org/en-US/docs/Web/HTML/Attributes/autocomplete", category: web-documentation}

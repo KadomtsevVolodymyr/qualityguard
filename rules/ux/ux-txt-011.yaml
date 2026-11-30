@@ -1,0 +1,70 @@
+id: UX-TXT-011
+version: 1.0.0
+title: Truncation keeps the part that tells similar items apart
+category: usability
+subcategory: text-readability
+status: active
+classification: recommendation
+severity: low
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appListsFilesOrIdentifiers: true
+intent: When text must be cut, keep the part that distinguishes one item from another.
+checks:
+  - Find lists of file names, account numbers, order IDs or versioned titles that are truncated
+  - Check whether the truncated part is the only distinguishing text (version, number, year, last digits)
+  - Check for a middle ellipsis, a full value on hover or a detail screen
+acceptanceCriteria:
+  - Items that differ only in their tail remain distinguishable in the list
+  - Account and order identifiers show their distinguishing characters
+exceptions:
+  - Lists where the full identifier is shown on the row at default size
+falsePositiveIndicators:
+  - Items differ in their leading text, which the ellipsis keeps
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: wcag22
+requires: []
+agentConditions:
+  - The app lists files, accounts, orders or versioned items with long names
+audit:
+  mode: ai-assisted
+  discover:
+    - "Flutter: Text with TextOverflow.ellipsis for file names, account or order ids in lib/**/*.dart"
+    - "SwiftUI: Text with truncationMode(.middle) or .tail on file or account rows in **/*.swift"
+    - "Compose: Text with TextOverflow.Ellipsis on file or account names in **/*.kt"
+    - "Web: text-overflow: ellipsis on file or id cells in **/*.css, **/*.tsx"
+  procedure:
+    - List rows that display file names, account numbers, order ids or versioned titles
+    - Check whether the distinguishing part is at the end of the string
+    - Check whether a middle ellipsis, hover, or detail view shows the distinguishing characters
+  validEquivalents:
+    - Middle ellipsis that keeps the version or the last digits visible
+    - Tail-truncated title where the identifying part is at the start
+  failSignals:
+    - File names, account numbers or item ids end-truncated so every row shows the same prefix and the rows cannot be told apart
+    - A title truncated at the end hides the version, number or year that distinguishes items
+  passSignals:
+    - Similar items remain distinguishable in the list at the default width
+  runtimeCheck: Create files named report_2025_v1 to report_2025_v9 with long common prefixes and view the list at the default width. Confirm each row shows its distinguishing part.

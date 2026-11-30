@@ -1,0 +1,67 @@
+id: ACC-FOC-008
+version: 1.0.0
+title: Switch Control and external keyboard support
+category: accessibility
+subcategory: focus
+status: active
+classification: optional
+severity: low
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - runtime
+implementationStatus: ai-instructed
+applicability:
+  appHasInteractiveUi: true
+intent: Controls reachable by switch and hardware keyboard.
+checks:
+  - Test with switch access
+acceptanceCriteria:
+  - All controls focusable
+exceptions:
+  - Games
+falsePositiveIndicators:
+  - Native controls
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+    - reproductionSteps
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-hig-accessibility
+  - sourceId: android-accessibility
+requires: []
+audit:
+  mode: runtime
+  discover:
+    - "iOS: accessibility traits, accessibilityElements, custom actions for Switch Control in **/*.swift"
+    - "Android: focusable, importantForAccessibility, focus order and Switch Access compatibility in **/*.kt, **/*.xml"
+    - "Hardware keyboard: onKeyEvent, keyboard shortcuts, focus ring on Android and iPad in **/*.kt, **/*.swift, **/*.dart"
+  procedure:
+    - Find custom controls (gesture-only, canvas-drawn, custom taps) that might not be reachable by focus-based tools.
+    - Check that native controls are used, or custom controls expose focusable elements and actions.
+    - Check for keyboard shortcuts that have no on-screen equivalent.
+    - Confirm by running the switch or external keyboard test (runtimeCheck). This rule is optional and games are excluded.
+  validEquivalents:
+    - Native controls that Switch Control and Switch Access already reach
+    - Custom controls that expose focusable elements and accessibility actions
+    - Games listed as an exception
+  failSignals:
+    - A custom control cannot be focused by switch or external keyboard and has no accessible action
+    - A keyboard-only shortcut is the only way to perform an action
+  passSignals:
+    - Every control can be focused and activated with switch access or an external keyboard
+  runtimeCheck: Enable Switch Control (iOS) or Switch Access (Android), or connect an external keyboard, and step through each main screen. Confirm each control can be focused and activated, and note any that cannot.

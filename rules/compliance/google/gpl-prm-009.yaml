@@ -1,0 +1,61 @@
+id: GPL-PRM-009
+version: 1.0.0
+title: Exact alarm permission matched to app type
+category: store-compliance
+subcategory: permissions
+status: active
+classification: mandatory
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  androidAppDeclaresExactAlarmPermissions: true
+intent: USE_EXACT_ALARM is restricted to alarm, timer and calendar-notification apps; others use SCHEDULE_EXACT_ALARM with user grant.
+checks:
+  - Check which permission is declared and the app category.
+acceptanceCriteria:
+  - Permission matches category.
+exceptions:
+  - None.
+falsePositiveIndicators:
+  - None.
+evidence:
+  required:
+    - manifestEntry
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: google-play-permissions-policy
+    section: Exact Alarm Permission
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+agentConditions:
+  - App schedules exact alarms
+audit:
+  mode: ai-assisted
+  discover:
+    - USE_EXACT_ALARM and SCHEDULE_EXACT_ALARM in manifests
+    - setExactAndAllowWhileIdle, setAlarmClock, canScheduleExactAlarms, AlarmManager calls
+  procedure:
+    - Check which exact alarm permission is declared in the release manifest.
+    - "Check the app category: alarm, timer, or calendar notification."
+    - If USE_EXACT_ALARM is declared, confirm the category fits; if SCHEDULE_EXACT_ALARM is used, confirm the user-grant path exists.
+  validEquivalents:
+    - Alarm, timer or calendar-notification app declaring USE_EXACT_ALARM
+  failSignals:
+    - USE_EXACT_ALARM declared by an app outside the alarm, timer and calendar categories
+  passSignals:
+    - Permission matches the category, or SCHEDULE_EXACT_ALARM is used with a user grant

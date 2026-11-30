@@ -1,0 +1,66 @@
+id: UPD-CFG-001
+version: 1.0.0
+title: "Cached remote config cannot pin the app to stale endpoints or kill switches"
+category: production
+subcategory: app-update
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - "ios"
+  - "android"
+  - "web"
+technologies:
+  - "universal"
+verificationMethods:
+  - "static"
+  - "manual"
+implementationStatus: ai-instructed
+applicability:
+  usesRemoteConfig: true
+intent: "Remote configuration cached on the device must expire and fall back to bundled defaults, so a server change or emergency switch does not stay ineffective on upgraded devices."
+checks:
+  - "Find remote config or flag clients (Firebase Remote Config, LaunchDarkly, Statsig, custom JSON) and their fetch and minimum-interval settings"
+  - "Check cached values have a bounded lifetime or refresh on launch, and bundled defaults are used before the first successful fetch"
+  - "Check base URLs or endpoints delivered through config are validated and have a fallback when unreachable"
+acceptanceCriteria:
+  - "A config change published on the server reaches devices within a documented window, and an unreachable endpoint from cached config falls back to a working default"
+exceptions:
+  - "Apps that do not read any remote configuration"
+falsePositiveIndicators:
+  - "Config refreshed on every launch with a TTL"
+  - "Endpoints fixed at build time and only flags are remote"
+evidence:
+  required:
+    - fileLocation
+    - affectedConfiguration
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references: []
+requires: []
+agentConditions:
+  - "App reads runtime configuration such as endpoints, kill switches or feature flags from a remote source"
+audit:
+  mode: ai-assisted
+  discover:
+    - "\"**/*.{dart,kt,java,swift,ts,tsx,js,json,yaml}\""
+    - "Identifiers: remoteConfig, fetchAndActivate, minimumFetchInterval, LaunchDarkly, Statsig, baseUrl, API_BASE_URL, kill_switch, min_version"
+  procedure:
+    - "Find where remote values are fetched, cached and read"
+    - "Check the fetch interval and whether cached values have an expiry or a refresh on launch"
+    - "Check the read of endpoints and kill switches for a default used before or without a fetch"
+    - "Report only when a stale cached value can keep users on a broken or disabled path"
+  validEquivalents:
+    - "Defaults in code plus fetch-on-launch with bounded cache"
+    - "Endpoints validated and falling back to a known host"
+  failSignals:
+    - "Base URL is read only from cached config with no fallback, so after the backend moves the app shows connection errors until reinstall"
+    - "A kill switch is fetched once and cached indefinitely, so a disabled feature stays available on upgraded devices"
+  passSignals:
+    - "Config refreshes with a bounded lifetime, and bundled defaults apply when no successful fetch has happened"

@@ -1,0 +1,69 @@
+id: APL-IAP-004
+version: 1.0.0
+title: Loot box odds disclosed before purchase
+category: store-compliance
+subcategory: payments
+status: active
+classification: mandatory
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appSellsRandomizedItems: true
+intent: 3.1.1 requires disclosure of odds before purchase for loot boxes.
+checks:
+  - Find randomized-reward purchase screens and confirm odds are presented before the purchase.
+acceptanceCriteria:
+  - Odds are visible before the user pays.
+exceptions:
+  - None.
+falsePositiveIndicators:
+  - Odds link opens a remotely hosted page that is live.
+evidence:
+  required:
+    - screenLocation
+    - oddsText
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-app-review-guidelines
+    section: 3.1.1
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+  - purchases
+audit:
+  mode: ai-assisted
+  discover:
+    - "**/*.swift"
+    - "**/*.dart"
+    - "**/*.kt"
+    - "**/*.ts"
+    - "**/*loot*"
+    - "**/*gacha*"
+    - "**/*random*"
+    - "**/*shop*"
+  procedure:
+    - "Search for randomized purchase mechanics: loot, gacha, crate, random, probability, odds."
+    - Find the purchase screen for each randomized item and check whether the odds are displayed before the purchase action.
+    - Check that the displayed odds match the values used by the randomizer (look for a shared config).
+  validEquivalents:
+    - Odds shown in a screen reached before the purchase button, sourced from the same config as the randomizer.
+  failSignals:
+    - Randomized paid items with no odds shown before purchase.
+    - Displayed odds that are hard-coded and differ from the randomizer config.
+  passSignals:
+    - Odds disclosed on the pre-purchase screen and sourced from the randomizer config.
+  manualEvidence: Confirm in a sandbox build, by hand, that the odds text is visible before the purchase confirmation. Automation of App Store Connect is not allowed.

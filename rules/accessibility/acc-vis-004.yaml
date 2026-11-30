@@ -1,0 +1,67 @@
+id: ACC-VIS-004
+version: 1.0.0
+title: Text can be resized without loss
+category: accessibility
+subcategory: visual
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appHasText: true
+intent: Support 200 percent scaling.
+checks:
+  - Scale text to maximum
+  - Check truncation
+acceptanceCriteria:
+  - Content and function remain at 200 percent
+exceptions:
+  - Captions in media
+falsePositiveIndicators:
+  - Cap justified
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: wcag22
+  - sourceId: apple-hig-typography
+requires: []
+audit:
+  mode: runtime
+  discover:
+    - "Fixed text sizes: fontSize in px, fixed heights on text containers in lib/**/*.dart, **/*.css; fixed frame heights for text in **/*.swift; fixed dp or px heights in **/*.kt, **/*.xml"
+    - "Scale caps: textScaler clamps, maxFontSize, dynamicTypeSize limits, font scale limits in code"
+    - "Overflow handling: overflow hidden, clipped containers, maxLines, lineLimit"
+  procedure:
+    - Find text containers with fixed heights or clipping and text caps.
+    - Check whether the layout reflows (wrap, scroll or flexible height) at 200 percent of the default text size.
+    - "Confirm no content or function is lost: buttons still work, text is not hidden, and inputs are still usable."
+    - Confirm with the 200 percent runtime check before reporting a failure. Captions in media are excluded.
+  validEquivalents:
+    - Text in flexible or scrollable containers that reflows at 200 percent
+    - Captions in media, listed as an exception
+    - A justified scale cap on a non-essential label
+  failSignals:
+    - At 200 percent text, text is clipped, overlaps other content, or a control becomes unreachable
+    - A fixed-height container hides text that is needed to use the control
+  passSignals:
+    - At 200 percent text, content and every function remain available
+  runtimeCheck: Set the system or browser text size to 200 percent (or the largest step at which the layout is tested) and open each main screen. Confirm all text is readable, no content or control is lost, and forms remain usable.

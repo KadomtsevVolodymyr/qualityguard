@@ -1,0 +1,70 @@
+id: AUT-PWD-004
+version: 1.0.0
+title: Login and recovery do not enable account enumeration
+category: authentication
+subcategory: passwords
+status: active
+classification: recommendation
+severity: low
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - web
+  - ios
+  - android
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  hasLogin: true
+intent: Different messages and timings reveal which accounts exist.
+checks:
+  - Compare responses for existing and nonexistent users on login, reset, signup
+acceptanceCriteria:
+  - Messages and timing are uniform
+  - Rate limits apply
+exceptions:
+  - Signup flows where uniqueness must be reported with mitigations
+falsePositiveIndicators:
+  - Generic messages already used
+evidence:
+  required:
+    - responseSamples
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-cheatsheets
+  - sourceId: owasp-asvs
+requires:
+  - userAuthentication
+audit:
+  mode: ai-assisted
+  discover:
+    - "Responses naming account state: 'user not found', 'no account', 'email already exists', 'email is registered', distinct error codes on login, reset and signup"
+    - "Timing-sensitive paths: hash comparison only when the user exists, early return when the lookup misses"
+  procedure:
+    - Find login, password reset and signup responses and their messages
+    - Compare response text and status for existing and non-existing accounts
+    - Check whether the code path (including hashing) takes different time for existing and missing accounts
+    - Rule out signup flows where uniqueness must be reported and mitigations are in place
+    - Report only when a skipped hash comparison is evident AND no rate limiting or uniform-response mitigation exists
+  validEquivalents:
+    - Generic messages on login and reset
+    - Signup uniqueness reported together with rate limiting and a verification step
+    - Per-IP and per-account rate limiting on login that makes enumeration by timing impractical
+  failSignals:
+    - Login returns 'user not found' for an unknown email
+    - Reset returns 'no account with that email'
+  passSignals:
+    - Identical message for known and unknown accounts
+    - Equivalent response timing
+  runtimeCheck: Submit login and reset requests for a known and an unknown email; compare status, body and response time.

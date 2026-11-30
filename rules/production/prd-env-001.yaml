@@ -1,0 +1,64 @@
+id: PRD-ENV-001
+version: 1.0.0
+title: Environment-specific configuration separated from code
+category: production
+subcategory: env
+status: active
+classification: conditional
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - universal
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  hasMultipleEnvironments: true
+intent: Hardcoded environment values cause wrong-environment deploys.
+checks:
+  - Check URLs, credentials and feature settings come from environment configuration, not code branches.
+acceptanceCriteria:
+  - The same artifact runs in each environment with different config.
+exceptions:
+  - Compile-time constants identical across environments.
+falsePositiveIndicators:
+  - Build-time flavors are a documented mobile necessity.
+evidence:
+  required:
+    - fileLocation
+    - affectedConfiguration
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: twelve-factor
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "**/*.{ts,js,py,go,rb,php,java,kt,cs,dart,swift}"
+    - "environment reads: process.env, os.environ, getenv, BuildConfig, String.fromEnvironment, dotenv, config loaders"
+    - "environment switches in code: env === 'production', NODE_ENV checks, flavor checks"
+    - "hardcoded hosts and URLs: https:// literals, localhost, api. subdomains, keys inside source"
+  procedure:
+    - Search source for hardcoded hosts, URLs and credential-like literals.
+    - Search for branches that choose endpoints or keys based on an environment name.
+    - Confirm environment-specific values come from configuration, environment variables or build flavors.
+    - Ignore constants that are identical in every environment.
+  validEquivalents:
+    - Build-time flavors or build configurations in mobile projects
+    - Compile-time constants identical across environments
+    - Environment variable or build define read with a non-secret default host used only as a fallback
+  failSignals:
+    - Production host or key is hardcoded in source
+    - Code picks endpoints or keys by branching on the environment name
+  passSignals:
+    - Endpoints and credentials are read from per-environment configuration, and the same artifact runs in each environment with different config

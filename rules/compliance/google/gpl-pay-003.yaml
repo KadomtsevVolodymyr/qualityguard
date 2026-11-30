@@ -1,0 +1,66 @@
+id: GPL-PAY-003
+version: 1.0.0
+title: No steering to other payment methods
+category: store-compliance
+subcategory: payments
+status: active
+classification: mandatory
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  androidAppSellsDigitalGoods: true
+intent: Section 4 forbids directing users to other payment methods in listings, in-app promotions, webviews, buttons, ads or sign-up flows, except allowed programs.
+checks:
+  - Search for links, buttons and copy referring to web checkout.
+acceptanceCriteria:
+  - No steering outside permitted programs.
+exceptions:
+  - Eligible-region external offers programs; non-digital goods.
+falsePositiveIndicators:
+  - Link to terms of service.
+evidence:
+  required:
+    - fileLocation
+    - copy
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: google-play-payments-policy
+    section: Section 4 (Steering)
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+agentConditions:
+  - App sells digital goods or subscriptions
+audit:
+  mode: ai-assisted
+  discover:
+    - url_launcher, launchUrl, Intent.ACTION_VIEW, openURL, UIApplication.shared.open
+    - buttons or copy that mention web checkout, pay on website, cheaper elsewhere, buy on web
+    - webview pages with payment links
+  procedure:
+    - Find every link, button and copy in listings, in-app promotions, WebViews, sign-up flows and ads that directs users to a payment outside Play.
+    - Check whether any of them steers users to buy digital goods through another payment method.
+    - If steering is found, check whether a permitted program covers it (human step).
+  validEquivalents:
+    - Link to terms of service or privacy policy (source false-positive indicator)
+    - Non-digital goods and services
+  failSignals:
+    - Button or copy sends users to web checkout for digital content
+    - Copy compares prices with another payment method
+  passSignals:
+    - No steering, or steering is covered by a permitted program
+  manualEvidence: Whether a permitted program applies is decided by the developer against its enrollment in Play Console and the policy text.

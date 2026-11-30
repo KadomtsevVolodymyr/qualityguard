@@ -1,0 +1,64 @@
+id: TQA-INT-008
+version: 1.0.0
+title: Tests are not removed from CI by environment guards
+category: testing
+subcategory: test-integrity
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - ai-assisted
+  - static
+implementationStatus: ai-instructed
+applicability:
+  hasAutomatedTests: true
+requires:
+  - automatedTests
+audit:
+  mode: ai-assisted
+  discover:
+    - "process.env.CI, skipIf(isCI), describe.skipIf, pytest.mark.skipif with os.environ, @EnabledIfEnvironmentVariable and @DisabledIf (JUnit), Assumptions.assumeTrue, Flutter skip: with Platform checks, CI pattern exclusions such as --testPathIgnorePatterns, -m 'not integration', or --exclude in workflow files"
+  procedure:
+    - Find guards that skip tests based on environment.
+    - Read the CI configuration for matching exclusions or pattern filters.
+    - Confirm that another job runs the guarded tests in an environment where the guard is false.
+  validEquivalents:
+    - Platform-specific tests executed by a dedicated job
+    - Local-only tests covered in CI by another suite
+  failSignals:
+    - Tests guarded to skip on CI with no job running them
+    - A failing suite excluded by pattern in the CI configuration
+  passSignals:
+    - Each guard selects tests that another job runs
+    - CI runs the full set of guarded tests
+intent: A guard that skips tests in CI can leave them unrun on every pipeline, so they stop protecting anything.
+checks:
+  - Find environment guards that skip tests.
+  - Confirm that each guarded group runs in some pipeline job.
+acceptanceCriteria:
+  - Every guarded test group runs in at least one configured pipeline job.
+exceptions:
+  - Guards that select platform-specific tests that another job runs
+falsePositiveIndicators:
+  - Guards that skip only on local machines while CI runs the tests
+evidence:
+  required:
+    - fileLocation
+    - guardExpression
+    - pipelineJobReference
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references: []

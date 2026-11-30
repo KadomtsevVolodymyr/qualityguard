@@ -1,0 +1,65 @@
+id: DLC-SYN-001
+version: 1.0.0
+title: "Sync cursor advances only after a page is applied"
+category: data
+subcategory: sync-recovery
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - "ios"
+  - "android"
+  - "web"
+technologies:
+  - "universal"
+verificationMethods:
+  - "static"
+  - "runtime"
+implementationStatus: ai-instructed
+applicability:
+  hasDataSync: true
+intent: "A sync cursor saved before its page is written locally skips records permanently after an interruption."
+checks:
+  - "Find incremental sync code that stores a cursor, last-sync timestamp or page token"
+  - "Check the stored value is written in the same transaction as the applied records, or after they commit"
+  - "Check an interruption between fetch and apply re-fetches the same page on the next run"
+acceptanceCriteria:
+  - "After an interruption at any point of a sync, the next run resumes from the last fully applied page with no skipped records"
+exceptions:
+  - "Apps that always perform a full sync and store no cursor"
+falsePositiveIndicators:
+  - "Cursor and records written in one transaction"
+  - "Idempotent upserts with cursor saved last"
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references: []
+requires:
+  - "localPersistence"
+audit:
+  mode: ai-assisted
+  discover:
+    - "\"**/*.{dart,kt,java,swift,ts,tsx,js}\""
+    - "Identifiers: lastSync, syncToken, nextPageToken, cursor, updatedSince, since=, lastModified, checkpoint"
+  procedure:
+    - "Find where the sync cursor or timestamp is read and written"
+    - "Compare the write order with the write of the fetched records"
+    - "Check whether an exception or kill between them loses records on the next run"
+    - "Report only when the stored cursor can move past records that were not applied"
+  validEquivalents:
+    - "Cursor saved in the same transaction"
+    - "Full resync on schema change"
+  failSignals:
+    - "Last-sync timestamp is saved after fetching all pages and before writing them; a crash during writes loses the middle pages permanently"
+    - "Page token is stored before the page is inserted, so a failed insert is never retried"
+  passSignals:
+    - "The cursor advances only with the records it covers, and a re-run after interruption re-applies safely"

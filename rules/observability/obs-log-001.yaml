@@ -1,0 +1,65 @@
+id: OBS-LOG-001
+version: 1.0.0
+title: Structured logs
+category: observability
+subcategory: log
+status: active
+classification: conditional
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - ai-assisted
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  emitsLogs: true
+intent: Free-text logs are hard to query and alert on at scale.
+checks:
+  - Check production logging emits structured records with level, timestamp, message and context fields.
+acceptanceCriteria:
+  - Log aggregator can filter by field.
+exceptions:
+  - CLI tools with human-only output.
+falsePositiveIndicators:
+  - Platform wraps plain output into structured form.
+evidence:
+  required:
+    - fileLocation
+    - affectedComponent
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: opentelemetry-docs
+  - sourceId: google-sre-book
+requires:
+  - structuredLogging
+audit:
+  mode: ai-assisted
+  discover:
+    - "logger setup: winston, pino, structlog, logging.config with a JSON formatter, zap, logrus, slog, Serilog, log4j2 JSON layout"
+    - "plain output calls in server code: console.log, print, fmt.Println, System.out.println in request paths"
+    - log format settings in environment config (LOG_FORMAT, log.format)
+  procedure:
+    - Find the logger configuration used by server code.
+    - Confirm production output is structured (JSON or key-value) with level, timestamp, message and context fields.
+    - Flag raw console.log, print or println calls in request or job paths.
+  validEquivalents:
+    - Platform wrapper that structures plain output, such as cloud runtime JSON log ingestion
+    - CLI tools with human-only output (per exceptions)
+  failSignals:
+    - Production logs are free-text lines with no fields
+    - Logger uses a text formatter in the production configuration
+  passSignals:
+    - Production logger emits JSON or key-value records with level, timestamp, message and context
+  runtimeCheck: Send one request to an instance using the production configuration and confirm each log line parses as JSON and carries the required fields.

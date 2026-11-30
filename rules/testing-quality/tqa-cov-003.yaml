@@ -1,0 +1,62 @@
+id: TQA-COV-003
+version: 1.0.0
+title: Concurrent and racing requests are tested
+category: testing
+subcategory: feature-coverage
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - ai-assisted
+  - static
+implementationStatus: ai-instructed
+applicability:
+  hasAutomatedTests: true
+requires:
+  - automatedTests
+audit:
+  mode: ai-assisted
+  discover:
+    - Token refresh with a shared Future, Promise or Lock, optimistic locking version columns, SELECT FOR UPDATE, Go sync.Mutex or goroutine tests, Kotlin coroutines with Mutex, Swift actors, Python asyncio.gather in tests, Promise.all in test setup
+  procedure:
+    - List paths where two callers can update the same record or refresh the same credential.
+    - Find tests that run them in parallel (Promise.all, asyncio.gather, goroutines with WaitGroup, coroutine scopes).
+    - Record shared paths with only sequential tests.
+  validEquivalents:
+    - Lock or version column with its own conflict test
+  failSignals:
+    - Token refresh path has no parallel test although concurrent requests share it
+    - Counter update has no concurrent test
+  passSignals:
+    - Parallel calls assert consistent final state
+intent: Two requests that update the same record or refresh the same token at once expose races that sequential tests never reproduce.
+checks:
+  - Find shared records and token refresh paths that several requests can reach.
+  - Check for a test with parallel calls.
+acceptanceCriteria:
+  - Shared-write and token-refresh paths have a test running parallel calls and asserting a consistent final state.
+exceptions:
+  - Single-threaded tools with no shared state
+falsePositiveIndicators:
+  - Concurrency controlled by a database lock with a lock test
+evidence:
+  required:
+    - fileLocation
+    - sharedResource
+    - parallelTest
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references: []

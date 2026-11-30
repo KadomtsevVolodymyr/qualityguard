@@ -1,0 +1,64 @@
+id: GPL-ADS-004
+version: 1.0.0
+title: Advertising ID honors opt-out and is not linked to persistent IDs
+category: store-compliance
+subcategory: ads
+status: active
+classification: mandatory
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  androidAppUsesAdvertisingId: true
+intent: AAID is for advertising and analytics only, must respect personalization opt-out on each access and not be joined with persistent identifiers.
+checks:
+  - Find AAID reads and opt-out handling.
+acceptanceCriteria:
+  - Opt-out is checked and no joins exist.
+exceptions:
+  - Contextual ads, frequency capping, conversion tracking, fraud detection.
+falsePositiveIndicators:
+  - SDK handles opt-out.
+evidence:
+  required:
+    - fileLocation
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: google-play-ads-policy
+    section: Usage of Android Advertising ID
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+agentConditions:
+  - App reads the advertising ID
+audit:
+  mode: ai-assisted
+  discover:
+    - AdvertisingIdClient, getAdvertisingIdInfo, isLimitAdTrackingEnabled
+    - com.google.android.gms.permission.AD_ID in manifest
+    - ANDROID_ID, Build.SERIAL, IMEI and user IDs stored next to the advertising ID
+  procedure:
+    - Find every read of the advertising ID in app code and in SDK configuration.
+    - Check that each read honors isLimitAdTrackingEnabled before use.
+    - Check the advertising ID is not stored or joined with persistent identifiers or account IDs.
+  validEquivalents:
+    - SDK that reads the advertising ID and honors opt-out itself, with the SDK version recorded
+    - Contextual ads, frequency capping, conversion tracking and fraud detection (source exceptions)
+  failSignals:
+    - Advertising ID used without an opt-out check
+    - Advertising ID joined with a persistent identifier or account ID
+  passSignals:
+    - Opt-out checked at each use and no join with persistent identifiers

@@ -1,0 +1,68 @@
+id: PAY-WHK-006
+version: 1.0.0
+title: API payment requests carry idempotency key
+category: payments
+subcategory: webhooks-server
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - web
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  paymentWebhooks: true
+intent: Prevent duplicate charges on retry.
+checks:
+  - Check charge and refund creation sends idempotency keys.
+acceptanceCriteria:
+  - Retried call yields single charge.
+exceptions:
+  - Read-only calls.
+falsePositiveIndicators:
+  - The behavior 'API payment requests carry idempotency key' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: stripe-webhooks
+  - sourceId: stripe-idempotency
+  - sourceId: owasp-masvs
+requires:
+  - paymentProvider
+audit:
+  mode: ai-assisted
+  discover:
+    - "**/*.{ts,js,py,go,rb,php,java,kt,cs}"
+    - idempotencyKey, Idempotency-Key, idempotency_key, requestOptions, idempotency options
+    - "charge, payment intent, refund and transfer create calls: paymentIntents.create, charges.create, refunds.create, checkout.sessions.create"
+    - uuid or random generator calls placed next to create calls
+  procedure:
+    - List every create call that moves money (charge, payment intent, refund, transfer, payout).
+    - Confirm each call sends an idempotency key through the SDK option or header.
+    - Confirm the key is derived from a stable business identifier such as order id or payment attempt id, not generated fresh on each retry.
+    - Exclude read-only retrieve and list calls.
+  validEquivalents:
+    - SDK wrapper that derives a deterministic key from the order or attempt id
+    - Read-only retrieve or list calls
+  failSignals:
+    - Charge or refund creation has no idempotency key
+    - Key is a random value generated on every attempt
+  passSignals:
+    - Each create call sends a deterministic key tied to the order or payment attempt
+  runtimeCheck: Retry the same checkout request with a network error injected after the provider call returns; confirm only one charge or refund exists.

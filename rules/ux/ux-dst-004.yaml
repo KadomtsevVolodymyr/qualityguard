@@ -1,0 +1,70 @@
+id: UX-DST-004
+version: 1.0.0
+title: Destructive option is not the default
+category: usability
+subcategory: destructive
+status: active
+classification: conditional
+severity: medium
+fixRisk: low
+autofix: conditional
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appHasDestructiveActions: true
+intent: Avoid destructive focus and primary styling on confirmation dialogs.
+checks:
+  - Identify which button receives default focus or is the default action in each destructive confirmation
+  - Check Enter, Return or Space on the focused dialog does not confirm the destructive action unless the user moved focus to it
+  - Check the Cancel or safe option is reachable and styled as the default where the platform defines it
+acceptanceCriteria:
+  - Cancel or the safe option is the default focused or preferred action in a destructive confirmation
+  - Destructive option uses the platform destructive role or style
+exceptions:
+  - Dialogs where cancellation itself is destructive, such as discarding unsaved work that the user explicitly chose to keep
+  - Single-action error dialogs that have no destructive option
+falsePositiveIndicators:
+  - Platform dialog API assigns the default role (for example a preferredAction or AlertDialog default) that already selects the safe option
+  - The dialog belongs to a shared component that sets focus to the safe option
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: apple-hig-alerts
+  - sourceId: material-dialogs
+audit:
+  mode: ai-assisted
+  discover:
+    - "Dart: autofocus: true on a button inside a dialog, FocusNode.requestFocus in dialog initState, showDialog actions"
+    - "Swift: UIAlertAction with .destructive, preferredAction on UIAlertController, .alert with role .cancel and .destructive buttons"
+    - "Kotlin/Android: AlertDialog.Builder setPositiveButton with destructive text, requestFocus on a dialog button, MaterialAlertDialogBuilder"
+    - "Web/React: autoFocus on a button in a Dialog, focus() on confirm in useEffect, role alertdialog with initial focus"
+  procedure:
+    - Find each destructive confirmation dialog and list its buttons
+    - Determine the default or initially focused button from autoFocus, requestFocus, preferredAction or the platform role
+    - Check whether pressing Enter or Return on the dialog triggers the destructive button by default
+    - Check the destructive button uses the platform destructive styling where one is defined
+  validEquivalents:
+    - Platform dialog where the cancel role is assigned and the destructive action carries the destructive role
+    - Focus set to the safe action by a shared dialog component that is shown to set it
+  failSignals:
+    - Destructive button has autoFocus or requestFocus and no safe option is focused
+    - Destructive button is the preferredAction or default action with Cancel not offered as default
+  passSignals:
+    - Initial focus or default action is Cancel or the safe option
+    - Destructive button is the explicit non-default option with destructive styling

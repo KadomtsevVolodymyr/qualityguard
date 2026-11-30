@@ -1,0 +1,73 @@
+id: UX-TXT-004
+version: 1.0.0
+title: Button labels keep their full meaning
+category: usability
+subcategory: text-readability
+status: active
+classification: conditional
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appHasTextButtons: true
+intent: Stop button labels from losing words so the action is still understood at every text size and in every language.
+checks:
+  - Find buttons with a fixed width, a single-line limit or a bottom-bar slot
+  - Check whether the label can exceed that width at the largest text size or in a long translation
+  - Check whether a clipped label has its full text in a tooltip, confirmation or semantics label
+acceptanceCriteria:
+  - A button label shows its verb and object in full or wraps onto a second line
+  - A clipped label is never the only description of an action
+exceptions:
+  - Icon plus short label where the clipped word repeats the visible icon meaning and the full label is in the semantics label
+falsePositiveIndicators:
+  - A shared button component wraps its label (trace the component before reporting)
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+    - reproductionSteps
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: material-design
+  - sourceId: apple-hig
+requires: []
+agentConditions:
+  - Buttons in the app use text labels
+audit:
+  mode: ai-assisted
+  discover:
+    - "Flutter: ElevatedButton, FilledButton, TextButton with SizedBox(width:) or Text maxLines: 1 and overflow: TextOverflow.ellipsis in lib/**/*.dart; FittedBox around button Text"
+    - "SwiftUI: Button label with lineLimit(1), frame(width:) or minimumScaleFactor in **/*.swift"
+    - "Compose: Button with Text maxLines = 1, Modifier.width or Modifier.widthIn in **/*.kt"
+    - "Web: button with fixed width, white-space: nowrap or text-overflow: ellipsis in **/*.css, **/*.tsx"
+  procedure:
+    - List buttons with a fixed width, a single-line limit or a fixed bottom-bar slot
+    - Estimate the label length at the largest text size and in the longest supported translation
+    - Check whether the label loses words or letters at that size
+    - Check for a tooltip, confirmation dialog or semantics label that carries the full text
+  validEquivalents:
+    - Button label that wraps to two lines within a flexible width
+    - Clipped label whose full text is announced and shown in a confirmation or tooltip
+  failSignals:
+    - A button label is cut to an unfinished word or a single letter (for example Confirm pu...) and its full text appears nowhere on the screen
+    - A fixed-width button wraps or clips its label at the largest text size so the verb or object is hidden
+  passSignals:
+    - Every label reads in full at the largest text size and in the longest tested translation
+  runtimeCheck: Set the largest text size and a long-string locale. Open each screen with a fixed-width or bottom-bar button. Confirm each label reads in full or wraps.

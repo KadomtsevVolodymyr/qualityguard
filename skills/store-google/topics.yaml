@@ -1,0 +1,94 @@
+topics:
+  - name: google-play-target-api
+    summary: Google Play target API level requirements and availability rules for Android, Wear OS, TV, XR and Automotive modules
+    rules:
+      - GPL-TGT-001
+      - GPL-TGT-002
+      - GPL-TGT-003
+      - GPL-TGT-004
+      - GPL-TGT-005
+      - GPL-TGT-006
+      - GPL-TGT-007
+      - GPL-TGT-008
+  - name: google-play-data-safety
+    summary: whether source code and SDKs match a Google Play Data safety declaration, including collection, sharing, encryption and deletion answers
+    rules:
+      - GPL-DSF-001
+      - GPL-DSF-002
+      - GPL-DSF-003
+      - GPL-DSF-004
+      - GPL-DSF-005
+      - GPL-DSF-006
+      - GPL-DSF-007
+      - GPL-DSF-008
+      - GPL-DSF-009
+      - GPL-DSF-010
+  - name: google-play-permissions-and-deception
+    summary: Google Play sensitive permission use and deceptive behavior policy items such as SMS, background location, accessibility, dynamic code download and review-environment detection
+    rules:
+      - GPL-PRM-001
+      - GPL-PRM-002
+      - GPL-PRM-003
+      - GPL-PRM-004
+      - GPL-PRM-005
+      - GPL-PRM-006
+      - GPL-PRM-007
+      - GPL-PRM-008
+      - GPL-PRM-009
+      - GPL-PRM-010
+      - GPL-DEC-001
+      - GPL-DEC-002
+      - GPL-DEC-003
+      - GPL-DEC-004
+      - GPL-DEC-005
+      - GPL-DEC-006
+      - GPL-DEC-007
+      - GPL-DEC-008
+  - name: google-play-payments-and-ads
+    summary: Google Play Payments and Ads policy conditions such as Play Billing use, steering restrictions, odds disclosure, interstitial timing and advertising ID handling
+    rules:
+      - GPL-PAY-001
+      - GPL-PAY-002
+      - GPL-PAY-003
+      - GPL-PAY-004
+      - GPL-PAY-005
+      - GPL-PAY-006
+      - GPL-PAY-007
+      - GPL-ADS-001
+      - GPL-ADS-002
+      - GPL-ADS-003
+      - GPL-ADS-004
+      - GPL-ADS-005
+      - GPL-ADS-006
+  - name: google-play-families
+    summary: Google Play Families policy conditions for child-directed Android apps, including identifiers, SDK approval, ad formats and social features
+    rules:
+      - GPL-FAM-001
+      - GPL-FAM-002
+      - GPL-FAM-003
+      - GPL-FAM-004
+      - GPL-FAM-005
+      - GPL-FAM-006
+      - GPL-FAM-007
+      - GPL-FAM-008
+  - name: google-play-user-data-and-deletion
+    summary: Google Play User Data policy items such as privacy policy availability, prominent disclosure, secure transmission and account deletion
+    rules:
+      - GPL-PRV-001
+      - GPL-PRV-002
+      - GPL-PRV-003
+      - GPL-PRV-004
+      - GPL-PRV-005
+      - GPL-PRV-006
+      - GPL-PRV-007
+      - GPL-PRV-008
+      - GPL-PRV-009
+      - GPL-PRV-010
+      - GPL-PRV-011
+      - GPL-PRV-012
+      - GPL-PRV-013
+      - GPL-ACD-001
+      - GPL-ACD-002
+      - GPL-ACD-003
+      - GPL-ACD-004
+      - GPL-ACD-005

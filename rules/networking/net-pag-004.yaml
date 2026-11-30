@@ -1,0 +1,66 @@
+id: NET-PAG-004
+version: 1.0.0
+title: Pagination errors recoverable
+category: networking
+subcategory: pagination-realtime-cache
+status: active
+classification: recommendation
+severity: low
+fixRisk: trivial
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  remoteData: true
+intent: Allow retry of a failed next page without losing loaded items.
+checks:
+  - Check a failed page load keeps existing items and offers retry.
+acceptanceCriteria:
+  - Loaded items remain after a page failure.
+exceptions:
+  - None.
+falsePositiveIndicators:
+  - The behavior 'Pagination errors recoverable' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: rfc-http-cache
+  - sourceId: rfc6455
+  - sourceId: rfc-http
+requires:
+  - httpClient
+audit:
+  mode: ai-assisted
+  discover:
+    - "Load-more handlers (identifiers: onEndReached, loadMore, onLoadMore, infiniteScroll, IntersectionObserver, ScrollController, PagingController, LazyColumn, paging3, UICollectionView prefetch)"
+    - "Error states of list view models (identifiers: error, failure, hasError, retry, loadError)"
+  procedure:
+    - Find the load-more code path and its error handler.
+    - Check whether a failed next-page request clears or replaces the already loaded items.
+    - Check for a retry control or automatic retry tied to the next-page failure, separate from the initial-load error state.
+  validEquivalents:
+    - Paging library that keeps loaded items and exposes a separate append-error state with retry (Paging 3 LoadState, PagingDataAdapter retry)
+    - Inline footer error with retry button
+  failSignals:
+    - Error from next page replaces the whole list with an error screen
+    - No retry path after a failed next page
+  passSignals:
+    - Loaded items remain visible and an inline retry reloads the failed page
+    - Append error is a separate state from initial load error
+  runtimeCheck: Make the second page request fail (proxy returns 500 or airplane mode after the first page). Loaded rows stay on screen and a retry control loads the next page.

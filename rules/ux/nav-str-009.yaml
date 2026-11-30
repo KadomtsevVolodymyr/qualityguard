@@ -1,0 +1,69 @@
+id: NAV-STR-009
+version: 1.0.0
+title: Modal flows have explicit completion
+category: usability
+subcategory: structure
+status: active
+classification: conditional
+severity: medium
+fixRisk: low
+autofix: conditional
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appUsesModalFlows: true
+intent: Give modal flows a clear done and cancel path.
+checks:
+  - List modally presented flows (modal routes, sheets, full-screen dialogs that contain multiple steps)
+  - Check each modal has an explicit done or save action and an explicit cancel or close action
+  - Check an interrupted modal flow (system dismissal, app backgrounding) resumes or discards sensibly
+acceptanceCriteria:
+  - A modal flow exits through an explicit finish or cancel
+  - Interrupted modal flows resume or discard their state predictably
+exceptions:
+  - Alerts and single-choice dialogs that are already complete with one action
+falsePositiveIndicators:
+  - Presentation helper adds the controls (for example a shared modal scaffold with Done and Close)
+  - Modal flow dismissal is intercepted by the navigation guard that asks to save or discard (see UX-UNS-003)
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: apple-hig-sheets
+  - sourceId: material-design
+audit:
+  mode: ai-assisted
+  discover:
+    - "Flutter: showModalBottomSheet, showDialog with multi-step content, fullscreenDialog routes, Navigator.pop with results"
+    - "Swift: .sheet, .fullScreenCover, presentation with NavigationStack inside, dismiss actions"
+    - "Kotlin/Compose: ModalBottomSheet, Dialog with steps, navController routes with dialog destinations"
+    - "Web: dialog element or modal components with multi-step content, close buttons, Escape handlers"
+  procedure:
+    - List modal presentations that contain multi-step or form content
+    - Check each has a visible done or save action and a cancel or close action
+    - Check the close path (system dismissal or Escape) either completes the flow, discards it with confirmation, or keeps the state for resume
+    - Check the result of the modal (done or cancel) is returned to the caller
+  validEquivalents:
+    - Full-screen modal with Close in the top bar and Done in the footer
+    - Sheet with Cancel and Save buttons that returns the result to the caller
+  failSignals:
+    - Multi-step modal has no done and no cancel control
+    - Interactive dismissal of a multi-step modal discards state silently
+  passSignals:
+    - Modal ends through an explicit done or cancel action
+    - Interrupted modals resume or discard predictably

@@ -1,0 +1,71 @@
+id: UX-OFF-008
+version: 1.0.0
+title: Uploads survive transient failure
+category: usability
+subcategory: offline
+status: active
+classification: optional
+severity: medium
+fixRisk: high
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appUploadsUserContent: true
+intent: Avoid forcing users to restart a large upload after a brief drop.
+checks:
+  - Check upload code for retry, resume or chunked behavior
+  - Check the upload state is kept when the connection drops (partial progress, upload session id, pending file reference)
+  - "Check the user sees the final state: success, failure or still pending"
+acceptanceCriteria:
+  - An interrupted upload retries automatically or can be resumed
+  - The user sees whether the upload finished, failed or is still pending
+exceptions:
+  - Small payloads that finish in a single request below a few kilobytes
+falsePositiveIndicators:
+  - Resumable upload provided by a platform SDK or a storage SDK (Firebase Storage, Supabase Storage, tus client) whose resume behavior is used
+  - Upload handled by a background transfer service that retries on its own
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-hig
+  - sourceId: material-design
+requires:
+  - fileUpload
+audit:
+  mode: ai-assisted
+  discover:
+    - "Dart: MultipartFile, FormData with Dio, upload retry or backoff wrappers, file_picker result used in upload, background_downloader or workmanager upload"
+    - "Swift: URLSession uploadTask, background URLSession configuration, retry logic around upload"
+    - "Kotlin/Android: WorkManager upload workers, OkHttp MultipartBody, retry policies"
+    - "Web: FormData with fetch or XHR, tus-js-client, Firebase or Supabase storage upload methods, retry helpers"
+  procedure:
+    - Find upload entry points and the request or task that sends the file
+    - Check for retry, backoff, resume or chunking on that path
+    - Check the local state (selected file, upload id, progress) is kept until the upload completes or the user discards it
+    - Check the final state is shown to the user
+  validEquivalents:
+    - Upload through a resumable SDK that resumes from the last offset
+    - Background upload task that retries until success and reports status
+  failSignals:
+    - A dropped upload fails and the user must reselect the file and start over with no retry
+    - Upload state is cleared on failure and the screen shows no final outcome
+  passSignals:
+    - Interrupted uploads retry or resume, and their pending status is visible
+    - Final success or failure is shown after completion

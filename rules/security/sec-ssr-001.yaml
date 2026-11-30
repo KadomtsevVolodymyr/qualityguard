@@ -1,0 +1,70 @@
+id: SEC-SSR-001
+version: 1.0.0
+title: Server fetches of user-supplied URLs are restricted
+category: security
+subcategory: ssrf
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  fetchesUserSuppliedUrls: true
+intent: SSRF lets attackers reach internal services and cloud metadata.
+checks:
+  - Trace URL inputs into server HTTP clients
+  - Check allowlists of schemes, hosts, and ports
+acceptanceCriteria:
+  - Fetches use allowlisted destinations
+  - Redirects are re-validated
+exceptions:
+  - Fetching only fixed vendor hosts
+falsePositiveIndicators:
+  - Allowlist enforced in a shared fetch wrapper
+evidence:
+  required:
+    - fileLocation
+    - inputSource
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-top10
+  - sourceId: owasp-api-top10
+  - sourceId: owasp-cheatsheets
+requires:
+  - httpClient
+audit:
+  mode: ai-assisted
+  discover:
+    - "Server HTTP clients: requests.get, httpx, urllib, axios, node-fetch, fetch, Net::HTTP, HttpClient, OkHttp, Guzzle, curl bindings"
+    - "URL parameters from requests: url, callback, image, avatar, webhook, feed, import, fetch_url, target"
+    - Shared fetch wrappers or SSRF guard helpers such as safeFetch, ssrf, allowlist utilities
+  procedure:
+    - Find server-side fetch calls whose URL comes from a request parameter, stored user field, or uploaded document
+    - Trace each URL to its source and check for scheme, host, and port validation before the request
+    - "Check redirect handling: whether redirects are followed and whether the target is re-validated"
+    - Confirm that the validation lives in a shared wrapper if one exists before reporting it as missing
+  validEquivalents:
+    - Fetch to a fixed internal or vendor host with user data only in the path or query
+    - Shared safe-fetch wrapper with host and scheme allowlist applied to all callers
+  failSignals:
+    - requests.get(url) with url from request body and no allowlist
+    - Redirects followed to any host after the initial check
+    - Scheme not restricted, so file:// or gopher:// reach the client
+  passSignals:
+    - URL parsed and host compared against an allowlist
+    - Redirects disabled or re-validated on each hop
+agentConditions: []

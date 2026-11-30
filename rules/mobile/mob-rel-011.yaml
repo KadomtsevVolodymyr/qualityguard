@@ -1,0 +1,66 @@
+id: MOB-REL-011
+version: 1.0.0
+title: App icons and launch assets complete
+category: mobile
+subcategory: release-config
+status: active
+classification: recommendation
+severity: low
+fixRisk: trivial
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  mobileRelease: true
+intent: Avoid review rejection.
+checks:
+  - Check required icon sizes and adaptive icons exist.
+acceptanceCriteria:
+  - Assets present for all sizes.
+exceptions:
+  - Generated at build time.
+falsePositiveIndicators:
+  - The behavior 'App icons and launch assets complete' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: android-manifest
+  - sourceId: app-store-review
+  - sourceId: owasp-masvs
+requires:
+  - mobileApp
+audit:
+  mode: ai-assisted
+  discover:
+    - "iOS: Assets.xcassets/AppIcon.appiconset (Contents.json with a 1024x1024 marketing icon), LaunchScreen.storyboard or launch image asset"
+    - "Android: res/mipmap-*, mipmap-anydpi-v26/ic_launcher.xml (adaptive icon with foreground and background), res/drawable launch or splash resources, values/themes.xml splash theme"
+    - Flutter flutter_launcher_icons and flutter_native_splash configuration in pubspec.yaml; React Native or Expo app.json icon and splash fields
+  procedure:
+    - Check the iOS AppIcon set includes the 1024x1024 marketing icon and all required sizes.
+    - Check the Android launcher icon exists, and adaptive icon layers exist for API 26 and above.
+    - Check the launch or splash screen resources exist for both platforms (or the generator config that creates them).
+  validEquivalents:
+    - Icons generated at build time by a documented tool (flutter_launcher_icons, expo prebuild, Fastlane)
+    - Launch screen provided by a platform default that the team has confirmed
+  failSignals:
+    - 1024x1024 iOS marketing icon missing from AppIcon set
+    - Android adaptive icon missing foreground or background layer
+    - No launch screen resource on either platform
+  passSignals:
+    - Required icon sizes and marketing icon present
+    - Adaptive icon and splash resources present or generated from config

@@ -1,0 +1,66 @@
+id: DLC-SYN-002
+version: 1.0.0
+title: "Sync conflicts resolve by server version, not device clock"
+category: data
+subcategory: sync-recovery
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - "ios"
+  - "android"
+  - "web"
+technologies:
+  - "universal"
+verificationMethods:
+  - "static"
+  - "manual"
+implementationStatus: ai-instructed
+applicability:
+  hasDataSync: true
+intent: "Last-write-wins decided by device clocks lets a device with a wrong clock overwrite newer edits."
+checks:
+  - "Find conflict resolution logic that compares timestamps or chooses a winner between local and remote records"
+  - "Check the comparison uses a server-assigned version, revision or updatedAt set by the server, not the client clock"
+  - "Check the losing edit is preserved or surfaced when the resolution discards it"
+acceptanceCriteria:
+  - "Concurrent edits are ordered by server-assigned values, and a discarded local edit is kept or reported"
+exceptions:
+  - "Single-device apps and records that are never edited on more than one client"
+falsePositiveIndicators:
+  - "Version vectors or revision numbers from the server"
+  - "Merge rules that preserve both values"
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references: []
+requires: []
+agentConditions:
+  - "Multiple devices or clients can edit the same record and sync to a shared store"
+audit:
+  mode: ai-assisted
+  discover:
+    - "\"**/*.{dart,kt,java,swift,ts,tsx,js,sql}\""
+    - "Identifiers: updatedAt, modifiedAt, lastModified, Date.now(), DateTime.now(), System.currentTimeMillis(), version, revision, etag, conflict"
+  procedure:
+    - "Find the merge or conflict function for synced records"
+    - "Identify the field used to pick the winner and where its value is set"
+    - "Check whether the value is assigned by the client clock at write time"
+    - "Report only when a client clock decides which edit survives and the loser is silently lost"
+  validEquivalents:
+    - "Server timestamp or version decides the winner"
+    - "Conflict copy created for user choice"
+  failSignals:
+    - "A tablet with a clock two hours behind overwrites every edit made on the phone because the local timestamp is always older"
+    - "The local edit is replaced silently on conflict with no copy kept"
+  passSignals:
+    - "Conflicts are decided by server-assigned ordering and no edit is dropped without a trace"

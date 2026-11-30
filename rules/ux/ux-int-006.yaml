@@ -1,0 +1,74 @@
+id: UX-INT-006
+version: 1.0.0
+title: Disabled actions outside forms explain why
+category: usability
+subcategory: interaction-quality
+status: active
+classification: conditional
+severity: low
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appHasDisabledActions: true
+intent: Tell the user why a purchase, share, continue or send action is unavailable.
+checks:
+  - Find buttons and actions disabled outside forms (purchase, share, continue, send, export)
+  - Check whether a visible text, helper or tooltip gives the reason
+  - Check whether tapping the disabled control or viewing the screen explains what is missing
+acceptanceCriteria:
+  - A disabled non-form action has visible text or a tooltip naming the requirement
+  - The reason is not only shown after a tap that does nothing
+exceptions:
+  - Form submit controls, covered by FRM-STR-008
+  - Offline-disabled controls, covered by UX-OFF-005
+falsePositiveIndicators:
+  - The control is disabled only while a request is in progress and shows a pending state
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+    - reproductionSteps
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: material-design
+  - sourceId: apple-hig
+requires: []
+agentConditions:
+  - The app disables actions outside forms based on app state
+audit:
+  mode: ai-assisted
+  discover:
+    - "Flutter: onPressed: null on ElevatedButton, FilledButton, IconButton in lib/**/*.dart, Tooltip usage around disabled controls"
+    - "SwiftUI: .disabled(...) on Button or toolbar items in **/*.swift"
+    - "Compose: enabled = false on Button or IconButton in **/*.kt"
+    - "React: disabled={...} on button elements in **/*.tsx without a helper text"
+  procedure:
+    - List actions disabled by state outside forms
+    - Check for helper text, a tooltip or a message near the control
+    - Check whether the condition behind the disabled state is shown anywhere
+    - Rule out forms and offline states covered by other rules
+  validEquivalents:
+    - Helper text beneath the disabled button naming the requirement
+    - Enabled control that explains the blocker when tapped
+  failSignals:
+    - A purchase, share, continue or send control is disabled with no text, helper or tooltip saying what is missing
+    - The disabled state changes with the data but the reason appears only after an interaction that does nothing
+  passSignals:
+    - Each disabled action explains its requirement on the screen
+  runtimeCheck: Open each screen with a disabled primary or secondary action and read the screen. Confirm the reason is visible or appears when the user taps the control.

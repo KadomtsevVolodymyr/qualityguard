@@ -1,0 +1,40 @@
+name: nestjs
+title: NestJS
+kind: framework
+status: guidance
+detects:
+  files:
+    - nest-cli.json
+  dependencies:
+    - "@nestjs/core"
+    - "@nestjs/common"
+  content:
+    - "NestFactory.create"
+    - "@Controller("
+capabilities:
+  detection: true
+  aiGuidance: true
+  staticValidators:
+    - AUT-MFA-003
+    - AUT-PWD-001
+    - BE-ERR-003
+    - BE-TMO-001
+    - OBS-LOG-002
+    - PRD-DBG-001
+    - SEC-API-004
+    - SEC-INJ-001
+    - SEC-INJ-006
+    - SEC-WEB-005
+    - SES-LIF-001
+    - SES-LIF-004
+    - SES-LIF-007
+  runtime: false
+limitations:
+  - "Covers NestJS HTTP applications; underlying Express or Fastify specifics are covered by the nodejs adapter."
+  - "Executable validators: AUT-MFA-003, AUT-PWD-001, BE-ERR-003, BE-TMO-001, OBS-LOG-002, PRD-DBG-001, SEC-API-004, SEC-INJ-001, SEC-INJ-006, SEC-WEB-005, SES-LIF-001, SES-LIF-004, SES-LIF-007. JavaScript, TypeScript, JSX and TSX are parsed with the TypeScript compiler AST for part of these checks; HTML, Vue and Svelte templates and other languages are matched by patterns. Everything else is review-only."
+  - "Does not model GraphQL or microservice transports in depth."
+versionNotes:
+  - "NestJS 10 and 11 are current majors; verify module names (@nestjs/throttler, @nestjs/terminus) against the installed version."
+  - "rawBody access requires NestFactory.create(AppModule, { rawBody: true }) in current releases."
+  - "Guards registered via APP_GUARD apply globally; @UseGuards applies per controller or route."
+guidance: guidance.md

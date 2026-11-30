@@ -1,0 +1,65 @@
+id: UPD-PST-001
+version: 1.0.0
+title: "Persisted preferences keep their meaning across app updates"
+category: production
+subcategory: app-update
+status: active
+classification: conditional
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - "ios"
+  - "android"
+  - "web"
+technologies:
+  - "universal"
+verificationMethods:
+  - "static"
+  - "manual"
+implementationStatus: ai-instructed
+applicability:
+  hasPersistedSettings: true
+intent: "Settings saved by an older build keep their values after an update that renames keys or changes value types."
+checks:
+  - "Find persisted key-value settings and their key names: SharedPreferences, UserDefaults, DataStore, localStorage, AsyncStorage, MMKV, Hive boxes"
+  - "Compare keys and value types in the new build with those of the previously released build"
+  - "Check renamed or retyped keys are read from the legacy key or converted, not only read under the new name"
+  - "Check the default applies only when no legacy value exists"
+acceptanceCriteria:
+  - "A user who upgrades keeps language, notification, theme and display preferences chosen in the previous version"
+exceptions:
+  - "First public release of the app with no earlier persisted format"
+falsePositiveIndicators:
+  - "Settings store carries a version and a migration function that runs once at startup"
+evidence:
+  required:
+    - fileLocation
+    - affectedConfiguration
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references: []
+requires:
+  - "localPersistence"
+audit:
+  mode: ai-assisted
+  discover:
+    - "\"**/*.{dart,kt,java,swift,ts,tsx,js}\""
+    - "Identifiers: SharedPreferences, getBool, getString, UserDefaults, DataStore, Preferences.Key, localStorage.getItem, AsyncStorage.getItem, MMKV"
+  procedure:
+    - "List the setting keys read and written by the current code"
+    - "Compare against the key names and value types used in the previous release, using git history or the release notes"
+    - "Check renamed keys and changed types are mapped from the legacy form"
+    - "Report only keys whose legacy values are dropped or silently reset"
+  validEquivalents:
+    - "Versioned settings store with a migration step"
+    - "Key kept with the same name and type across releases"
+  failSignals:
+    - "A key renamed in the new build is read only under the new name, so saved notification and theme choices reset after the update"
+    - "A boolean saved as a string is read with a typed getter that throws or falls back to the default for upgraded users"
+  passSignals:
+    - "Legacy keys and value types are read or migrated once, and defaults apply only when no legacy value exists"

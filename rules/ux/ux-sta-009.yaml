@@ -1,0 +1,70 @@
+id: UX-STA-009
+version: 1.0.0
+title: Bounded waiting with timeout feedback
+category: usability
+subcategory: async-states
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  screenLoadsRemoteData: true
+intent: Make sure an indefinite wait ends in a visible outcome.
+checks:
+  - Find network calls behind visible spinners or progress indicators
+  - Check each call has a timeout configured at the request or client level
+  - Verify the timeout path leads to a retryable error state
+acceptanceCriteria:
+  - A visible spinner cannot be shown indefinitely
+  - A timeout results in a retryable error message
+exceptions:
+  - Long-running jobs that show explicit progress and provide a cancel control
+falsePositiveIndicators:
+  - Timeouts configured in a shared HTTP client or interceptor that applies to all requests (verify the value is set)
+  - Spinner that is driven by a stream that the caller cancels on a timer
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-hig-loading
+  - sourceId: material-design
+requires:
+  - httpClient
+audit:
+  mode: ai-assisted
+  discover:
+    - "Dart: Dio BaseOptions connectTimeout, receiveTimeout, http .timeout(Duration), Future.timeout"
+    - "Swift: URLSessionConfiguration timeoutIntervalForRequest, URLRequest timeoutInterval"
+    - "Kotlin/Android: OkHttp connectTimeout, readTimeout, withTimeout in coroutines"
+    - "Web/React: AbortSignal.timeout, AbortController with setTimeout, axios timeout option"
+  procedure:
+    - List requests whose result drives a visible loading state
+    - Find the timeout set on the request or the shared client, and confirm the value is finite
+    - Trace the timeout exception to the error state the screen shows
+    - Check the error state offers retry
+  validEquivalents:
+    - Client-level timeout that applies to every request and maps to a retryable error
+    - Progress screen with explicit cancel for long jobs
+  failSignals:
+    - Request has no timeout and the spinner can run forever
+    - Timeout exception leaves the spinner visible or shows no error
+  passSignals:
+    - Every spinner-backed request has a finite timeout that switches to an error state with retry

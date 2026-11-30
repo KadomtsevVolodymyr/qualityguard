@@ -1,0 +1,65 @@
+id: WEB-SEC-010
+version: 1.0.0
+title: Custom 404 and 500 pages
+category: web
+subcategory: csp-pwa-seo
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  webApp: true
+intent: Help users recover.
+checks:
+  - Check error pages are branded, useful and return correct status.
+acceptanceCriteria:
+  - 404 returns 404 status.
+exceptions:
+  - Framework default accepted by design.
+falsePositiveIndicators:
+  - The behavior 'Custom 404 and 500 pages' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: mdn-csp
+  - sourceId: web-pwa
+  - sourceId: google-seo
+requires:
+  - webUi
+audit:
+  mode: ai-assisted
+  discover:
+    - not-found, 404.tsx, 404.html, not-found.tsx, _error.js, error.tsx, 500.tsx, +error.svelte
+    - notFound() calls and status code settings
+    - server error handlers that render pages
+    - "error page content: stack, trace, exception message output"
+  procedure:
+    - Find the not-found and error page files and the code paths that render them.
+    - Confirm unknown routes return HTTP 404 and server errors return a 5xx status with the error page.
+    - Confirm error pages do not print stack traces or internal exception details.
+  validEquivalents:
+    - Framework default error page accepted by design (per exceptions)
+    - Hosting provider error page configured in the repository
+  failSignals:
+    - Unknown route returns 200 with a not-found body
+    - Error page prints stack traces or internal details
+  passSignals:
+    - Unknown route returns 404 with a useful page, and server errors show a generic error page
+  runtimeCheck: Run curl -s -o /dev/null -w '%{http_code}' on a nonexistent path and expect 404; force a server error in a non-production build and confirm the page shows no stack trace.

@@ -1,0 +1,73 @@
+id: APL-BLD-001
+version: 1.0.0
+title: Built with Xcode 26 or later and the 26-series SDK
+category: store-compliance
+subcategory: build
+status: active
+classification: mandatory
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - tvos
+  - visionos
+  - watchos
+technologies:
+  - universal
+verificationMethods:
+  - static
+implementationStatus: ai-instructed
+applicability:
+  appUploadedToAppStoreConnect: true
+intent: Upcoming Requirements (April 28, 2026) states uploads must use Xcode 26 or later with an iOS 26 / iPadOS 26 / tvOS 26 / visionOS 26 / watchOS 26 SDK.
+checks:
+  - Read the CI toolchain version and SDK from project settings or build logs.
+acceptanceCriteria:
+  - Release builds use the required Xcode and SDK.
+exceptions:
+  - None.
+falsePositiveIndicators:
+  - Test-only branches not uploaded.
+evidence:
+  required:
+    - toolchainVersion
+    - buildLog
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-upcoming-requirements
+    section: "April 28, 2026: SDK minimum requirements"
+    verifiedOn: 2026-11-30
+effectiveFrom: 2026-04-28
+requires:
+  - mobileApp
+audit:
+  mode: ai-assisted
+  discover:
+    - ios/**/project.pbxproj
+    - "*.xcodeproj/project.pbxproj"
+    - Podfile
+    - codemagic.yaml
+    - bitrise.yml
+    - .github/workflows/*.yml
+    - fastlane/Fastfile
+    - ios/Podfile
+    - .xcode-version
+  procedure:
+    - Find the Xcode version the release pipeline uses (CI image, xcode-select call, Xcode version pin, Fastlane or Codemagic settings).
+    - Check that the version is Xcode 26 or later and that the build SDK is a 26-series SDK (SDKROOT / DTSDKName in the built bundle).
+    - If an archived .app or .ipa is available, read DTXcode and DTSDKName from its Info.plist with plutil; do not extract untrusted archives into the project tree.
+    - Rule out a legitimately older toolchain only when a documented, dated exception exists in the repository.
+  validEquivalents:
+    - A pipeline pinned to a newer Xcode whose build output reports a 26-series SDK.
+  failSignals:
+    - CI or local release configuration pins an Xcode below 26.
+    - Built bundle reports DTXcode or DTSDKName from a pre-26 SDK.
+  passSignals:
+    - Pinned Xcode is 26 or later and the built bundle reports a 26-series SDK.
+  runtimeCheck: "Inspect the Info.plist of the most recent release archive: plutil -extract DTXcode raw and plutil -extract DTSDKName raw."

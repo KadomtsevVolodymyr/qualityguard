@@ -1,0 +1,64 @@
+id: DB-RED-001
+version: 1.0.0
+title: Redis keys have expiry unless intentionally durable
+category: database
+subcategory: red
+status: active
+classification: conditional
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - redis
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  usesRedis: true
+intent: Keys without TTL accumulate until memory is exhausted.
+checks:
+  - Check cache writes set TTLs and review keys that persist by design.
+acceptanceCriteria:
+  - Memory growth is bounded by expiry or capacity planning.
+exceptions:
+  - Redis used as primary store with persistence and sizing.
+falsePositiveIndicators:
+  - Eviction policy removes old keys.
+evidence:
+  required:
+    - fileLocation
+    - affectedQueryOrSchema
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: redis-docs
+requires:
+  - nosqlDatabase
+agentConditions:
+  - Project uses Redis and not only another document store
+audit:
+  mode: ai-assisted
+  discover:
+    - "Redis writes: set(, setex(, SET with EX or PX, hset(, sadd(, zadd(, lpush(, incr( without expire, redis.set(key, value) calls"
+    - "Expiry calls: expire(, EXPIRE, pexpire, ttl options in client libraries, maxmemory-policy config"
+  procedure:
+    - List every Redis write site and the key pattern it uses.
+    - Check each write sets a TTL (EX, PX or expire call) or the key is documented as durable by design.
+    - Check the eviction policy in config (maxmemory-policy) and whether memory is bounded by capacity planning.
+  validEquivalents:
+    - Keys with TTL set at write
+    - Durable keys documented in code as primary store with persistence and sizing
+    - Eviction policy that removes old keys (allkeys-lru, volatile-ttl) with capacity planning
+  failSignals:
+    - Keys written with set() and no expiry for per-user or per-request data
+    - Counter or set grows per event with no expire or trim
+  passSignals:
+    - Cache writes have TTLs and durable keys are documented

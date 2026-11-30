@@ -1,0 +1,32 @@
+name: grpc
+title: gRPC
+kind: protocol
+status: guidance
+detects:
+  files:
+    - "**/*.proto"
+    - buf.yaml
+    - buf.gen.yaml
+  dependencies:
+    - "@grpc/grpc-js"
+    - grpcio
+    - "google.golang.org/grpc"
+    - "io.grpc:grpc-netty"
+    - Grpc.AspNetCore
+  content:
+    - "service "
+    - "rpc "
+    - "grpc.Server"
+capabilities:
+  detection: true
+  aiGuidance: true
+  staticValidators: []
+  runtime: false
+limitations:
+  - "Protocol-level guidance; language specifics live in the language and framework adapters."
+  - "No registered validator applies to this adapter; findings come from AI-assisted reading only (documentation-only adapter)."
+  - "Does not connect to live services."
+versionNotes:
+  - "Use TLS channel credentials in production; insecure credentials are for local development only."
+  - "protoc and buf are the common generators; keep generated code in sync with .proto sources."
+guidance: guidance.md

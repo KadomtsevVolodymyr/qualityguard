@@ -1,0 +1,64 @@
+id: API-VER-003
+version: 1.0.0
+title: Deprecation is signalled to clients
+category: api
+subcategory: ver
+status: active
+classification: recommendation
+severity: low
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  exposesPublicApi: true
+intent: Clients should learn about upcoming removals before they happen.
+checks:
+  - Check deprecated endpoints are flagged in the spec and emit Deprecation or Sunset headers.
+acceptanceCriteria:
+  - A removal date is communicated at least once before removal.
+exceptions:
+  - Endpoints never released externally.
+falsePositiveIndicators:
+  - Deprecation communicated via a documented changelog channel.
+evidence:
+  required:
+    - fileLocation
+    - affectedEndpoint
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: semver
+  - sourceId: openapi-spec
+requires:
+  - httpServer
+agentConditions:
+  - Project exposes an HTTP API to external consumers and has endpoints scheduled for removal
+audit:
+  mode: ai-assisted
+  discover:
+    - "Deprecation markers: deprecated: true in OpenAPI, @Deprecated annotations, @deprecated JSDoc on handlers, deprecation decorators"
+    - "Headers: Deprecation, Sunset, Link rel=\"deprecation\", res.set('Sunset', ), Warning header"
+  procedure:
+    - Find endpoints marked deprecated in the spec or code and check whether they emit Deprecation or Sunset headers at runtime.
+    - Check whether a removal date is stated in the spec, changelog or docs.
+    - Rule out deprecation communicated through a documented changelog channel.
+  validEquivalents:
+    - Changelog entry with a removal date, published to consumers
+    - Deprecation communicated through a documented developer channel
+  failSignals:
+    - Endpoint deprecated in code with no spec flag, header or changelog entry
+    - Endpoint removed with no prior notice in the changelog
+  passSignals:
+    - Deprecated endpoints are flagged in the spec and emit Deprecation or Sunset headers with a date

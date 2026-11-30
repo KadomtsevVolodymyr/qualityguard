@@ -1,0 +1,58 @@
+id: APL-MET-011
+version: 1.0.0
+title: What's New describes significant changes
+category: store-compliance
+subcategory: metadata
+status: active
+classification: mandatory
+severity: low
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+technologies:
+  - universal
+verificationMethods:
+  - manual
+implementationStatus: manual-only
+applicability:
+  appSubmittedToAppStore: true
+intent: 2.3.12 requires release notes to describe significant changes.
+checks:
+  - Review release notes for significant releases.
+acceptanceCriteria:
+  - Notes are specific for substantive updates.
+exceptions:
+  - Bug fix and performance updates may use generic text.
+falsePositiveIndicators:
+  - Hotfix releases.
+evidence:
+  required:
+    - releaseNotes
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-app-review-guidelines
+    section: 2.3.12
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+audit:
+  mode: manual
+  discover:
+    - "No source evidence; What's New text is entered in App Store Connect. Triage: CHANGELOG.md, git log between tags."
+  procedure:
+    - Compare the changes in this version against the previous release notes.
+    - A human writes What's New to describe significant changes, not only 'bug fixes' when features changed.
+    - Confirm the text matches the version being submitted.
+  validEquivalents:
+    - Short What's New that names the significant changes.
+  failSignals:
+    - Generic What's New text for a version with significant feature changes.
+  passSignals:
+    - What's New describes the significant changes.
+  manualEvidence: App Store Connect What's New text for the version, with the changelog entries it was checked against. A human writes and checks it.

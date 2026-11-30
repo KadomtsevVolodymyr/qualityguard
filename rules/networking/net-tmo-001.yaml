@@ -1,0 +1,64 @@
+id: NET-TMO-001
+version: 1.0.0
+title: Connect timeout configured
+category: networking
+subcategory: timeouts-cancellation
+status: active
+classification: recommendation
+severity: low
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  apiClient: true
+intent: Prevent requests hanging forever on dead networks.
+checks:
+  - Verify the HTTP client sets an explicit connect timeout.
+acceptanceCriteria:
+  - Connect timeout is finite and documented.
+exceptions:
+  - Clients wrapping a platform default that is already bounded.
+falsePositiveIndicators:
+  - The behavior 'Connect timeout configured' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: rfc-http
+  - sourceId: rfc-http
+requires:
+  - httpClient
+audit:
+  mode: ai-assisted
+  discover:
+    - "HTTP client construction (identifiers: connectTimeout, connectionTimeout, timeoutIntervalForRequest, timeoutInterval, URLSessionConfiguration, OkHttpClient.Builder, connectTimeout(, Timeout, BaseOptions, axios.create, timeout:, AbortSignal.timeout, http.Client, HttpClient)"
+  procedure:
+    - Find where each HTTP client is constructed or configured.
+    - Check that an explicit finite connect timeout is set on the client or on each request.
+    - Rule out a timeout set by a shared client factory or base configuration before reporting.
+  validEquivalents:
+    - Platform default that is documented as bounded in the chosen client
+    - Client factory that sets the timeout for every instance
+    - Browser fetch where the caller can pass an AbortSignal and no request is long-lived or critical to a user journey
+  failSignals:
+    - Client created with no timeout option and the platform default is unbounded
+    - Connect timeout set to zero or infinity
+  passSignals:
+    - Finite connect timeout set on the client or request
+    - Value documented and shared through a factory

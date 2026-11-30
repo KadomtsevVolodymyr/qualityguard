@@ -1,0 +1,31 @@
+:root {
+  --color-bg: #ffffff;
+  --color-text: #1a1a1a;
+  --color-text-muted: #595959;
+  --color-text-disabled: #b5b5b5;
+  --color-accent: #1f5fbf;
+  --color-border: #d0d0d0;
+}
+
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: system-ui, sans-serif;
+}
+
+button:focus {
+  outline: none;
+}
+
+button:focus-visible {
+  box-shadow: 0 0 0 3px var(--color-accent);
+}
+
+button:disabled {
+  color: var(--color-text-disabled);
+}
+
+.muted {
+  color: var(--color-text-muted);
+}

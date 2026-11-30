@@ -1,0 +1,66 @@
+id: DAT-INT-001
+version: 1.0.0
+title: Server responses validated before persisting
+category: data
+subcategory: data-integrity
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  persistedUserData: true
+intent: Prevent bad data corrupting local state.
+checks:
+  - Check required fields and types are validated on decode before storing.
+acceptanceCriteria:
+  - Malformed responses do not reach storage.
+exceptions:
+  - Generated type-safe decoders with strict mode.
+falsePositiveIndicators:
+  - The behavior 'Server responses validated before persisting' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-masvs
+  - sourceId: rfc-http
+requires:
+  - localPersistence
+  - httpClient
+audit:
+  mode: ai-assisted
+  discover:
+    - "Decoding and validation (identifiers: fromJson, jsonDecode, JSONDecoder, Codable, Gson, Moshi, kotlinx.serialization, zod, safeParse, yup, io-ts, Joi, JSON.parse, as Type casts)"
+    - Persistence writes (insert, save, put, setItem, UserDefaults.set, @Insert, SharedPreferences.edit, Hive put, sqflite insert, Core Data save, Realm write, IndexedDB put)
+  procedure:
+    - Trace the path from the API response to the first persistence write for each endpoint whose data is stored locally.
+    - "Check a validation step runs before the write: typed decoder with required fields, schema validation (safeParse, Zod), or a decoder that throws on invalid input."
+    - Check that a response failing validation is rejected or not persisted, and does not overwrite existing good data.
+  validEquivalents:
+    - Generated strict decoder (json_serializable, Codable, kotlinx.serialization with required fields)
+    - Typed API client that throws on invalid payloads before the repository receives them
+  failSignals:
+    - Raw Map or any value written to storage without type or field checks
+    - Unchecked cast from JSON to a model followed by a persistence write
+    - Validation runs after the write
+  passSignals:
+    - Schema or typed decode with an error branch before any write
+    - Invalid response leaves existing local data unchanged

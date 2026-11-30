@@ -1,0 +1,77 @@
+id: APL-PRV-025
+version: 1.0.0
+title: Bundled third-party SDK code also covered by declared reasons
+category: store-compliance
+subcategory: privacy
+status: active
+classification: mandatory
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+technologies:
+  - universal
+verificationMethods:
+  - static
+implementationStatus: ai-instructed
+applicability:
+  appBundlesThirdPartySdks: true
+intent: The same Upcoming Requirements entry states the approved-reasons requirement includes code from third-party SDKs.
+checks:
+  - Scan bundled frameworks for required-reason API symbols and check each SDK ships a manifest or the app manifest covers it.
+acceptanceCriteria:
+  - No SDK uses required-reason APIs without a declared approved reason.
+exceptions:
+  - None.
+falsePositiveIndicators:
+  - Symbol present only in an unused architecture slice stripped from the build.
+evidence:
+  required:
+    - frameworkName
+    - manifestLocation
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-upcoming-requirements
+    section: "May 1, 2024: Approved reasons for APIs"
+    verifiedOn: 2026-11-30
+  - sourceId: apple-required-reason-api
+    section: Overview
+    verifiedOn: 2026-11-30
+  - sourceId: apple-third-party-sdk-requirements
+    section: SDKs that require a privacy manifest and signature
+    verifiedOn: 2026-11-30
+  - sourceId: apple-adding-privacy-manifest
+    section: Overview (Adding a privacy manifest)
+    verifiedOn: 2026-11-30
+effectiveFrom: 2024-05-01
+requires:
+  - mobileApp
+agentConditions:
+  - Third-party SDK privacy manifests are present in the shipped framework bundles
+audit:
+  mode: ai-assisted
+  discover:
+    - ios/Podfile.lock
+    - Package.resolved
+    - pubspec.lock
+    - ios/Pods/**/PrivacyInfo.xcprivacy
+    - "**/*.framework/PrivacyInfo.xcprivacy"
+    - "**/*.xcframework"
+  procedure:
+    - List bundled third-party SDKs from Podfile.lock, Package.resolved or pubspec.lock.
+    - Find each SDK's PrivacyInfo.xcprivacy inside its framework or bundle, from the pods or built app.
+    - Check each SDK that calls required-reason APIs declares its own reasons, and the app's manifest covers any gap.
+    - Report SDKs with no privacy manifest where the SDK is known to use required-reason APIs.
+  validEquivalents:
+    - SDK that ships a privacy manifest declaring its reasons.
+    - SDK that calls no required-reason APIs.
+  failSignals:
+    - Bundled SDK with required-reason API use and no manifest, with no reason declared in the app.
+  passSignals:
+    - Every bundled SDK either ships a manifest or is confirmed to use no required-reason APIs.

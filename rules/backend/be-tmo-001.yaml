@@ -1,0 +1,65 @@
+id: BE-TMO-001
+version: 1.0.0
+title: Timeouts on outbound HTTP calls
+category: backend
+subcategory: tmo
+status: active
+classification: conditional
+severity: high
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - ai-assisted
+  - runtime
+  - manual
+implementationStatus: static-validator
+applicability:
+  callsExternalServices: true
+intent: A call without a timeout can hang a worker forever and cascade into an outage.
+checks:
+  - Verify every outbound HTTP or RPC client sets connect and total timeouts rather than relying on library defaults of infinity.
+acceptanceCriteria:
+  - Each outbound call fails within a bounded time and the failure is handled.
+exceptions:
+  - Long-lived streaming connections with heartbeat-based liveness.
+falsePositiveIndicators:
+  - A shared client factory sets the timeout for all callers.
+evidence:
+  required:
+    - fileLocation
+    - affectedHandler
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: google-sre-book
+requires:
+  - httpClient
+audit:
+  mode: ai-assisted
+  discover:
+    - "HTTP clients: fetch, axios, got, node-fetch, requests, httpx, urllib, aiohttp, OkHttpClient, HttpClient, URLSession, net/http Client, reqwest, Faraday, Guzzle"
+    - "Timeout settings: timeout, connectTimeout, readTimeout, AbortSignal.timeout, timeoutSeconds, httpx.Timeout, http.Client{Timeout:, Dio BaseOptions connectTimeout, gRPC deadline"
+  procedure:
+    - Enumerate outbound HTTP and RPC client constructions and call sites.
+    - Check each client or request for both a connect timeout and a total or read timeout.
+    - Check for a shared client factory or interceptor that sets timeouts for all callers before reporting a missing one.
+  validEquivalents:
+    - Shared client factory with timeout applied to all callers
+    - Deadline or context with timeout passed to each gRPC call
+    - Long-lived streaming connection with heartbeat liveness, documented
+  failSignals:
+    - fetch or requests.get with no timeout or AbortSignal
+    - HttpClient or http.Client created with zero timeout and used for external calls
+    - Timeout set only on connect but not on total or read
+  passSignals:
+    - Every outbound call has a bounded connect and total timeout set directly or via a shared factory
+    - Timeout errors are caught and handled

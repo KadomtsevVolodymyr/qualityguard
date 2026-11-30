@@ -1,0 +1,34 @@
+name: rails
+title: Ruby on Rails
+kind: framework
+status: guidance
+detects:
+  files:
+    - Gemfile
+    - config/application.rb
+    - config/routes.rb
+    - db/schema.rb
+  dependencies:
+    - rails
+    - devise
+    - pundit
+    - rack-attack
+    - sidekiq
+  content:
+    - "Rails.application"
+    - "ApplicationController"
+    - "ActiveRecord::Base"
+capabilities:
+  detection: true
+  aiGuidance: true
+  staticValidators: []
+  runtime: false
+limitations:
+  - "Covers Rails application code and common gems; uncommon gems are summarized."
+  - "No registered validator applies to this adapter; findings come from AI-assisted reading only (documentation-only adapter)."
+  - "Does not inspect production credentials or environment configuration."
+versionNotes:
+  - "Rails 7.1 and 7.2 and 8.x are current lines; verify the target version's support policy."
+  - "Rails 7.1+ includes built-in authentication generators; Devise is an alternative."
+  - "Rails 8 defaults include Solid Queue, Solid Cache and Kamal; check the deploy setup."
+guidance: guidance.md

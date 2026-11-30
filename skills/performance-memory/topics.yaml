@@ -1,0 +1,40 @@
+topics:
+  - name: perf-rendering-main-thread
+    summary: rendering and main-thread performance in mobile and web projects against the linked QualityGuard rules
+    rules:
+      - PRF-RND-001
+      - PRF-RND-002
+      - PRF-RND-003
+      - PRF-RND-004
+      - PRF-RND-005
+      - PRF-RND-006
+      - PRF-RND-007
+      - PRF-RND-008
+      - PRF-RND-009
+      - PRF-RND-010
+  - name: perf-web-vitals-bundle
+    summary: web vitals, bundle size and images in mobile and web projects against the linked QualityGuard rules
+    rules:
+      - PRF-WEB-001
+      - PRF-WEB-002
+      - PRF-WEB-003
+      - PRF-WEB-004
+      - PRF-WEB-005
+      - PRF-WEB-006
+      - PRF-WEB-007
+      - PRF-WEB-008
+      - PRF-WEB-009
+      - PRF-WEB-010
+  - name: mem-disposal-leaks
+    summary: disposal and memory leaks in mobile and web projects against the linked QualityGuard rules
+    rules:
+      - MEM-LCY-001
+      - MEM-LCY-002
+      - MEM-LCY-003
+      - MEM-LCY-004
+      - MEM-LCY-005
+      - MEM-LCY-006
+      - MEM-LCY-007
+      - MEM-LCY-008
+      - MEM-LCY-009
+      - MEM-LCY-010

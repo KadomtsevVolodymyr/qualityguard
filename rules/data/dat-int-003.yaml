@@ -1,0 +1,64 @@
+id: DAT-INT-003
+version: 1.0.0
+title: Timestamps stored in UTC
+category: data
+subcategory: data-integrity
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  persistedUserData: true
+intent: Avoid timezone corruption.
+checks:
+  - Check timestamps persist as UTC or with offset, converted for display only.
+acceptanceCriteria:
+  - Stored times are unambiguous.
+exceptions:
+  - Floating local times such as alarms.
+falsePositiveIndicators:
+  - The behavior 'Timestamps stored in UTC' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-masvs
+  - sourceId: rfc-http
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - Date handling (DateTime.now, DateTime.parse, toIso8601String, Date(), new Date(), Date.now, moment, dayjs, Instant, LocalDateTime, ZonedDateTime, NSDate, DateFormatter, ISO8601DateFormatter, SimpleDateFormat)
+    - Storage writes that include dates (DB columns, JSON payloads, preference values)
+  procedure:
+    - Find where timestamps are written to storage or sent to the API.
+    - Check the stored value is UTC or includes an explicit offset (ISO 8601 with Z or offset, epoch millis).
+    - Check local time is converted only for display.
+  validEquivalents:
+    - Floating local time that is intentional (alarm or recurring local reminder), documented
+    - Epoch millis or Instant values
+  failSignals:
+    - DateTime.now().toString() or local formatted string written without zone
+    - LocalDateTime persisted for an event instant
+    - Date formatted without timezone and parsed later in another zone
+  passSignals:
+    - Timestamps stored as UTC ISO 8601 or epoch
+    - Conversion to local time happens in the presentation layer

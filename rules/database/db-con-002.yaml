@@ -1,0 +1,65 @@
+id: DB-CON-002
+version: 1.0.0
+title: Foreign keys for relational references
+category: database
+subcategory: con
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - postgresql
+  - mysql
+  - sqlite
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  definesRelationalSchema: true
+intent: Missing foreign keys allow orphaned rows and silent referential corruption.
+checks:
+  - Check parent-child columns declare foreign keys with deliberate ON DELETE behavior.
+acceptanceCriteria:
+  - Orphans cannot be created and deletion semantics are explicit.
+exceptions:
+  - Cross-service references or sharded tables where FKs are impossible and checked in code.
+falsePositiveIndicators:
+  - Soft-reference columns are documented as such.
+evidence:
+  required:
+    - fileLocation
+    - affectedQueryOrSchema
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: postgres-docs
+requires:
+  - sqlDatabase
+audit:
+  mode: ai-assisted
+  discover:
+    - "Foreign keys in DDL: REFERENCES, FOREIGN KEY, foreignKey, @ForeignKey, ForeignKeyField, belongs_to, references() in migrations, Prisma @relation"
+    - "Reference-like columns: *_id, *Id, *_uuid columns without a REFERENCES clause; ON DELETE and ON UPDATE clauses"
+  procedure:
+    - List parent-child relationships from the models and from columns named like references.
+    - Check each relationship that lives in one database has a foreign key in the migrations with an explicit ON DELETE action.
+    - Check whether a soft reference is documented as such or the referenced service is in another database (where FKs are impossible).
+  validEquivalents:
+    - Documented soft reference to another service or shard
+    - Foreign key defined by the ORM and emitted in migrations
+    - Lookup table reference via FK
+  failSignals:
+    - order_items.order_id column with no REFERENCES constraint and no documented reason
+    - FK declared without ON DELETE behavior where deletion semantics matter (defaults to NO ACTION silently)
+  passSignals:
+    - Each in-database reference has a FOREIGN KEY with explicit ON DELETE behavior
+    - Cross-service references are documented as soft references and checked in code

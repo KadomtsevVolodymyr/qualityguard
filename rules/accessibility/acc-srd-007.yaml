@@ -1,0 +1,71 @@
+id: ACC-SRD-007
+version: 1.0.0
+title: Form fields expose labels and errors
+category: accessibility
+subcategory: screen-reader
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - runtime
+implementationStatus: static-validator
+applicability:
+  appHasForms: true
+intent: Associate labels, hints and errors with inputs.
+checks:
+  - Inspect field semantics
+  - Test error announcement
+acceptanceCriteria:
+  - Label and error are read with the field
+  - Required state is exposed
+exceptions:
+  - No documented exceptions beyond platform-standard behavior
+falsePositiveIndicators:
+  - Native form controls
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+    - reproductionSteps
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: wcag22
+  - sourceId: android-accessibility
+requires:
+  - editableTextInput
+audit:
+  mode: ai-assisted
+  discover:
+    - "Flutter: TextField and TextFormField with labelText, hintText, errorText, Semantics(label:) in lib/**/*.dart"
+    - "SwiftUI: TextField with label parameter, .accessibilityLabel, accessibilityHint in **/*.swift"
+    - "Compose: OutlinedTextField label, supportingText, isError in **/*.kt"
+    - "Web: label for=, aria-labelledby, aria-describedby, aria-required, aria-invalid, required in **/*.tsx, **/*.html"
+  procedure:
+    - List every editable field and read its visible label source (labelText, label, label for, aria-labelledby).
+    - Check that a placeholder or hint is not the only label (placeholder-only fields fail).
+    - Check that errors are associated with the field (errorText in the field, aria-describedby pointing at the error, aria-invalid).
+    - Check that required fields expose the required state (aria-required, required, asterisk in the accessible name).
+  validEquivalents:
+    - Visible label element associated with the input
+    - Floating label that stays visible or is associated with the input
+    - Native form controls with a label association
+  failSignals:
+    - An input has only a placeholder or hint and no associated label
+    - An error is shown visually but is not associated with its field
+  passSignals:
+    - Each field has an associated label, hint, error and required state read together with the field

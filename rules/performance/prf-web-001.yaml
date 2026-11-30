@@ -1,0 +1,66 @@
+id: PRF-WEB-001
+version: 1.0.0
+title: LCP element prioritized
+category: performance
+subcategory: web-vitals-bundle
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  webApp: true
+intent: Improve Largest Contentful Paint.
+checks:
+  - Check the LCP image or text is preloaded or prioritized and not lazy-loaded.
+acceptanceCriteria:
+  - LCP resource is discoverable in initial HTML.
+exceptions:
+  - Pages without a meaningful LCP image.
+falsePositiveIndicators:
+  - The behavior 'LCP element prioritized' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: web-vitals
+  - sourceId: web-perf
+requires:
+  - webUi
+audit:
+  mode: runtime
+  discover:
+    - HTML templates and layouts (index.html, layout.tsx, _document, App.vue, app component templates)
+    - Largest above-the-fold media (img, picture, video poster, background-image in hero CSS, next/image with priority, Image component with loading or fetchpriority)
+    - Preload hints (link rel="preload", fetchpriority="high")
+  procedure:
+    - Identify the probable LCP element in the first view (hero image, large heading or banner).
+    - Check it is in the initial HTML or rendered without waiting for client data fetch, and is not loading="lazy".
+    - Check the LCP image has fetchpriority="high" or the framework priority flag, and that a background-image hero is preloaded.
+    - Confirm with a measured LCP element before reporting.
+  validEquivalents:
+    - Page with no meaningful large element above the fold (exception)
+    - LCP element that is text with fonts already preloaded
+  failSignals:
+    - Hero image has loading="lazy"
+    - Hero image URL is set only after an API call completes
+    - Background hero image not preloaded and discovered late in CSS
+  passSignals:
+    - LCP element in initial HTML with high fetch priority or preload
+    - LCP resource requested early in the waterfall
+  runtimeCheck: Run Lighthouse or a DevTools performance trace on the landing page. Confirm the LCP element is the expected one and its request starts early without lazy loading or a late JavaScript-only discovery.

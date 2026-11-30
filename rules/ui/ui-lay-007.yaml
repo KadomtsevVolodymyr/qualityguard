@@ -1,0 +1,72 @@
+id: UI-LAY-007
+version: 1.0.0
+title: Responsive layout across window sizes
+category: usability
+subcategory: layout
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - runtime
+implementationStatus: ai-instructed
+applicability:
+  appSupportsTabletOrDesktop: true
+intent: Adapt to tablets, foldables and wide browsers.
+checks:
+  - Test wide and narrow
+  - Check max width
+acceptanceCriteria:
+  - Layouts use available width appropriately
+  - No stretched controls
+exceptions:
+  - Phone-only apps
+falsePositiveIndicators:
+  - Max width container used
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+    - reproductionSteps
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-hig-layout
+  - sourceId: android-edge-to-edge
+requires: []
+audit:
+  mode: runtime
+  discover:
+    - "Web: @media queries, max-width containers, grid and flex layouts in **/*.css, **/*.scss, **/*.tsx"
+    - "Flutter: LayoutBuilder, MediaQuery.sizeOf, breakpoints in lib/**/*.dart"
+    - "SwiftUI: horizontalSizeClass, GeometryReader, adaptive layouts in **/*.swift"
+    - "Compose: WindowSizeClass, BoxWithConstraints in **/*.kt"
+  procedure:
+    - Confirm whether the app targets tablets, foldables or wide browsers (the applicability flag).
+    - Find the root layout breakpoints and any max-width container on content pages.
+    - "Look for stretched controls: full-width buttons, inputs or text blocks with no width limit on wide viewports."
+    - Verify by resizing the window to wide and narrow sizes (runtimeCheck).
+  validEquivalents:
+    - Layout with a max-width container or content column on wide screens
+    - Adaptive navigation (rail or drawer) that switches with width class
+    - Phone-only apps that are excluded by the applicability flag
+  failSignals:
+    - Form fields, buttons or text blocks stretch edge to edge on a wide viewport with no width limit
+    - Content is unusable or clipped at a narrow width or on a foldable's inner display
+  passSignals:
+    - Content uses a width limit or adaptive layout at wide and narrow sizes
+    - Controls keep a sensible size at both extremes
+  runtimeCheck: Resize a desktop browser window from 320 px to over 1400 px wide, or open a tablet or foldable in both postures, and check each main page. Confirm no control or text block stretches past a readable width and nothing is clipped at the narrowest width.

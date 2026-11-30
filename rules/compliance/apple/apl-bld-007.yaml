@@ -1,0 +1,65 @@
+id: APL-BLD-007
+version: 1.0.0
+title: Game Center entitlement and configuration present
+category: store-compliance
+subcategory: build
+status: active
+classification: conditional
+severity: low
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appUsesGameCenter: true
+intent: Upcoming Requirements (August 16, 2023) requires the Game Center entitlement and configuration in App Store Connect.
+checks:
+  - Check the entitlement file; confirm configuration manually.
+acceptanceCriteria:
+  - Entitlement present and configured.
+exceptions:
+  - None.
+falsePositiveIndicators:
+  - Apps without Game Center.
+evidence:
+  required:
+    - entitlementsFile
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-upcoming-requirements
+    section: "August 16, 2023: Game Center entitlement and configuration requirement"
+    verifiedOn: 2026-11-30
+effectiveFrom: 2023-08-16
+requires:
+  - mobileApp
+audit:
+  mode: ai-assisted
+  discover:
+    - ios/**/*.entitlements
+    - ios/Runner/Info.plist
+    - "**/*.swift"
+    - "**/*.m"
+    - pubspec.yaml
+  procedure:
+    - Find GameKit usage (import GameKit, GKLocalPlayer, game_center or similar Flutter packages).
+    - If Game Center is used, confirm the com.apple.developer.game-center entitlement is present in the app's entitlements file.
+    - Confirm the Game Center configuration is enabled for the app in App Store Connect (human check, see manualEvidence).
+    - If GameKit is not used, the rule does not apply.
+  validEquivalents:
+    - Game Center features reached only through a third-party SDK that declares its own entitlement needs.
+  failSignals:
+    - GameKit calls present and the game-center entitlement is missing.
+  passSignals:
+    - GameKit used with the entitlement present, or GameKit absent.
+  manualEvidence: "App Store Connect Game Center configuration for the app: screenshot showing Game Center is enabled for the app record. A human checks this; automation is not allowed on Apple sites."

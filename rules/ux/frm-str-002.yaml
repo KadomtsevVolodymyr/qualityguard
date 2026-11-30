@@ -1,0 +1,71 @@
+id: FRM-STR-002
+version: 1.0.0
+title: Autofill and autocomplete hints
+category: usability
+subcategory: structure
+status: active
+classification: conditional
+severity: low
+fixRisk: low
+autofix: conditional
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  screenCollectsCommonProfileData: true
+intent: Enable platform autofill for common data.
+checks:
+  - Inspect fields for name, email, phone, street address, postal code, one-time code and password
+  - Check autofill hints or autocomplete tokens are set (autofillHints, textContentType, autocomplete attributes, importantForAutofill)
+  - Check OTP fields use the one-time-code hint
+acceptanceCriteria:
+  - Common personal-data fields declare autofill hints or autocomplete tokens
+  - OTP fields support one-time-code autofill
+exceptions:
+  - Fields for non-personal data such as search queries or project names
+falsePositiveIndicators:
+  - Hints set in a shared field component that the screen uses (verify the component)
+  - Field type that the platform already maps to autofill
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: mdn-autocomplete
+  - sourceId: apple-hig-entering-data
+requires:
+  - editableTextInput
+audit:
+  mode: ai-assisted
+  discover:
+    - "Dart: autofillHints: [AutofillHints.email, username, password, oneTimeCode, addressCityAndState], AutofillGroup"
+    - "Swift: .textContentType(.emailAddress, .oneTimeCode, .name, .postalCode), UITextField textContentType"
+    - "Kotlin/Android: autofillHints, importantForAutofill, AutofillType, Compose contentType"
+    - 'Web: autocomplete="email", "one-time-code", "given-name", "postal-code", "new-password" tokens'
+  procedure:
+    - List fields that collect common personal data or credentials
+    - Read the autofill hint or autocomplete token on each
+    - Check OTP fields carry the one-time-code hint
+    - Skip non-personal fields and fields whose shared component sets the hints
+  validEquivalents:
+    - Shared field component that sets the autofill hint from a type parameter
+    - Field with autocomplete off for an intentionally non-personal value
+  failSignals:
+    - Email, name or address field has no autofill hint or autocomplete token
+    - OTP field has no one-time-code hint, so the code is not offered by the keyboard
+  passSignals:
+    - Personal-data fields declare the matching hint or token
+    - OTP field declares one-time-code

@@ -1,0 +1,70 @@
+id: UX-DST-002
+version: 1.0.0
+title: Undo as alternative to confirmation
+category: usability
+subcategory: destructive
+status: active
+classification: recommendation
+severity: informational
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appHasDestructiveActions: true
+intent: Prefer undo for frequent, low-risk deletions to avoid dialog fatigue.
+checks:
+  - Identify high-frequency, low-risk removals such as swipe-to-dismiss, remove-from-list, unfavorite and clear-one-notification
+  - Check whether those removals offer undo instead of, or before, a confirmation dialog
+  - Check the undo window is not shorter than the platform default snackbar duration
+acceptanceCriteria:
+  - Frequent low-risk removals offer an undo affordance
+  - Undo window is at least the platform default snackbar duration and keeps the Undo control reachable
+  - Undo restores the item to its previous position and state
+exceptions:
+  - Removals that cannot be reversed technically
+falsePositiveIndicators:
+  - Confirmation dialog used for rare high-stakes items
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: material-snackbar
+  - sourceId: apple-hig
+audit:
+  mode: ai-assisted
+  discover:
+    - "Dart: Dismissible with onDismissed, ScaffoldMessenger.showSnackBar with SnackBarAction, removeAt or remove on list state"
+    - "Swift: .swipeActions with delete, UIContextualAction, Snackbar-like toast helpers, undoManager"
+    - "Kotlin/Compose: SwipeToDismissBox, Snackbar with action, undo handlers; Android Views: Snackbar.make with setAction"
+    - "Web/React: toast or snackbar components with an action, optimistic removal followed by a timer"
+  procedure:
+    - Find removal actions that run without a confirmation dialog and are triggered often (swipe, remove chip, unfavorite)
+    - Check whether the removal shows an Undo action that reverses it
+    - Check that the undo path restores the data (not just hides the row) and that the delete is deferred until the window closes
+    - Read the undo window duration and compare it with the platform default snackbar duration
+  validEquivalents:
+    - Confirmation dialog for rare or high-stakes removals, which is the intended pattern for those items
+    - Removal that cannot be reversed technically and states that clearly before the action
+  failSignals:
+    - A frequent swipe-delete or remove action removes data immediately with no undo and no confirmation
+    - An Undo action is shown but it does not restore the underlying data
+    - The undo window is set below the platform default snackbar duration
+  passSignals:
+    - Frequent removals show Undo with a window at least as long as the platform default
+    - Undo restores the item in its original position with its data

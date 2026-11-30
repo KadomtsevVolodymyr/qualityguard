@@ -1,0 +1,56 @@
+topics:
+  - name: auth-authorization-controls
+    summary: "authorization: object-level (BOLA/IDOR), function-level, property-level, tenant isolation, entitlements and mass assignment"
+    rules:
+      - ATZ-ENT-001
+      - ATZ-ENT-002
+      - ATZ-FUN-001
+      - ATZ-FUN-002
+      - ATZ-FUN-003
+      - ATZ-OBJ-001
+      - ATZ-OBJ-002
+      - ATZ-OBJ-003
+      - ATZ-OBJ-004
+      - ATZ-PRP-001
+      - ATZ-PRP-002
+      - ATZ-PRP-003
+  - name: auth-credential-handling
+    summary: "credential handling: password hashing and policy, reset, enumeration, brute-force controls, MFA, OTP, magic links, local app lock and account change reauthentication"
+    rules:
+      - AUT-BIO-001
+      - AUT-MFA-001
+      - AUT-MFA-002
+      - AUT-MFA-003
+      - AUT-MGT-001
+      - AUT-MGT-002
+      - AUT-MLK-001
+      - AUT-PWD-001
+      - AUT-PWD-002
+      - AUT-PWD-003
+      - AUT-PWD-004
+      - AUT-PWD-005
+  - name: auth-oauth-federation
+    summary: "OAuth and social login: PKCE, state and nonce, redirect URI matching, server-side ID token verification, account linking and scopes"
+    rules:
+      - AUT-OAU-001
+      - AUT-OAU-002
+      - AUT-OAU-003
+      - AUT-OAU-004
+      - AUT-OAU-005
+      - AUT-OAU-006
+  - name: auth-session-lifecycle
+    summary: "session and token lifecycle: cookie flags, rotation, logout invalidation, token lifetimes, refresh rotation, JWT validation, token transport, timeouts and revocation"
+    rules:
+      - SES-LIF-001
+      - SES-LIF-002
+      - SES-LIF-003
+      - SES-LIF-004
+      - SES-LIF-005
+      - SES-LIF-006
+      - SES-LIF-007
+      - SES-LIF-008
+      - SES-LIF-009
+      - SES-LIF-010
+      - SES-LIF-011
+      - UPD-SES-001
+      - INT-SGN-001

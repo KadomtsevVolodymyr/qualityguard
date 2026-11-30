@@ -1,0 +1,69 @@
+id: INT-RET-001
+version: 1.0.0
+title: "Return from an external app or browser resumes the pending flow"
+category: usability
+subcategory: interruptions
+status: active
+classification: conditional
+severity: high
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - "ios"
+  - "android"
+  - "web"
+technologies:
+  - "universal"
+verificationMethods:
+  - "static"
+  - "manual"
+  - "runtime"
+implementationStatus: ai-instructed
+applicability:
+  opensExternalApps: true
+intent: "A multi-step flow that leaves the app must restore its state when the user comes back, or the user is left on a blank screen or a spinner."
+checks:
+  - "Find flows that leave the app: OAuth or OIDC browser sessions, payment or bank confirmation pages, email verification links, share sheets, mail composers, map handoffs"
+  - "Check pending state (cart, form, verification step, order id) is persisted before the handoff"
+  - "Check the return path (app link, callback URL, resume handler) restores the step or shows an explicit result"
+  - "Check cancelling in the external app returns the user to the originating screen with a message"
+acceptanceCriteria:
+  - "Returning from the external step lands on the same flow step with inputs and order state intact, and cancelling shows a clear message"
+exceptions:
+  - "Flows that complete entirely inside the external app and never return to the app"
+falsePositiveIndicators:
+  - "Callback handler restores pending state from storage"
+  - "Result polled from the server on resume"
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references: []
+requires: []
+agentConditions:
+  - "App hands off a flow to a browser, another app, a payment or bank app, or an identity provider and expects the user to return"
+audit:
+  mode: runtime
+  discover:
+    - "\"**/*.{dart,ts,tsx,js,jsx,swift,kt}\""
+    - "Identifiers: launchUrl, url_launcher, openURL, Linking.openURL, ASWebAuthenticationSession, CustomTabsIntent, SFSafariViewController, window.open, 3DS, redirect_uri, onResume, appLifecycleState"
+  procedure:
+    - "List the points where the app opens an external URL or app during a flow"
+    - "Check what state is saved before leaving and where it is read on return"
+    - "Check the cancel and failure branches of the external step"
+    - "Confirm with a runtime run of the handoff before reporting"
+  validEquivalents:
+    - "Server-side order status polled on return"
+    - "Flow restarts from a saved draft with the same order id"
+  failSignals:
+    - "After paying in the bank app, the user returns to a blank checkout and the order is not shown as pending"
+    - "Cancelling the identity provider page leaves a spinner that never ends"
+  passSignals:
+    - "Return restores the flow step and shows a result or retry, and cancellation returns to the originating screen"
+  runtimeCheck: "Start a flow that opens an external browser or app, complete it, then cancel it on a second run, and check the state of the originating screen on return."

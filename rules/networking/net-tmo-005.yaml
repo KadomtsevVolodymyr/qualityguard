@@ -1,0 +1,63 @@
+id: NET-TMO-005
+version: 1.0.0
+title: Cancel requests on screen exit
+category: networking
+subcategory: timeouts-cancellation
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  apiClient: true
+intent: Stop wasted work and stale callbacks when users leave a screen.
+checks:
+  - Verify in-flight requests are cancelled or ignored when the owning screen or scope is disposed.
+acceptanceCriteria:
+  - No state update occurs after the owner is disposed.
+exceptions:
+  - Fire-and-forget analytics or writes that must complete.
+falsePositiveIndicators:
+  - The behavior 'Cancel requests on screen exit' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: rfc-http
+  - sourceId: rfc-http
+requires:
+  - httpClient
+audit:
+  mode: ai-assisted
+  discover:
+    - "Screen or view model disposal hooks (identifiers: dispose, onDispose, onCleared, deinit, onDestroy, ngOnDestroy, componentWillUnmount, useEffect cleanup, CancelToken, CancellationToken, AbortController, Job.cancel, Task cancel, ViewModelScope)"
+  procedure:
+    - Find requests started from a screen or view model and the disposal hook of that owner.
+    - Check that in-flight requests are cancelled or their results ignored when the owner is disposed.
+    - Check that state updates after the response check whether the owner is still alive.
+  validEquivalents:
+    - Request tied to a coroutine or task scope cancelled with the owner
+    - Results ignored with a mounted or disposed flag
+  failSignals:
+    - Request started in a screen without any cancel or disposed check
+    - setState or view model update after dispose from a request callback
+  passSignals:
+    - AbortController, CancelToken or scope cancellation in the dispose path
+    - Mounted or disposed check before updating state

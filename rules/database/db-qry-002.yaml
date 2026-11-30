@@ -1,0 +1,64 @@
+id: DB-QRY-002
+version: 1.0.0
+title: Select only needed columns
+category: database
+subcategory: qry
+status: active
+classification: recommendation
+severity: low
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - postgresql
+  - mysql
+  - sqlite
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  queriesRelationalTables: true
+intent: SELECT star pulls large columns and breaks when schema changes.
+checks:
+  - Check hot paths avoid SELECT * and fetching large blobs unnecessarily.
+acceptanceCriteria:
+  - Queries fetch only columns they use.
+exceptions:
+  - Admin tooling and ad hoc scripts.
+falsePositiveIndicators:
+  - ORM projection is applied automatically.
+evidence:
+  required:
+    - fileLocation
+    - affectedQueryOrSchema
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: postgres-docs
+requires:
+  - sqlDatabase
+audit:
+  mode: ai-assisted
+  discover:
+    - "SELECT star patterns: SELECT *, select('*'), findAll without projection, Model.objects.all() serialized wholesale, ORM default select without select_fields, Room @Query('SELECT *')"
+    - "Large columns: blob, bytea, text payloads, JSON columns, base64 image columns read in list queries"
+  procedure:
+    - Find SELECT * and default full-entity queries on hot paths (list endpoints, dashboards, background loops).
+    - Check whether large columns (blobs, long text, JSON payloads) are fetched on paths that do not use them.
+    - Rule out admin tooling and ad hoc scripts and ORM projections applied automatically.
+  validEquivalents:
+    - Explicit column list on hot queries
+    - ORM projection or DTO query that selects only needed fields
+    - SELECT * in admin or one-off scripts
+  failSignals:
+    - GET /users list runs SELECT * on a table with a large bio or avatar blob column that the response omits
+    - Hot path reads a large JSON column but returns only one key
+  passSignals:
+    - Hot-path queries list only the columns they use and skip large blobs

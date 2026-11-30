@@ -1,0 +1,74 @@
+id: UX-DST-005
+version: 1.0.0
+title: Account and data deletion is multi-step and informative
+category: usability
+subcategory: destructive
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appOffersAccountDeletion: true
+intent: Make account deletion consequences clear before it happens.
+checks:
+  - Locate the account or data deletion entry point and every screen it passes through
+  - Check the flow states what will be removed (data categories, linked items, subscriptions or recovery window) before the final step
+  - Check an explicit confirmation step precedes the deletion request
+acceptanceCriteria:
+  - Users see what will be removed before deletion starts
+  - An explicit confirmation precedes the deletion request
+  - If deletion is delayed or scheduled, the flow says so and when it takes effect
+exceptions:
+  - Apps without accounts
+  - Account deletion performed only through a web flow that states the same consequences
+falsePositiveIndicators:
+  - Deletion handled by a web flow that meets the same bar (verify the web flow text before accepting)
+  - Deletion action only reachable after a multi-step review screen in a shared settings component
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-hig-alerts
+  - sourceId: material-dialogs
+requires:
+  - userAuthentication
+agentConditions:
+  - The app offers in-app account or user-data deletion
+audit:
+  mode: ai-assisted
+  discover:
+    - "Identifiers: deleteAccount, delete_account, removeAccount, accountDeletion, DeleteAccount, deleteUser, /account or /user DELETE routes"
+    - "Screens and strings: delete account, close account, delete my data, Settings or Profile screens with danger zones"
+    - Dart, Swift, Kotlin, React and server handlers that call the delete endpoint or the auth provider user delete API (Firebase, Supabase, Appwrite)
+  procedure:
+    - Find the delete-account or delete-data entry points and the screens between entry and the final request
+    - Check whether the first screen names the data or items that will be removed and any irreversible effects such as active subscriptions
+    - Check the final step requires explicit confirmation (typed confirmation, checkbox or a confirm button after review)
+    - Check the request is not sent from a single tap on the entry point
+  validEquivalents:
+    - Multi-step flow with a review screen and a confirm action that states the consequences
+    - Deletion handled by a web flow that presents the same consequences and confirmation (read the web page text to confirm)
+  failSignals:
+    - The delete-account endpoint or auth delete API is called from a single tap with no confirmation
+    - The confirmation step does not describe what will be removed or what becomes unrecoverable
+  passSignals:
+    - A review screen lists removed data and consequences, followed by an explicit confirm step before the request
+    - Scheduled or delayed deletion is described with its effective date

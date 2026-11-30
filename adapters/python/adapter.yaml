@@ -1,0 +1,33 @@
+name: python
+title: Python
+kind: language
+status: guidance
+detects:
+  files:
+    - pyproject.toml
+    - requirements.txt
+    - setup.py
+    - Pipfile
+  dependencies: []
+  content:
+    - "import sqlalchemy"
+    - "subprocess.run("
+capabilities:
+  detection: true
+  aiGuidance: true
+  staticValidators:
+    - AUT-PWD-001
+    - PRD-DBG-001
+    - SEC-INJ-001
+    - SEC-INJ-006
+    - SEC-WEB-005
+    - SES-LIF-007
+  runtime: false
+limitations:
+  - "Language-level guidance; framework specifics live in fastapi, django, flask adapters."
+  - "Executable validators: AUT-PWD-001, PRD-DBG-001, SEC-INJ-001, SEC-INJ-006, SEC-WEB-005, SES-LIF-007. Executable checks are pattern-based (no language parser is used) and are limited to the listed rules. Everything else is review-only."
+versionNotes:
+  - "Python 3.9 is EOL; target 3.10+ or the current supported release."
+  - "passlib is unmaintained; prefer argon2-cffi, bcrypt or hashlib.scrypt from the standard library."
+  - "Pydantic v2 is current; v1 APIs (validator, parse_obj) are deprecated."
+guidance: guidance.md

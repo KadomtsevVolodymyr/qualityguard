@@ -1,0 +1,63 @@
+id: PRF-WEB-004
+version: 1.0.0
+title: Images use modern formats and responsive sizes
+category: performance
+subcategory: web-vitals-bundle
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  webApp: true
+intent: Cut image bytes.
+checks:
+  - Check images use srcset or sizes and efficient formats such as WebP or AVIF.
+acceptanceCriteria:
+  - Images are not served much larger than displayed.
+exceptions:
+  - Vector assets.
+falsePositiveIndicators:
+  - The behavior 'Images use modern formats and responsive sizes' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: web-vitals
+  - sourceId: web-perf
+requires:
+  - webUi
+audit:
+  mode: ai-assisted
+  discover:
+    - img src and srcset, picture source elements, sizes attributes, next/image or Image components with width and quality, image CDN URL parameters (w=, width=, fm=webp, format=auto, f=auto), build image plugins (vite-imagetools, sharp, imagemin)
+    - Source image dimensions in the repository (public/, assets/, static/)
+  procedure:
+    - List raster images in the page and their source file or URL.
+    - Check the served format is WebP or AVIF (via picture sources, CDN auto format, or framework optimization).
+    - Check srcset or sizes, or a CDN width parameter, makes the served size close to the displayed size.
+  validEquivalents:
+    - Vector assets (SVG) that are not raster
+    - Framework image optimization configured and used for all images
+    - Single small image already close to display size in an efficient format
+  failSignals:
+    - Image of several thousand pixels displayed at a few hundred pixels with no srcset or resize
+    - JPEG or PNG served for large photos with no modern format source
+  passSignals:
+    - Responsive srcset or sizes in place
+    - WebP or AVIF served with fallback

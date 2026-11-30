@@ -1,0 +1,63 @@
+id: TQA-MNT-001
+version: 1.0.0
+title: Tests do not couple to private implementation details
+category: testing
+subcategory: maintainability
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - ai-assisted
+  - static
+implementationStatus: ai-instructed
+applicability:
+  hasAutomatedTests: true
+requires:
+  - automatedTests
+audit:
+  mode: ai-assisted
+  discover:
+    - "Python: obj._method, patch('module._private'); TypeScript: (obj as any).privateField, wrapper.vm and state access; Dart: @visibleForTesting members used by tests; Swift: @testable import reaching internal state; Kotlin: reflection with isAccessible = true; Go: same-package tests calling unexported helpers; RSpec: send(:private_method)"
+  procedure:
+    - Search test files for private member access, reflection and underscore-prefixed names.
+    - For each hit, check whether the public interface can express the same assertion.
+    - Check whether the member is a documented seam.
+  validEquivalents:
+    - Documented injection seam
+    - Access needed for a serialization format test
+  failSignals:
+    - Test calls a private helper and would break on a refactor that keeps public output
+    - Test asserts a private cache field instead of the returned value
+  passSignals:
+    - Tests use the public interface
+    - Internal access limited to documented seams
+intent: Tests that reach into private members break on every refactor that keeps the public behavior unchanged.
+checks:
+  - Find tests that access non-public members, internal state or reflection.
+  - Check whether the same behavior can be asserted through the public interface.
+acceptanceCriteria:
+  - Tests assert public behavior, and any access to internal members is limited to documented seams.
+exceptions:
+  - Test seams intentionally exposed for injection and documented as such
+falsePositiveIndicators:
+  - Access to a generated internal member for serialization tests
+evidence:
+  required:
+    - fileLocation
+    - accessedMember
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references: []

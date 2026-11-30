@@ -1,0 +1,65 @@
+id: PRV-LOG-006
+version: 1.0.0
+title: Sensitive data encrypted at rest on servers
+category: privacy
+subcategory: pii-leakage
+status: active
+classification: recommendation
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - ai-assisted
+implementationStatus: ai-instructed
+applicability:
+  storesSensitivePii: true
+intent: Encryption at rest limits exposure from stolen disks or backups.
+checks:
+  - Check database, storage, backup encryption and key management
+acceptanceCriteria:
+  - Encryption enabled with managed keys
+exceptions:
+  - Low sensitivity
+falsePositiveIndicators:
+  - Platform default evidenced
+evidence:
+  required:
+    - configEvidence
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: gdpr
+  - sourceId: owasp-asvs
+requires: []
+agentConditions:
+  - Backend stores sensitive personal data
+audit:
+  mode: ai-assisted
+  discover:
+    - "Infrastructure definitions: *.tf, cloudformation or *.yaml with AWS::RDS, docker-compose.yml, helm values, prisma or ORM datasource config"
+    - "Encryption settings: storage_encrypted, encrypted: true, kms_key_id, SSE, encryption_at_rest, backup encryption"
+  procedure:
+    - Find database, object storage and backup definitions in infrastructure or configuration files
+    - Check each for an explicit encryption-at-rest setting
+    - Check whether keys come from a managed key service or a customer-managed key reference
+    - Rule out managed services with encryption enabled by default when the default is evidenced in config or provider documentation
+  validEquivalents:
+    - Provider default encryption evidenced in config or documented for the service version
+    - Customer-managed KMS keys referenced in config
+  failSignals:
+    - Database or bucket definition with encryption disabled
+    - No encryption configuration anywhere and no evidence of provider default
+  passSignals:
+    - Encryption enabled with managed keys in config
+    - Provider default encryption confirmed in config comments or documentation
+  manualEvidence: Cloud console or provider settings showing encryption enabled on databases, object storage and backups, and the key policy used.

@@ -1,0 +1,77 @@
+id: APL-PRV-024
+version: 1.0.0
+title: Required-reason API usage has approved declared reasons
+category: store-compliance
+subcategory: privacy
+status: active
+classification: mandatory
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+technologies:
+  - universal
+verificationMethods:
+  - static
+implementationStatus: ai-instructed
+applicability:
+  appCodeCallsRequiredReasonApis: true
+intent: Upcoming Requirements (May 1, 2024) says apps must include approved reasons for the listed required-reason APIs to upload to App Store Connect.
+checks:
+  - Find usages of file timestamp, system boot time, disk space, active keyboard and user defaults APIs.
+  - Verify the privacy manifest declares an approved reason for each; the categories are file timestamp, system boot time, disk space, active keyboards and user defaults, and each reason must come from the list in Apple's NSPrivacyAccessedAPIType documentation.
+acceptanceCriteria:
+  - Each used category has an approved declared reason matching actual use.
+exceptions:
+  - None for first-party code.
+falsePositiveIndicators:
+  - API appears only in dead code excluded from the binary.
+evidence:
+  required:
+    - fileLocation
+    - manifestEntry
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-upcoming-requirements
+    section: "May 1, 2024: Approved reasons for APIs"
+    verifiedOn: 2026-11-30
+  - sourceId: apple-required-reason-api
+    section: Overview
+    verifiedOn: 2026-11-30
+  - sourceId: apple-privacy-accessed-api-type
+    section: NSPrivacyAccessedAPIType (categories and reasons)
+    verifiedOn: 2026-11-30
+effectiveFrom: 2024-05-01
+requires:
+  - mobileApp
+agentConditions:
+  - Approved reason codes and categories are checked against Apple's current required-reason documentation, which was read on 2026-11-30 from Apple's documentation JSON (see registries/verification.json)
+audit:
+  mode: ai-assisted
+  discover:
+    - ios/Runner/PrivacyInfo.xcprivacy
+    - "**/*.xcprivacy"
+    - "**/*.swift"
+    - "**/*.m"
+    - "**/*.dart"
+    - ios/Podfile.lock
+    - Package.resolved
+  procedure:
+    - "Search app code for required-reason API calls: UserDefaults, file timestamps (creationDate, modificationDate, stat), system boot time (systemUptime), disk space (volumeAvailableCapacity), active keyboards (activeInputModes)."
+    - Read NSPrivacyAccessedAPITypes in the app's PrivacyInfo.xcprivacy and map each API category to its declared reason codes.
+    - Report calls with no declared category, and declared categories with no matching calls.
+    - Check the reason codes against the approved list in the NSPrivacyAccessedAPIType documentation before claiming a reason is valid.
+  validEquivalents:
+    - Declared reason that matches the documented approved reason for the call.
+    - No required-reason API calls in app code and in shipped SDKs.
+  failSignals:
+    - Required-reason API used with no NSPrivacyAccessedAPITypes entry.
+    - Reason code that does not match the call's approved reason.
+  passSignals:
+    - Every required-reason API call in app code has a matching declared reason.

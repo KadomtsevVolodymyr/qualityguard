@@ -1,0 +1,64 @@
+id: API-GQL-001
+version: 1.0.0
+title: GraphQL depth and complexity limits
+category: api
+subcategory: gql
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - graphql
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  exposesGraphql: true
+intent: Deeply nested or aliased queries can exhaust servers with a single request.
+checks:
+  - Verify query depth, complexity or cost limits and persisted queries or timeouts exist.
+acceptanceCriteria:
+  - Abusive queries are rejected before execution.
+exceptions:
+  - Private schemas queried only by trusted first-party code.
+falsePositiveIndicators:
+  - Gateway enforces cost analysis.
+evidence:
+  required:
+    - fileLocation
+    - affectedEndpoint
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: graphql-spec
+  - sourceId: graphql-best-practices
+requires:
+  - graphql
+audit:
+  mode: ai-assisted
+  discover:
+    - "Server setup: ApolloServer plugins, graphql-depth-limit, graphql-query-complexity, graphql-cost-analysis, Yoga plugins, graphene depth checks, Strawberry extensions, gqlgen complexity, graphql-java MaxQueryDepthInstrumentation"
+    - "Execution timeouts and persisted queries: persistedQueries, APQ, timeout settings in the GraphQL HTTP handler"
+  procedure:
+    - Locate the GraphQL server construction and its validation rules or plugins.
+    - Check for a depth limit, complexity or cost limit, or persisted-query allowlist applied to the public endpoint.
+    - Check for an execution timeout, and rule out cost analysis configured in a gateway in the repo.
+  validEquivalents:
+    - Persisted-query allowlist that rejects arbitrary documents
+    - Gateway-level cost analysis configured in repo infrastructure
+    - Private schema reachable only by trusted first-party code
+  failSignals:
+    - GraphQL endpoint with no depth, complexity or cost validation and no persisted queries
+    - Recursive types allow unbounded nesting with no guard
+  passSignals:
+    - Queries are rejected before execution when depth or cost exceeds a limit
+    - Only allowlisted operations run on the public endpoint

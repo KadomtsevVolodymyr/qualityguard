@@ -1,0 +1,69 @@
+id: SEC-TLS-006
+version: 1.0.0
+title: HSTS enabled for web origins
+category: security
+subcategory: transport
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - web
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  servesWebOverHttps: true
+intent: Strict-Transport-Security prevents downgrade and cookie hijacking on first-party origins.
+checks:
+  - Check for HSTS header with adequate max-age
+  - Consider includeSubDomains where appropriate
+acceptanceCriteria:
+  - HSTS header present on HTTPS responses
+  - Max-age is at least six months
+exceptions:
+  - Internal tools not exposed to browsers
+falsePositiveIndicators:
+  - Header added by CDN or reverse proxy
+evidence:
+  required:
+    - headerEvidence
+    - configLocation
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-cheatsheets
+requires:
+  - webUi
+audit:
+  mode: runtime
+  discover:
+    - "HSTS headers in server or framework config: Strict-Transport-Security, helmet hsts, Django SECURE_HSTS_SECONDS, Rails force_ssl, Spring headers config"
+    - "Reverse proxy and CDN header rules: nginx add_header Strict-Transport-Security, Cloudflare HSTS setting, Vercel or Netlify headers file"
+    - Domain list for includeSubDomains decisions
+  procedure:
+    - Find the HSTS header source in app, proxy, or CDN config
+    - Check max-age is at least 15552000 (six months) and that the header is sent only over HTTPS
+    - Check whether includeSubDomains is used only when all subdomains serve HTTPS
+    - Confirm the header is present on the production response
+  validEquivalents:
+    - HSTS added by the CDN or edge with the same settings
+    - HSTS preload is optional and not required by this rule
+  failSignals:
+    - No HSTS header on HTTPS responses
+    - max-age below 15552000
+    - includeSubDomains set while a subdomain serves plain HTTP
+  passSignals:
+    - HSTS header with max-age of at least six months on HTTPS responses
+  runtimeCheck: curl -sI https://PRODUCTION_HOST and confirm Strict-Transport-Security with max-age of at least 15552000.
+agentConditions: []

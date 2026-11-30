@@ -1,0 +1,63 @@
+id: NET-TMO-010
+version: 1.0.0
+title: Timeouts for third-party SDK calls
+category: networking
+subcategory: timeouts-cancellation
+status: active
+classification: recommendation
+severity: low
+fixRisk: trivial
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  apiClient: true
+intent: Keep SDK-initiated calls from blocking user flows.
+checks:
+  - Check blocking awaits on third-party SDK network calls are bounded by a timeout.
+acceptanceCriteria:
+  - SDK calls on critical paths cannot block UI indefinitely.
+exceptions:
+  - SDKs documenting internal bounded timeouts.
+falsePositiveIndicators:
+  - The behavior 'Timeouts for third-party SDK calls' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: rfc-http
+  - sourceId: rfc-http
+requires:
+  - httpClient
+audit:
+  mode: ai-assisted
+  discover:
+    - "Calls to third-party SDK network APIs awaited on user-facing paths (identifiers: await, Future, .then, async, runBlocking, sdk., Purchases., Analytics., Auth., Sentry., login, signIn, fetchRemoteConfig)"
+  procedure:
+    - Find awaited calls to third-party SDKs that perform network work on a user-facing path (sign-in, checkout, startup).
+    - Check whether each await is bounded by a timeout or runs off the critical path.
+    - Rule out SDKs that document their own bounded timeouts before reporting.
+  validEquivalents:
+    - SDK call run as fire-and-forget telemetry
+    - SDK documented with an internal bounded timeout
+  failSignals:
+    - Startup or sign-in waits on an SDK network call with no timeout
+    - UI blocked indefinitely on an SDK response
+  passSignals:
+    - SDK call wrapped with a timeout and a fallback
+    - Non-critical SDK work run in the background

@@ -1,0 +1,64 @@
+id: CNS-PRM-001
+version: 1.0.0
+title: "Permission requests follow one flow across entry points"
+category: usability
+subcategory: cross-feature-consistency
+status: active
+classification: conditional
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - "ios"
+  - "android"
+technologies:
+  - "universal"
+verificationMethods:
+  - "static"
+  - "manual"
+  - "runtime"
+implementationStatus: ai-instructed
+applicability:
+  usesRuntimePermissions: true
+intent: "The same permission asked differently from different screens, with repeated prompts or a settings link on only one path, confuses users and can leave a dead button."
+checks:
+  - "List every place the same permission is requested: camera, photos, location, contacts, notifications, microphone"
+  - "Compare rationale text, whether the prompt is shown again after denial, and whether a settings link is offered"
+  - "Check permanently denied state is handled the same way on each path"
+acceptanceCriteria:
+  - "Each permission follows one request and denial flow on every entry point, and a permanent denial leads to system settings wherever the feature needs it"
+exceptions:
+  - "Entry points that need a narrower scope, such as read-only access, when the difference is shown to the user"
+falsePositiveIndicators:
+  - "One permission helper used by every entry point"
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references: []
+requires:
+  - "runtimePermissions"
+audit:
+  mode: ai-assisted
+  discover:
+    - "\"**/*.{dart,kt,java,swift,ts,tsx}\""
+    - "Identifiers: requestPermissions, Permission.camera.request, permission_handler, ActivityResultContracts, requestWhenInUseAuthorization, AVCaptureDevice.requestAccess, PHPhotoLibrary.requestAuthorization, shouldShowRequestPermissionRationale"
+  procedure:
+    - "Find all request calls for the same permission"
+    - "Compare the rationale text and the code path taken after a denial"
+    - "Check permanent denial leads to a settings action on each path"
+    - "Report only when one path can leave the user without a working path to the feature"
+  validEquivalents:
+    - "Shared permission helper with one rationale and denial flow"
+    - "Different scope per path with each scope explained"
+  failSignals:
+    - "Photo picker from the profile opens settings after denial, but from chat it re-triggers a system prompt that the OS no longer shows, so the button does nothing"
+    - "Location is explained on onboarding, but the first map request has no explanation and the denial branch leads nowhere"
+  passSignals:
+    - "Every entry point uses the same rationale and reaches a working path after denial"

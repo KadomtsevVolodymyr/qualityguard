@@ -1,0 +1,67 @@
+id: SEC-SSR-005
+version: 1.0.0
+title: Outbound HTTP clients enforce timeouts and redirect limits
+category: security
+subcategory: ssrf
+status: active
+classification: recommendation
+severity: low
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  makesServerHttpRequests: true
+intent: Unbounded outbound calls exhaust resources and extend SSRF abuse.
+checks:
+  - Check timeout configuration and redirect following limits
+  - Look for infinite default timeouts
+acceptanceCriteria:
+  - Timeouts and max redirects are configured
+  - Response sizes are capped
+exceptions:
+  - Streaming downloads with explicit limits
+falsePositiveIndicators:
+  - Library defaults verified as bounded
+evidence:
+  required:
+    - clientConfig
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-api-top10
+requires:
+  - httpClient
+audit:
+  mode: ai-assisted
+  discover:
+    - "Outbound client construction: axios.create, got, requests.Session, httpx.Client, HttpClient with timeouts, OkHttp builder, URLSession configuration, Guzzle options"
+    - "Timeout keywords: timeout, connectTimeout, readTimeout, socket_timeout, Timeout.Infinite, redirect, max_redirects, allowRedirects"
+    - "Per-call HTTP usage without explicit options: fetch(url) with no signal, requests.get(url) with no timeout"
+  procedure:
+    - List outbound HTTP calls and their client configuration
+    - Check that a connect and total timeout is set either on the client or the call
+    - Check that the redirect limit is explicit or redirects are disabled for server-to-server calls
+    - Check that response bodies are read with a size cap for untrusted hosts, and that library defaults are verified as bounded in the pinned version
+  validEquivalents:
+    - Shared client with timeouts configured once and used by all callers
+    - Library whose default timeout is bounded in the pinned version, verified in its docs
+  failSignals:
+    - requests.get(url) with no timeout argument on server code
+    - HTTP client built with infinite read timeout
+    - Redirects followed without limit
+  passSignals:
+    - Explicit connect and read timeouts on every server-side client
+    - Redirect limit set or redirects disabled
+agentConditions: []

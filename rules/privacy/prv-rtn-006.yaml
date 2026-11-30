@@ -1,0 +1,68 @@
+id: PRV-RTN-006
+version: 1.0.0
+title: Subscription and purchase data handled on deletion
+category: privacy
+subcategory: retention-deletion
+status: active
+classification: recommendation
+severity: low
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - ai-assisted
+implementationStatus: ai-instructed
+applicability:
+  hasPaidFeatures: true
+intent: Users should be warned about active subscriptions at deletion.
+checks:
+  - Check deletion UX mentions subscriptions and legal retention
+acceptanceCriteria:
+  - Warning shown
+  - Records retained only as required
+exceptions:
+  - Free apps
+falsePositiveIndicators:
+  - Deletion flow already warns about active subscriptions
+  - Purchase records held only by the platform store
+evidence:
+  required:
+    - uiLocation
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-account-deletion
+requires: []
+agentConditions:
+  - App sells subscriptions or in-app purchases
+audit:
+  mode: ai-assisted
+  discover:
+    - "Account deletion UI: deleteAccount, DeleteAccount screen, delete confirmation dialog strings"
+    - "Purchase records: subscriptions, purchases, receipts, entitlements tables or collections"
+  procedure:
+    - Find the account deletion confirmation text and flow
+    - Check whether the text mentions active subscriptions and how to cancel them
+    - Trace deletion of purchase and receipt records and identify which are retained and why
+    - Rule out flows where subscriptions are managed entirely by the platform store and the flow says so
+  validEquivalents:
+    - Deletion warning stating that subscriptions must be cancelled in the store account
+    - Purchase records retained for a documented legal or accounting duty
+  failSignals:
+    - Deletion proceeds with no mention of active subscriptions
+    - Purchase records deleted in full where a retention duty is documented
+  passSignals:
+    - Warning shown before deletion about active subscriptions
+    - Retained purchase records limited and documented
+  runtimeCheck: Start account deletion on a test account with an active test subscription and confirm the warning is shown before the final confirmation.

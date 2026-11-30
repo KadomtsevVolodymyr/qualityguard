@@ -1,0 +1,64 @@
+id: TQA-MUT-004
+version: 1.0.0
+title: Tests detect persistence writes that are never read back
+category: testing
+subcategory: mutation-robustness
+status: active
+classification: recommendation
+severity: high
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - runtime
+  - ai-assisted
+implementationStatus: ai-instructed
+applicability:
+  hasAutomatedTests: true
+requires:
+  - automatedTests
+audit:
+  mode: runtime
+  discover:
+    - "Repositories and DAOs: save(, insert(, update(, upsert, Room @Insert, Core Data save(), SwiftData modelContext.save(), Drift into(, Hive put, SharedPreferences setString, Prisma create(, GORM Create(, Django save(), Flutter sqflite insert"
+  procedure:
+    - List persistence calls in the unit under test.
+    - For each write, find a test that reads the record back through the store and asserts its fields.
+    - Run the mutation that removes each write call (see runtimeCheck) and check whether a test fails.
+    - Exclude writes whose effect is verified by TST-INT-001 integration tests.
+  validEquivalents:
+    - Write verified through a repository contract test against the real engine
+  failSignals:
+    - Mutant removing the write survives because the test asserts only the return value
+  passSignals:
+    - Write removal kills at least one test
+    - Read-back assertion present
+  runtimeCheck: Run `qualityguard tests mutate <path> --cmd "<test command>" --allow-execute` on the repository module and list surviving write-call mutants.
+intent: Tests that assert only the in-memory return value pass even when the record is never saved, causing silent data loss.
+checks:
+  - Find writes in the unit under test.
+  - Check that tests read back through the real store or a faithful fake.
+acceptanceCriteria:
+  - Each persisted write is verified by reading back through the same contract, and removing the write is detected.
+exceptions:
+  - Pure caches with a tested cache-state assertion
+falsePositiveIndicators:
+  - Writes covered by an integration test against the real engine
+evidence:
+  required:
+    - fileLocation
+    - writeCall
+    - readBackTest
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references: []

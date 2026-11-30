@@ -1,0 +1,67 @@
+id: DB-QRY-004
+version: 1.0.0
+title: Bounded result sets
+category: database
+subcategory: qry
+status: active
+classification: conditional
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - postgresql
+  - mysql
+  - sqlite
+  - mongodb
+  - firestore
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  queriesCollections: true
+intent: Queries without LIMIT return ever larger results as data grows.
+checks:
+  - Check queries on growing tables use LIMIT or cursors.
+acceptanceCriteria:
+  - No request-path query can return unbounded rows.
+exceptions:
+  - Config tables with a fixed size.
+falsePositiveIndicators:
+  - Cursor iteration is used in a batch job.
+evidence:
+  required:
+    - fileLocation
+    - affectedQueryOrSchema
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: postgres-docs
+requires: []
+agentConditions:
+  - Project runs queries on tables or collections that grow over time and are read in request handlers
+audit:
+  mode: ai-assisted
+  discover:
+    - "Unbounded reads: SELECT without LIMIT, findAll(), .all(), .find({}) without limit, collection.find() without limit(), Firestore get() without limit(), toArray() without limit, objects.all() in views"
+    - "Bounds: LIMIT, .limit(, .take(, paginate(, cursor iteration, batch iterators"
+  procedure:
+    - List request-path queries and check whether each returns a bounded number of rows (LIMIT, take, limit or cursor).
+    - Estimate whether the table or collection grows with user activity from the schema and writes.
+    - Rule out config tables with a fixed size and cursor iteration in batch jobs.
+  validEquivalents:
+    - Query with LIMIT or take plus pagination
+    - Cursor iteration in a batch job
+    - Fixed-size configuration table
+  failSignals:
+    - SELECT * FROM events WHERE user_id = ? with no LIMIT on a request path
+    - Firestore collection get() with no limit on a user's growing history
+  passSignals:
+    - Request-path queries on growing tables always return a bounded row set

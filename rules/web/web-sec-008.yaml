@@ -1,0 +1,64 @@
+id: WEB-SEC-008
+version: 1.0.0
+title: Canonical and robots metadata
+category: web
+subcategory: csp-pwa-seo
+status: active
+classification: recommendation
+severity: low
+fixRisk: trivial
+autofix: none
+owner: qualityguard-core
+platforms:
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  webApp: true
+intent: Avoid duplicate indexing.
+checks:
+  - Check canonical links and robots directives are right.
+acceptanceCriteria:
+  - Canonical set.
+exceptions:
+  - Private pages.
+falsePositiveIndicators:
+  - The behavior 'Canonical and robots metadata' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: mdn-csp
+  - sourceId: web-pwa
+  - sourceId: google-seo
+requires:
+  - webUi
+audit:
+  mode: ai-assisted
+  discover:
+    - link rel canonical tags, alternates canonical in metadata
+    - robots meta tags, noindex, X-Robots-Tag headers
+    - robots.txt and its Disallow rules
+    - canonical base URL config
+  procedure:
+    - Find canonical link tags and robots directives for each public route.
+    - Confirm each canonical value is an absolute URL of that page on the production host.
+    - Confirm private routes send noindex and that robots.txt does not block public pages.
+  validEquivalents:
+    - Canonical set by the framework metadata API from a central base URL
+    - Private pages (per exceptions)
+  failSignals:
+    - Public page has no canonical or its canonical points to another host or path
+    - robots.txt disallows public pages
+  passSignals:
+    - Public pages declare an absolute canonical URL, and private pages send noindex

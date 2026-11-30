@@ -1,0 +1,61 @@
+id: INF-DOC-004
+version: 1.0.0
+title: .dockerignore excludes unneeded files
+category: infrastructure
+subcategory: doc
+status: active
+classification: conditional
+severity: medium
+fixRisk: trivial
+autofix: conditional
+owner: qualityguard-core
+platforms:
+  - infrastructure
+technologies:
+  - docker
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  buildsContainerImages: true
+intent: Copying the whole repo leaks .git, env files and node_modules into context and layers.
+checks:
+  - Check .dockerignore exists and excludes VCS data, env files and local build outputs.
+acceptanceCriteria:
+  - Build context contains only required files.
+exceptions:
+  - Contexts built from a clean directory.
+falsePositiveIndicators:
+  - Dockerfile copies only specific paths.
+evidence:
+  required:
+    - fileLocation
+    - affectedResource
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: docker-best-practices
+requires:
+  - containers
+audit:
+  mode: ai-assisted
+  discover:
+    - .dockerignore at the build context root and in each Dockerfile's context directory
+    - COPY and ADD instructions (COPY . . or ADD . patterns that pull whole directories)
+  procedure:
+    - Check .dockerignore exists in the build context root.
+    - Check it excludes .git, env files (.env, *.env, secrets), node_modules, build outputs, and local IDE files where the Dockerfile copies the whole context.
+    - Rule out Dockerfiles that copy only specific paths and contexts built from a clean directory.
+  validEquivalents:
+    - Dockerfile copies specific paths only
+    - Build context created in an empty directory by CI
+  failSignals:
+    - COPY . . with no .dockerignore
+    - No .git or .env exclusion in .dockerignore while COPY . . is used
+  passSignals:
+    - Build context excludes VCS data, env files and local build outputs

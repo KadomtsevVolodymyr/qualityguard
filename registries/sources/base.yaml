@@ -1,0 +1,10 @@
+- id: apple-hig
+  title: Apple Human Interface Guidelines
+  provider: apple
+  url: https://developer.apple.com/design/human-interface-guidelines/
+  category: design-guidance
+- id: material-design
+  title: Material Design
+  provider: google
+  url: https://m3.material.io/
+  category: design-guidance

@@ -1,0 +1,69 @@
+id: SEC-BAS-005
+version: 1.0.0
+title: Supabase service role key never in clients
+category: security
+subcategory: backend-as-a-service
+status: active
+classification: conditional
+severity: critical
+fixRisk: high
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  usesSupabase: true
+intent: The service role key bypasses RLS and equals full database access.
+checks:
+  - Search client code, mobile builds, and public env for service_role keys
+acceptanceCriteria:
+  - Service key exists only in trusted server environments
+  - Clients use anon key plus RLS
+exceptions:
+  - Server-side functions
+falsePositiveIndicators:
+  - Key in secure server secret store
+evidence:
+  required:
+    - fileLocation
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: supabase-rls
+  - sourceId: owasp-top10
+requires:
+  - backendAsAService
+audit:
+  mode: ai-assisted
+  discover:
+    - "grep targets: service_role, SUPABASE_SERVICE_ROLE_KEY, sb_secret_, eyJ JWTs with role service_role"
+    - "Client env files: .env, .env.local, app.config, Info.plist, build.gradle, Dart --dart-define, next.config, vite.config (VITE_ or NEXT_PUBLIC_ prefixes)"
+    - Mobile and web bundles and committed config files
+  procedure:
+    - Search the whole repo, excluding ignored build output, for service role key names and the value pattern
+    - Check whether any match is in a client-bundled file, public env prefix, or committed config
+    - Check whether the key is read only by server code paths that never ship to clients
+    - Check git history for committed secrets only if the agent can access it; otherwise report as needing manual check
+  validEquivalents:
+    - Key read from a server secret store or CI secret at runtime in a Supabase Edge Function or backend service
+    - Placeholder value in .env.example
+  failSignals:
+    - service_role key or secret key literal in a Swift, Kotlin, Dart, JS, or TS client file
+    - NEXT_PUBLIC_ or VITE_ variable holding the service key
+  passSignals:
+    - Only the anon or publishable key appears in client code
+    - Service key referenced only from server modules
+agentConditions:
+  - Repository history may contain previously committed keys; confirm with a human if searching history is out of scope

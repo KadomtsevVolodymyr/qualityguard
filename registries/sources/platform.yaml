@@ -1,0 +1,150 @@
+- id: rfc-http
+  title: "HTTP Semantics (RFC 9110)"
+  provider: ietf
+  url: https://www.rfc-editor.org/rfc/rfc9110
+  category: protocol
+- id: rfc-http-cache
+  title: "HTTP Caching (RFC 9111)"
+  provider: ietf
+  url: https://www.rfc-editor.org/rfc/rfc9111
+  category: protocol
+- id: rfc6455
+  title: "The WebSocket Protocol (RFC 6455)"
+  provider: ietf
+  url: https://www.rfc-editor.org/rfc/rfc6455
+  category: protocol
+- id: oauth-rfc6749
+  title: "The OAuth 2.0 Authorization Framework (RFC 6749)"
+  provider: ietf
+  url: https://www.rfc-editor.org/rfc/rfc6749
+  category: protocol
+- id: idempotency-key
+  title: "The Idempotency-Key HTTP Header Field (IETF draft)"
+  provider: ietf
+  url: https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/
+  category: protocol
+- id: flutter-perf
+  title: "Flutter performance best practices"
+  provider: google
+  url: https://docs.flutter.dev/perf/best-practices
+  category: platform-docs
+- id: android-perf
+  title: "Android app performance"
+  provider: google
+  url: https://developer.android.com/topic/performance
+  category: platform-docs
+- id: apple-perf
+  title: "Apple developer performance documentation"
+  provider: apple
+  url: https://developer.apple.com/documentation/xcode/improving-your-app-s-performance
+  category: platform-docs
+- id: flutter-dispose
+  title: "Flutter State.dispose API"
+  provider: google
+  url: https://api.flutter.dev/flutter/widgets/State/dispose.html
+  category: platform-docs
+- id: android-data
+  title: "Android data and file storage"
+  provider: google
+  url: https://developer.android.com/training/data-storage
+  category: platform-docs
+- id: web-vitals
+  title: "Web Vitals"
+  provider: google
+  url: https://web.dev/articles/vitals
+  category: platform-docs
+- id: web-perf
+  title: "web.dev Performance"
+  provider: google
+  url: https://web.dev/performance
+  category: platform-docs
+- id: fcm-docs
+  title: "Firebase Cloud Messaging documentation"
+  provider: google
+  url: https://firebase.google.com/docs/cloud-messaging
+  category: platform-docs
+- id: apns-docs
+  title: "User Notifications framework"
+  provider: apple
+  url: https://developer.apple.com/documentation/usernotifications
+  category: platform-docs
+- id: android-notif-perm
+  title: "Android notification runtime permission"
+  provider: google
+  url: https://developer.android.com/develop/ui/views/notifications/notification-permission
+  category: platform-docs
+- id: android-app-links
+  title: "Android App Links"
+  provider: google
+  url: https://developer.android.com/training/app-links
+  category: platform-docs
+- id: apple-universal-links
+  title: "Supporting universal links in your app"
+  provider: apple
+  url: https://developer.apple.com/documentation/xcode/supporting-universal-links-in-your-app
+  category: platform-docs
+- id: storekit-docs
+  title: "StoreKit documentation"
+  provider: apple
+  url: https://developer.apple.com/documentation/storekit
+  category: platform-docs
+- id: play-billing
+  title: "Google Play Billing Library"
+  provider: google
+  url: https://developer.android.com/google/play/billing
+  category: platform-docs
+- id: app-store-review
+  title: "App Store Review Guidelines"
+  provider: apple
+  url: https://developer.apple.com/app-store/review/guidelines/
+  category: store-policy
+- id: stripe-webhooks
+  title: "Stripe webhooks"
+  provider: stripe
+  url: https://docs.stripe.com/webhooks
+  category: platform-docs
+- id: stripe-idempotency
+  title: "Stripe idempotent requests"
+  provider: stripe
+  url: https://docs.stripe.com/api/idempotent_requests
+  category: platform-docs
+- id: android-l10n
+  title: "Android localization"
+  provider: google
+  url: https://developer.android.com/guide/topics/resources/localization
+  category: platform-docs
+- id: unicode-cldr
+  title: "Unicode CLDR"
+  provider: unicode
+  url: https://cldr.unicode.org/
+  category: standard
+- id: android-permissions
+  title: "Android runtime permissions"
+  provider: google
+  url: https://developer.android.com/training/permissions/requesting
+  category: platform-docs
+- id: android-saved-state
+  title: "Save UI states on Android"
+  provider: google
+  url: https://developer.android.com/topic/libraries/architecture/saving-states
+  category: platform-docs
+- id: android-manifest
+  title: "Android app manifest overview"
+  provider: google
+  url: https://developer.android.com/guide/topics/manifest/manifest-intro
+  category: platform-docs
+- id: react-hydrate
+  title: "React hydrateRoot"
+  provider: meta
+  url: https://react.dev/reference/react-dom/client/hydrateRoot
+  category: platform-docs
+- id: web-pwa
+  title: "Learn PWA"
+  provider: google
+  url: https://web.dev/learn/pwa
+  category: platform-docs
+- id: google-seo
+  title: "Google Search Central documentation"
+  provider: google
+  url: https://developers.google.com/search/docs
+  category: platform-docs

@@ -1,0 +1,66 @@
+id: TST-FLK-002
+version: 1.0.0
+title: Flaky tests are tracked and quarantined
+category: testing
+subcategory: flk
+status: active
+classification: recommendation
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - manual
+  - ai-assisted
+implementationStatus: ai-instructed
+applicability:
+  hasAutomatedTests: true
+intent: Ignored flakiness trains developers to dismiss red builds.
+checks:
+  - Check there is a process to identify, label and fix or quarantine flaky tests.
+acceptanceCriteria:
+  - Flaky tests are visible with an owner and no longer block unrelated changes.
+exceptions:
+  - Small suites with no observed flakiness.
+falsePositiveIndicators:
+  - CI platform reports flake rates automatically.
+evidence:
+  required:
+    - fileLocation
+    - affectedTestOrFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: martin-fowler-testing
+requires:
+  - automatedTests
+audit:
+  mode: ai-assisted
+  discover:
+    - "flake markers: @flaky, flaky, quarantine, @Quarantine, skipFlaky, tags named flaky"
+    - "retry settings: retries in playwright or jest config, rerunFailures, pytest-rerunfailures, flutter test retry, CI retry steps"
+    - quarantine lists or files in the repository
+    - CI workflow files that run tests and whether they report retried runs
+  procedure:
+    - Grep tests and CI config for flaky, quarantine and retry markers.
+    - Check each quarantined or retried test for an owner and a linked issue.
+    - Check whether CI reports retried passes, and whether known flaky tests still block unrelated merges.
+  validEquivalents:
+    - CI platform flake analytics that report flake rate and owner automatically
+    - Suite with no observed flakiness (per exceptions)
+  failSignals:
+    - Retries or skips hide failures and carry no label, owner or issue
+    - Known flaky tests run in the blocking pipeline with no quarantine path
+  passSignals:
+    - Flaky tests are labelled with an owner and issue, and are quarantined or fixed without blocking unrelated changes
+  manualEvidence: CI flake report for the last 30 days, when flake analytics are kept outside the repository.

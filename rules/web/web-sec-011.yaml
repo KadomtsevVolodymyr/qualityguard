@@ -1,0 +1,64 @@
+id: WEB-SEC-011
+version: 1.0.0
+title: Sitemap and structured data valid
+category: web
+subcategory: csp-pwa-seo
+status: active
+classification: recommendation
+severity: low
+fixRisk: trivial
+autofix: none
+owner: qualityguard-core
+platforms:
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  webApp: true
+intent: Aid indexing.
+checks:
+  - Check sitemap.xml and JSON-LD validate.
+acceptanceCriteria:
+  - Sitemap lists canonical URLs.
+exceptions:
+  - Private apps.
+falsePositiveIndicators:
+  - The behavior 'Sitemap and structured data valid' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: mdn-csp
+  - sourceId: web-pwa
+  - sourceId: google-seo
+requires:
+  - webUi
+audit:
+  mode: ai-assisted
+  discover:
+    - sitemap.xml, sitemap.ts, sitemap generator config, robots.txt Sitemap line
+    - application/ld+json script blocks and JSON-LD builders
+    - schema.org @type values in structured data
+  procedure:
+    - Find the sitemap source (static file or generator) and confirm it lists canonical public URLs only.
+    - Find JSON-LD blocks and confirm they are valid JSON with a schema.org @type matching the page content.
+    - Validate the deployed sitemap and structured data with a structured data validator.
+  validEquivalents:
+    - Private apps with no public pages (per exceptions)
+    - Sitemap produced by a framework plugin
+  failSignals:
+    - Sitemap lists URLs that return a non-200 status or a non-canonical host
+    - JSON-LD block fails to parse
+  passSignals:
+    - Sitemap lists canonical public URLs and JSON-LD parses with matching schema.org types
+  runtimeCheck: Fetch the deployed sitemap.xml, parse it, request each listed URL and confirm 200 status; extract each application/ld+json block and parse it as JSON.

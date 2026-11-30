@@ -1,0 +1,64 @@
+id: DLK-LNK-008
+version: 1.0.0
+title: Back stack sensible after link
+category: deep-links
+subcategory: link-handling
+status: active
+classification: recommendation
+severity: low
+fixRisk: trivial
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  deepLinks: true
+intent: Avoid trapping users.
+checks:
+  - Check deep link target has an appropriate parent back path.
+acceptanceCriteria:
+  - Back goes to a sensible parent.
+exceptions:
+  - Single-screen flows.
+falsePositiveIndicators:
+  - The behavior 'Back stack sensible after link' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: android-app-links
+  - sourceId: apple-universal-links
+  - sourceId: owasp-masvs
+requires:
+  - deepLinks
+audit:
+  mode: ai-assisted
+  discover:
+    - "Link navigation calls (identifiers: navigate, push, go(, replace, popUntil, pushAndRemoveUntil, setStack, TaskStackBuilder, NavDeepLink, deepLink builder, context.go, router.navigate, NavigationPath, setNavigationStack)"
+  procedure:
+    - Find where a link opens a target screen and whether the stack is replaced or pushed.
+    - Check that the target has a logical parent in the stack (a parent route or home) so Back leads somewhere in the app.
+    - Check whether a framework builds the parent stack automatically before reporting.
+  validEquivalents:
+    - Framework that synthesizes the parent stack from route hierarchy
+    - Single-screen flows where Back should close the app
+  failSignals:
+    - Link replaces the whole stack with a single screen and Back exits the app unexpectedly
+    - Target deep in a flow opened with no parent path
+  passSignals:
+    - Parent path built before the target
+    - Back returns to a sensible screen

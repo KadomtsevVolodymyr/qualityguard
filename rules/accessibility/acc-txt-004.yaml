@@ -1,0 +1,73 @@
+id: ACC-TXT-004
+version: 1.0.0
+title: Truncated text still exposes its full value to assistive technology
+category: accessibility
+subcategory: screen-reader
+status: active
+classification: conditional
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appTruncatesText: true
+intent: Make sure a screen reader reads the full value even when the screen shows it cut off.
+checks:
+  - Find truncated values that have a custom accessibility label, aria-label, semantics label or content description
+  - Check whether the label is built from the visible truncated text or omits the amount or meaning
+  - Check the native behaviour of the truncated widget before reporting
+acceptanceCriteria:
+  - The accessible name of a truncated price, title or message contains the full value
+  - A custom label is not derived from a shortened display string
+exceptions:
+  - Decorative text truncated with no information lost
+falsePositiveIndicators:
+  - The native text widget already exposes the full string to assistive technology
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+    - reproductionSteps
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: android-accessibility
+  - sourceId: apple-hig-accessibility
+requires: []
+agentConditions:
+  - The app truncates visible text that carries information
+audit:
+  mode: ai-assisted
+  discover:
+    - "Flutter: Semantics(label:) or Tooltip(message:) built from a substring or truncated text in lib/**/*.dart"
+    - "SwiftUI: accessibilityLabel built from a prefix of the displayed value in **/*.swift"
+    - "Compose: contentDescription or semantics { contentDescription = } built from truncated text in **/*.kt"
+    - "Web/React: aria-label or title built from a slice(...) of the visible string in **/*.tsx"
+  procedure:
+    - List truncated text values that carry information
+    - Check for a custom accessibility label on the same element or its parent
+    - Check whether the label is derived from the truncated display string or omits the value
+    - Rule out native widgets that expose the full string
+  validEquivalents:
+    - Accessibility label that carries the full value while the visible text is truncated
+    - Native text widget with an ellipsis, where the platform reads the full string
+  failSignals:
+    - A visually truncated value has an accessibility label built from the visible truncated string, so a screen reader reads a cut-off price or sentence
+    - An ellipsized value has a fixed label that omits the amount or the meaning
+  passSignals:
+    - The spoken value for every truncated element matches the full information
+  runtimeCheck: Turn on VoiceOver or TalkBack and focus a truncated price, title and message. Confirm the spoken text includes the full value.

@@ -1,0 +1,70 @@
+id: REG-XFT-002
+version: 1.0.0
+title: "Data changed in one feature refreshes other screens showing it"
+category: usability
+subcategory: shared-state
+status: active
+classification: conditional
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - "universal"
+technologies:
+  - "universal"
+verificationMethods:
+  - "static"
+  - "manual"
+  - "runtime"
+implementationStatus: ai-instructed
+applicability:
+  hasSharedState: true
+intent: "A write in one feature must not leave a stale copy on another screen until the app restarts."
+checks:
+  - "Identify shared state holders: providers, stores, singletons, blocs, view models, Redux slices or caches keyed by entity"
+  - "For each write action (edit profile, change plan, update cart, change language), find the other screens that display the same entity"
+  - "Check those screens subscribe to the shared state or reload after the write"
+  - "Check screens kept in the navigation stack refresh the entity when they become visible again"
+acceptanceCriteria:
+  - "After a successful write, every visible or stacked screen showing the same entity shows the new value without restart or manual refresh"
+exceptions:
+  - "Screens that intentionally show a historical snapshot such as a receipt or an audit entry"
+falsePositiveIndicators:
+  - "All writes go through one store that notifies subscribers"
+  - "Screen re-fetches the entity on resume or on route return"
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references: []
+requires: []
+agentConditions:
+  - "App keeps the same entity in shared state or cache that more than one screen displays"
+audit:
+  mode: runtime
+  discover:
+    - "\"**/*.{dart,ts,tsx,js,jsx,swift,kt,vue}\""
+    - "Dart: ChangeNotifier, Provider, Riverpod notifiers, Bloc or Cubit"
+    - "JS/TS: Redux slices, Zustand, Pinia, Vuex, NgRx, React Query cache keys"
+    - "Swift: ObservableObject, @Observable, EnvironmentObject"
+    - "Android: shared ViewModel or repository exposing StateFlow or LiveData"
+  procedure:
+    - "Pick a write action in one feature and the entity it changes"
+    - "Find every other screen that renders that entity and how it obtains its data"
+    - "Check each such screen observes the shared source or reloads on return or resume"
+    - "Confirm the gap by reasoning through the code path before reporting a stale display"
+  validEquivalents:
+    - "Shared store with subscribers"
+    - "Cache keyed by entity id with invalidation on write"
+  failSignals:
+    - "Profile name is edited but the account menu or header keeps the old name until the app restarts"
+    - "Cart count shown on the tab bar does not change after an item is added on a detail screen"
+  passSignals:
+    - "Writes notify or invalidate every consumer of the same entity, and stacked screens refresh on return"
+  runtimeCheck: "Edit a field of an entity on one screen, then open every other screen that displays it without restarting the app and compare values."

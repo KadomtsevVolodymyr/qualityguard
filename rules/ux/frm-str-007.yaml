@@ -1,0 +1,70 @@
+id: FRM-STR-007
+version: 1.0.0
+title: Date and time entry uses native pickers
+category: usability
+subcategory: structure
+status: active
+classification: optional
+severity: informational
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  screenCollectsDates: true
+intent: Avoid error-prone manual date typing.
+checks:
+  - Find date and time fields
+  - Check a native or accessible picker is offered and is used by default
+  - Check the displayed format follows the device locale
+acceptanceCriteria:
+  - Dates and times are chosen with an accessible picker control
+  - Displayed and accepted formats follow the locale
+exceptions:
+  - Dates far in the past, such as a birth year, where typing is faster and the picker would be tedious
+falsePositiveIndicators:
+  - Custom picker that is accessible and locale-aware (verify it reads and announces the selected value)
+  - Date input provided by the native date input type on the web
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-hig-entering-data
+  - sourceId: material-design
+requires:
+  - editableTextInput
+audit:
+  mode: ai-assisted
+  discover:
+    - "Dart: showDatePicker, showTimePicker, CupertinoDatePicker, DateFormat without locale, TextField for dates"
+    - "Swift: DatePicker, .datePickerStyle, DateFormatter without locale"
+    - "Kotlin/Android: MaterialDatePicker, DatePickerDialog, TimePickerDialog, DateTimeFormatter without locale"
+    - "Web: input type date, time, datetime-local versus free-text date inputs, date libraries"
+  procedure:
+    - List date and time fields
+    - Check whether the field opens a picker or accepts typed text only
+    - Check the format uses the locale (DateFormat with locale, Intl.DateTimeFormat, date formatter with current locale)
+    - Skip fields the exceptions list names
+  validEquivalents:
+    - Text field with a date mask and a picker button
+    - Native date input type on the web
+  failSignals:
+    - Date entered only as free text with no picker for a near-term date
+    - Hard-coded date format such as MM/dd/yyyy shown to all locales
+  passSignals:
+    - Dates are picked with an accessible picker and formatted per locale

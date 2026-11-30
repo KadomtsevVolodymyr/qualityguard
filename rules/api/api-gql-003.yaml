@@ -1,0 +1,63 @@
+id: API-GQL-003
+version: 1.0.0
+title: Batching to avoid resolver N+1
+category: api
+subcategory: gql
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - graphql
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  exposesGraphql: true
+intent: Per-item resolver queries multiply database load with list size.
+checks:
+  - Check nested resolvers use batching such as DataLoader or joins.
+acceptanceCriteria:
+  - Query count for a list does not scale with item count.
+exceptions:
+  - Resolvers over in-memory data.
+falsePositiveIndicators:
+  - Federation gateway batches entity lookups.
+evidence:
+  required:
+    - fileLocation
+    - affectedEndpoint
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: graphql-spec
+  - sourceId: graphql-best-practices
+requires:
+  - graphql
+audit:
+  mode: ai-assisted
+  discover:
+    - "Batching libraries: DataLoader (dataloader, graphql-dataloader), @nestjs graphql loaders, strawberry DataLoader, graphql-java batch loaders, gqlgen dataloaden"
+    - "Resolvers that call data access per field: fields on list types that call repository.findById, ORM lazy loads, fetch inside nested resolvers"
+  procedure:
+    - List nested resolvers on list types and the data access each one performs.
+    - Check whether those resolvers use a per-request batch loader, a join in the parent query, or in-memory data.
+    - Rule out federation gateway entity batching and in-memory resolvers before reporting.
+  validEquivalents:
+    - DataLoader or equivalent batch loader scoped per request
+    - Parent resolver that loads nested data with a join or IN query
+    - Resolvers reading in-memory or cached values
+  failSignals:
+    - Nested resolver on a list type calls a per-id query for each parent item
+    - ORM lazy relation accessed inside a list resolver with no eager loading
+  passSignals:
+    - Nested lookups are batched so query count does not grow with list size

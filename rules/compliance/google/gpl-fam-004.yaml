@@ -1,0 +1,67 @@
+id: GPL-FAM-004
+version: 1.0.0
+title: Ads to children use self-certified SDKs without interest-based targeting
+category: store-compliance
+subcategory: families
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  androidAppShowsAdsToChildren: true
+intent: Use only Families Self-Certified Ads SDKs and no interest-based advertising or remarketing for these users.
+checks:
+  - Inspect ad SDK configuration.
+acceptanceCriteria:
+  - Certified SDKs with non-personalized settings.
+exceptions:
+  - None.
+falsePositiveIndicators:
+  - None.
+evidence:
+  required:
+    - adConfig
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: google-play-families-policy
+    section: "Ads and Monetization: Ads requirements"
+    verifiedOn: 2026-11-30
+  - sourceId: google-play-families-self-certified-ads-sdk
+    section: Participate in the Families Self-Certified Ads SDK Program
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+agentConditions:
+  - App shows ads to children or in a child-directed context
+audit:
+  mode: ai-assisted
+  discover:
+    - setTagForChildDirectedTreatment, tagForChildDirectedTreatment, setTagForUnderAgeOfConsent
+    - "non-personalized ads settings: nonPersonalizedAds, npa, RequestConfiguration"
+    - ad SDK initialization and remarketing or audience configuration
+  procedure:
+    - Find ad SDK configuration and the flags that set child-directed or non-personalized behavior.
+    - Identify which ad SDKs serve ads to child users and check each against Google's Families Self-Certified Ads SDK list (human step).
+    - Confirm interest-based targeting and remarketing are disabled for child users.
+  validEquivalents:
+    - Ads served only through Families Self-Certified Ads SDKs with non-personalized settings
+  failSignals:
+    - Ads shown to children through an SDK that is not self-certified
+    - Personalized or interest-based ads shown to child users
+  passSignals:
+    - Only self-certified SDKs serve child users, with non-personalized settings
+  manualEvidence: Families Self-Certified Ads SDK membership for each ad SDK, from Google's published list (not read for this audit) or the SDK vendor. The developer supplies the evidence.

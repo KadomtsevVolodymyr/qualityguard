@@ -1,0 +1,73 @@
+id: UX-OFF-002
+version: 1.0.0
+title: Read access to cached content when offline
+category: usability
+subcategory: offline
+status: active
+classification: optional
+severity: low
+fixRisk: high
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appCachesContent: true
+intent: Let users view previously loaded content without a connection.
+checks:
+  - Identify which loaded content is safe to cache (lists, articles, profiles that are not sensitive)
+  - Check previously loaded content is kept in local storage or an HTTP cache
+  - Check the app renders cached content on launch or on navigation when the request fails
+acceptanceCriteria:
+  - Previously loaded content is readable without a connection
+  - Cached content shows when it was last updated or is marked stale where freshness matters
+exceptions:
+  - Content that must be live, such as prices, balances or stock levels
+  - Sensitive content that policy forbids storing on the device
+falsePositiveIndicators:
+  - App deliberately requires an online session at launch (state this in the code or documentation)
+  - Caching done by a platform HTTP cache or a repository cache layer that is read on failure
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-hig
+  - sourceId: material-design
+requires:
+  - localPersistence
+audit:
+  mode: runtime
+  discover:
+    - "Dart: sqflite, drift, Hive, Isar, shared_preferences, dio_cache_interceptor, cached_network_image; repository read paths with cache fallback"
+    - "Swift: Core Data, SwiftData, URLCache, NSCache, FileManager cache directories"
+    - "Kotlin/Android: Room DAOs, DataStore, OkHttp Cache, cache-first repository flows"
+    - "Web: IndexedDB, localStorage, Cache Storage API, service worker runtime caching (serviceWorkerPwa)"
+  procedure:
+    - Identify the content screens that load remote data and whether the repository writes results to a local store
+    - Check the read path returns the cached value when the network request fails
+    - Check the cached view shows a freshness indicator or last-updated time where freshness matters
+    - Exclude content the exceptions list names as live or sensitive
+  validEquivalents:
+    - Repository that returns cached data on network failure with a visible stale indicator
+    - Service worker runtime cache for web content with an offline fallback page
+  failSignals:
+    - Content screen shows a blank or error state offline even though the same content was loaded earlier in the session
+    - Cache is written but never read on the failure path
+  passSignals:
+    - Previously loaded content renders offline with the cached values
+    - Stale content is labeled where freshness matters
+  runtimeCheck: Load a content list while online, enable airplane mode, fully close and relaunch the app (or reload the page), open the same list. Pass when the previously loaded items render, with a stale or last-updated indicator where freshness matters. Fail when the screen shows only an error or an empty state.

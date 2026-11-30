@@ -1,0 +1,70 @@
+id: AUT-MFA-002
+version: 1.0.0
+title: MFA enrollment and recovery cannot bypass factors
+category: authentication
+subcategory: mfa
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - web
+  - ios
+  - android
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - ai-assisted
+implementationStatus: ai-instructed
+applicability:
+  hasMfa: true
+intent: Weak recovery or fallback undermines MFA.
+checks:
+  - Review SMS fallback, recovery codes, and factor reset flows
+acceptanceCriteria:
+  - Recovery requires comparable assurance
+  - Changing factors requires reauthentication
+exceptions:
+  - Systems with no recovery by design
+falsePositiveIndicators:
+  - Provider enforces policy
+evidence:
+  required:
+    - flowDescription
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-cheatsheets
+  - sourceId: owasp-asvs
+requires:
+  - userAuthentication
+agentConditions:
+  - Project implements multi-factor authentication
+audit:
+  mode: ai-assisted
+  discover:
+    - "Recovery and fallback paths: recovery code, backup code, sendSms fallback, forgot mfa, reset_mfa, disable_mfa, removeFactor"
+    - "Factor change endpoints: addFactor, changePhone, updateMfa, enrollFactor, factor reset"
+  procedure:
+    - List every route that enrols, removes or resets a second factor
+    - Check whether those routes require reauthentication or proof of the existing factor
+    - Check whether fallback methods (SMS, email, recovery code) give assurance comparable to the primary factor
+    - Rule out systems that intentionally offer no recovery and document it
+  validEquivalents:
+    - Recovery via single-use, hashed recovery codes
+    - Factor reset requiring reauthentication plus an existing factor
+  failSignals:
+    - Factor reset by email link alone with no reauthentication
+    - SMS fallback lets a user with TOTP enrolled skip the TOTP check
+  passSignals:
+    - Factor changes require the existing factor or reauthentication
+    - Fallback path is not weaker than the primary factor
+  runtimeCheck: With an MFA-enrolled test account, attempt to remove or reset the factor using only the password; expect rejection.

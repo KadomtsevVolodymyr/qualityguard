@@ -1,0 +1,69 @@
+id: UX-STA-005
+version: 1.0.0
+title: Success confirmation for user-initiated saves
+category: usability
+subcategory: async-states
+status: active
+classification: conditional
+severity: low
+fixRisk: low
+autofix: conditional
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appHasSubmitActions: true
+intent: Confirm that a save, send or purchase actually went through.
+checks:
+  - Find save, send, submit and purchase actions that complete with a server or local write
+  - Check the result is communicated by navigation, an inline change or a transient message
+  - Check the confirmation does not block the next step
+acceptanceCriteria:
+  - Users receive visible confirmation after a successful save, send or purchase
+  - Confirmation does not block the next step (no modal the user must dismiss to continue)
+exceptions:
+  - Actions whose result is already visible, such as toggling a switch or reordering a list item
+  - Saves that navigate to a destination screen that clearly shows the saved item
+falsePositiveIndicators:
+  - Confirmation shown by the destination screen that displays the saved item
+  - Success feedback provided by a shared action handler that shows a snackbar
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: apple-hig-loading
+  - sourceId: material-snackbar
+audit:
+  mode: ai-assisted
+  discover:
+    - "Dart: ScaffoldMessenger.showSnackBar after save, Navigator.pop with result, Toast on success"
+    - "Swift: alert or banner on success, dismiss after save with a visible result, toast libraries"
+    - "Kotlin/Android: Snackbar.make after save, Toast.makeText, navigation after save with result"
+    - "Web/React: toast.success, notification on successful response, navigation after mutation with a message"
+  procedure:
+    - List save and submit actions and the success branch of each
+    - Check the success branch shows a message, navigates to a screen showing the result, or changes the visible content inline
+    - Check any success feedback is transient or dismissible and does not require a modal dismissal to proceed
+  validEquivalents:
+    - Navigation back to a list that shows the new item highlighted
+    - Inline text or check icon that appears next to the saved field
+  failSignals:
+    - Save succeeds and the screen shows no change, no message and no navigation
+    - Success feedback is a blocking dialog that must be dismissed before the next step
+  passSignals:
+    - Successful save shows a transient message, an inline change, or navigates to the result
+    - Feedback does not block the next action

@@ -1,0 +1,71 @@
+id: SEC-SCR-003
+version: 1.0.0
+title: Secrets not embedded in mobile app binaries
+category: security
+subcategory: secrets
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  shipsMobileBinary: true
+intent: Server-side credentials must never ship inside an app package, because binaries can be unpacked and strings extracted.
+checks:
+  - Look for server API secrets, private keys, and database credentials in assets, plist, gradle config, Dart defines, and build constants
+  - Verify privileged calls are proxied through a backend
+acceptanceCriteria:
+  - No server-side secret is present in the shipped package
+  - Client uses only credentials scoped to client use
+exceptions:
+  - Publishable keys that the vendor documents as client-safe
+falsePositiveIndicators:
+  - Keys restricted by bundle ID or package name and documented as public
+evidence:
+  required:
+    - fileLocation
+    - secretType
+    - vendorScopeEvidence
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-masvs
+  - sourceId: owasp-cheatsheets
+requires:
+  - mobileApp
+audit:
+  mode: ai-assisted
+  discover:
+    - "Mobile assets and config: android/app/src/main/assets, ios Runner Info.plist, GoogleService-Info.plist, android/local.properties, build.gradle buildConfigField, Dart --dart-define values, .xcconfig files"
+    - "Constants files: config.dart, Constants.swift, BuildConfig.java, env.ts for React Native or Expo extra fields"
+    - Bundled JSON or asset files with service account, private key, or database connection strings
+  procedure:
+    - List committed mobile config and asset files that are packaged into the binary
+    - "Search them for server-side secrets: service account private keys, admin tokens, database URLs with passwords, server API secrets"
+    - Check whether each key is documented by the vendor as client-safe, such as a publishable key or a restricted client key
+    - Confirm privileged calls are routed through a backend rather than made with a secret in the app
+  validEquivalents:
+    - Publishable or client-scoped key documented as safe for the client
+    - Key restricted to the app bundle ID or package name and documented as public
+  failSignals:
+    - Service account JSON or private key bundled in the app
+    - Server API secret passed as a build define or in strings.xml
+    - Database credentials in a bundled config file
+  passSignals:
+    - Only client-scoped keys in the binary
+    - Privileged operations go through a backend
+agentConditions:
+  - Vendor documentation confirms the key is client-safe

@@ -1,0 +1,70 @@
+id: UI-THM-008
+version: 1.0.0
+title: Theme switch does not lose state
+category: usability
+subcategory: theming
+status: active
+classification: recommendation
+severity: low
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - runtime
+implementationStatus: ai-instructed
+applicability:
+  appSupportsDarkMode: true
+intent: Changing appearance mid-flow keeps user state.
+checks:
+  - Toggle theme while editing
+  - Check state
+acceptanceCriteria:
+  - Typed data and position survive
+  - Theme applies instantly
+exceptions:
+  - Cold restart required by design
+falsePositiveIndicators:
+  - Framework retains state
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+    - reproductionSteps
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-hig-dark-mode
+  - sourceId: android-saving-state
+requires:
+  - darkModeSupport
+audit:
+  mode: runtime
+  discover:
+    - "Theme switch: ThemeMode changes, setState or provider updates on theme, UIUserInterfaceStyle changes, AppCompatDelegate.setDefaultNightMode, recreate() calls in **/*.dart, **/*.swift, **/*.kt"
+    - "State holders: TextEditingController, form state, scroll controllers, ViewModel or store disposed on theme change"
+    - "Web: theme toggle that re-mounts the form or reloads the page"
+  procedure:
+    - Find the code path that changes theme and check whether it recreates the activity, the app root or the form.
+    - Check whether form state and scroll positions live in a controller or store that survives the rebuild.
+    - Check that the theme applies immediately or with a visible, stable transition.
+    - Confirm by changing the theme mid-edit (runtimeCheck) before reporting.
+  validEquivalents:
+    - Theme change that updates the theme in place without recreating state holders
+    - Cold restart required by design, documented as an exception
+  failSignals:
+    - Changing the theme while a form is partly filled clears the typed values
+    - Changing the theme resets the scroll position or the open screen
+  passSignals:
+    - Typed data and scroll position survive a theme change and the new theme applies
+  runtimeCheck: On a screen with partly typed text and a scrolled list, toggle the theme (in app settings or system dark mode). Confirm the typed text, cursor position and scroll position remain.

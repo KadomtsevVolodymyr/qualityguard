@@ -1,0 +1,66 @@
+id: PRV-MIN-002
+version: 1.0.0
+title: Optional personal fields are optional
+category: privacy
+subcategory: data-minimization
+status: active
+classification: recommendation
+severity: low
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - ai-assisted
+implementationStatus: ai-instructed
+applicability:
+  hasProfileForms: true
+intent: Forcing optional data weakens consent and trust.
+checks:
+  - Check required markers on non-essential fields
+acceptanceCriteria:
+  - Non-essential fields can be skipped
+exceptions:
+  - Fields needed for delivery or legal duties
+falsePositiveIndicators:
+  - Required by business justification documented
+evidence:
+  required:
+    - formLocation
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: gdpr
+requires:
+  - editableTextInput
+audit:
+  mode: ai-assisted
+  discover:
+    - "Form field validation: TextFormField with validator, required:, <input required, isRequired, yup .required(), zod .min(1), Validator annotations"
+    - Profile, signup and checkout forms under screens, pages or views folders
+  procedure:
+    - Locate profile, signup and checkout forms that collect personal data
+    - For each non-essential field, check for required markers or validation that blocks submission when empty
+    - Confirm the submit path does not depend on non-essential fields being filled
+    - Rule out fields needed for delivery, payment or a legal duty
+  validEquivalents:
+    - Required fields limited to those the service needs
+    - Optional fields with a documented business justification
+  failSignals:
+    - Non-essential profile field is required by validation and blocks submission
+    - Submit button disabled until an optional field is filled
+  passSignals:
+    - Non-essential fields can be skipped
+    - Required markers only on essential fields
+  runtimeCheck: Submit each personal-data form with only the non-essential fields left empty; confirm submission succeeds.

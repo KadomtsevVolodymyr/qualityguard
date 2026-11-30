@@ -1,0 +1,71 @@
+id: LCY-RST-004
+version: 1.0.0
+title: Configuration change does not reset the screen
+category: usability
+subcategory: state-restoration
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - runtime
+implementationStatus: ai-instructed
+applicability:
+  androidApp: true
+intent: Handle rotation, resize and locale change without losing state.
+checks:
+  - "Check the activity configuration: android:configChanges usage, whether screen state lives in a ViewModel, and whether onSaveInstanceState or rememberSaveable keeps UI state"
+  - Rotate the device during an ongoing request and during an open dialog
+  - Check the ongoing work completes once and the dialog stays open
+acceptanceCriteria:
+  - Rotation keeps the screen state and any ongoing work
+  - Dialogs stay open across rotation
+exceptions:
+  - Apps fixed to one orientation where rotation cannot occur
+falsePositiveIndicators:
+  - Framework or view model handles the configuration change (verify the state lives in the view model)
+  - android:configChanges set for orientation with a layout that handles it by design
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+    - reproductionSteps
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: android-activity-lifecycle
+  - sourceId: android-saving-state
+requires:
+  - mobileApp
+audit:
+  mode: runtime
+  discover:
+    - "AndroidManifest: android:configChanges, android:screenOrientation, resizeableActivity"
+    - "Kotlin: ViewModel holding UI state, rememberSaveable, onSaveInstanceState, lifecycleScope coroutines started in onCreate"
+    - "Flutter on Android: MainActivity configChanges, state held in widgets without restoration"
+  procedure:
+    - Check the manifest for android:screenOrientation and android:configChanges on screens that can rotate
+    - Check where the screen state and in-flight request live (ViewModel, saved state, or a widget recreated on rotation)
+    - "Run the runtime check: rotate during a request and with a dialog open"
+    - Report only when the runtime check shows duplicated or lost work or a closed dialog
+  validEquivalents:
+    - Screen state in a ViewModel with request results delivered once
+    - Fixed orientation declared in the manifest
+  failSignals:
+    - Rotating during a save causes the save to run twice or to be lost
+    - A dialog is dismissed on rotation and its action is lost
+  passSignals:
+    - Rotation keeps the form state and the ongoing request result
+    - Dialog remains open after rotation
+  runtimeCheck: On an Android device or emulator, start a request from a screen, rotate the device while the request runs, and confirm the result shows once. Then open a dialog, rotate, and confirm the dialog is still open with its state.

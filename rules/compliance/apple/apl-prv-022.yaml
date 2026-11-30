@@ -1,0 +1,69 @@
+id: APL-PRV-022
+version: 1.0.0
+title: Location used only where relevant, with consent and explanation
+category: store-compliance
+subcategory: privacy
+status: active
+classification: mandatory
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appUsesLocation: true
+intent: 5.1.5 permits location only when directly relevant and requires notice and consent plus an in-app purpose explanation.
+checks:
+  - Check each location API call against a feature and its prompt wording; ensure no location use for emergency services or autonomous vehicle control.
+acceptanceCriteria:
+  - Every location use has a feature, a prompt and an explanation.
+exceptions:
+  - Small devices such as lightweight drones, toys or remote car alarms per 5.1.5.
+falsePositiveIndicators:
+  - Location used only after explicit user action.
+evidence:
+  required:
+    - fileLocation
+    - featureMapping
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-app-review-guidelines
+    section: 5.1.5
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+  - locationData
+audit:
+  mode: ai-assisted
+  discover:
+    - ios/Runner/Info.plist
+    - "**/*.swift"
+    - "**/*.dart"
+    - "**/*.kt"
+    - "**/*location*"
+    - "**/*geolocator*"
+    - ios/Podfile.lock
+    - pubspec.yaml
+  procedure:
+    - "List location calls: CLLocationManager, geolocator, location plugins, and requestAlwaysAuthorization calls."
+    - Check each use maps to a feature that needs location, and that the usage description explains it (NSLocationWhenInUseUsageDescription or NSLocationAlwaysAndWhenInUseUsageDescription).
+    - Check background location modes in Info.plist exist only if the feature needs background location.
+    - Check the app requests only When-In-Use authorization when background use is not needed.
+  validEquivalents:
+    - Always authorization for a feature that tracks a route in the background, with its usage text.
+  failSignals:
+    - Always authorization requested for a feature that only needs foreground use.
+    - Location used with no feature needing it.
+  passSignals:
+    - Location requested with the minimal authorization and usage text that explains the feature.

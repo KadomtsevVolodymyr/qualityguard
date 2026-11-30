@@ -1,0 +1,49 @@
+topics:
+  - name: database-schema-integrity
+    summary: constraints, indexes and data types in relational and document schemas
+    rules:
+      - DB-CON-001
+      - DB-CON-002
+      - DB-CON-003
+      - DB-CON-004
+      - DB-IDX-001
+      - DB-IDX-002
+      - DB-IDX-004
+      - DB-IDX-005
+      - DB-SQL-001
+      - DB-SQL-002
+      - DB-MYS-001
+      - DB-MNG-001
+      - DB-MNG-002
+      - DB-MNG-003
+      - DB-BKP-001
+      - DLC-SFT-001
+  - name: database-migration-safety
+    summary: migration files for lock safety, expand-contract compatibility, destructive operations and rollback plans
+    rules:
+      - DB-MIG-001
+      - DB-MIG-002
+      - DB-MIG-003
+      - DB-MIG-004
+      - DB-MIG-005
+      - DB-MIG-006
+      - DB-MIG-007
+      - TST-MIG-001
+      - REL-RBK-002
+      - DB-IDX-003
+  - name: database-query-and-pooling
+    summary: N+1 queries, unbounded results, injection-safe queries, connection pools and transactions
+    rules:
+      - DB-QRY-001
+      - DB-QRY-002
+      - DB-QRY-003
+      - DB-QRY-004
+      - DB-POOL-001
+      - DB-POOL-002
+      - DB-POOL-003
+      - DB-TXN-001
+      - DB-TXN-002
+      - DB-TXN-003
+      - DB-TXN-004
+      - DB-TXN-005
+      - TST-INT-001

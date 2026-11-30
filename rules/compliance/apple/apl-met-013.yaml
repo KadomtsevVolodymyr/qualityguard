@@ -1,0 +1,66 @@
+id: APL-MET-013
+version: 1.0.0
+title: No implication of Apple endorsement
+category: store-compliance
+subcategory: metadata
+status: active
+classification: mandatory
+severity: low
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+technologies:
+  - universal
+verificationMethods:
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appSubmittedToAppStore: true
+intent: 5.2.4(a) says not to imply Apple is a source, supplier or endorser of quality.
+checks:
+  - Search copy and graphics for endorsement claims.
+acceptanceCriteria:
+  - No such claim appears.
+exceptions:
+  - Factual platform statements.
+falsePositiveIndicators:
+  - Using the official App Store badge as permitted by Apple's marketing guidelines.
+evidence:
+  required:
+    - metadataText
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-app-review-guidelines
+    section: 5.2.4
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+audit:
+  mode: ai-assisted
+  discover:
+    - lib/**/*.dart
+    - "**/*.swift"
+    - "**/*.arb"
+    - "**/*.strings"
+    - assets/**
+    - ios/Runner/Assets.xcassets/**
+  procedure:
+    - "Search user-visible strings for claims of Apple endorsement or partnership: 'Apple recommends', 'Apple approved', 'Apple-certified', 'official Apple'."
+    - Search image and asset names for Apple logos used outside the official Sign in with Apple button or other Apple-provided assets.
+    - Rule out the standard Sign in with Apple button and text that names the sign-in provider only.
+  validEquivalents:
+    - Sign in with Apple button used as provided.
+    - Factual compatibility text such as 'works with iPhone' that does not imply endorsement.
+  failSignals:
+    - In-app or asset text implying Apple endorsement or partnership.
+    - Apple logo used as the app's branding.
+  passSignals:
+    - No endorsement claims or unauthorized Apple marks found.
+  manualEvidence: "App Store Connect description and screenshots for the version: a human checks the text and images for implied Apple endorsement."

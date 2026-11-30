@@ -1,0 +1,67 @@
+id: APL-BLD-005
+version: 1.0.0
+title: On-device receipt validation supports SHA-256 or uses StoreKit transaction APIs
+category: store-compliance
+subcategory: build
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+technologies:
+  - universal
+verificationMethods:
+  - static
+implementationStatus: ai-instructed
+applicability:
+  appValidatesReceiptsOnDevice: true
+intent: Upcoming Requirements (January 24, 2025) says receipt validation must support SHA-256 or use AppTransaction and Transaction APIs.
+checks:
+  - Inspect custom receipt verification code for SHA-1 only assumptions.
+acceptanceCriteria:
+  - No SHA-1-only pinning.
+exceptions:
+  - Server-side validation only.
+falsePositiveIndicators:
+  - Validation by the StoreKit API.
+evidence:
+  required:
+    - fileLocation
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-upcoming-requirements
+    section: "January 24, 2025: App Store Receipt Signing Intermediate Certificate"
+    verifiedOn: 2026-11-30
+effectiveFrom: 2025-01-24
+requires:
+  - mobileApp
+audit:
+  mode: ai-assisted
+  discover:
+    - "**/*.swift"
+    - "**/*.m"
+    - "**/*.dart"
+    - "**/*.kt"
+    - "**/*Receipt*"
+    - pubspec.yaml
+    - ios/Podfile.lock
+  procedure:
+    - "Search for on-device receipt handling: appStoreReceiptURL, receipt parsing, PKCS7 or CMS verification, and Dart or Flutter packages that parse receipts."
+    - If the app uses StoreKit 2 transaction APIs (Transaction, VerificationResult), the requirement is met without custom receipt code; record that.
+    - If custom receipt verification exists, check that its signature verification supports SHA-256 for the chain, per the rule intent.
+    - Check whether the verification code is a third-party package and whether its version is current.
+  validEquivalents:
+    - Verification through StoreKit 2 signed transactions.
+    - A maintained third-party IAP library that performs the verification.
+  failSignals:
+    - Custom receipt verification that relies on a signing algorithm not supported by the current chain.
+    - Receipt parsing with no signature check.
+  passSignals:
+    - StoreKit 2 transaction verification in use, or receipt verification whose algorithms are documented as supported.

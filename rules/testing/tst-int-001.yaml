@@ -1,0 +1,67 @@
+id: TST-INT-001
+version: 1.0.0
+title: Integration tests for data access queries
+category: testing
+subcategory: int
+status: active
+classification: recommendation
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - postgresql
+  - mysql
+  - sqlite
+  - mongodb
+  - firestore
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  hasDataAccessLayer: true
+intent: Query behavior, constraints and transactions are poorly validated by mocks.
+checks:
+  - Check repositories are tested against a real engine or emulator including constraint violations.
+acceptanceCriteria:
+  - Constraint and query semantics are exercised in tests.
+exceptions:
+  - Thin ORM calls with no custom queries.
+falsePositiveIndicators:
+  - Emulator-based tests exist for Firestore.
+evidence:
+  required:
+    - fileLocation
+    - affectedTestOrFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: martin-fowler-testing
+agentConditions:
+  - Project has a data-access layer with custom queries, transactions or constraints
+audit:
+  mode: ai-assisted
+  discover:
+    - repository, dao, store or query files with custom SQL or query builder calls
+    - testcontainers usage, docker-compose test services, in-memory sqlite setup
+    - Firestore emulator or mongodb-memory-server configuration
+    - test files that construct the repository with a mocked client
+  procedure:
+    - List data-access modules that contain custom queries, transactions or constraints.
+    - Check whether their tests run against a real engine, emulator or container, not only mocked clients.
+    - Confirm at least one test exercises a constraint violation (unique, foreign key, not null) or a transaction rollback.
+  validEquivalents:
+    - Thin ORM calls with no custom query logic (per exceptions)
+    - Emulator-based tests, for example a Firestore emulator
+  failSignals:
+    - Repository logic is tested only with a mocked database client
+    - No test exercises a unique or foreign key constraint or a transaction boundary
+  passSignals:
+    - Repository tests run against a real engine or emulator and cover constraint violations

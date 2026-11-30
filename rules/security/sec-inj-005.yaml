@@ -1,0 +1,65 @@
+id: SEC-INJ-005
+version: 1.0.0
+title: Server-side templates do not render user-controlled template source
+category: security
+subcategory: injection
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  usesServerTemplates: true
+intent: Template injection turns user text into code evaluated on the server.
+checks:
+  - Check that user input is passed as data, not concatenated into template strings
+  - Look for render_template_string style APIs with input
+acceptanceCriteria:
+  - Templates are static and user data is context only
+  - Sandboxed engines are used if user templates are a feature
+exceptions:
+  - Intentional template editors with sandboxing
+falsePositiveIndicators:
+  - Autoescaped context values only
+evidence:
+  required:
+    - fileLocation
+    - templateCall
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-top10
+  - sourceId: owasp-cheatsheets
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "Template engines: render_template_string, Jinja2 Template(, Handlebars.compile, EJS render with user strings, Twig createTemplate, Velocity, Freemarker Template from string"
+    - Email or PDF generators that compile templates from database or request text
+    - Template editor or CMS features that save user-authored templates
+  procedure:
+    - Find every template compile or render call that accepts a string rather than a file name
+    - Check whether the template source string includes any request or stored user-authored value
+    - If user text is concatenated into the template source, report it
+    - If user-authored templates are a feature, check for a sandboxed engine and restricted helpers
+  validEquivalents:
+    - Templates loaded from files with user values passed in the context object
+    - Sandboxed template engine for an intentional user-template feature
+  failSignals:
+    - render_template_string with an f-string or concatenated request value
+    - Template source saved from user input and compiled at render time without sandboxing
+  passSignals:
+    - Template name is a constant and values are passed as context
+    - Autoescape is on for HTML output

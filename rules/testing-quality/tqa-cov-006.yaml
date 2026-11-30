@@ -1,0 +1,61 @@
+id: TQA-COV-006
+version: 1.0.0
+title: Permission-denied and offline states are tested on device features
+category: testing
+subcategory: feature-coverage
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+technologies:
+  - universal
+  - flutter
+verificationMethods:
+  - ai-assisted
+  - static
+implementationStatus: ai-instructed
+applicability:
+  hasAutomatedTests: true
+requires:
+  - automatedTests
+audit:
+  mode: ai-assisted
+  discover:
+    - Flutter permission_handler, requestPermission, Permission.camera, geolocator, image_picker, connectivity_plus checks; iOS CLLocationManager authorization, AVCaptureDevice authorization; Android ActivityResultContracts for permissions and ConnectivityManager
+  procedure:
+    - List features that request permissions or depend on connectivity.
+    - Find tests that simulate denial or offline and assert the fallback UI or message.
+    - Record features with only granted or online tests.
+  validEquivalents:
+    - Shared permission helper with its own denied-state tests
+  failSignals:
+    - Camera screen has no denied-permission test
+    - Offline sync screen has no offline test
+  passSignals:
+    - Denied and offline fallbacks asserted
+intent: Camera, location and notification features that the user denies or that run offline have distinct screens that developers rarely test.
+checks:
+  - List device features requested by the app.
+  - Check for tests that deny the permission or go offline and assert the fallback.
+acceptanceCriteria:
+  - Each permission-gated feature has a denied-state test, and each network-dependent feature has an offline-state test.
+exceptions:
+  - Features that request no runtime permission and need no network
+falsePositiveIndicators:
+  - Fallback covered by a shared permission helper with tests
+evidence:
+  required:
+    - fileLocation
+    - permissionOrNetworkFeature
+    - fallbackTest
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references: []

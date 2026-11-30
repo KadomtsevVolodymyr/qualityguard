@@ -1,0 +1,157 @@
+{
+  "app": "flutter-fitness",
+  "seeded": [
+    {
+      "ruleId": "STO-LOC-001",
+      "file": "lib/services/session_store.dart",
+      "line": 9,
+      "quote": "await prefs.setString(_tokenKey, token);",
+      "why": "Backend API bearer token is stored in SharedPreferences instead of Keychain/Keystore."
+    },
+    {
+      "ruleId": "MOB-REL-002",
+      "file": "android/app/src/main/AndroidManifest.xml",
+      "line": 10,
+      "quote": "android:usesCleartextTraffic=\"true\">",
+      "why": "Main (release) manifest enables cleartext HTTP for all traffic."
+    },
+    {
+      "ruleId": "MOB-REL-003",
+      "file": "android/app/src/main/AndroidManifest.xml",
+      "line": 9,
+      "quote": "android:allowBackup=\"true\"",
+      "why": "allowBackup left enabled with no data extraction rules while app stores session token and workout DB."
+    },
+    {
+      "ruleId": "STO-LOC-004",
+      "file": "lib/data/app_database.dart",
+      "line": 22,
+      "quote": "await database.execute('DROP TABLE IF EXISTS workouts');",
+      "why": "Upgrade to v2 silently drops and recreates the user's workouts table, losing logged data."
+    },
+    {
+      "ruleId": "STO-LOC-006",
+      "file": "lib/data/workout_repository.dart",
+      "line": 16,
+      "quote": "await db.insert('workout_sets', set.toRow(workoutId));",
+      "why": "Workout header and its sets are written as separate statements without a transaction."
+    },
+    {
+      "ruleId": "DAT-INT-003",
+      "file": "lib/data/workout_repository.dart",
+      "line": 13,
+      "quote": "'started_at': DateTime.now().toIso8601String(),",
+      "why": "Timestamp persisted as local time with no offset."
+    },
+    {
+      "ruleId": "PRV-LOG-001",
+      "file": "lib/services/auth_service.dart",
+      "line": 19,
+      "quote": "print('Signed in $email uid=${credential.user?.uid}');",
+      "why": "User email and uid written to application logs via print."
+    },
+    {
+      "ruleId": "MEM-LCY-001",
+      "file": "lib/screens/workout_log_screen.dart",
+      "line": 16,
+      "quote": "final _title = TextEditingController();",
+      "why": "Text controllers in this State are never disposed (no dispose method)."
+    },
+    {
+      "ruleId": "MEM-LCY-003",
+      "file": "lib/screens/rest_timer.dart",
+      "line": 19,
+      "quote": "_timer = Timer.periodic(const Duration(seconds: 1), (timer) {",
+      "why": "Periodic timer is never cancelled on dispose; setState may run after the widget is gone."
+    },
+    {
+      "ruleId": "UX-DST-001",
+      "file": "lib/screens/history_screen.dart",
+      "line": 80,
+      "quote": "onPressed: () => _delete(w),",
+      "why": "Permanently deletes a workout and its sets with no confirmation or undo."
+    },
+    {
+      "ruleId": "ACC-SRD-001",
+      "file": "lib/screens/history_screen.dart",
+      "line": 37,
+      "quote": "icon: const Icon(Icons.settings),",
+      "why": "Icon-only settings button has no tooltip or semantic label."
+    },
+    {
+      "ruleId": "MOB-PLT-005",
+      "file": "ios/Runner/Info.plist",
+      "line": 14,
+      "quote": "<string>Camera</string>",
+      "why": "NSCameraUsageDescription is a bare word that does not explain the purpose."
+    },
+    {
+      "ruleId": "NTF-PRM-007",
+      "file": "lib/services/auth_service.dart",
+      "line": 27,
+      "quote": "await _store.clear();",
+      "why": "Sign-out clears local session but never unregisters the FCM token from the user server-side."
+    },
+    {
+      "ruleId": "PRF-RND-003",
+      "file": "lib/screens/history_screen.dart",
+      "line": 68,
+      "quote": "return ListView(",
+      "why": "Unbounded workout history is built eagerly via ListView(children: map().toList()) instead of ListView.builder."
+    },
+    {
+      "ruleId": "LOC-INT-002",
+      "file": "lib/screens/history_screen.dart",
+      "line": 75,
+      "quote": "'${count == 1 ? '1 set' : '$count sets'}',",
+      "why": "Plural handled by ternary on 1 instead of ICU plural resources."
+    },
+    {
+      "ruleId": "NET-TMO-002",
+      "file": "lib/services/sync_service.dart",
+      "line": 24,
+      "quote": "final response = await http.post(",
+      "why": "Feedback POST uses the raw http client with no receive timeout, bypassing ApiClient's deadline."
+    }
+  ],
+  "nearMisses": [
+    {
+      "ruleId": "STO-LOC-001",
+      "file": "lib/services/session_store.dart",
+      "line": 29,
+      "why": "Non-sensitive weight-unit preference in SharedPreferences is fine."
+    },
+    {
+      "ruleId": "DAT-INT-003",
+      "file": "lib/data/workout_repository.dart",
+      "line": 25,
+      "why": "Timestamp converted to UTC before storing; valid."
+    },
+    {
+      "ruleId": "MEM-LCY-001",
+      "file": "lib/screens/login_screen.dart",
+      "line": 22,
+      "why": "Controllers disposed through a shared helper; valid equivalent."
+    },
+    {
+      "ruleId": "STO-LOC-004",
+      "file": "lib/data/app_database.dart",
+      "line": 26,
+      "why": "Drops only a rebuildable cache table; documented exception."
+    },
+    {
+      "ruleId": "MOB-REL-002",
+      "file": "android/app/src/debug/AndroidManifest.xml",
+      "line": 5,
+      "why": "Cleartext in the debug-only manifest for local dev; exception."
+    }
+  ],
+  "notApplicable": [
+    "SEC-BAS-004",
+    "SEC-BAS-005",
+    "NET-PAG-007",
+    "AUT-OAU-001",
+    "AUT-PWD-001",
+    "PAY-PUR-001"
+  ]
+}

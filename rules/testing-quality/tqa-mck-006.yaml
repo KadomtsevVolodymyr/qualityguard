@@ -1,0 +1,61 @@
+id: TQA-MCK-006
+version: 1.0.0
+title: Global module mocks do not hide the real module's behavior
+category: testing
+subcategory: mock-quality
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - ai-assisted
+  - static
+implementationStatus: ai-instructed
+applicability:
+  hasAutomatedTests: true
+requires:
+  - automatedTests
+audit:
+  mode: ai-assisted
+  discover:
+    - jest.mock('module') without factory in setup files, setupFiles or setupTests mocks, vi.mock at top of shared setup, Flutter test setup overriding platform channels globally, unittest.mock patch in conftest.py, Mockito mockStatic in base test classes, XCTest global stubs in shared test helpers
+  procedure:
+    - Find mocks in shared setup files and base test classes.
+    - List which modules they replace and which tests depend on them.
+    - Check whether any test imports the real module and asserts its behavior.
+  validEquivalents:
+    - Native platform channel stubs with no logic
+  failSignals:
+    - Shared setup mocks the whole date or money utility module and no test runs the real one
+  passSignals:
+    - Narrow mocks, and real module covered by at least one test
+intent: A module-wide mock replaces every export in every test that imports it, so the real module never runs in that suite and its bugs stay hidden.
+checks:
+  - Find module-wide or global mocks of shared modules.
+  - Check whether any test in the suite exercises the real module.
+acceptanceCriteria:
+  - Module-wide mocks of shared modules are narrowed to the functions needed, and at least one test runs the real module.
+exceptions:
+  - Mocks of modules with no real behavior, such as native platform stubs
+falsePositiveIndicators:
+  - Global mock of a module with its own contract tests
+evidence:
+  required:
+    - fileLocation
+    - globalMockTarget
+    - realModuleTest
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references: []

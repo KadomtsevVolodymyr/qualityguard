@@ -1,0 +1,67 @@
+id: UPD-MIG-001
+version: 1.0.0
+title: "On-device data migrations are idempotent and resumable"
+category: production
+subcategory: app-update
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - "ios"
+  - "android"
+  - "web"
+technologies:
+  - "universal"
+verificationMethods:
+  - "static"
+  - "runtime"
+  - "manual"
+implementationStatus: ai-instructed
+applicability:
+  hasLocalDatabase: true
+intent: "A local migration interrupted by a kill or crash during an app update must not duplicate or corrupt user data on the next launch."
+checks:
+  - "Find on-device migration code that runs at launch: database onUpgrade callbacks, Room migrations, Core Data mapping, Realm or Hive migrations, IndexedDB upgrade handlers, custom version steps"
+  - "Check each step runs in a transaction and records its completion in the same transaction as the data change"
+  - "Check re-running a completed step does not insert duplicate rows, reapply a transformation or resend events"
+  - "Check the stored version is not advanced before the data change commits"
+acceptanceCriteria:
+  - "Interrupting the migration at any step leaves data either fully in the old or fully in the new form, and the next launch completes it exactly once"
+exceptions:
+  - "Apps with no on-device schema or with a single schema version that has never shipped a migration"
+falsePositiveIndicators:
+  - "Whole migration runs inside one transaction"
+  - "Migration is a pure, non-destructive recreation of a disposable cache"
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references: []
+requires:
+  - "localPersistence"
+audit:
+  mode: ai-assisted
+  discover:
+    - "\"**/*{migration,migrations,schema,database,db}*.{dart,kt,java,swift,ts,js,sql}\""
+    - "Identifiers: onUpgrade, onOpen, Migration(, addMigrations, NSMigrationPolicy, schemaVersion, PRAGMA user_version, Realm schemaVersion, Hive typeId"
+  procedure:
+    - "Locate the migration entry point and the version comparison that triggers each step"
+    - "For each step, check whether data changes and the version bump share one transaction"
+    - "Check that a second run of the same step is guarded and produces the same final rows"
+    - "Confirm the finding by tracing an interruption point before reporting"
+  validEquivalents:
+    - "Single transactional migration with version written last"
+    - "Migration keyed by step id stored in the same database"
+  failSignals:
+    - "A step rewrites rows without a guard, so a relaunch after a kill applies a currency or unit conversion twice"
+    - "The version number is saved before the rows are rewritten, so an interrupted migration is never retried and users see mixed data"
+  passSignals:
+    - "Each migration step is transactional and guarded, so an interrupted launch resumes and finishes without duplicates"

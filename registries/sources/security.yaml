@@ -1,0 +1,23 @@
+- {id: owasp-top10, title: OWASP Top 10, provider: owasp, url: "https://owasp.org/Top10/", category: application-security}
+- {id: owasp-api-top10, title: OWASP API Security Top 10, provider: owasp, url: "https://owasp.org/API-Security/", category: api-security}
+- {id: owasp-masvs, title: OWASP Mobile Application Security Verification Standard, provider: owasp, url: "https://mas.owasp.org/MASVS/", category: mobile-security}
+- {id: owasp-asvs, title: OWASP Application Security Verification Standard, provider: owasp, url: "https://owasp.org/www-project-application-security-verification-standard/", category: application-security}
+- {id: owasp-cheatsheets, title: OWASP Cheat Sheet Series, provider: owasp, url: "https://cheatsheetseries.owasp.org/", category: application-security}
+- {id: cwe, title: Common Weakness Enumeration, provider: mitre, url: "https://cwe.mitre.org/", category: weakness-catalog}
+- {id: mdn-csp, title: MDN Content Security Policy, provider: mozilla, url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP", category: web-security}
+- {id: rfc-6749, title: RFC 6749 The OAuth 2.0 Authorization Framework, provider: ietf, url: "https://www.rfc-editor.org/rfc/rfc6749", category: authentication}
+- {id: rfc-7636, title: RFC 7636 Proof Key for Code Exchange, provider: ietf, url: "https://www.rfc-editor.org/rfc/rfc7636", category: authentication}
+- {id: rfc-8252, title: RFC 8252 OAuth 2.0 for Native Apps, provider: ietf, url: "https://www.rfc-editor.org/rfc/rfc8252", category: authentication}
+- {id: rfc-9700, title: RFC 9700 Best Current Practice for OAuth 2.0 Security, provider: ietf, url: "https://www.rfc-editor.org/rfc/rfc9700", category: authentication}
+- {id: rfc-6265, title: RFC 6265 HTTP State Management Mechanism, provider: ietf, url: "https://www.rfc-editor.org/rfc/rfc6265", category: session-management}
+- {id: rfc-7519, title: RFC 7519 JSON Web Token, provider: ietf, url: "https://www.rfc-editor.org/rfc/rfc7519", category: authentication}
+- {id: rfc-8725, title: RFC 8725 JSON Web Token Best Current Practices, provider: ietf, url: "https://www.rfc-editor.org/rfc/rfc8725", category: authentication}
+- {id: nist-800-63b, title: NIST SP 800-63B Digital Identity Guidelines Authentication, provider: nist, url: "https://pages.nist.gov/800-63-3/sp800-63b.html", category: authentication}
+- {id: gdpr, title: General Data Protection Regulation (EU) 2016/679, provider: european-union, url: "https://eur-lex.europa.eu/eli/reg/2016/679/oj", category: privacy-regulation}
+- {id: supabase-rls, title: Supabase Row Level Security guide, provider: supabase, url: "https://supabase.com/docs/guides/database/postgres/row-level-security", category: backend-security}
+- {id: firebase-rules, title: Firebase Security Rules, provider: google, url: "https://firebase.google.com/docs/rules", category: backend-security}
+- {id: apple-account-deletion, title: Apple offering account deletion in your app, provider: apple, url: "https://developer.apple.com/support/offering-account-deletion-in-your-app/", category: store-policy}
+- {id: apple-att, title: Apple App Tracking Transparency, provider: apple, url: "https://developer.apple.com/documentation/apptrackingtransparency", category: privacy-platform}
+- {id: apple-ats, title: Apple preventing insecure network connections, provider: apple, url: "https://developer.apple.com/documentation/security/preventing-insecure-network-connections", category: mobile-security}
+- {id: android-network-security-config, title: Android network security configuration, provider: google, url: "https://developer.android.com/privacy-and-security/security-config", category: mobile-security}
+- {id: slsa, title: SLSA supply-chain framework, provider: openssf, url: "https://slsa.dev/", category: supply-chain}

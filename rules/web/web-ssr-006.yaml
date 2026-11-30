@@ -1,0 +1,65 @@
+id: WEB-SSR-006
+version: 1.0.0
+title: Route changes manage focus and titles
+category: web
+subcategory: ssr-routing
+status: active
+classification: recommendation
+severity: low
+fixRisk: trivial
+autofix: none
+owner: qualityguard-core
+platforms:
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  serverRendering: true
+intent: Keep navigation understandable.
+checks:
+  - Check route changes update document title and move focus.
+acceptanceCriteria:
+  - Title changes per route.
+exceptions:
+  - Single-route pages.
+falsePositiveIndicators:
+  - The behavior 'Route changes manage focus and titles' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: react-hydrate
+  - sourceId: web-perf
+  - sourceId: mdn-csp
+requires:
+  - webUi
+audit:
+  mode: ai-assisted
+  discover:
+    - document.title assignments, useTitle hooks, title in route metadata
+    - generateMetadata, Helmet or Head title settings
+    - route change effects keyed on pathname or router events
+    - focus() calls and aria-live regions in layout components
+  procedure:
+    - Find where each route's title is set (route metadata, hook or effect).
+    - Confirm the title updates on every client-side route change.
+    - Confirm focus moves to the page heading or the main region after a client-side navigation.
+  validEquivalents:
+    - Single-route pages (per exceptions)
+    - Framework route metadata that updates the title on navigation
+  failSignals:
+    - Document title stays the same across routes
+    - Focus stays on the clicked link or is lost to body after navigation
+  passSignals:
+    - Route change updates the document title and moves focus to the page heading or main region
+  runtimeCheck: Navigate between two routes using only the keyboard and check the document title and the focused element after each change.

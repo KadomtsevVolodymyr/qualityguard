@@ -1,0 +1,63 @@
+id: DB-RED-003
+version: 1.0.0
+title: Redis eviction policy matches usage
+category: database
+subcategory: red
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - redis
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  usesRedis: true
+intent: A cache and a durable store need opposite eviction behavior.
+checks:
+  - Check maxmemory-policy and persistence settings match whether data is disposable.
+acceptanceCriteria:
+  - Durable data is never evicted and caches have a bounded eviction policy.
+exceptions:
+  - Managed services with fixed profiles reviewed by owner.
+falsePositiveIndicators:
+  - Separate instances for cache and durable data.
+evidence:
+  required:
+    - fileLocation
+    - affectedQueryOrSchema
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: redis-docs
+requires:
+  - nosqlDatabase
+agentConditions:
+  - Project uses Redis and not only another document store
+audit:
+  mode: ai-assisted
+  discover:
+    - "Redis config: redis.conf, maxmemory, maxmemory-policy, appendonly, save, rdb settings in docker-compose, Terraform elasticache parameter groups, Helm values"
+    - "Usage classification: separate Redis clients or URLs for cache and for durable data, key prefixes that mark data as cache vs queue vs store"
+  procedure:
+    - Read the Redis config and the managed service parameter group for maxmemory-policy and persistence settings.
+    - "Classify the keys the app stores: disposable cache, queue or lock, or durable data."
+    - Check durable data is not in an instance that can evict (volatile or allkeys policies) and that caches use a bounded eviction policy.
+  validEquivalents:
+    - Separate Redis instances for cache and durable data
+    - Managed service fixed profile reviewed by the owner
+  failSignals:
+    - Durable data (sessions, job state, payments) stored on an instance with allkeys-lru
+    - Cache and durable data mixed on one instance with noeviction and no capacity headroom
+  passSignals:
+    - Durable data sits on an instance without eviction and caches have a bounded eviction policy

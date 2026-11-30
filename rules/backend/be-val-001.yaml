@@ -1,0 +1,64 @@
+id: BE-VAL-001
+version: 1.0.0
+title: Server-side validation of request payloads
+category: backend
+subcategory: val
+status: active
+classification: conditional
+severity: high
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  acceptsExternalInput: true
+intent: Never trust client-side checks; the server must validate shape, type and range of every external input.
+checks:
+  - Verify each handler validates body, query and path parameters with a schema or explicit checks before use.
+acceptanceCriteria:
+  - Invalid input is rejected with a 4xx response before any side effect runs.
+exceptions:
+  - Internal-only handlers behind an already validating gateway.
+falsePositiveIndicators:
+  - Validation lives in shared middleware or a decorator outside the handler file.
+evidence:
+  required:
+    - fileLocation
+    - affectedHandler
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: owasp-api-top10
+requires:
+  - httpServer
+audit:
+  mode: ai-assisted
+  discover:
+    - "Route handlers: app.get/post/put/patch, @Body/@Query/@Param decorators, @app.post in FastAPI, Controller actions, Gin/Echo handlers, Spring @RequestBody, Rails controllers with params"
+    - "Validation: zod, joi, yup, class-validator, pydantic models, marshmallow, serializers, express-validator, go-playground/validator, @Valid, FluentValidation, Form Request classes"
+  procedure:
+    - List each handler that reads body, query or path input.
+    - Check that each input passes a schema or explicit type, range and format check before any database write, call or side effect.
+    - Check for validation in shared middleware or a framework decorator before reporting a handler as unvalidated.
+  validEquivalents:
+    - Schema validation middleware applied to the router
+    - Framework-typed DTOs with validation decorators
+    - Handler behind a gateway that already validates against the same contract, when documented
+  failSignals:
+    - Handler reads req.body fields and writes to the database without any type or range check
+    - Path or query id used in a query with no format check
+    - Validation performed only in the frontend or by a comment
+  passSignals:
+    - Each handler validates body, query and path before use and returns 400 or 422 on failure
+    - Validation runs before the first side effect

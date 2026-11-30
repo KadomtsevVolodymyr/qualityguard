@@ -1,0 +1,64 @@
+id: TQA-MNT-005
+version: 1.0.0
+title: Selectors use stable hooks instead of localized copy or generated classes
+category: testing
+subcategory: maintainability
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+  - playwright
+  - cypress
+  - flutter
+verificationMethods:
+  - ai-assisted
+  - static
+implementationStatus: ai-instructed
+applicability:
+  hasAutomatedTests: true
+requires:
+  - automatedTests
+audit:
+  mode: ai-assisted
+  discover:
+    - Playwright getByText with UI copy, Cypress cy.contains with copy, Testing Library getByText on localized labels, CSS module hashed class names, Tailwind arbitrary class selectors, Flutter find.text with localized strings, XCUITest staticTexts with localized titles, Espresso withText, Compose onNodeWithText
+  procedure:
+    - List selectors that rely on visible text or class names.
+    - For each, check whether the copy is translatable or the class is generated.
+    - Check for an existing data-testid, role, key, semantics label or accessibilityIdentifier to use.
+  validEquivalents:
+    - Role query with a stable accessible name in a fixed test locale
+  failSignals:
+    - Login test clicks a Sign in text that differs per locale
+    - Selector depends on a hashed CSS module class
+  passSignals:
+    - Selectors use stable test hooks
+intent: Selectors built from translatable text or hashed class names break when copy changes or the build regenerates styles.
+checks:
+  - List selectors that target visible text or class names.
+  - Check for an existing test id, role, key or accessibility identifier.
+acceptanceCriteria:
+  - Selectors use test ids, roles with accessible names that are stable, keys or accessibility identifiers, not translatable copy or generated classes.
+exceptions:
+  - Role-based queries with accessible names that the test sets in a fixed locale
+falsePositiveIndicators:
+  - Text selectors for static, non-translated labels
+evidence:
+  required:
+    - fileLocation
+    - selector
+    - stableAlternative
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references: []

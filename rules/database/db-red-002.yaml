@@ -1,0 +1,64 @@
+id: DB-RED-002
+version: 1.0.0
+title: No blocking Redis commands on production datasets
+category: database
+subcategory: red
+status: active
+classification: conditional
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - redis
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  usesRedis: true
+intent: KEYS, FLUSHALL and large range scans block the single-threaded server.
+checks:
+  - Search for KEYS, SMEMBERS on huge sets and unbounded HGETALL in request paths.
+acceptanceCriteria:
+  - Iteration uses SCAN with bounded batches.
+exceptions:
+  - Development scripts.
+falsePositiveIndicators:
+  - Command renamed or disabled by configuration.
+evidence:
+  required:
+    - fileLocation
+    - affectedQueryOrSchema
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: redis-docs
+requires:
+  - nosqlDatabase
+agentConditions:
+  - Project uses Redis and not only another document store
+audit:
+  mode: ai-assisted
+  discover:
+    - "Blocking commands: KEYS, FLUSHALL, FLUSHDB, SMEMBERS, HGETALL, LRANGE 0 -1, ZRANGE 0 -1, SINTER, SUNION, DEBUG, MONITOR in client code"
+    - "Iteration helpers: scan_iter, SCAN, hscan, sscan, ZSCAN usage"
+  procedure:
+    - Search application code for KEYS, FLUSH commands, and unbounded range or member reads on large structures.
+    - Check whether each hit is in a request path or only in development or maintenance scripts.
+    - Check whether SCAN with bounded COUNT is used for iteration, and whether command renaming is configured in config.
+  validEquivalents:
+    - SCAN with COUNT for iteration
+    - Maintenance script run offline
+    - Commands disabled by server configuration (rename-command)
+  failSignals:
+    - redis.keys('user:*') in a request handler
+    - HGETALL on a hash that grows per user in a request path
+  passSignals:
+    - Iteration uses SCAN with bounded batches and no blocking command runs on request paths

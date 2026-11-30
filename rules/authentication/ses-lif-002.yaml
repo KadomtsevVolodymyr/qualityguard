@@ -1,0 +1,68 @@
+id: SES-LIF-002
+version: 1.0.0
+title: Session identifiers regenerated on login and privilege change
+category: authentication
+subcategory: session-lifecycle
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  usesServerSessions: true
+intent: Reusing a pre-login session ID enables session fixation.
+checks:
+  - Check the session is rotated after authentication and role elevation
+acceptanceCriteria:
+  - New ID issued on login
+  - Old ID is invalidated
+exceptions:
+  - Stateless token systems
+falsePositiveIndicators:
+  - Framework rotates automatically
+evidence:
+  required:
+    - fileLocation
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-top10
+  - sourceId: owasp-cheatsheets
+  - sourceId: owasp-asvs
+requires:
+  - tokenSession
+agentConditions:
+  - Project uses server-side sessions rather than stateless tokens only
+audit:
+  mode: ai-assisted
+  discover:
+    - "Session creation: session.regenerate, req.session.regenerate, login(, session.cycle_key, session_id, sessionId, express-session, Devise sign_in, Django login()"
+    - "Privilege changes that touch session: setRole, elevate, sudo, promote, updateRole handlers"
+  procedure:
+    - Find the login handler and check whether it creates a new session ID or reuses the pre-login one
+    - Check role elevation and step-up paths for the same rotation
+    - Check that the old session identifier is invalidated
+    - Rule out frameworks whose login helper rotates sessions automatically, when the version is evidenced
+  validEquivalents:
+    - Framework login helper that rotates the session ID
+    - Stateless token systems, where the rule's exception applies
+  failSignals:
+    - Login stores the user ID into an existing session without regeneration
+    - Session ID unchanged after privilege elevation
+  passSignals:
+    - New session ID issued on login
+    - Old session invalidated
+  runtimeCheck: Obtain a session cookie before login, log in, and confirm the session identifier changed and the old identifier no longer authenticates.

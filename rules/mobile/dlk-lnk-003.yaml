@@ -1,0 +1,68 @@
+id: DLK-LNK-003
+version: 1.0.0
+title: Cold-start deep link handled
+category: deep-links
+subcategory: link-handling
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  deepLinks: true
+intent: Support link launch.
+checks:
+  - Check the launching link is processed after startup initialization.
+acceptanceCriteria:
+  - Link opens the target when app was not running.
+exceptions:
+  - Apps with a single entry screen.
+falsePositiveIndicators:
+  - The behavior 'Cold-start deep link handled' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: android-app-links
+  - sourceId: apple-universal-links
+  - sourceId: owasp-masvs
+requires:
+  - deepLinks
+audit:
+  mode: ai-assisted
+  discover:
+    - "Initial link retrieval (identifiers: getInitialLink, getInitialUri, getInitialURL, getLaunchUrl, intent.data in onCreate, launchOptions[UIApplication.LaunchOptionsKey.url], app_links initialLink, Linking.getInitialURL)"
+    - Splash, bootstrap and auth redirect code run at startup
+  procedure:
+    - Find where the initial link is read at launch.
+    - Check that the link is stored and applied after the router or navigator and any required initialization (auth check, remote config) are ready.
+    - Check that a splash or auth redirect does not discard the stored link.
+    - Rule out a deep link framework that queues the initial link internally before reporting.
+  validEquivalents:
+    - Framework router that applies the initial location itself
+    - App with a single entry screen (exception)
+  failSignals:
+    - Initial link read before the router exists and the result is dropped
+    - Splash redirect to home overwrites the initial link
+    - Launch URL in launchOptions never consumed
+  passSignals:
+    - Initial link stored and applied once the router is ready
+    - Link survives auth and splash redirects

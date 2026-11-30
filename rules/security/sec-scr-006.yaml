@@ -1,0 +1,67 @@
+id: SEC-SCR-006
+version: 1.0.0
+title: Secret rotation plan and scoped credentials
+category: security
+subcategory: secrets
+status: active
+classification: recommendation
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: manual-only
+applicability:
+  usesThirdPartyCredentials: true
+intent: Limit blast radius of leaked credentials through least-privilege scopes and a documented rotation path.
+checks:
+  - Check that API keys use minimum scopes and per-environment separation
+  - Look for a documented rotation procedure or automated rotation
+acceptanceCriteria:
+  - Production and non-production credentials differ
+  - Each credential has an identified owner and rotation method
+exceptions:
+  - Credentials from vendors with no scoping options
+falsePositiveIndicators:
+  - Rotation documented in a runbook outside the repository
+evidence:
+  required:
+    - credentialInventory
+    - scopeEvidence
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-top10
+  - sourceId: owasp-cheatsheets
+requires: []
+audit:
+  mode: manual
+  discover:
+    - "Third-party credential config: API key definitions in config files and secret manager entries"
+    - Vendor console scope settings (Stripe restricted keys, AWS IAM policies, Google Cloud service account roles)
+    - "Rotation runbooks: docs/, RUNBOOK, SECURITY.md, ops directories"
+  procedure:
+    - Inventory third-party credentials used by the backend from config and environment references
+    - For each, determine whether production and non-production use separate credentials
+    - Check the vendor console for scope or permission settings, and record the owner and rotation method for each credential
+    - Look for a rotation runbook in the repo; if it lives outside the repo, record it as manual evidence
+  validEquivalents:
+    - Vendor with no scoping options, recorded as a known limitation with a rotation runbook
+    - Automated rotation through a secret manager
+  failSignals:
+    - Production and staging share one unrestricted credential
+    - Credential with full admin scope used by the app
+    - No owner or rotation method documented for a production credential
+  passSignals:
+    - Separate per-environment credentials with minimum scopes
+    - Documented rotation with an owner
+  manualEvidence: Vendor console screenshots or exports of key scopes and environments, plus the rotation runbook location and last rotation date for each production credential.

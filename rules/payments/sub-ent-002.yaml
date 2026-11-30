@@ -1,0 +1,67 @@
+id: SUB-ENT-002
+version: 1.0.0
+title: Grace period and billing retry handled
+category: subscriptions
+subcategory: entitlements-disclosure
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  subscriptions: true
+intent: Avoid abrupt lockout during payment issues.
+checks:
+  - Check grace period and account hold states are handled.
+acceptanceCriteria:
+  - Billing issues show a recovery message.
+exceptions:
+  - Apps without grace period config.
+falsePositiveIndicators:
+  - The behavior 'Grace period and billing retry handled' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: storekit-docs
+  - sourceId: play-billing
+  - sourceId: app-store-review
+agentConditions:
+  - App sells auto-renewing subscriptions or time-limited access plans
+audit:
+  mode: ai-assisted
+  discover:
+    - "**/*.{dart,kt,java,swift,ts,tsx,js,py,go,rb,php}"
+    - "grace and retry states: isInGracePeriod, GRACE_PERIOD, ACCOUNT_HOLD, billingRetry, past_due, unpaid, billing_issue"
+    - subscription status enums and switch statements over them
+    - billing or payment-fix UI strings and manage-payment links
+  procedure:
+    - Find the subscription status model and every switch or if-chain that maps status to access.
+    - Confirm grace-period and past-due states keep access as intended and are not treated as fully expired or fully active without distinction.
+    - Confirm account-hold or payment-failure states show a message with a path to fix billing (store management or billing portal).
+  validEquivalents:
+    - Apps without grace or retry configuration, where unknown states are not surfaced
+    - Web billing that handles past_due through dunning emails and a billing portal link
+  failSignals:
+    - Grace or retry state is not handled and falls to a default that either grants or removes access silently
+    - Payment-issue state has no user-facing message or fix path
+  passSignals:
+    - Grace and retry states map to a defined access rule and show a billing-fix message with an action
+  manualEvidence: Confirm the grace period and billing retry settings in the store developer console match the access rules the app implements.

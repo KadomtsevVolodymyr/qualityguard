@@ -1,0 +1,65 @@
+id: TQA-COV-001
+version: 1.0.0
+title: Critical features have no test referencing them
+category: testing
+subcategory: feature-coverage
+status: active
+classification: recommendation
+severity: high
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - ai-assisted
+  - static
+implementationStatus: ai-instructed
+applicability:
+  hasAutomatedTests: true
+requires:
+  - automatedTests
+audit:
+  mode: ai-assisted
+  discover:
+    - Feature folders and files named auth, login, signup, checkout, payment, billing, subscription, delete-account, export, permissions, upload, sync, onboarding; route tables in router files; endpoint definitions; grep of feature keywords across test directories
+  procedure:
+    - Build the feature list from routes, screens and endpoints.
+    - Classify features that handle money, credentials, personal data, permissions or data loss as critical.
+    - Search test directories for each critical feature's names and entry points.
+    - Record features with branching code and zero referencing tests.
+  validEquivalents:
+    - Feature covered by an end-to-end flow referencing its route
+    - Feature explicitly accepted as untested with an owner
+  failSignals:
+    - Critical checkout code has branching logic and no test references its entry point
+    - Account deletion endpoint has no referencing test
+  passSignals:
+    - Every critical feature maps to a test
+    - Gaps recorded with owner and reason
+intent: A feature with branching production code and no test that references it is unprotected, however high the overall coverage number.
+checks:
+  - Build a feature inventory from routes, screens and endpoints.
+  - Map each critical feature to the tests that reference it.
+acceptanceCriteria:
+  - Every critical feature in the inventory maps to at least one test, or to an explicit recorded risk acceptance.
+exceptions:
+  - Features scheduled for removal with a documented date
+falsePositiveIndicators:
+  - Features covered by a shared end-to-end suite under a different name
+evidence:
+  required:
+    - fileLocation
+    - featureInventoryEntry
+    - mappedTests
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references: []

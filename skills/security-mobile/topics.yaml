@@ -1,0 +1,27 @@
+topics:
+  - name: security-mobile-platform-surfaces
+    summary: "mobile attack surface: deep links, WebViews, JavaScript bridges, exported Android components, PendingIntents, debug flags, screenshots, attestation, obfuscation and logging"
+    rules:
+      - SEC-MOB-001
+      - SEC-MOB-002
+      - SEC-MOB-003
+      - SEC-MOB-004
+      - SEC-MOB-005
+      - SEC-MOB-006
+      - SEC-MOB-007
+      - SEC-MOB-008
+      - SEC-MOB-009
+      - SEC-MOB-010
+      - SEC-MOB-011
+      - SEC-MOB-012
+      - SEC-MOB-013
+  - name: security-mobile-secure-storage
+    summary: "on-device and browser storage of tokens and sensitive data: Keychain and Keystore use, local database encryption, backups, shared storage and web storage"
+    rules:
+      - SEC-STO-001
+      - SEC-STO-002
+      - SEC-STO-003
+      - SEC-STO-004
+      - SEC-STO-005
+      - SEC-STO-006
+      - SEC-STO-007

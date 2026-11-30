@@ -1,0 +1,62 @@
+id: CI-GLB-003
+version: 1.0.0
+title: GitLab deploy jobs restricted to protected refs
+category: infrastructure
+subcategory: glb
+status: active
+classification: conditional
+severity: high
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ci
+technologies:
+  - gitlab-ci
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  usesGitlabCi: true
+intent: Deploy credentials must not run for arbitrary branches or merge requests from forks.
+checks:
+  - Check deploy jobs use rules limiting them to protected branches or tags.
+acceptanceCriteria:
+  - Merge request pipelines cannot reach production credentials.
+exceptions:
+  - Review apps with separate scoped credentials.
+falsePositiveIndicators:
+  - Environment-level protection blocks the job.
+evidence:
+  required:
+    - fileLocation
+    - affectedWorkflowJob
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: gitlab-ci-docs
+requires:
+  - ciPipeline
+audit:
+  mode: ai-assisted
+  discover:
+    - "Deploy jobs in .gitlab-ci.yml: jobs with stage: deploy, environment: blocks, scripts running deploy, kubectl, terraform apply, cloud CLIs"
+    - "rules: and only:/except: clauses on those jobs referencing CI_COMMIT_BRANCH, CI_COMMIT_TAG, CI_PIPELINE_SOURCE, CI_MERGE_REQUEST_*"
+  procedure:
+    - Find jobs that use deploy credentials or deploy to production.
+    - Check their rules restrict them to protected branches or tags (for example $CI_COMMIT_REF_PROTECTED == "true" or tags) and exclude merge request pipelines.
+    - Rule out review apps with separately scoped credentials and environment-level protection.
+  validEquivalents:
+    - 'rules: with $CI_COMMIT_REF_PROTECTED == "true" on deploy jobs'
+    - Deploy job on protected tags only
+    - Protected environment that blocks the job for unprotected refs
+  failSignals:
+    - "Deploy job with no rules and no only: restriction"
+    - Deploy job triggered by merge_request_event with production credentials
+  passSignals:
+    - Deploy jobs run only for protected branches or tags and never in merge request pipelines

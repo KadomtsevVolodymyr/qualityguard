@@ -1,0 +1,70 @@
+id: GPL-ACD-001
+version: 1.0.0
+title: In-app account deletion offered
+category: store-compliance
+subcategory: account-deletion
+status: active
+classification: mandatory
+severity: critical
+fixRisk: high
+autofix: none
+owner: qualityguard-core
+platforms:
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  androidAppSupportsAccountCreation: true
+intent: Apps that offer account creation must provide an in-app way to delete the account and associated data.
+checks:
+  - Find a prominent deletion option in account settings that starts deletion, not deactivation.
+acceptanceCriteria:
+  - Signed-in user can start deletion in the app.
+exceptions:
+  - Permanently private and enterprise device management apps; offline-only accounts; regulated industries may need extra steps.
+falsePositiveIndicators:
+  - Flow opens an in-app webview.
+evidence:
+  required:
+    - fileLocation
+    - uiPath
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: google-play-account-deletion
+    section: Overview
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+  - userAuthentication
+agentConditions:
+  - App offers account creation or sign-up
+audit:
+  mode: ai-assisted
+  discover:
+    - "**/AndroidManifest.xml"
+    - "**/*.{kt,java,dart,ts,tsx}"
+    - settings, profile or account screens and routes
+    - "identifiers: deleteAccount, delete_account, DeleteAccount, removeAccount, DELETE /account"
+  procedure:
+    - Confirm the app creates accounts (sign-up or registration code path) so the rule applies.
+    - Find a settings, profile or account screen control that starts account deletion and check its label and placement.
+    - Trace the control to its backend call or local wipe; confirm it deletes the account rather than deactivating it (see GPL-ACD-003).
+    - Confirm the deletion flow is reachable in the signed-in app without contacting support or reinstalling.
+  validEquivalents:
+    - Deletion control inside a settings screen that calls a backend delete endpoint
+    - Deletion completed through a native confirmation dialog after the user taps the delete control
+  failSignals:
+    - No control in the signed-in app starts account deletion
+    - The only option is deactivate, disable or freeze
+  passSignals:
+    - A visible settings control starts deletion and calls a delete or purge endpoint or wipes local account data
+  runtimeCheck: Sign in with a disposable test account, open settings, start account deletion, confirm it, then verify sign-in with the same credentials fails.

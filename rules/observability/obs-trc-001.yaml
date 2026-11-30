@@ -1,0 +1,66 @@
+id: OBS-TRC-001
+version: 1.0.0
+title: Trace context propagation
+category: observability
+subcategory: trc
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - ai-assisted
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  callsOtherServices: true
+intent: Broken trace context hides where latency and errors originate across services.
+checks:
+  - Check W3C traceparent is accepted and forwarded on outbound HTTP, RPC and messages.
+acceptanceCriteria:
+  - A trace spans all participating services.
+exceptions:
+  - Single-process applications.
+falsePositiveIndicators:
+  - Auto-instrumentation handles propagation.
+evidence:
+  required:
+    - fileLocation
+    - affectedComponent
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: opentelemetry-docs
+  - sourceId: w3c-trace-context
+requires:
+  - httpClient
+audit:
+  mode: ai-assisted
+  discover:
+    - "trace headers: traceparent, tracestate, X-Cloud-Trace-Context, x-b3-traceid"
+    - "propagation code: propagator extract and inject, OpenTelemetry context APIs, W3C trace context helpers"
+    - auto-instrumentation setup loaded before the app starts
+    - queue or message publish code and its header or attribute fields
+  procedure:
+    - Find inbound request handling and check whether it extracts traceparent.
+    - Find outbound HTTP, RPC and message publishing and check whether they inject trace context.
+    - Confirm tracing instrumentation is initialized before application code starts.
+  validEquivalents:
+    - Auto-instrumentation that propagates context for the libraries in use
+    - Single-process applications (per exceptions)
+  failSignals:
+    - Inbound traceparent is ignored and outbound calls drop trace headers
+    - Queue messages carry no trace context
+  passSignals:
+    - Inbound context is extracted, and outbound HTTP, RPC and message publishing inject W3C traceparent
+  runtimeCheck: Send a request with a known traceparent, follow one downstream call, and confirm the trace ID is forwarded.

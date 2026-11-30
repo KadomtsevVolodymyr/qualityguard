@@ -1,0 +1,72 @@
+id: UX-GST-004
+version: 1.0.0
+title: Pointer cancel and drag-away
+category: usability
+subcategory: gestures
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - runtime
+implementationStatus: ai-instructed
+applicability:
+  appHasTouchControls: true
+intent: Allow cancel by dragging off.
+checks:
+  - Find controls whose side effect runs on pointer or finger down (onTapDown, onPointerDown, touchstart, mousedown, onPress with a press handler, DragGesture onChanged)
+  - Check actions that trigger on release run only when the release happens inside the control
+  - Check whether dragging off the control before release cancels the action
+acceptanceCriteria:
+  - Action fires on release inside the control only
+  - Dragging the pointer or finger off the control before release cancels the action
+exceptions:
+  - Immediate toggles such as switches and checkboxes whose state change is reversible and shown at once
+  - Hold-to-act controls such as press-and-hold recording, which must show a visible cancel path
+falsePositiveIndicators:
+  - Button widget or native control that already fires on release inside the bounds
+  - Handler on down only sets a visual state while the action fires on release
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+    - reproductionSteps
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: wcag22
+  - sourceId: apple-hig-gestures
+audit:
+  mode: ai-assisted
+  discover:
+    - "Dart: onTapDown, onLongPressDown, onPanDown, onPointerDown, Listener widget with onPointerDown, GestureDetector onTapDown"
+    - "Swift: DragGesture(minimumDistance: 0).onChanged or onEnded logic that acts on press, onLongPressGesture with a press handler"
+    - "Compose: pointerInput with onPress or awaitPointerEventScope that acts on down, Modifier.clickable runs on release"
+    - "Web/React: onMouseDown, onPointerDown, onTouchStart calling an action; onClick is release-based"
+  procedure:
+    - List controls whose action runs from a down or press handler rather than a click or tap handler
+    - Check whether an immediate toggle or a hold-to-act control is the stated exception before reporting
+    - Read the release handler and check it is not gated by a position check when the action is on press
+    - Confirm release outside the control does not run the action (for example by using onTap, onClick or onTapUp with a bounds check)
+  validEquivalents:
+    - Button, InkWell or native control that fires its action on up inside its bounds
+    - Press-and-hold control with a visible cancel path that is documented as intentional
+  failSignals:
+    - A destructive or submit action runs in onTapDown or onPointerDown with no release-based cancel
+    - touchstart or mousedown triggers the navigation or submit that is expected to fire on click
+  passSignals:
+    - Action is bound to tap, click or tap-up handlers that do not fire when the pointer leaves the control
+    - Down handlers only change visual state

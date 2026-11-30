@@ -1,0 +1,64 @@
+id: GPL-DEC-003
+version: 1.0.0
+title: No hidden, dormant or undocumented features
+category: store-compliance
+subcategory: deception
+status: active
+classification: mandatory
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  androidAppPublishedToGooglePlay: true
+intent: Apps must not contain hidden or undocumented features or obfuscate code to conceal violations.
+checks:
+  - Search flag-gated and dormant code paths.
+acceptanceCriteria:
+  - All features documented.
+exceptions:
+  - Code obfuscation for IP protection.
+falsePositiveIndicators:
+  - Staged rollouts.
+evidence:
+  required:
+    - flagList
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: google-play-deceptive-behavior
+    section: 5. Behavior Transparency
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+agentConditions:
+  - App has feature flags or remote config
+audit:
+  mode: ai-assisted
+  discover:
+    - "feature flag and remote config keys: FeatureFlag, remoteConfig, getBoolean, LaunchDarkly, Firebase Remote Config"
+    - debug or hidden menus, secret gestures, BuildConfig.DEBUG branches
+    - undocumented or unlisted endpoints
+  procedure:
+    - List feature flags and remote config keys that gate user-visible functionality.
+    - Find features reachable only through a hidden gesture, debug menu or undocumented endpoint in release builds.
+    - Check code obfuscation is used for IP protection only and does not conceal behavior that violates policy.
+  validEquivalents:
+    - Debug-only tooling compiled out of release builds
+    - Staged rollout of a documented feature
+  failSignals:
+    - Release build contains a reachable undocumented feature
+    - Hidden or dormant feature is activated remotely and is not documented
+  passSignals:
+    - Gated features are documented, or the gated code is debug-only

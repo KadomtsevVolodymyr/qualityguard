@@ -1,0 +1,65 @@
+id: PAY-WHK-003
+version: 1.0.0
+title: Webhook acknowledges quickly
+category: payments
+subcategory: webhooks-server
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - web
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  paymentWebhooks: true
+intent: Avoid provider retries from slow handlers.
+checks:
+  - Check handlers return success quickly and process heavy work asynchronously.
+acceptanceCriteria:
+  - Response returns within provider limits.
+exceptions:
+  - Trivial handlers.
+falsePositiveIndicators:
+  - The behavior 'Webhook acknowledges quickly' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: stripe-webhooks
+  - sourceId: stripe-idempotency
+  - sourceId: owasp-masvs
+requires:
+  - webhookReceiver
+audit:
+  mode: ai-assisted
+  discover:
+    - "**/*.{ts,js,py,go,rb,php,java,kt,cs}"
+    - "webhook handler bodies: await, synchronous HTTP calls, PDF or report generation"
+    - "queue or job enqueue calls: bullmq, celery delay, Sidekiq perform_async, BackgroundTasks, SQS send"
+    - response statements that return 200 or 2xx
+  procedure:
+    - Open each webhook handler and list the operations executed before the success response.
+    - Flag third-party API calls, email sends, file generation or long database work performed synchronously.
+    - Confirm such work is enqueued and the handler returns 2xx after verification and persistence of the event.
+  validEquivalents:
+    - Handlers that perform one fast database write before responding
+    - Synchronous work that is measured well within the provider's timeout
+  failSignals:
+    - Handler calls several external APIs or generates documents before it returns
+    - Response is sent only after a slow report or email is complete
+  passSignals:
+    - Handler verifies, stores the event, enqueues follow-up work and returns 2xx immediately

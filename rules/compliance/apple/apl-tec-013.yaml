@@ -1,0 +1,65 @@
+id: APL-TEC-013
+version: 1.0.0
+title: Keyboard extensions function without full access
+category: store-compliance
+subcategory: technical
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appHasKeyboardExtension: true
+intent: 4.4.1 requires keyboards to work without network or full access, provide next-keyboard control and only collect data to improve the keyboard.
+checks:
+  - Inspect RequestsOpenAccess and next-keyboard control; test without full access.
+acceptanceCriteria:
+  - Keyboard types without full access.
+exceptions:
+  - None.
+falsePositiveIndicators:
+  - Features that explicitly say they need access.
+evidence:
+  required:
+    - plistValue
+    - fileLocation
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-app-review-guidelines
+    section: 4.4.1
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+audit:
+  mode: ai-assisted
+  discover:
+    - "**/*Keyboard*/Info.plist"
+    - "**/*Keyboard*/*.swift"
+    - "**/*.appex/Info.plist"
+    - "**/*keyboard*"
+  procedure:
+    - Find keyboard extension targets and read NSExtensionAttributes.RequestsOpenAccess in their Info.plist.
+    - If RequestsOpenAccess is true, check which feature needs full access and whether the keyboard works without it.
+    - Check the keyboard does not block typing when full access is off.
+  validEquivalents:
+    - Extension without full access that works offline.
+    - Full access requested only for an optional cloud feature with a usable fallback.
+  failSignals:
+    - Full access required for core typing.
+    - Keyboard unusable when full access is off with no explanation.
+  passSignals:
+    - Keyboard works without full access, or full access is requested only for an optional feature.
+  runtimeCheck: Turn off Allow Full Access for the keyboard and confirm basic typing still works.

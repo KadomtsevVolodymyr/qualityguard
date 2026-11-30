@@ -1,0 +1,62 @@
+id: TQA-COV-007
+version: 1.0.0
+title: Time-dependent behavior is tested at its boundaries
+category: testing
+subcategory: feature-coverage
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - ai-assisted
+  - static
+implementationStatus: ai-instructed
+applicability:
+  hasAutomatedTests: true
+requires:
+  - automatedTests
+audit:
+  mode: ai-assisted
+  discover:
+    - "Date arithmetic: addMonths, DateTime.add, Duration, moment or date-fns add, Date.setMonth, java.time plusMonths, Calendar.add, pendulum, relativedelta, Swift Calendar.date(byAdding:), cron and scheduled-job definitions"
+  procedure:
+    - List rules that compare dates or add calendar units.
+    - Find tests that use the boundary instant and the instants around it.
+    - Check for month-end and DST cases where calendar arithmetic is used.
+  validEquivalents:
+    - Elapsed-time-only logic in UTC with boundary tests
+  failSignals:
+    - Subscription renewal uses addMonths with no month-end test
+    - Expiry compared at day granularity with no boundary test
+  passSignals:
+    - Boundary, month-end and DST cases asserted
+intent: Expiry, retention and scheduling logic breaks at the exact boundary, at month ends and across daylight-saving changes, and tests with a fixed mid-month date never reach those cases.
+checks:
+  - "List time-dependent rules: expiry, trial end, retention, reminders, scheduled jobs."
+  - Check for tests at the boundary and across month or DST changes.
+acceptanceCriteria:
+  - Each time-dependent rule has tests at the boundary instant, one unit before and after, and across month-end or DST where the rule uses calendar arithmetic.
+exceptions:
+  - Rules that use only elapsed time in UTC with no calendar arithmetic
+falsePositiveIndicators:
+  - Clock injection tested through a shared fixture that covers boundaries
+evidence:
+  required:
+    - fileLocation
+    - timeRule
+    - boundaryTest
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references: []

@@ -1,0 +1,65 @@
+id: SUP-DEP-006
+version: 1.0.0
+title: Unmaintained or abandoned dependencies flagged
+category: security
+subcategory: dependencies
+status: active
+classification: recommendation
+severity: low
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: manual-only
+applicability:
+  usesPackageManager: true
+intent: Abandoned libraries accumulate unpatched flaws.
+checks:
+  - Check last release and archived status of critical dependencies
+acceptanceCriteria:
+  - Replacement plan exists
+exceptions:
+  - Stable tiny libraries
+falsePositiveIndicators:
+  - Fork maintained
+evidence:
+  required:
+    - depList
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-top10
+requires: []
+audit:
+  mode: manual
+  discover:
+    - Critical dependency list from manifests and lockfiles, limited to runtime and security-relevant packages
+    - Registry metadata pages for each package (last release date, deprecation flag, archived repository status)
+    - Deprecation notices in the manifest or the lockfile resolution output
+  procedure:
+    - List the critical runtime dependencies from manifests
+    - For each, check the registry for last release date, deprecated flag, and whether the source repository is archived
+    - Flag dependencies with no release in more than two years or marked deprecated, unless the project has a maintained fork or vendored patch
+    - Record the owner or replacement decision for each flagged package
+  validEquivalents:
+    - Stable library with infrequent but recent security maintenance
+    - Maintained fork used in place of an abandoned upstream
+  failSignals:
+    - Critical dependency marked deprecated in the registry
+    - Source repository archived and no maintained fork in use
+  passSignals:
+    - Critical dependencies released or patched within the review window
+    - Abandoned packages have a documented replacement
+  manualEvidence: Registry page or npm/pub/PyPI metadata for each flagged package showing last release date and deprecation status, with the date checked and the replacement decision.

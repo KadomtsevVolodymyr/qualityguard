@@ -1,0 +1,66 @@
+id: SUB-ENT-009
+version: 1.0.0
+title: Plan switch handled via store flows
+category: subscriptions
+subcategory: entitlements-disclosure
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  subscriptions: true
+intent: Prevent duplicate subscriptions.
+checks:
+  - Check plan changes use the platform's own subscription change flow for store billing, or the provider's proration option for web billing, and do not start a second active subscription.
+acceptanceCriteria:
+  - Switching plans never double-bills.
+exceptions:
+  - Single-plan apps.
+falsePositiveIndicators:
+  - The behavior 'Plan switch handled via store flows' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: storekit-docs
+  - sourceId: play-billing
+  - sourceId: app-store-review
+agentConditions:
+  - App offers more than one subscription plan or tier
+audit:
+  mode: ai-assisted
+  discover:
+    - "**/*.{dart,kt,java,swift,ts,tsx,js,py,go,rb,php}"
+    - "plan change code: changeSubscription, upgrade, downgrade, switchPlan, replacementMode, proration, proration_behavior"
+    - purchase calls made while an active subscription exists
+    - subscription SDK upgrade or change methods
+  procedure:
+    - Find each plan change or upgrade path.
+    - Confirm store-billed changes use the platform's own subscription change flow, and web changes use the billing provider's proration option.
+    - Flag code that starts a new subscription for the same account while the existing one remains active.
+  validEquivalents:
+    - Single-plan app
+    - Plan change performed through a subscription SDK's upgrade method
+  failSignals:
+    - Plan switch starts a new purchase while the old subscription remains active
+    - Upgrade creates a second recurring subscription for the same account
+  passSignals:
+    - Plan change replaces or prorates the existing subscription through the platform or provider flow

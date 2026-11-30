@@ -1,0 +1,67 @@
+id: TQA-GLD-001
+version: 1.0.0
+title: Golden tests load the app's fonts instead of placeholder or system fonts
+category: testing
+subcategory: golden-snapshot
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+  - flutter
+  - playwright
+verificationMethods:
+  - ai-assisted
+  - static
+implementationStatus: ai-instructed
+applicability:
+  hasAutomatedTests: true
+requires:
+  - automatedTests
+audit:
+  mode: ai-assisted
+  discover:
+    - "Flutter: test/**/*golden*_test.dart, FontLoader, loadFont, GoldenToolkit loadAppFonts, pubspec.yaml fonts: section, Ahem font boxes in baseline PNGs"
+    - "Web: toHaveScreenshot in **/*.spec.ts, jest-image-snapshot, Storybook screenshot tests, @font-face in test setup"
+  procedure:
+    - Locate golden or screenshot tests and their shared setup helpers.
+    - Check whether the app's fonts from pubspec.yaml or CSS @font-face are loaded in that setup.
+    - Look at baseline images for placeholder glyph boxes or an obviously different typeface.
+    - Check whether baselines were recorded on a machine with fonts not present in CI.
+  validEquivalents:
+    - Setup loads app fonts from project assets
+    - Golden tests recorded in the same pinned container used by CI
+  failSignals:
+    - Baseline shows placeholder glyph boxes or the test framework default font
+    - Baselines recorded on a developer machine with system fonts and compared elsewhere
+  passSignals:
+    - App fonts registered in the test setup
+    - Baselines recorded in the CI image
+intent: Baselines rendered with placeholder or machine-local fonts drift between developers and CI and hide real typography changes.
+checks:
+  - Check that the golden or screenshot setup registers the app's font assets.
+  - Check that baselines are not recorded with system fonts.
+acceptanceCriteria:
+  - Golden setup loads the same font assets the app ships, and baselines are produced on a pinned environment.
+exceptions:
+  - Tests that intentionally use default fonts and say so in their name or comment
+falsePositiveIndicators:
+  - Components whose golden is a glyph-free shape
+evidence:
+  required:
+    - fileLocation
+    - goldenTestFile
+    - fontSetup
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references: []

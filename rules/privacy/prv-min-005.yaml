@@ -1,0 +1,64 @@
+id: PRV-MIN-005
+version: 1.0.0
+title: Data pseudonymized or aggregated where possible
+category: privacy
+subcategory: data-minimization
+status: active
+classification: recommendation
+severity: low
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - ai-assisted
+implementationStatus: ai-instructed
+applicability:
+  storesAnalyticsData: true
+intent: Reducing identifiability lowers privacy risk.
+checks:
+  - Check analytics pipelines for pseudonymization and aggregation
+acceptanceCriteria:
+  - Analytics uses pseudonymous IDs
+  - Raw identifiers not joined unnecessarily
+exceptions:
+  - Operational data needing identity
+falsePositiveIndicators:
+  - Warehouse policy documented
+evidence:
+  required:
+    - pipelineDoc
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: gdpr
+requires: []
+agentConditions:
+  - Backend stores analytics or usage data
+audit:
+  mode: ai-assisted
+  discover:
+    - "Analytics storage and pipelines: events, analytics, usage, telemetry tables, warehouse, dbt models, BigQuery, Snowflake, ClickHouse"
+    - "Event ingestion handlers: track, ingestEvent, analytics controller, user_id or email columns in event rows"
+  procedure:
+    - Locate analytics ingestion and storage code and the schema of stored events
+    - Check whether event rows carry direct identifiers such as email or full name
+    - Check whether joins use pseudonymous IDs and whether raw identifiers are joined where not needed
+    - Rule out operational data where identity is required to run the service
+  validEquivalents:
+    - Pseudonymous IDs in event tables with a separately access-restricted identity mapping
+    - Aggregated reporting tables without user-level rows
+  failSignals:
+    - Analytics table stores email or name on each event row
+    - Warehouse models join raw emails across event data with no stated need
+  passSignals:
+    - Events keyed by pseudonymous IDs
+    - Reporting uses aggregates

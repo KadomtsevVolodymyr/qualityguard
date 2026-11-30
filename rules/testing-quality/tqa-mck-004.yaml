@@ -1,0 +1,63 @@
+id: TQA-MCK-004
+version: 1.0.0
+title: Mock state is reset between tests
+category: testing
+subcategory: mock-quality
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - ai-assisted
+  - static
+implementationStatus: ai-instructed
+applicability:
+  hasAutomatedTests: true
+requires:
+  - automatedTests
+audit:
+  mode: ai-assisted
+  discover:
+    - jest.fn at module scope without mockReset, vi.mock with shared spies and no vi.restoreAllMocks, unittest.mock patch started without stop, pytest monkeypatch misuse, Mockito Mockito.reset missing for static mocks, mocktail mocks in setUpAll, XCTest mock objects stored as class properties
+  procedure:
+    - List mocks and spies created at module, class or suite scope.
+    - Check the runner configuration for automatic reset or restore.
+    - Check each test or teardown for reset, clear or restore calls.
+    - Record mocks whose call history or stubs can leak.
+  validEquivalents:
+    - Runner config with automatic mock reset
+  failSignals:
+    - Module-level spy accumulates calls and a later test asserts a call count it never made
+    - Patch started in setUp and never stopped
+  passSignals:
+    - Reset or restore per test or in config
+intent: Call history and stubbed return values that survive into the next test make results depend on test order.
+checks:
+  - Find mocks defined at module or suite scope.
+  - Check for reset or clear calls and restore in teardown.
+acceptanceCriteria:
+  - Mocks are reset, cleared or recreated between tests, and global patches are restored.
+exceptions:
+  - Mocks created inside each test
+falsePositiveIndicators:
+  - Runner configuration that resets mocks automatically
+evidence:
+  required:
+    - fileLocation
+    - mockScope
+    - resetMechanism
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references: []

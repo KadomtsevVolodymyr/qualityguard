@@ -1,0 +1,70 @@
+id: UX-STA-006
+version: 1.0.0
+title: Pending state on submit controls
+category: usability
+subcategory: async-states
+status: active
+classification: conditional
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appHasSubmitActions: true
+intent: Show that a submission is in progress and prevent repeated taps.
+checks:
+  - Inspect submit and save handlers for a busy flag, in-flight guard or disabled state while the request runs
+  - Verify progress is visible on or near the control while pending
+  - Check the control is restored after failure
+acceptanceCriteria:
+  - Control shows progress while pending and ignores repeat taps
+  - Control is restored after failure
+exceptions:
+  - Idempotent fire-and-forget actions such as analytics events
+  - Form submissions, which UX-INP-004 covers for duplicate-submission protection; this rule covers the visible pending state on any submit or save control
+falsePositiveIndicators:
+  - Busy state applied by a shared button component or action hook that the control uses (trace the component)
+  - Submit controls that complete in under the time threshold of the request's own progress feedback
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: apple-hig-loading
+  - sourceId: material-design
+audit:
+  mode: ai-assisted
+  discover:
+    - "Dart: ElevatedButton with onPressed null while loading, CircularProgressIndicator inside button, isLoading flags"
+    - "Swift: Button with .disabled while isSaving, ProgressView inside button label"
+    - "Kotlin/Compose: Button enabled = !isLoading with CircularProgressIndicator, loading state in ViewModel"
+    - "Web/React: button disabled={isSubmitting} with spinner, loading props on design system buttons"
+  procedure:
+    - List submit and save controls that start an async operation
+    - Check the control shows progress (spinner, label change or progress bar) from the start of the request
+    - Check repeat activation is ignored while pending (disabled, early return or in-flight guard)
+    - Check the control returns to its normal state after failure, with its entered data unchanged
+  validEquivalents:
+    - Button with a spinner and disabled state while the request is in flight
+    - Shared loading button component that sets busy and disabled from one prop
+  failSignals:
+    - Save button stays enabled and unchanged while the request runs
+    - Control stays disabled permanently after a failed request
+  passSignals:
+    - Pending control shows progress and ignores repeat taps
+    - Failure restores the control to a usable state

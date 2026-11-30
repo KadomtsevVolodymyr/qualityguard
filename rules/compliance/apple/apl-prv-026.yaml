@@ -1,0 +1,69 @@
+id: APL-PRV-026
+version: 1.0.0
+title: Privacy manifest consistent with disclosed data practices
+category: store-compliance
+subcategory: privacy
+status: active
+classification: recommendation
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+technologies:
+  - universal
+verificationMethods:
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appHasPrivacyManifest: true
+intent: Keeping the app's privacy manifest aligned with the privacy policy and nutrition-label answers avoids contradictory disclosures.
+checks:
+  - Compare manifest-declared data types and tracking domains with SDK behavior and with policy text. Manifest key semantics are in Apple's Privacy manifest files documentation; the alignment goal itself is a recommendation, not stated there.
+acceptanceCriteria:
+  - Manifest, policy and App Store privacy answers do not contradict each other.
+exceptions:
+  - App Store Connect nutrition-label answers are manual-only.
+falsePositiveIndicators:
+  - SDK-provided manifest merged at build time.
+evidence:
+  required:
+    - manifestExcerpt
+    - policyExcerpt
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-privacy-manifest
+    section: Overview (Privacy manifest files)
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+agentConditions:
+  - Manifest keys follow Apple's Privacy manifest files documentation, read on 2026-11-30; alignment with the policy and nutrition label is a recommendation
+audit:
+  mode: ai-assisted
+  discover:
+    - ios/Runner/PrivacyInfo.xcprivacy
+    - "**/*.xcprivacy"
+    - ios/Runner.xcodeproj/project.pbxproj
+    - lib/**/*.dart
+    - "**/*analytics*"
+    - "**/*ads*"
+  procedure:
+    - Confirm a PrivacyInfo.xcprivacy file exists in the app target (project.pbxproj resource reference).
+    - Compare its tracking flag and tracking domains, and its collected data types, with what the code collects (analytics, ads, identifiers).
+    - Confirm the manifest matches the App Privacy answers a human gives in App Store Connect (see manualEvidence).
+    - Report differences as inconsistencies to review, not as confirmed policy violations.
+  validEquivalents:
+    - Manifest that declares only the data types actually collected.
+  failSignals:
+    - Manifest missing while the app collects data or uses required-reason APIs.
+    - Manifest tracking flag false while a tracking SDK is active.
+  passSignals:
+    - Manifest exists and matches the code's data collection.
+  manualEvidence: A human compares the PrivacyInfo.xcprivacy content with the App Privacy answers in App Store Connect for the app and records any difference.

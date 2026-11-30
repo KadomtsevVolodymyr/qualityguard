@@ -1,0 +1,71 @@
+id: UX-INT-012
+version: 1.0.0
+title: Codes, IDs and addresses can be copied
+category: usability
+subcategory: interaction-quality
+status: active
+classification: recommendation
+severity: low
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appShowsCodesOrAddresses: true
+intent: Let users copy booking codes, order numbers, addresses and references instead of retyping them.
+checks:
+  - Find booking codes, order numbers, voucher codes, addresses and reference IDs shown on screen
+  - Check for a copy action or selectable text
+  - Check whether the text selection is disabled on these values
+acceptanceCriteria:
+  - A useful code, ID or address can be copied with one action or by selecting it
+  - Secrets, passwords and session tokens are not offered for copy
+exceptions:
+  - Secrets, passwords, one-time passwords and session tokens, which should not be exposed for copying
+falsePositiveIndicators:
+  - A shared detail component already provides a copy action for these values
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: material-design
+requires: []
+agentConditions:
+  - The app shows booking codes, order numbers, addresses or reference IDs that users need to reuse
+audit:
+  mode: ai-assisted
+  discover:
+    - "Flutter: Text(orderId) without SelectableText or enableInteractiveSelection in lib/**/*.dart; Clipboard.setData usage"
+    - "SwiftUI: Text(code) without .textSelection(.enabled); UIPasteboard or ClipboardManager usage in **/*.swift"
+    - "Compose: Text(code) without SelectionContainer; ClipboardManager usage in **/*.kt"
+    - "Web: user-select: none on code or id elements; navigator.clipboard usage in **/*.tsx, **/*.css"
+  procedure:
+    - List values shown to users that are codes, IDs, addresses or references
+    - Check for a copy action or selectable text
+    - Check whether selection is disabled for those values
+    - Rule out secrets and tokens, which should not be copyable
+  validEquivalents:
+    - Copy button next to the value with a confirmation
+    - Selectable text for the value
+  failSignals:
+    - A booking code, order number, voucher or wallet address is shown as plain text with no copy action and no selectable text, so the user must retype it
+    - Selection is disabled on a code or address the user needs to reuse
+  passSignals:
+    - Reusable codes, IDs and addresses can be copied with one action or by selecting them
+  runtimeCheck: Open an order or booking detail screen. Confirm the code or address can be copied by a button or by selecting the text.

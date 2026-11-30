@@ -1,0 +1,64 @@
+id: PRV-CNS-003
+version: 1.0.0
+title: Consent choices recorded with timestamp and version
+category: privacy
+subcategory: consent
+status: active
+classification: recommendation
+severity: low
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - ai-assisted
+implementationStatus: ai-instructed
+applicability:
+  collectsConsent: true
+intent: Proof of consent supports accountability.
+checks:
+  - Check storage of choice, time, and notice version
+acceptanceCriteria:
+  - Records retained per policy
+exceptions:
+  - Non-consent legal bases
+falsePositiveIndicators:
+  - Managed CMP
+evidence:
+  required:
+    - schemaLocation
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: gdpr
+requires: []
+agentConditions:
+  - Project records user consent choices
+audit:
+  mode: ai-assisted
+  discover:
+    - "Consent models or tables: consent, consent_record, ConsentLog, user_consents, ConsentEvent"
+    - Migrations or schema files containing consent columns
+  procedure:
+    - Locate the consent persistence model, table or document
+    - Check that each record stores the choice, a timestamp and the notice or policy version
+    - Check that the record is linked to the data subject identifier
+    - Look for a retention rule for consent records in code or documentation
+  validEquivalents:
+    - Managed CMP that stores consent receipts with timestamp and version and can export them
+    - Consent kept as a versioned event log
+  failSignals:
+    - Consent stored as a bare boolean with no timestamp or version
+    - Consent gating processing but never persisted server-side
+  passSignals:
+    - Records include choice, time and notice version
+    - Retention for consent records documented
+  manualEvidence: CMP vendor console or consent log export showing receipts with timestamp and policy version, when consent is handled by a managed CMP.

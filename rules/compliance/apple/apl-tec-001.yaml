@@ -1,0 +1,68 @@
+id: APL-TEC-001
+version: 1.0.0
+title: Only public APIs used for their intended purpose
+category: store-compliance
+subcategory: technical
+status: active
+classification: mandatory
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+technologies:
+  - universal
+verificationMethods:
+  - static
+implementationStatus: ai-instructed
+applicability:
+  appBuiltForAppStore: true
+intent: 2.5.1 requires public APIs and intended use.
+checks:
+  - Look for private selectors, dlsym on private symbols and non-public frameworks.
+acceptanceCriteria:
+  - No private API use.
+exceptions:
+  - None.
+falsePositiveIndicators:
+  - Symbols in vendored SDKs already audited.
+evidence:
+  required:
+    - symbolList
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-app-review-guidelines
+    section: 2.5.1
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+audit:
+  mode: ai-assisted
+  discover:
+    - "**/*.swift"
+    - "**/*.m"
+    - "**/*.mm"
+    - "**/*.h"
+    - "**/*.c"
+    - "**/*.cpp"
+    - ios/Runner/*.m
+    - ios/**/*.podspec
+    - Package.swift
+  procedure:
+    - "Search for private API indicators: NSSelectorFromString with non-public selectors, dlsym on non-public symbols, string references to /System/Library/PrivateFrameworks or LSApplicationWorkspace."
+    - Check linked frameworks in the Xcode project and Podfile for non-public frameworks.
+    - For each hit in app code, confirm it is a public API used as documented.
+    - Rule out hits inside vendored SDKs only after checking those SDKs are audited or public.
+  validEquivalents:
+    - Public selectors resolved through NSSelectorFromString when the selector is documented.
+    - Public framework symbols loaded with dlsym under a documented public name.
+  failSignals:
+    - Selector or symbol not in public headers.
+    - Linking to PrivateFrameworks.
+  passSignals:
+    - Only public APIs and public frameworks found.

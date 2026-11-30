@@ -1,0 +1,66 @@
+id: OBS-FFL-001
+version: 1.0.0
+title: "Support screen shows active feature flags and build identity"
+category: observability
+subcategory: support-diagnostics
+status: active
+classification: conditional
+severity: low
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - "ios"
+  - "android"
+  - "web"
+technologies:
+  - "universal"
+verificationMethods:
+  - "static"
+  - "manual"
+implementationStatus: ai-instructed
+applicability:
+  usesFeatureFlags: true
+intent: "Without visible flag and build values, support cannot tell whether a reported bug comes from the build, the config or the flag state."
+checks:
+  - "Find feature flag clients and the places where their values are read"
+  - "Check whether an about or support screen, or the diagnostics export, includes app version, build number, environment and the resolved flag values"
+  - "Check the diagnostics contain no personal or secret data"
+acceptanceCriteria:
+  - "A user can copy or send version, build, environment and resolved flag values without any personal data"
+exceptions:
+  - "Apps with no feature flags and an about screen that shows the version"
+falsePositiveIndicators:
+  - "Diagnostics export includes flags and build"
+  - "Flags shown only in a hidden support menu for signed-in staff"
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references: []
+requires: []
+agentConditions:
+  - "App uses remote or local feature flags that change behavior"
+audit:
+  mode: ai-assisted
+  discover:
+    - "\"**/*.{dart,kt,java,swift,ts,tsx,js,vue}\""
+    - "Identifiers: remoteConfig.getValue, isFeatureEnabled, useFlag, LaunchDarkly, Statsig, Unleash, getBool, FeatureFlags, About, Version, packageInfo"
+  procedure:
+    - "Find feature flag reads"
+    - "Find the about or diagnostics surface and what it shows"
+    - "Check whether app version, build and resolved flags are available to support"
+    - "Report only when a user-facing or support-facing diagnostics path exists and omits the version or resolved flags, or when it includes personal data"
+  validEquivalents:
+    - "Version shown in about with flags in a support menu"
+    - "Flags sent in error reports"
+  failSignals:
+    - "About screen shows only the marketing version and no build number, while flags decide the feature set"
+    - "Diagnostics export includes the user email and session token"
+  passSignals:
+    - "Support diagnostics show version, build, environment and resolved flags without personal data"

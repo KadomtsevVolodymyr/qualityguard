@@ -1,0 +1,64 @@
+id: API-PAG-005
+version: 1.0.0
+title: Avoid mandatory total counts on large collections
+category: api
+subcategory: pag
+status: active
+classification: optional
+severity: low
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - postgresql
+  - mysql
+  - mongodb
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  exposesListEndpoints: true
+intent: Exact COUNT queries over large tables are expensive and often unneeded.
+checks:
+  - Check whether list responses force an exact total and whether a has-more flag suffices.
+acceptanceCriteria:
+  - Counting cost does not dominate list latency.
+exceptions:
+  - Admin reports that require exact totals.
+falsePositiveIndicators:
+  - Counts come from a maintained counter or cached estimate.
+evidence:
+  required:
+    - fileLocation
+    - affectedEndpoint
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-api-top10
+requires:
+  - httpServer
+  - listEndpoints
+audit:
+  mode: ai-assisted
+  discover:
+    - "Total counts: COUNT(*), count(), countDocuments, .count() on queries, totalCount, total, totalPages, total_count, X-Total-Count header"
+    - "Has-more signals: hasMore, has_next, nextCursor, next_token"
+  procedure:
+    - Find list responses that include an exact total and check how it is computed.
+    - Check whether the list endpoint fails or slows down when the total is computed on a large table.
+    - Check whether a has-more flag or cursor would meet the client need, and whether counts come from a maintained counter or cache.
+  validEquivalents:
+    - Maintained counter or cached estimate for totals
+    - Admin report that requires an exact total
+    - Response with has-more and no total
+  failSignals:
+    - Every list request runs a full COUNT(*) over a large table to build a total the client does not show
+  passSignals:
+    - Totals are omitted, estimated or cached on large collections, or needed only by admin reports

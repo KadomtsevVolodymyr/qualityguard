@@ -1,0 +1,64 @@
+id: REG-XFT-003
+version: 1.0.0
+title: "Changes to shared helpers keep behavior for every caller"
+category: testing
+subcategory: regression
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - "universal"
+technologies:
+  - "universal"
+verificationMethods:
+  - "static"
+  - "ai-assisted"
+implementationStatus: ai-instructed
+applicability:
+  hasSharedUtilities: true
+intent: "A small change in a shared helper such as rounding, null handling or parsing changes results in features that were never tested."
+checks:
+  - "Locate shared utility modules imported across features: money, date, phone, validation, parsing and permission helpers"
+  - "For each changed function, list callers across features and the semantics that changed: rounding mode, null handling, default timezone, accepted characters, error type"
+  - "Check at least one caller-level test covers each changed branch"
+acceptanceCriteria:
+  - "Changed semantics are preserved for existing callers, or every affected caller is updated and covered by a test"
+exceptions:
+  - "Pure refactors whose outputs are identical and verified by existing tests"
+falsePositiveIndicators:
+  - "Helper has a single caller"
+  - "Change only adds a new function and leaves the old one untouched"
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references: []
+requires: []
+agentConditions:
+  - "Shared helper modules such as money, date, validation or parsing are imported by more than one feature"
+audit:
+  mode: ai-assisted
+  discover:
+    - "\"**/{utils,util,helpers,shared,common,core,lib}/**/*.{dart,ts,tsx,js,swift,kt,py,go}\""
+    - "Identifiers: formatMoney, roundAmount, parseDate, normalizePhone, validateEmail, toCents"
+  procedure:
+    - "Identify the changed helper function and its previous behavior from the diff"
+    - "Search for callers outside the module and group them by feature"
+    - "Check whether each caller relies on the changed semantic (rounding, null, timezone, format)"
+    - "Check tests reach the changed branch from at least one caller"
+  validEquivalents:
+    - "Refactor with identical outputs covered by existing tests"
+    - "New optional parameter with the old default preserved"
+  failSignals:
+    - "Rounding mode of a shared money helper changes, so totals differ on checkout and in invoices with no test covering either"
+    - "Null handling changed in a shared parser and a feature that passes empty input now shows an error state"
+  passSignals:
+    - "Caller-visible behavior of each shared helper is unchanged, or every affected caller is updated and tested"

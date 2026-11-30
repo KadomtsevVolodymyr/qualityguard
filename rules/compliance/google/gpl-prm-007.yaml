@@ -1,0 +1,67 @@
+id: GPL-PRM-007
+version: 1.0.0
+title: Accessibility API used within permitted purposes
+category: store-compliance
+subcategory: permissions
+status: active
+classification: mandatory
+severity: critical
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  androidAppUsesAccessibilityService: true
+intent: The API may not change settings, block uninstalling, bypass privacy controls or drive autonomous actions; isAccessibilityTool is for disability support only.
+checks:
+  - Inspect services, flags and behaviors; declaration and demo video are manual.
+acceptanceCriteria:
+  - Use is within the policy and disclosed.
+exceptions:
+  - None.
+falsePositiveIndicators:
+  - Assistive-technology apps.
+evidence:
+  required:
+    - serviceConfig
+    - declaration
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: google-play-permissions-policy
+    section: Accessibility API
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+agentConditions:
+  - App uses an accessibility service
+audit:
+  mode: ai-assisted
+  discover:
+    - AccessibilityService subclasses and accessibility_service_config XML
+    - isAccessibilityTool flag
+    - performGlobalAction, dispatchGesture, canPerformGestures, AccessibilityNodeInfo reads
+    - BIND_ACCESSIBILITY_SERVICE in manifest
+  procedure:
+    - Read the accessibility service configuration and its flags, including isAccessibilityTool.
+    - "Check what the service does: reads screen content, performs gestures or global actions."
+    - Check it does not change settings, block uninstalling, bypass privacy controls or drive actions without the user.
+  validEquivalents:
+    - Assistive-technology app that supports people with disabilities
+  failSignals:
+    - Service changes system settings or blocks uninstall
+    - isAccessibilityTool set by an app that is not assistive technology
+    - Service performs actions without user control
+  passSignals:
+    - Service use is limited to its disclosed purpose and to assistive functions where isAccessibilityTool is set
+  manualEvidence: "Play Console: Accessibility API declaration (sensitive permissions; verify menu path) and any demo video the review requests. The declaration and video are not visible from source."

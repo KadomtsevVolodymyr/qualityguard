@@ -1,0 +1,67 @@
+id: MEM-LCY-001
+version: 1.0.0
+title: Controllers disposed with owner
+category: performance
+subcategory: memory-lifecycle
+status: active
+classification: conditional
+severity: high
+fixRisk: low
+autofix: conditional
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: static-validator
+applicability:
+  lifecycleObjects: true
+intent: Prevent leaked controllers.
+checks:
+  - Check text, animation, scroll and tab controllers are disposed in the owner dispose or teardown method.
+acceptanceCriteria:
+  - Every created controller has a matching disposal.
+exceptions:
+  - Controllers owned by a framework wrapper.
+falsePositiveIndicators:
+  - The behavior 'Controllers disposed with owner' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: flutter-dispose
+  - sourceId: android-perf
+  - sourceId: apple-perf
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "Flutter: **/*.dart classes with TextEditingController, AnimationController, ScrollController, TabController, PageController, FocusNode, StreamController and dispose()"
+    - "Android: Kotlin/Java fields of View, Animator, RecyclerView adapters cleared in onDestroyView or onDestroy"
+    - "iOS: Swift properties of Timer, CADisplayLink, UIViewPropertyAnimator and deinit or viewDidDisappear"
+    - "Web: useEffect cleanup, ngOnDestroy, onUnmounted, componentWillUnmount"
+  procedure:
+    - List every controller or animation object created in a stateful widget, fragment, view controller or component.
+    - Find the owner's dispose, teardown, onDestroy, deinit or cleanup function and check each created object is disposed there.
+    - Rule out a wrapper or framework that disposes the object for you (for example a builder that owns the controller) before reporting.
+  validEquivalents:
+    - Controller created and owned by a framework wrapper that disposes it
+    - Controller stored in an app-lifetime singleton that is intentionally never disposed
+  failSignals:
+    - Controller created in initState or onCreate with no dispose call in the matching teardown
+    - dispose() present but omits one controller that is created in the same class
+  passSignals:
+    - Every created controller is disposed in the owner's teardown
+    - Controllers disposed in the same order they were created or in a single cleanup list

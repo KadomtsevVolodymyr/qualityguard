@@ -1,0 +1,72 @@
+id: UX-INT-008
+version: 1.0.0
+title: Horizontal carousels show that more content exists
+category: usability
+subcategory: interaction-quality
+status: active
+classification: recommendation
+severity: low
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appHasHorizontalCarousels: true
+intent: Let users discover that a horizontal row continues beyond the screen edge.
+checks:
+  - Find horizontal lists and carousels with content beyond the visible width
+  - Check for a peeking item, page indicator or next control
+  - Check whether important content is only reachable by the horizontal gesture
+acceptanceCriteria:
+  - A horizontal carousel shows a clear hint that more items exist
+  - Important items are reachable without knowing the gesture
+exceptions:
+  - Carousels that fit the screen width and hold no hidden items
+falsePositiveIndicators:
+  - A page indicator or next button is present
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: material-design
+  - sourceId: apple-hig-gestures
+requires: []
+agentConditions:
+  - The app has horizontal carousels, rows or paged lists
+audit:
+  mode: ai-assisted
+  discover:
+    - "Flutter: ListView(scrollDirection: Axis.horizontal) with padding and no peeking item; PageView without indicator in lib/**/*.dart"
+    - "SwiftUI: ScrollView(.horizontal) or TabView with page style in **/*.swift"
+    - "Compose: LazyRow with contentPadding and no peeking item in **/*.kt"
+    - "Web: overflow-x: auto or scroll with scroll-snap and no indicator in **/*.css, **/*.tsx"
+  procedure:
+    - List horizontal lists and carousels
+    - Check whether the last visible item is cut or peeks past the edge
+    - Check for indicators, arrows or next controls
+    - Check whether important content lies past the visible width
+  validEquivalents:
+    - Carousel with a peeking next card
+    - Carousel with page dots or next and previous controls
+  failSignals:
+    - A horizontal list of cards ends exactly at the screen edge with no peek, indicator or control, so users do not know more items exist
+    - Important content is placed past the visible width of a horizontal scroll with no hint
+  passSignals:
+    - Horizontal content shows a hint that more exists or is reachable by a visible control
+  runtimeCheck: Open each screen with a horizontal list. Confirm a cut-off item, indicator or control signals that more content is available.

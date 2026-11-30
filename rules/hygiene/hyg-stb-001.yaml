@@ -1,0 +1,62 @@
+id: HYG-STB-001
+version: 1.0.0
+title: "Unimplemented stubs are not reachable from user actions"
+category: testing
+subcategory: project-hygiene
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - "universal"
+technologies:
+  - "universal"
+verificationMethods:
+  - "static"
+  - "manual"
+implementationStatus: ai-instructed
+applicability:
+  hasUserActions: true
+intent: "Stub code that throws, logs or returns fake success reached from a real user action produces a crash or a false result in production."
+checks:
+  - "Search for stub markers: NotImplementedError, UnimplementedError, TODO in code paths, 'not implemented', empty handlers, return true placeholders"
+  - "Trace whether each stub is reachable from a visible control or a route"
+  - "Check stubs that return success values are not reachable in release"
+acceptanceCriteria:
+  - "No reachable user action leads to a stub that throws, returns fake success, or does nothing"
+exceptions:
+  - "Stubs in abstract base classes that every concrete implementation overrides"
+falsePositiveIndicators:
+  - "Stub only in test doubles"
+  - "Stub guarded by a feature flag that is off in release"
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references: []
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "\"**/*.{dart,ts,tsx,js,jsx,swift,kt,java,py,go}\""
+    - "Identifiers: NotImplementedError, UnimplementedError, UnsupportedOperationException, fatalError(\"TODO, TODO(, todo!(, throw new Error('Not implemented'), return true // stub"
+  procedure:
+    - "Find stub markers in non-test source"
+    - "For each, trace the callers to a visible control, route or event handler"
+    - "Check whether the stub is protected by a flag, platform guard or abstract override"
+    - "Report only stubs that a user action can reach in a shipped build"
+  validEquivalents:
+    - "Abstract method overridden everywhere"
+    - "Stub only in test or example code"
+  failSignals:
+    - "Export button calls an export function that throws NotImplementedError on web builds"
+    - "Restore purchases handler returns success without contacting the store"
+  passSignals:
+    - "Every reachable path is implemented or hidden, and no stub reports fake success"

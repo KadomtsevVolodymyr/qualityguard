@@ -1,0 +1,69 @@
+id: SEC-WEB-007
+version: 1.0.0
+title: Baseline security headers set
+category: security
+subcategory: web
+status: active
+classification: recommendation
+severity: low
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - web
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: static-validator
+applicability:
+  servesWebPages: true
+intent: Headers such as X-Content-Type-Options and Referrer-Policy reduce passive attack surface.
+checks:
+  - Check nosniff, Referrer-Policy, and Permissions-Policy presence
+  - Verify headers on error pages
+acceptanceCriteria:
+  - X-Content-Type-Options nosniff and a restrictive Referrer-Policy are present
+  - Unneeded browser features are disabled
+exceptions:
+  - APIs consumed only by native clients
+falsePositiveIndicators:
+  - Headers set by edge infrastructure
+evidence:
+  required:
+    - headerEvidence
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-cheatsheets
+requires:
+  - webUi
+audit:
+  mode: runtime
+  discover:
+    - "Header middleware: helmet, secure-headers, django-security SecurityMiddleware, Rails default_headers, next.config headers, vercel.json, netlify _headers, nginx add_header"
+    - "Header names: X-Content-Type-Options, Referrer-Policy, Permissions-Policy, Cross-Origin-Opener-Policy"
+    - Error page templates that may bypass the global header middleware
+  procedure:
+    - Find where the baseline headers are set in app and edge config
+    - Check X-Content-Type-Options nosniff, a restrictive Referrer-Policy such as strict-origin-when-cross-origin or stricter, and Permissions-Policy disabling unused features
+    - Check the headers apply to error pages and static responses as well
+    - Confirm on production responses
+  validEquivalents:
+    - Headers set at the CDN or edge with the same values
+    - Permissions-Policy that disables only the features the app does not use
+  failSignals:
+    - X-Content-Type-Options missing on HTML or JSON responses
+    - Referrer-Policy unsafe-url or missing
+    - Error pages without the headers
+  passSignals:
+    - nosniff and restrictive Referrer-Policy on all responses
+    - Permissions-Policy present
+  runtimeCheck: curl -sI on a production page and a 404 URL; confirm X-Content-Type-Options nosniff and a Referrer-Policy header are present on both.
+agentConditions: []

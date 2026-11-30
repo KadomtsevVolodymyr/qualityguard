@@ -1,0 +1,61 @@
+id: REL-SMK-001
+version: 1.0.0
+title: Release checklist verifies critical paths
+category: production
+subcategory: smk
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - universal
+technologies:
+  - universal
+verificationMethods:
+  - manual
+  - ai-assisted
+implementationStatus: manual-only
+applicability:
+  shipsToProduction: true
+intent: A short human or automated checklist catches obvious breakage before users do.
+checks:
+  - Check a release checklist covers install, login, core flow and migrations.
+acceptanceCriteria:
+  - Checklist is completed and recorded per release.
+exceptions:
+  - Fully automated pipelines covering the same steps.
+falsePositiveIndicators:
+  - Checklist replaced by documented automated gates.
+evidence:
+  required:
+    - fileLocation
+    - affectedConfiguration
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: google-sre-book
+requires: []
+audit:
+  mode: manual
+  discover:
+    - "release checklists: RELEASE_CHECKLIST.md, docs/release, PR templates with a release checklist section"
+    - "automated smoke tests: smoke test files, e2e smoke suites, test tags or names containing smoke"
+    - CI jobs named smoke, post-deploy or verify in .github/workflows and pipeline configs
+  procedure:
+    - Find the release checklist and any automated smoke step in CI or deploy scripts.
+    - Confirm the checklist or suite covers install, login, the core user flow, and migration execution.
+    - Check the record for the latest release to see whether the checklist was completed.
+  validEquivalents:
+    - Automated pipeline gates that cover the same steps
+    - Documented automated smoke tests that run before promotion
+  failSignals:
+    - No checklist and no automated smoke step exists before release
+    - Checklist omits login or migration steps
+  passSignals:
+    - Checklist or automated smoke suite covers install, login, core flow and migrations, and runs before release
+  manualEvidence: Provide the post-deploy smoke or verification step (script, pipeline stage or checklist) used for this service.

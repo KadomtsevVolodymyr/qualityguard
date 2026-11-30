@@ -1,0 +1,61 @@
+id: APL-TEC-017
+version: 1.0.0
+title: Real-money gaming is licensed, geo-restricted and free
+category: store-compliance
+subcategory: technical
+status: active
+classification: conditional
+severity: critical
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+technologies:
+  - universal
+verificationMethods:
+  - manual
+implementationStatus: manual-only
+applicability:
+  appHasRealMoneyGaming: true
+intent: 5.3.4 requires licenses where used, geo-restriction and a free app.
+checks:
+  - Verify license evidence and geofencing. Licensing is account and legal fact.
+acceptanceCriteria:
+  - Evidence for every available region.
+exceptions:
+  - None.
+falsePositiveIndicators:
+  - Apps without wagering.
+evidence:
+  required:
+    - licenseEvidence
+    - geoRestrictionLogic
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-app-review-guidelines
+    section: 5.3.4
+    verifiedOn: 2026-11-30
+regions:
+  - per-licensed-jurisdiction
+requires:
+  - mobileApp
+audit:
+  mode: manual
+  discover:
+    - "No reliable source signal; licensing and geography are decided by a human. Triage: gambling or wagering terms in code, geo-gating code, licence strings."
+  procedure:
+    - Confirm from the product decision whether the app offers real-money gaming.
+    - A human confirms the operator holds the licences needed for each jurisdiction served, and that the app is restricted to licensed locations.
+    - A human confirms real-money gaming is free to download as the rule requires, and records the licence references.
+  validEquivalents:
+    - Real-money gaming operated under valid licences with geo-restriction and no paid download.
+  failSignals:
+    - Real-money gaming served in an unlicensed or unrestricted location.
+  passSignals:
+    - Licence references recorded for each served location, with geo-restriction in place.
+  manualEvidence: A licence register per jurisdiction (licence number, issuer, expiry) and a geo-restriction test record signed by a human. Legal determination only.

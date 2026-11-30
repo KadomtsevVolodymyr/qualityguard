@@ -1,0 +1,67 @@
+id: ACC-FOC-006
+version: 1.0.0
+title: Focus order is logical
+category: accessibility
+subcategory: focus
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - runtime
+implementationStatus: ai-instructed
+applicability:
+  appHasScreens: true
+intent: Order matches meaning.
+checks:
+  - Tab order test
+acceptanceCriteria:
+  - Order follows layout
+exceptions:
+  - No documented exceptions beyond platform-standard behavior
+falsePositiveIndicators:
+  - Native order
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+    - reproductionSteps
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: wcag22
+requires: []
+audit:
+  mode: runtime
+  discover:
+    - "Web: tabIndex values greater than 0, CSS order, flex-direction: row-reverse, absolute positioning that changes visual order in **/*.tsx, **/*.css"
+    - "Flutter: FocusTraversalGroup, FocusTraversalOrder, Stack child order in lib/**/*.dart"
+    - "Native: accessibilityElements, ordering of subviews, Compose focusOrder in **/*.swift, **/*.kt"
+  procedure:
+    - Find positive tabIndex, CSS order or reversed flex directions, and manual focus order settings.
+    - Check whether the order of DOM or widget children matches the visual layout.
+    - Check focus traversal groups or order overrides that move focus away from the visual order.
+    - Confirm by tabbing through each screen with the keyboard or traversing with a screen reader (runtimeCheck).
+  validEquivalents:
+    - DOM or widget order that matches the visual order, with no overrides
+    - Single-column screens listed as an exception
+    - Explicit traversal groups that match the visual reading order
+  failSignals:
+    - Keyboard focus jumps between distant parts of the screen against the visual order
+    - Positive tabIndex or CSS order makes focus skip or reverse visible sections
+  passSignals:
+    - Keyboard and assistive focus follow the visual and logical reading order
+  runtimeCheck: Tab (or swipe with a screen reader) through each screen with multiple columns, cards or floating controls. Confirm focus follows the visual order from top to bottom and left to right, and record any jump.

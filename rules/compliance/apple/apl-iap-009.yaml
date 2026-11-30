@@ -1,0 +1,68 @@
+id: APL-IAP-009
+version: 1.0.0
+title: Subscription upgrades and downgrades are seamless
+category: store-compliance
+subcategory: payments
+status: active
+classification: mandatory
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appOffersMultipleSubscriptionTiers: true
+intent: 3.1.2(b) requires seamless plan changes and prevents accidental multiple subscriptions.
+checks:
+  - Verify tiers share a subscription group and test switching.
+acceptanceCriteria:
+  - A user cannot accidentally hold overlapping tiers.
+exceptions:
+  - None.
+falsePositiveIndicators:
+  - Separate groups for genuinely distinct products.
+evidence:
+  required:
+    - groupConfig
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-app-review-guidelines
+    section: 3.1.2(b)
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+  - purchases
+audit:
+  mode: ai-assisted
+  discover:
+    - "**/*.swift"
+    - "**/*.dart"
+    - "**/*.kt"
+    - "**/*.tsx"
+    - "**/*subscription*"
+    - "**/*paywall*"
+    - "**/*upgrade*"
+  procedure:
+    - "Search for upgrade and downgrade handling: upgrade, downgrade, replacementMode, subscription group, changeSubscription, PurchaseOptions."
+    - Confirm the UI offers the change from within the app and that the app re-checks entitlements after the change.
+    - Confirm no duplicate active subscription is created for the same group.
+  validEquivalents:
+    - Changes handled by the platform's subscription management sheet with entitlements refreshed on return.
+  failSignals:
+    - Multiple tiers in one group with no upgrade or downgrade path.
+    - Entitlement not refreshed after a tier change.
+  passSignals:
+    - Tier change reachable, handled by StoreKit or an SDK, and entitlements refreshed.
+  runtimeCheck: With a sandbox subscription on one tier, switch to another tier and confirm the entitlement matches the new tier without a second purchase.

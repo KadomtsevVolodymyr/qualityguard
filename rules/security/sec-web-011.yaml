@@ -1,0 +1,70 @@
+id: SEC-WEB-011
+version: 1.0.0
+title: File uploads validated and stored safely
+category: security
+subcategory: web
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  acceptsFileUploads: true
+intent: Uploads can carry executables, oversized payloads, or path tricks.
+checks:
+  - Check size limits, content-type sniffing, extension allowlists, and storage outside web root
+  - Verify generated filenames
+acceptanceCriteria:
+  - Allowed types are enforced server-side by content
+  - Files are stored with random names and non-executable permissions
+exceptions:
+  - Trusted internal uploaders
+falsePositiveIndicators:
+  - Antivirus and type checks done by upstream service
+evidence:
+  required:
+    - fileLocation
+    - validationEvidence
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-top10
+  - sourceId: owasp-api-top10
+  - sourceId: owasp-cheatsheets
+requires:
+  - fileUpload
+audit:
+  mode: ai-assisted
+  discover:
+    - "Upload handlers: multer, busboy, formidable, request.files, UploadedFile, MultipartFile, IFormFile, FileField, ActiveStorage attach, presigned upload endpoints"
+    - "Size limits: multer limits, client_max_body_size, MAX_CONTENT_LENGTH, multipart max file size config"
+    - "Storage calls: write to public directory, bucket put with ACL public-read, filename passed from client"
+  procedure:
+    - Find every upload endpoint and the limits applied to file size and count
+    - Check allowed types are enforced server-side by content sniffing (magic bytes) and not only by extension or the client-supplied Content-Type
+    - Check the stored name is generated server-side and the storage location is outside the web root or on a bucket without script execution
+    - Check that uploaded files are not served with a type that executes in the browser (HTML, SVG with scripts)
+  validEquivalents:
+    - Upload that is scanned by an upstream service and served from an isolated domain
+    - Image pipeline that re-encodes the image and discards the original bytes
+  failSignals:
+    - Extension-only allowlist with no content check
+    - Client filename used as the stored path or public URL
+    - Uploaded HTML or SVG served from the app origin
+  passSignals:
+    - Magic-byte check and size limit enforced server-side
+    - Random stored name in non-executable storage
+agentConditions: []

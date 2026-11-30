@@ -1,0 +1,70 @@
+id: UI-THM-004
+version: 1.0.0
+title: RTL layout mirroring
+category: usability
+subcategory: theming
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - runtime
+implementationStatus: ai-instructed
+applicability:
+  appSupportsRtlLocales: true
+intent: Mirror layout direction for RTL languages.
+checks:
+  - Switch to RTL locale
+  - Check start and end usage
+acceptanceCriteria:
+  - Layout mirrors and directional icons flip
+  - Numbers and media do not flip
+exceptions:
+  - Apps without RTL
+falsePositiveIndicators:
+  - Framework mirrors automatically
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+    - reproductionSteps
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-hig-rtl
+  - sourceId: material-design
+requires: []
+audit:
+  mode: runtime
+  discover:
+    - "Locale setup: supportedLocales, Directionality, localeResolutionCallback in lib/**/*.dart"
+    - "iOS: semanticContentAttribute, UIUserInterfaceLayoutDirection, Info.plist CFBundleLocalizations in **/*.swift, **/*.plist"
+    - "Android: android:supportsRtl, layoutDirection, LayoutDirection in AndroidManifest.xml and **/*.kt"
+    - 'Web: dir attribute, html dir="rtl", CSS logical properties in **/*.html, **/*.css, **/*.tsx'
+  procedure:
+    - Confirm the app ships an RTL locale (Arabic, Hebrew, Persian or Urdu resources or supportedLocales) so the rule applies.
+    - "Check direction support: Directionality, supportsRtl, semanticContentAttribute, dir attribute."
+    - Find directional icons (back arrows, chevrons, progress) and check they are flipped under RTL.
+    - Confirm the layout mirrors and numbers and media do not flip by running the RTL runtimeCheck.
+  validEquivalents:
+    - Framework that mirrors layout automatically when the RTL locale is active, verified in code
+    - Apps with no RTL locale listed as an exception
+  failSignals:
+    - Under an RTL locale, the layout does not mirror, or a directional icon points the wrong way
+    - Numbers, phone numbers, logos or media are mirrored incorrectly
+  passSignals:
+    - Under an RTL locale, layout and directional icons mirror, and numbers and media do not
+  runtimeCheck: Switch the device or app locale to an RTL language (for example Arabic) and open each main screen. Confirm the layout mirrors, directional icons flip, and numbers, logos and media stay in their original orientation.

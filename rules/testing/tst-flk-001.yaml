@@ -1,0 +1,66 @@
+id: TST-FLK-001
+version: 1.0.0
+title: No sleep-based synchronization in tests
+category: testing
+subcategory: flk
+status: active
+classification: conditional
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - ai-assisted
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  hasAutomatedTests: true
+intent: Fixed sleeps make tests slow and flaky.
+checks:
+  - Search tests for arbitrary sleeps and replace with polling on conditions or deterministic hooks.
+acceptanceCriteria:
+  - Tests wait on observable conditions with timeouts.
+exceptions:
+  - Tests of real timeout behavior.
+falsePositiveIndicators:
+  - Sleep is injected via a fake clock.
+evidence:
+  required:
+    - fileLocation
+    - affectedTestOrFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: martin-fowler-testing
+requires:
+  - automatedTests
+audit:
+  mode: ai-assisted
+  discover:
+    - "**/test/**, **/tests/**, **/__tests__/**, **/*_test.*, **/*.spec.*, **/*.test.*"
+    - "sleep calls: sleep(, Thread.sleep, time.sleep, await sleep, Future.delayed, Task.sleep, usleep, setTimeout inside tests"
+    - "fake clock utilities: fake_async, jest.useFakeTimers, freezegun, injected clock"
+  procedure:
+    - Grep test directories for fixed sleeps and delays.
+    - For each hit, check whether the test waits for a condition that could be awaited, polled or signalled by an event or promise.
+    - Exclude sleeps that test real timeout or backoff behavior, and sleeps driven by an injected fake clock.
+  validEquivalents:
+    - Sleep used to test real timeout or backoff behavior (per exceptions)
+    - Delay advanced through a fake clock or fake timers
+  failSignals:
+    - A fixed sleep waits for asynchronous work to finish before an assertion runs
+  passSignals:
+    - Tests wait on an observable condition with a timeout, through polling, awaiting the event, or fake timers
+  runtimeCheck: Run each replaced test about 20 times in a loop and confirm stable results after the fixed sleep is removed.

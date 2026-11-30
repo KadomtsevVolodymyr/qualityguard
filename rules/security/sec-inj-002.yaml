@@ -1,0 +1,67 @@
+id: SEC-INJ-002
+version: 1.0.0
+title: NoSQL query operators from user input rejected
+category: security
+subcategory: injection
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  usesNoSqlDatabase: true
+intent: User-supplied objects can inject operators such as $ne or $where into document queries.
+checks:
+  - Check that request bodies are not passed directly as query filters
+  - Look for $where and server-side JS use
+acceptanceCriteria:
+  - Input is validated to scalar types before use in filters
+  - Operator keys from clients are stripped or rejected
+exceptions:
+  - Admin tools with trusted input
+falsePositiveIndicators:
+  - Schema validation applied upstream
+evidence:
+  required:
+    - fileLocation
+    - queryExpression
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-top10
+  - sourceId: owasp-cheatsheets
+requires:
+  - nosqlDatabase
+audit:
+  mode: ai-assisted
+  discover:
+    - "MongoDB and document store queries: find(, findOne(, updateOne(, aggregate(, $where, $regex, Mongoose Model.find"
+    - "Request-to-filter passthrough: req.body, req.query, request.json() used as filter objects"
+    - "Validators: mongo-sanitize, express-mongo-sanitize, Joi, zod, pydantic, class-validator"
+  procedure:
+    - Find each database read and write call that takes a filter or update object
+    - Trace the filter object back to its source and check whether it comes directly from req.body or req.query
+    - Check for $where, $function, or server-side JS in query objects
+    - Confirm a validator or sanitizer strips keys beginning with $ or limits values to scalars
+  validEquivalents:
+    - Filter built from explicit fields and typed scalar values
+    - Sanitizer middleware applied before the handler
+  failSignals:
+    - Mongo find or update receives req.body as filter
+    - $where or $function built from request data
+    - No scalar type check before using a value as a filter
+  passSignals:
+    - Filter fields are picked explicitly and cast to string or number
+    - Operator keys rejected with 400

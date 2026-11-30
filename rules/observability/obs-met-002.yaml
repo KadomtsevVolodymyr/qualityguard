@@ -1,0 +1,63 @@
+id: OBS-MET-002
+version: 1.0.0
+title: No unbounded metric label cardinality
+category: observability
+subcategory: met
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - ai-assisted
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  emitsMetrics: true
+intent: User IDs or URLs as labels explode time series count and cost.
+checks:
+  - Check metric labels use bounded values such as route templates rather than raw paths or IDs.
+acceptanceCriteria:
+  - Label value sets are bounded.
+exceptions:
+  - Debug metrics with short retention.
+falsePositiveIndicators:
+  - Cardinality limits are enforced by the metrics backend.
+evidence:
+  required:
+    - fileLocation
+    - affectedComponent
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: opentelemetry-docs
+  - sourceId: google-sre-book
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "metric label calls: .labels({, labels(, tags:, attributes:, withLabelValues"
+    - "label values from request data: req.path, req.url, request.url, userId, user_id, requestId, email, orderId"
+    - route template usage in middleware (route pattern, matched route)
+  procedure:
+    - Find metric label assignments in middleware and instrumentation code.
+    - Flag labels whose values come from raw paths, user identifiers, request identifiers, emails or other unbounded strings.
+    - Confirm route templates or enum values are used instead.
+  validEquivalents:
+    - Debug-only metrics with short retention (per exceptions)
+    - Cardinality limits enforced by the metrics backend
+  failSignals:
+    - A label value is a raw URL path or a user identifier
+    - A label is built from a request ID or a timestamp
+  passSignals:
+    - Labels take bounded values such as route templates, status classes and enum values

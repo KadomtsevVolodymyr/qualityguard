@@ -1,0 +1,65 @@
+id: WEB-SSR-009
+version: 1.0.0
+title: Redirects avoid loops and use right status
+category: web
+subcategory: ssr-routing
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  serverRendering: true
+intent: Keep SEO and UX correct.
+checks:
+  - Check redirects use 301 or 308 for permanent moves without chains.
+acceptanceCriteria:
+  - No loops or chains.
+exceptions:
+  - Temporary campaign redirects.
+falsePositiveIndicators:
+  - The behavior 'Redirects avoid loops and use right status' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: react-hydrate
+  - sourceId: web-perf
+  - sourceId: mdn-csp
+requires:
+  - webUi
+audit:
+  mode: ai-assisted
+  discover:
+    - redirect(, permanentRedirect(, Response.redirect, res.redirect, RedirectResponse
+    - redirects arrays in next.config, vercel.json redirects, netlify _redirects, nginx return 301 or 302 rules
+    - status codes 301, 302, 307, 308 in redirect config
+  procedure:
+    - List all redirect rules from framework config, hosting config and route code.
+    - Confirm permanent moves use 301 or 308 and temporary moves use 302 or 307.
+    - Follow each redirect chain to its final destination to find loops and multi-hop chains.
+  validEquivalents:
+    - Temporary campaign redirects (per exceptions)
+    - Intentional single-hop redirects
+  failSignals:
+    - A redirect loop exists
+    - A redirect chain has three or more hops
+    - A permanent move uses 302 or 307
+  passSignals:
+    - Each permanent move uses 301 or 308 with a single hop to the final URL
+  runtimeCheck: Run curl -sIL on each redirect source and confirm the status codes and the final URL, with no loop.

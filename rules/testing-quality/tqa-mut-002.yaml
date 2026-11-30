@@ -1,0 +1,65 @@
+id: TQA-MUT-002
+version: 1.0.0
+title: Tests detect removed or inverted authorization checks
+category: testing
+subcategory: mutation-robustness
+status: active
+classification: conditional
+severity: high
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - runtime
+  - ai-assisted
+implementationStatus: ai-instructed
+applicability:
+  hasAutomatedTests: true
+requires:
+  - automatedTests
+audit:
+  mode: runtime
+  discover:
+    - "Guards: requireAuth middleware, can( and authorize( calls, @PreAuthorize, @login_required, permission_required, Pundit policies, RLS policy tests, GoRouter redirect guards in Flutter, Go middleware.Auth, Express isAdmin checks, XCTAssertThrowsError around role checks"
+  procedure:
+    - List each protected operation and the guard that protects it.
+    - Find tests that call the operation as another owner, tenant, anonymous user or lower role, and assert a 401, 403 or thrown error.
+    - Run the mutation command on the guard condition. A surviving mutant that grants access is a finding.
+    - Rule out central policies whose denial path is tested elsewhere.
+  validEquivalents:
+    - Central policy module tested directly with denial cases
+  failSignals:
+    - Only owner or admin happy paths exist for a protected operation
+    - Mutant replacing the policy result with true survives
+  passSignals:
+    - Denial test exists for each protected operation
+    - Guard mutants are killed
+  runtimeCheck: Run `qualityguard tests mutate <path> --cmd "<test command>" --allow-execute` on the guard module. A surviving mutant that grants access is a FAIL.
+intent: Authorization logic without denial tests can be inverted or removed while every happy-path test stays green.
+checks:
+  - List protected operations and their guard conditions.
+  - Check for tests where the caller lacks permission and the test asserts denial.
+acceptanceCriteria:
+  - Each protected operation has a denial test for a caller without rights, and mutating the guard condition is detected.
+exceptions:
+  - Authorization enforced by a central policy with its own denial tests
+falsePositiveIndicators:
+  - Public endpoints that intentionally need no authorization
+evidence:
+  required:
+    - fileLocation
+    - protectedOperation
+    - mutationResultOrHypothesis
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references: []

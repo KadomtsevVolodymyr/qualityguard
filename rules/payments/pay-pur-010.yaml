@@ -1,0 +1,68 @@
+id: PAY-PUR-010
+version: 1.0.0
+title: Consumable delivery idempotent
+category: payments
+subcategory: purchases
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  inAppPurchases: true
+intent: Prevent double crediting.
+checks:
+  - Check delivery of consumables is keyed by transaction ID.
+acceptanceCriteria:
+  - Replay never credits twice.
+exceptions:
+  - Apps without consumables.
+falsePositiveIndicators:
+  - The behavior 'Consumable delivery idempotent' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: storekit-docs
+  - sourceId: play-billing
+  - sourceId: app-store-review
+requires:
+  - purchases
+audit:
+  mode: ai-assisted
+  discover:
+    - "**/*.{dart,kt,java,swift,ts,tsx,js,py,go,rb,php,sql}"
+    - consumeAsync, consumePurchase, Transaction.finish, finishTransaction
+    - "grant or credit functions: addCoins, grantCredits, creditBalance, increment balance"
+    - unique constraints or tables keyed on transactionId, orderId, purchaseToken or originalTransactionId
+  procedure:
+    - Identify the code that grants consumable value (coins, credits, lives) after a purchase.
+    - Confirm the grant records the store transaction identifier (Apple transactionId, Google orderId or purchaseToken) before or with the credit.
+    - Confirm a unique constraint or an existence check on that identifier stops a second credit.
+    - Confirm a replayed delivery (after relaunch, restore or server notification) takes the duplicate path.
+  validEquivalents:
+    - Server-side deduplication on purchaseToken or transactionId enforced by a database unique index
+    - Apps without consumable products
+  failSignals:
+    - Grant increments a balance on every purchase callback with no stored transaction identifier
+    - Grant checks only product id, so a replayed transaction credits again
+  passSignals:
+    - Grant checks a processed-transaction record or unique key before crediting, and a replay returns without a second credit
+  runtimeCheck: Deliver the same consumable transaction twice (kill the app after grant but before finish, then relaunch, or replay the server notification) and confirm the balance increases exactly once.

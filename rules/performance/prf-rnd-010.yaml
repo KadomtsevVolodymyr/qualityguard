@@ -1,0 +1,69 @@
+id: PRF-RND-010
+version: 1.0.0
+title: Over-draw and unnecessary repaint avoided
+category: performance
+subcategory: rendering-main-thread
+status: active
+classification: recommendation
+severity: low
+fixRisk: trivial
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  uiScreens: true
+intent: Reduce GPU cost.
+checks:
+  - Check offscreen or opacity layers and repaint boundaries are used deliberately.
+acceptanceCriteria:
+  - Profiling shows no avoidable full-screen repaint.
+exceptions:
+  - Static simple screens.
+falsePositiveIndicators:
+  - The behavior 'Over-draw and unnecessary repaint avoided' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: flutter-perf
+  - sourceId: android-perf
+  - sourceId: apple-perf
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "Flutter: Opacity widgets with large children, saveLayer effects (ClipRRect, ShaderMask, BackdropFilter), RepaintBoundary usage"
+    - "Android: alpha on large ViewGroups, clipPath, setLayerType(LAYER_TYPE_HARDWARE), overdraw of stacked full-screen backgrounds"
+    - "iOS: alpha on UIView with subviews, shadows without shadowPath, cornerRadius with masksToBounds on large views"
+    - "Web: box-shadow and filter on large elements, will-change, transform layers"
+  procedure:
+    - Find opacity, clipping, blur, shadow and layer effects applied to large or frequently repainted subtrees.
+    - Check whether repaint boundaries or cached layers are used for regions that change often.
+    - Confirm with an overdraw or repaint profile before reporting.
+  validEquivalents:
+    - Static simple screens
+    - Effects applied to small elements
+    - Boundaries and cached layers placed deliberately
+  failSignals:
+    - Opacity wrapper around a large animated subtree
+    - Shadows without shapePath on large views
+    - Full-screen stacked backgrounds that are always drawn
+  passSignals:
+    - Opacity applied to leaf widgets or colors instead of subtrees
+    - Repaint boundaries around frequently changing regions
+  runtimeCheck: Enable the overdraw or repaint debugging overlay on the screen (Flutter repaint rainbow, Android Show GPU overdraw, Xcode Core Animation debug). Expect no full-screen layers repainting while static.

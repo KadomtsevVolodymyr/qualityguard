@@ -1,0 +1,67 @@
+id: TST-ISO-001
+version: 1.0.0
+title: Tests are order independent
+category: testing
+subcategory: iso
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  hasAutomatedTests: true
+intent: Hidden dependencies between tests break parallel runs and obscure failures.
+checks:
+  - Check tests do not rely on state left by earlier tests and can run in random order.
+acceptanceCriteria:
+  - Running a single test alone or shuffled gives the same result.
+exceptions:
+  - Explicit ordered scenario suites.
+falsePositiveIndicators:
+  - Fixture setup recreates required state.
+evidence:
+  required:
+    - fileLocation
+    - affectedTestOrFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: martin-fowler-testing
+requires:
+  - automatedTests
+audit:
+  mode: ai-assisted
+  discover:
+    - "shared mutable state in test files: module-level variables, static fields, singletons, shared fixtures"
+    - beforeAll or setUpAll without matching reset in afterEach or tearDown
+    - "runner settings: jest --randomize, pytest-randomly, dart test --test-randomize-ordering-seed, runInBand or sequential flags"
+    - fixed ids or shared test database rows across tests
+  procedure:
+    - Find shared mutable state used across test cases.
+    - Check each test creates and tears down the state it needs.
+    - Check whether the runner shuffles order or runs tests in parallel, and whether CI uses that mode.
+  validEquivalents:
+    - Explicit ordered scenario suites (per exceptions)
+    - Fixture setup that recreates the required state for each test
+  failSignals:
+    - A test reads data created by a previous test
+    - A shared singleton is mutated and never reset between tests
+  passSignals:
+    - Each test creates and tears down its own state, and the suite passes in random or isolated order
+  runtimeCheck: Run the suite with random ordering enabled, then run each test alone, and confirm the results do not change.

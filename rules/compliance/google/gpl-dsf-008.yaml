@@ -1,0 +1,64 @@
+id: GPL-DSF-008
+version: 1.0.0
+title: Data safety updated when data practices change
+category: store-compliance
+subcategory: data-safety
+status: active
+classification: mandatory
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  androidAppPublishedToGooglePlay: true
+intent: Responses must stay accurate and complete, covering all versions distributed on Google Play.
+checks:
+  - Diff dependency and manifest changes since the last declaration for new data practices.
+acceptanceCriteria:
+  - No undeclared new collection.
+exceptions:
+  - None.
+falsePositiveIndicators:
+  - Version-only changes.
+evidence:
+  required:
+    - diffSummary
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: google-play-data-safety
+    section: Frequently asked questions
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+agentConditions:
+  - App has shipped releases since the last Data safety update
+audit:
+  mode: ai-assisted
+  discover:
+    - build.gradle and build.gradle.kts dependency changes
+    - pubspec.yaml and Podfile.lock changes
+    - AndroidManifest.xml permission changes
+    - git history or CHANGELOG entries
+  procedure:
+    - Identify the release that the last Data safety declaration covers (human supplies the date if not in the repository).
+    - Diff dependencies and manifest permissions since that release using git history or the changelog.
+    - For each new SDK or new data collection, confirm the declaration was updated.
+  validEquivalents:
+    - Version-only changes with no new data practice
+  failSignals:
+    - New SDK or new data collection shipped with no declaration update
+  passSignals:
+    - No new data practices since the last declaration, or the declaration was updated
+  manualEvidence: "Play Console: the last saved date of the Data safety form (verify menu path). Supply it so the diff can be checked against it."

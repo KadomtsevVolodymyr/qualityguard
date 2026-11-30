@@ -1,0 +1,63 @@
+id: GPL-ACD-005
+version: 1.0.0
+title: Deletion cascades to service providers
+category: store-compliance
+subcategory: account-deletion
+status: active
+classification: mandatory
+severity: medium
+fixRisk: high
+autofix: none
+owner: qualityguard-core
+platforms:
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  androidAppSupportsAccountCreation: true
+intent: When service providers hold the data, you should delete from your own servers and request the providers to do the same.
+checks:
+  - Review deletion jobs and vendor contracts.
+acceptanceCriteria:
+  - Provider deletion step exists.
+exceptions:
+  - None.
+falsePositiveIndicators:
+  - Provider holds only anonymous data.
+evidence:
+  required:
+    - jobList
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: google-play-account-deletion
+    section: Frequently asked questions
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+  - userAuthentication
+agentConditions:
+  - Third-party services receive personal data about the account
+audit:
+  mode: ai-assisted
+  discover:
+    - "dependency files: build.gradle, pubspec.yaml, Podfile"
+    - "backend integrations: analytics, crash, CRM, email, payments"
+    - deletion jobs and workers
+  procedure:
+    - List third-party services that receive user or account data, from SDK dependencies and backend integrations.
+    - For each service, check whether the account deletion flow or a deletion job calls its deletion API or a documented manual request step.
+    - Flag services that hold account data with no deletion step.
+  validEquivalents:
+    - Service holding only anonymous data with no account identifier
+    - Provider deletion request recorded in a runbook with an owner
+  failSignals:
+    - A service receives account data and no deletion call or documented request exists
+  passSignals:
+    - Every service that receives account data has a deletion call or documented request step

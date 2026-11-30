@@ -1,0 +1,64 @@
+id: APL-PRV-012
+version: 1.0.0
+title: SafariViewController is visible and not used to track
+category: store-compliance
+subcategory: privacy
+status: active
+classification: mandatory
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+technologies:
+  - universal
+verificationMethods:
+  - static
+implementationStatus: ai-instructed
+applicability:
+  appUsesSafariViewController: true
+intent: 5.1.1(vii) requires SafariViewController to be visibly presented, never hidden or used for tracking.
+checks:
+  - Find SFSafariViewController instantiations and confirm they are presented on screen with visible chrome.
+acceptanceCriteria:
+  - No hidden, zero-size or offscreen instance exists.
+exceptions:
+  - None for hidden use.
+falsePositiveIndicators:
+  - Instance created only to prewarm and then presented.
+evidence:
+  required:
+    - fileLocation
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-app-review-guidelines
+    section: 5.1.1(vii)
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+audit:
+  mode: ai-assisted
+  discover:
+    - "**/*.swift"
+    - "**/*.m"
+    - "**/*.dart"
+    - "**/*.kt"
+    - pubspec.yaml
+    - "**/*webview*"
+    - "**/*safari*"
+  procedure:
+    - Find SFSafariViewController usage (SFSafariViewController or Flutter plugins that wrap it).
+    - Check that the controller is presented full-screen and visible to the user, not hidden or zero-sized.
+    - Check the controller is not used to track users across sessions or apps without consent.
+  validEquivalents:
+    - Safari view presented modally to show a policy or sign-in page.
+  failSignals:
+    - Hidden or zero-size Safari view controller.
+    - Safari view used to collect tracking data without consent.
+  passSignals:
+    - Visible, user-initiated Safari view used for its intended content.

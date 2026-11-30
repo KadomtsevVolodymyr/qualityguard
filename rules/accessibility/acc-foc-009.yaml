@@ -1,0 +1,63 @@
+id: ACC-FOC-009
+version: 1.0.0
+title: Skip repetitive content
+category: accessibility
+subcategory: focus
+status: active
+classification: conditional
+severity: low
+fixRisk: low
+autofix: conditional
+owner: qualityguard-core
+platforms:
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  webApp: true
+intent: Offer skip link on repeated blocks.
+checks:
+  - Check skip link
+acceptanceCriteria:
+  - Skip link exists on pages with repeated navigation
+exceptions:
+  - Simple pages
+falsePositiveIndicators:
+  - Landmarks used
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: wcag22
+requires:
+  - webUi
+audit:
+  mode: ai-assisted
+  discover:
+    - 'Skip links: a href="#main" or href="#content", skip-to-content components in **/*.tsx, **/*.html, layout files'
+    - "Landmarks: main, nav, header and role attributes in layout components"
+    - "Repeated navigation: header or sidebar components rendered on every page"
+  procedure:
+    - Identify the layout template used on pages with repeated navigation blocks (header, sidebar, menu).
+    - Check for a skip link as the first focusable element that targets the main content id.
+    - Check that the target id exists and that the skip link becomes visible on focus.
+    - Rule out sites that use landmark regions instead (main, nav) for bypassing, which the rule accepts, and simple single-page content listed as an exception.
+  validEquivalents:
+    - Skip link as the first focusable element targeting the main content
+    - Landmark regions (main, nav) used to bypass repeated blocks
+    - Simple pages with no repeated navigation, listed as an exception
+  failSignals:
+    - Pages have repeated navigation before the main content and no skip link or landmark to bypass it
+    - The skip link target id does not exist
+  passSignals:
+    - A working skip link or landmark structure lets keyboard users reach main content directly

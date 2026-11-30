@@ -1,0 +1,69 @@
+id: APL-TEC-015
+version: 1.0.0
+title: Equivalent privacy-preserving login offered with third-party login
+category: store-compliance
+subcategory: technical
+status: active
+classification: mandatory
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appUsesThirdPartyOrSocialLoginForPrimaryAccount: true
+intent: 4.8 requires an equivalent login service limiting data to name and email, allowing private email and not tracking interactions for advertising, unless an exemption applies.
+checks:
+  - Find third-party sign-in options and check for an equivalent option such as Sign in with Apple.
+  - Exemption eligibility, e.g. education or enterprise apps, is a manual judgment.
+acceptanceCriteria:
+  - An equivalent option exists or a documented exemption applies.
+exceptions:
+  - Own-account-only login, enterprise or education apps with existing accounts, citizen ID, specific third-party clients.
+falsePositiveIndicators:
+  - Exemption documented.
+evidence:
+  required:
+    - fileLocation
+    - exemptionReason
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-app-review-guidelines
+    section: "4.8"
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+  - socialLogin
+audit:
+  mode: ai-assisted
+  discover:
+    - "**/*.swift"
+    - "**/*.dart"
+    - "**/*.kt"
+    - "**/*sign_in*"
+    - "**/*login*"
+    - "**/*auth*"
+    - pubspec.yaml
+    - ios/Podfile.lock
+  procedure:
+    - "List the login options on the sign-in screen: Google, Facebook, other third-party logins, email, and Sign in with Apple."
+    - If any third-party login is offered, check an equivalent login that limits data collection to name and email, and lets the user hide email, is offered as well.
+    - Rule out apps where third-party login is not the primary account login.
+  validEquivalents:
+    - Sign in with Apple offered alongside a third-party login.
+    - Email login offered alongside third-party logins.
+  failSignals:
+    - Third-party login offered with no equivalent privacy-preserving option.
+  passSignals:
+    - An equivalent option is offered alongside each third-party login.

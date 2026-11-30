@@ -1,0 +1,65 @@
+id: API-WHK-001
+version: 1.0.0
+title: Verify webhook signatures
+category: api
+subcategory: whk
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  receivesWebhooks: true
+intent: Unsigned webhook endpoints let anyone forge events such as payments or subscriptions.
+checks:
+  - Verify the receiver checks an HMAC or signature over the raw body using constant-time comparison.
+acceptanceCriteria:
+  - Requests with missing or invalid signatures are rejected before processing.
+exceptions:
+  - Provider offers only IP allowlisting, documented as accepted risk.
+falsePositiveIndicators:
+  - Verification occurs in a gateway function in the repository.
+evidence:
+  required:
+    - fileLocation
+    - affectedEndpoint
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: standard-webhooks
+requires:
+  - httpServer
+  - webhookReceiver
+audit:
+  mode: ai-assisted
+  discover:
+    - "Signature checks: crypto.createHmac, hmac.new, hmac.compare_digest, timingSafeEqual, constant_time_compare, X-Hub-Signature, Stripe-Signature, webhook.constructEvent, svix verify, X-Signature headers"
+    - "Webhook routes: /webhook, /webhooks, /hooks, handlers for provider event payloads"
+  procedure:
+    - Locate each webhook route and the code that runs before its payload is processed.
+    - Check an HMAC or provider signature is computed over the raw request body (not the re-serialized JSON) and compared in constant time.
+    - Check that missing or invalid signatures return 4xx before any side effect; rule out verification in a gateway function in the repo.
+  validEquivalents:
+    - Provider SDK verification helper (constructEvent) called with the raw body
+    - Signature verified in a gateway function that is in the repo
+    - IP allowlist only, when documented as accepted risk
+  failSignals:
+    - Webhook handler parses JSON and acts on it with no signature check
+    - Signature compared with == or string equality
+    - Signature computed over the parsed and re-serialized body
+  passSignals:
+    - Raw-body HMAC verification with constant-time comparison runs before processing
+    - Invalid signatures return 401 or 400 with no effect

@@ -1,0 +1,59 @@
+id: APL-MET-007
+version: 1.0.0
+title: Age rating questions answered honestly
+category: store-compliance
+subcategory: metadata
+status: active
+classification: mandatory
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+technologies:
+  - universal
+verificationMethods:
+  - manual
+implementationStatus: manual-only
+applicability:
+  appSubmittedToAppStore: true
+intent: 2.3.6 requires honest age rating answers.
+checks:
+  - Compare rating answers with in-app content such as UGC, violence and gambling. Answers live in App Store Connect.
+acceptanceCriteria:
+  - Rating reflects the app's actual content.
+exceptions:
+  - None.
+falsePositiveIndicators:
+  - Content disabled in the shipped build.
+evidence:
+  required:
+    - ratingAnswers
+    - contentInventory
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-app-review-guidelines
+    section: 2.3.6
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+audit:
+  mode: manual
+  discover:
+    - "No source evidence; the rating is answered in App Store Connect. Triage: features that imply content (user-generated content, web views, purchases, location, gambling-like features)."
+  procedure:
+    - List features that affect the rating (user-generated content, web content, gambling-like mechanics, purchases, location, alcohol, violence).
+    - A human answers the age rating questionnaire to match those features.
+    - Record the answers and the rating shown.
+  validEquivalents:
+    - Answers that match the feature list, with a documented reason for each.
+  failSignals:
+    - Answers that conflict with features visible in the build.
+  passSignals:
+    - Answers consistent with the feature list.
+  manualEvidence: "App Store Connect age rating answers for the app: screenshot of the answers, the feature list they were checked against, and the resulting rating. A human does this by hand."

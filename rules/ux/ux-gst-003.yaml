@@ -1,0 +1,71 @@
+id: UX-GST-003
+version: 1.0.0
+title: Tap feedback is visible
+category: usability
+subcategory: gestures
+status: active
+classification: conditional
+severity: low
+fixRisk: low
+autofix: conditional
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - runtime
+implementationStatus: ai-instructed
+applicability:
+  appHasTouchControls: true
+intent: Show pressed state.
+checks:
+  - Find custom tappable containers and controls (GestureDetector, onTap on a container, custom views with click handlers)
+  - Check each shows a pressed, highlighted or ripple state while the pointer or finger is down
+  - Check native controls that already show their own pressed state are not flagged
+acceptanceCriteria:
+  - Custom tappable controls show a pressed state while touched or clicked
+  - The pressed state is visible in the current theme including dark mode
+exceptions:
+  - Native controls whose pressed state is provided by the platform (UIButton, Material buttons, native list rows)
+falsePositiveIndicators:
+  - Pressed state provided by a design system component such as an InkWell-based button or a styled Pressable
+  - Web control that uses the browser default focus and active styling from a shared stylesheet
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+    - reproductionSteps
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: apple-hig
+  - sourceId: material-design
+audit:
+  mode: ai-assisted
+  discover:
+    - "Dart: GestureDetector with onTap on a Container, InkWell without highlightColor or splashColor, onTapDown without visual change"
+    - "Swift: custom views with onTapGesture and no ButtonStyle, UIView with addGestureRecognizer and no highlight"
+    - "Compose: Modifier.clickable or pointerInput on a Box without indication; Android Views: setOnClickListener on a plain View without foreground ripple"
+    - "Web/CSS: div or span with onClick and no :active, :hover or :focus-visible style, cursor: pointer without a press style"
+  procedure:
+    - List custom tappable elements (non-native) and their press-state styling
+    - Check for an InkWell, ripple, Pressable pressed style, :active rule or highlight that changes while pressed
+    - Check that the press state is not limited to hover-only styling, which does not appear on touch devices
+    - Exclude native controls and component-library buttons whose library applies press feedback
+  validEquivalents:
+    - InkWell, ripple, Modifier.indication, UIButton highlight or the platform button style
+    - Pressable with a pressed style, or a :active rule in shared button styles
+  failSignals:
+    - Custom container with a tap handler uses GestureDetector and no highlight, ripple or style change while pressed
+    - Web clickable element with onClick and no :active or :focus-visible style
+  passSignals:
+    - Each custom tappable element changes appearance on press through ripple, highlight or pressed style
+    - Taps on native or library controls keep their built-in feedback

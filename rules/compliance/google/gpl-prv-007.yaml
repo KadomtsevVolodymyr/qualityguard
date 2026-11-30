@@ -1,0 +1,62 @@
+id: GPL-PRV-007
+version: 1.0.0
+title: Runtime permission requested before accessing permission-gated data
+category: store-compliance
+subcategory: privacy
+status: active
+classification: mandatory
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+implementationStatus: ai-instructed
+applicability:
+  androidAppUsesDangerousPermissions: true
+intent: The policy requires requesting runtime permissions before accessing data protected by Android permissions.
+checks:
+  - Match each permission-gated API call with a preceding runtime request.
+acceptanceCriteria:
+  - No gated call precedes a grant.
+exceptions:
+  - Install-time normal permissions.
+falsePositiveIndicators:
+  - Request in a shared helper.
+evidence:
+  required:
+    - fileLocation
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: google-play-user-data-policy
+    section: Personal and Sensitive User Data
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+agentConditions:
+  - App reads data protected by Android permissions such as contacts, location, camera, microphone or media
+audit:
+  mode: ai-assisted
+  discover:
+    - "dangerous permissions in the manifest: READ_CONTACTS, ACCESS_FINE_LOCATION, CAMERA, RECORD_AUDIO, READ_MEDIA_IMAGES"
+    - "runtime request code: requestPermissions, ActivityResultContracts.RequestPermission, permission_handler"
+    - gated API calls and checkSelfPermission calls
+  procedure:
+    - List dangerous permissions declared in the release manifest.
+    - For each gated API call, find the runtime request and grant check that precede it.
+    - Flag calls that run without a preceding request or grant check.
+  validEquivalents:
+    - Install-time normal permissions (source exception)
+    - Request made in a shared helper that the call path goes through (verify the helper is on the path)
+  failSignals:
+    - Gated call runs before a grant or without a grant check
+  passSignals:
+    - Each gated call follows a runtime request and a grant check

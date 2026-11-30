@@ -1,0 +1,69 @@
+id: UX-INT-015
+version: 1.0.0
+title: Long-press text selection and context menus do not conflict
+category: usability
+subcategory: interaction-quality
+status: active
+classification: recommendation
+severity: low
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appHasLongPressMenus: true
+intent: Let users select and copy text inside an item that also has a long-press menu.
+checks:
+  - Find items with a long-press menu or context action that contain selectable text
+  - Check whether long press on the text opens the menu and blocks selection
+  - Check for a Copy action in the menu or a detail view with selectable text
+acceptanceCriteria:
+  - Text inside a long-press item can be selected or copied, or the menu offers Copy
+exceptions:
+  - Items with no selectable text content
+falsePositiveIndicators:
+  - The menu includes a Copy action for the item's text
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: apple-hig-gestures
+requires: []
+agentConditions:
+  - The app has long-press or context menus on items with readable text
+audit:
+  mode: ai-assisted
+  discover:
+    - "Flutter: GestureDetector or InkWell with onLongPress wrapping SelectableText or Text in lib/**/*.dart"
+    - "SwiftUI: contextMenu on Text without .textSelection(.enabled) in **/*.swift"
+    - "Compose: combinedClickable with onLongClick on rows containing non-selectable Text in **/*.kt"
+    - "Web: contextmenu handler calling preventDefault on text containers in **/*.tsx"
+  procedure:
+    - List items with long-press or context menus that include text
+    - Check whether text selection is possible inside the item
+    - Check for a Copy action in the menu
+    - Rule out items without readable text content
+  validEquivalents:
+    - Long-press menu with a Copy action
+    - Selectable text in a detail view reached by tap
+  failSignals:
+    - A list item has a long-press menu and text inside it cannot be selected or copied, and no Copy action exists
+  passSignals:
+    - Item text can be copied by selection or by a menu action
+  runtimeCheck: Long-press in the middle of a word inside a list item that has a context menu. Confirm either text selection works or the menu offers Copy.

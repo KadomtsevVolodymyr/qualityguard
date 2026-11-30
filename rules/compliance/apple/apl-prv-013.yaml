@@ -1,0 +1,67 @@
+id: APL-PRV-013
+version: 1.0.0
+title: Basic contact info requests are optional
+category: store-compliance
+subcategory: privacy
+status: active
+classification: mandatory
+severity: low
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+technologies:
+  - universal
+verificationMethods:
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appRequestsContactInfo: true
+intent: 5.1.1(x) says requests for basic contact info must be optional and features may not depend on it.
+checks:
+  - Review sign-up and checkout forms for mandatory name, email or phone fields not needed for the feature.
+acceptanceCriteria:
+  - Optional fields are skippable and no feature depends on them.
+exceptions:
+  - Fields legally required for the service, such as invoicing.
+falsePositiveIndicators:
+  - Field is required by a payment provider for fraud checks.
+evidence:
+  required:
+    - formFieldLocation
+    - requirednessLogic
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-app-review-guidelines
+    section: 5.1.1(x)
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+audit:
+  mode: ai-assisted
+  discover:
+    - lib/**/*.dart
+    - "**/*.swift"
+    - "**/*.kt"
+    - "**/*sign_up*"
+    - "**/*register*"
+    - "**/*profile*"
+    - "**/*form*"
+  procedure:
+    - Find sign-up, profile and contact forms and list each field marked required.
+    - Check whether required fields are needed for the core function; phone, address or birthdate required only for an optional feature is a finding.
+    - Check optional fields are labeled optional and the form submits without them.
+  validEquivalents:
+    - Email required for account recovery when the account needs it.
+    - Contact fields required by a feature that the user chose to use.
+  failSignals:
+    - Basic contact info required to use an app that does not need it.
+    - Optional-looking fields that block submission.
+  passSignals:
+    - Contact info is optional unless the core function needs it, and the form submits without optional fields.

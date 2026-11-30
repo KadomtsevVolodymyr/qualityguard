@@ -1,0 +1,64 @@
+id: DAT-INT-008
+version: 1.0.0
+title: Large payloads not kept in preferences
+category: data
+subcategory: data-integrity
+status: active
+classification: recommendation
+severity: low
+fixRisk: trivial
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  persistedUserData: true
+intent: Avoid slow startup and storage abuse.
+checks:
+  - Check big blobs go to files or databases instead of key-value preferences.
+acceptanceCriteria:
+  - Preferences hold small values only.
+exceptions:
+  - None.
+falsePositiveIndicators:
+  - The behavior 'Large payloads not kept in preferences' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-masvs
+  - sourceId: rfc-http
+requires:
+  - localPersistence
+audit:
+  mode: ai-assisted
+  discover:
+    - Key-value writes (SharedPreferences setString, UserDefaults set, AsyncStorage setItem, localStorage.setItem, Hive box put, MMKV encode, getSharedPreferences edit putString)
+    - "Values written: JSON.stringify or jsonEncode of lists, base64 image data, large strings"
+  procedure:
+    - Find each key-value write and the type and size of the value.
+    - Flag values that are collections of records, serialized lists, or binary data such as images.
+    - Check those values are stored in a database or files instead.
+  validEquivalents:
+    - Small settings and flags
+    - Preferences store that is designed for larger values (MMKV) and is documented as used this way
+  failSignals:
+    - Whole list of records serialized into one preference key
+    - Image bytes or base64 blobs stored in preferences or localStorage
+  passSignals:
+    - Only small scalar settings in key-value storage
+    - Records and binary data in a database or files

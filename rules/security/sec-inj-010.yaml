@@ -1,0 +1,67 @@
+id: SEC-INJ-010
+version: 1.0.0
+title: GraphQL and query-language builders use variables
+category: security
+subcategory: injection
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  buildsQueryStringsDynamically: true
+intent: String-built GraphQL, LDAP, XPath, or search queries are injectable like SQL.
+checks:
+  - Find query strings assembled from request values for LDAP, XPath, Elasticsearch, or GraphQL
+  - Verify parameterization or escaping helpers
+acceptanceCriteria:
+  - Dynamic values use parameter bindings or contextual escaping
+  - Query structure is not user-controlled
+exceptions:
+  - Static queries
+falsePositiveIndicators:
+  - Library-provided query builders with binding
+evidence:
+  required:
+    - fileLocation
+    - queryBuilder
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-top10
+  - sourceId: owasp-cheatsheets
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "LDAP filters: ldap_search, DirectorySearcher Filter, (uid= string building, ldap3 search_filter"
+    - "XPath expressions: xpath(, XPathExpression evaluate with concatenation"
+    - "Elasticsearch or OpenSearch query strings: query_string with user text, string-built JSON queries, GraphQL query strings built with template literals"
+  procedure:
+    - Find code that builds LDAP, XPath, search, or GraphQL query text from request values
+    - For each, check whether the library binding or escaping helper is used (ldap escape filter, XPath variables, query DSL objects, GraphQL variables)
+    - Check whether any user value can change the query structure, such as operators or field names
+    - Report only where user text is inserted into the query language text without binding or escaping
+  validEquivalents:
+    - GraphQL operations with variables passed in the variables object
+    - Escape helpers such as ldap.escapeFilterValue applied to values
+    - Elasticsearch query DSL objects with user strings as term values
+  failSignals:
+    - LDAP filter string built with concatenated username and no escape
+    - GraphQL query text built by template literal with request values
+    - Elasticsearch query_string built from raw user input
+  passSignals:
+    - GraphQL variables used for dynamic values
+    - LDAP and XPath values escaped or bound

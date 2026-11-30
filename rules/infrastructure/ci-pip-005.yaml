@@ -1,0 +1,63 @@
+id: CI-PIP-005
+version: 1.0.0
+title: Secret scanning in the pipeline
+category: infrastructure
+subcategory: pip
+status: active
+classification: recommendation
+severity: low
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ci
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  hasCiPipeline: true
+intent: Committed credentials are often found only after abuse.
+checks:
+  - Check a secret scanner runs on pull requests or push protection is enabled.
+acceptanceCriteria:
+  - Newly introduced credential patterns fail checks.
+exceptions:
+  - Repositories with platform push protection enabled.
+falsePositiveIndicators:
+  - Test fixtures with allowlisted fake keys.
+evidence:
+  required:
+    - fileLocation
+    - affectedWorkflowJob
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: slsa
+requires:
+  - ciPipeline
+audit:
+  mode: ai-assisted
+  discover:
+    - "Secret scanner steps in CI: gitleaks, trufflehog, detect-secrets, git-secrets, GitHub secret scanning workflow steps, ggshield, Semgrep secrets rules"
+    - "Config files: .gitleaks.toml, .trufflehog, .secrets.baseline, .pre-commit-config.yaml with secret hooks, allowlist files"
+  procedure:
+    - Check a secret scanner runs in the CI definitions on pull requests or pushes.
+    - Check its allowlist does not exclude real code paths broadly.
+    - Rule out platform push protection in repo settings (needs manual confirmation) and allowlisted fake test keys.
+  validEquivalents:
+    - Secret scanner in CI on pull requests
+    - Platform push protection enabled for the repository (manual evidence)
+    - Pre-commit secret hook only, when CI also enforces it on push
+  failSignals:
+    - No secret scanning step in any CI file and no push protection evidence
+    - "Scanner runs but its failure is non-blocking (continue-on-error: true)"
+  passSignals:
+    - Secret scanning runs in CI on pull requests and fails the check on new findings
+  manualEvidence: Repository security settings showing secret scanning and push protection enabled, if not visible in CI files.

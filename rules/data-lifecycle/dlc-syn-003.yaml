@@ -1,0 +1,65 @@
+id: DLC-SYN-003
+version: 1.0.0
+title: "Offline replay of queued writes does not repeat side effects on the server"
+category: networking
+subcategory: data-lifecycle
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - "ios"
+  - "android"
+  - "web"
+technologies:
+  - "universal"
+verificationMethods:
+  - "static"
+  - "runtime"
+implementationStatus: ai-instructed
+applicability:
+  hasOfflineQueue: true
+intent: "A replayed queued write that already reached the server must not create a second order, message or charge."
+checks:
+  - "Find the offline queue: stored operations, their identifiers and the replay loop"
+  - "Check each queued write carries a client-generated id or idempotency key that is stable across replays"
+  - "Check a replay after a lost response updates the existing record instead of creating another"
+acceptanceCriteria:
+  - "Replaying the queue after a lost response never creates a duplicate server-side record"
+exceptions:
+  - "Queues that only contain idempotent updates such as set-to-value writes"
+falsePositiveIndicators:
+  - "Server treats the client id as unique"
+  - "Replay checks status before re-sending"
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references: []
+requires:
+  - "httpClient"
+audit:
+  mode: ai-assisted
+  discover:
+    - "\"**/*.{dart,kt,java,swift,ts,tsx,js}\""
+    - "Identifiers: pendingOps, outbox, queue, replay, syncQueue, WorkManager enqueue, idempotencyKey, clientId, clientRequestId"
+  procedure:
+    - "Find the stored queue entries and how each is created"
+    - "Check whether each entry includes an id the server uses to deduplicate"
+    - "Check replay behavior after a timeout where the server may already have applied the write"
+    - "Report only when a replay can create a second side effect for the same user action"
+  validEquivalents:
+    - "Client-generated id deduplicated server-side"
+    - "Status fetched before replay"
+  failSignals:
+    - "Queued order creation is replayed after a timeout and the server creates a second order with no dedupe key"
+    - "Queued message send is retried without an id, so the recipient sees it twice"
+  passSignals:
+    - "Queued writes carry a stable id and replay converges to one server-side record"

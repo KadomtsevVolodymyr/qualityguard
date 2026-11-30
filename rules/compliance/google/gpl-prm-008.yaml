@@ -1,0 +1,63 @@
+id: GPL-PRM-008
+version: 1.0.0
+title: VpnService used only for permitted VPN purposes with encryption
+category: store-compliance
+subcategory: permissions
+status: active
+classification: mandatory
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  androidAppUsesVpnService: true
+intent: VpnService requires VPN core functionality or a listed exception, disclosure and consent for data collection, and encryption to the tunnel endpoint.
+checks:
+  - Inspect service use and tunnel encryption.
+acceptanceCriteria:
+  - Use is permitted and encrypted.
+exceptions:
+  - Listed exceptions.
+falsePositiveIndicators:
+  - None.
+evidence:
+  required:
+    - serviceConfig
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: google-play-permissions-policy
+    section: VPN Service
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+agentConditions:
+  - App uses VpnService
+audit:
+  mode: ai-assisted
+  discover:
+    - VpnService subclasses and BIND_VPN_SERVICE in manifest
+    - VpnService.Builder calls, protect(), tun interfaces
+    - tunnel endpoint URLs and encryption settings
+  procedure:
+    - Find VpnService use and confirm VPN is the core functionality or a listed exception applies.
+    - Check traffic to the tunnel endpoint is encrypted.
+    - Check any data collection through the VPN is disclosed and consented to.
+  validEquivalents:
+    - Exceptions listed in the source rule
+  failSignals:
+    - VPN used for ads or data collection without disclosure and consent
+    - Traffic to the tunnel endpoint is unencrypted
+  passSignals:
+    - VPN is the core purpose and the tunnel is encrypted

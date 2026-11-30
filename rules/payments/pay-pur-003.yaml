@@ -1,0 +1,69 @@
+id: PAY-PUR-003
+version: 1.0.0
+title: Pending purchases handled
+category: payments
+subcategory: purchases
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  inAppPurchases: true
+intent: Support delayed payments.
+checks:
+  - Check pending states are shown and do not grant entitlement until completed.
+acceptanceCriteria:
+  - Pending purchase grants nothing until purchased.
+exceptions:
+  - Products where the platform has no pending flow.
+falsePositiveIndicators:
+  - The behavior 'Pending purchases handled' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: storekit-docs
+  - sourceId: play-billing
+  - sourceId: app-store-review
+requires:
+  - purchases
+audit:
+  mode: ai-assisted
+  discover:
+    - "**/*.{dart,kt,java,swift,ts,tsx,js}"
+    - PurchaseState.PENDING, purchase.pending, getPurchaseState, PurchaseStatus.pending
+    - SKPaymentTransactionStateDeferred, Product.PurchaseResult.pending, Ask to Buy handling
+    - purchase listener branches that map store states to UI state
+  procedure:
+    - Find every switch or if-chain over purchase states and locate the pending or deferred branch.
+    - Confirm the pending branch shows an informational state (for example, awaiting approval) rather than an error.
+    - Confirm the pending branch does not call the entitlement grant or write a paid-access record.
+    - Confirm a later purchased update from the listener performs the grant once, through the same path as a normal purchase.
+  validEquivalents:
+    - Purchase SDK that exposes pending as its own state and gates entitlement until purchased
+    - Products where the platform cannot produce a pending state
+  failSignals:
+    - Pending result is treated as success and unlocks access
+    - Pending state falls through to a generic error or to a default branch that grants access
+  passSignals:
+    - Pending branch displays a pending message and grants nothing
+    - A subsequent purchased event triggers the entitlement grant
+  runtimeCheck: With a test account that triggers a pending or deferred state (iOS Ask to Buy with a child account, or a Play test setup that returns PENDING), start a purchase and confirm the app shows a pending state and no paid content unlocks until approval.

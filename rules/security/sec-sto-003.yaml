@@ -1,0 +1,70 @@
+id: SEC-STO-003
+version: 1.0.0
+title: Sensitive local databases are encrypted
+category: security
+subcategory: secure-storage
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - ai-assisted
+implementationStatus: ai-instructed
+applicability:
+  storesSensitiveDataLocally: true
+intent: Local databases containing sensitive records should be encrypted so device compromise does not expose them.
+checks:
+  - Identify local stores holding PII, health, financial, or message content
+  - Check for encryption with keys held in secure storage
+acceptanceCriteria:
+  - Sensitive stores are encrypted or minimized
+  - Encryption keys are not hardcoded
+exceptions:
+  - Data already protected by OS file protection and judged low sensitivity
+falsePositiveIndicators:
+  - Non-sensitive caches
+evidence:
+  required:
+    - storeName
+    - dataClassification
+    - encryptionEvidence
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-masvs
+requires:
+  - localPersistence
+audit:
+  mode: ai-assisted
+  discover:
+    - "Local database setup: Room, SQLite, sqflite, Drift, Realm, Core Data, SwiftData, GRDB, WatermelonDB, Hive, Isar"
+    - "Encryption configuration: SQLCipher, sqlcipher_flutter_libs, Realm encryptionKey, GRDB with SQLCipher, Room with SupportSQLiteOpenHelper factory"
+    - "Key generation and storage: encryption key values, Keystore or Keychain calls, hardcoded key strings"
+  procedure:
+    - Identify local databases and the data they hold (PII, health, financial, messages, tokens)
+    - For each sensitive store, check whether it is encrypted at rest and the key is generated and held in Keystore or Keychain
+    - Flag hardcoded or constant encryption keys and keys stored in plain preferences
+    - Check that sensitive data is minimized, meaning not stored when not needed
+  validEquivalents:
+    - SQLCipher or Realm with a key held in Keychain or Keystore
+    - Non-sensitive cache with no encryption requirement
+  failSignals:
+    - Plain SQLite holding messages or health records
+    - Encryption key string literal in source
+    - Encryption key stored next to the database in plain preferences
+  passSignals:
+    - Sensitive store encrypted with a key from secure storage
+    - Non-sensitive caches unencrypted and labeled as such
+agentConditions: []

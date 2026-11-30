@@ -1,0 +1,71 @@
+id: UX-STA-007
+version: 1.0.0
+title: Background refresh keeps stale content visible
+category: usability
+subcategory: async-states
+status: active
+classification: recommendation
+severity: low
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  screenRefreshesData: true
+intent: Avoid wiping visible content when a refresh starts or fails.
+checks:
+  - Check refresh code paths for clearing the list or content before the new data arrives
+  - Check a refresh failure keeps the last loaded data visible
+  - Check the refresh indicator reflects a background refresh without replacing the content with a blank or error page
+acceptanceCriteria:
+  - Existing content stays on screen during a refresh
+  - A refresh failure is reported without replacing content with an error page
+exceptions:
+  - Screens where stale data is unsafe, such as account balances after a transfer, which should show a loading state instead
+falsePositiveIndicators:
+  - Cache layer already keeps the last value and only replaces it when new data arrives
+  - Refresh uses a keep-previous-data option in a query library
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-hig-loading
+  - sourceId: material-design
+requires:
+  - httpClient
+audit:
+  mode: ai-assisted
+  discover:
+    - "Dart: RefreshIndicator onRefresh that sets state to loading before the new future, setState to null before fetch"
+    - "Swift: .refreshable with state reset, List data cleared before await"
+    - "Kotlin/Compose: PullToRefreshBox, refresh clearing the list state before load"
+    - "Web/React: refetch that resets data, keepPreviousData or placeholderData in query libraries"
+  procedure:
+    - Find refresh handlers and the state they set before the new request
+    - Check whether the existing data is cleared or kept while the new request runs
+    - Check the failure branch keeps the last data and reports the failure with a non-blocking message
+    - Exclude screens that the exceptions list names as stale-unsafe
+  validEquivalents:
+    - Refresh that keeps existing items and shows an indicator, replacing them only on success
+    - Query library refetch with keep-previous-data behavior
+  failSignals:
+    - Refresh sets the list to empty or loading before the request, so visible content disappears
+    - Refresh failure replaces the list with an error page
+  passSignals:
+    - Content remains visible during and after a failed refresh
+    - Refresh failure shows a non-blocking message

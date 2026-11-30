@@ -1,0 +1,72 @@
+id: LCY-RST-006
+version: 1.0.0
+title: Interruptions pause media and timers
+category: usability
+subcategory: state-restoration
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - runtime
+implementationStatus: ai-instructed
+applicability:
+  appPlaysMediaOrTimers: true
+intent: Handle calls, notifications and backgrounding.
+checks:
+  - Find audio, video and timers (AVPlayer, ExoPlayer, MediaPlayer, just_audio, video_player, Timer.periodic, CountDownTimer, setInterval)
+  - Check playback pauses or ducks on audio interruptions and on backgrounding, unless the app is a background-audio app
+  - Check timers remain accurate after an interruption and do not run in the background without purpose
+acceptanceCriteria:
+  - Media pauses or ducks on interruption and resumes sensibly
+  - Timers stay accurate after interruption and background
+exceptions:
+  - Background audio apps with a documented audio session or background mode
+falsePositiveIndicators:
+  - Player library handles interruptions and audio focus by default (verify the setting)
+  - Timer that runs on a wall-clock time value and corrects itself after resume
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+    - reproductionSteps
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: android-activity-lifecycle
+  - sourceId: apple-hig
+audit:
+  mode: runtime
+  discover:
+    - "Dart: video_player, just_audio, audio_session configuration, Timer.periodic, interruption handlers"
+    - "Swift: AVPlayer, AVAudioSession interruption notification, UIApplication background task, Timer and DispatchSourceTimer"
+    - "Kotlin/Android: ExoPlayer, MediaPlayer, AudioFocus request, CountDownTimer, Handler postDelayed"
+    - "Web: HTMLMediaElement play and pause on visibilitychange, setInterval timers"
+  procedure:
+    - List media and timer usages and whether the app has a background audio mode
+    - Check audio focus or session interruption handling and pause on background unless background audio is declared
+    - Check timers use elapsed time based on the clock and not just tick counts
+    - Run the runtime check on one playback screen and one timer screen
+  validEquivalents:
+    - Player that pauses on focus loss and resumes on focus gain
+    - Background audio mode declared with an audio session configured for it
+  failSignals:
+    - Video keeps playing with sound during an incoming call
+    - Countdown timer keeps counting wrong after the app is backgrounded
+  passSignals:
+    - Playback pauses on interruption and resumes according to the app's policy
+    - Timers show the correct elapsed or remaining time after resume
+  runtimeCheck: Start playback of a video or audio item and a countdown on a timer screen. Trigger an interruption (incoming call simulation, another app taking audio focus, or backgrounding). Pass when playback pauses or ducks, the countdown reflects real elapsed time after return, and playback can be resumed.

@@ -1,0 +1,69 @@
+id: SEC-SCR-005
+version: 1.0.0
+title: Secrets absent from CI configuration in plain text
+category: security
+subcategory: secrets
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  hasCiPipeline: true
+intent: Keep pipeline credentials in the CI secret store so that config files and logs cannot leak them.
+checks:
+  - Inspect workflow and pipeline files for inline tokens or passwords
+  - Check build scripts that echo environment variables
+acceptanceCriteria:
+  - Pipeline credentials come from the platform secret store
+  - Logs mask secret values
+exceptions:
+  - Non-sensitive variables like region names
+falsePositiveIndicators:
+  - Values referencing secrets.* context or masked variables
+evidence:
+  required:
+    - fileLocation
+    - pipelineName
+    - secretType
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-top10
+  - sourceId: owasp-cheatsheets
+requires:
+  - ciPipeline
+audit:
+  mode: ai-assisted
+  discover:
+    - .github/workflows/*.yml, .gitlab-ci.yml, bitrise.yml, codemagic.yaml, Jenkinsfile, azure-pipelines.yml, cloudbuild.yaml, fastlane/Fastfile
+    - "Inline secret values in env blocks: literal tokens, passwords, or keys written in the workflow file"
+    - Echo or print statements that output environment variables or secret variables
+  procedure:
+    - List CI pipeline files and their env and with blocks
+    - Flag literal tokens, passwords, or keys written inline rather than referenced from the platform secret store
+    - Check for echo, print, or cat commands that output secret variables or write them to build logs
+    - Check whether secret values are referenced as secrets.* or equivalent masked variables
+  validEquivalents:
+    - References to platform secret store such as secrets.NAME or masked variables
+    - Non-sensitive config such as region names or build numbers inline
+  failSignals:
+    - API token literal in a workflow env block
+    - echo $DEPLOY_TOKEN or equivalent in a step
+    - Keystore password written into a committed Fastfile
+  passSignals:
+    - All credentials referenced from the secret store
+    - No command prints secret variables
+agentConditions: []

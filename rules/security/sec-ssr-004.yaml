@@ -1,0 +1,67 @@
+id: SEC-SSR-004
+version: 1.0.0
+title: Image and link preview fetchers are isolated
+category: security
+subcategory: ssrf
+status: active
+classification: recommendation
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  generatesLinkPreviews: true
+intent: Preview and thumbnail services fetch arbitrary URLs and parse hostile content.
+checks:
+  - Check that fetchers run with limited network access and size and time limits
+  - Verify content-type and decoder safety
+acceptanceCriteria:
+  - Fetchers have timeouts, size caps, and restricted egress
+  - Parsing is isolated from primary services
+exceptions:
+  - Previews from trusted sources only
+falsePositiveIndicators:
+  - Managed third-party preview service
+evidence:
+  required:
+    - fileLocation
+    - limitsConfig
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-cheatsheets
+requires:
+  - httpClient
+audit:
+  mode: ai-assisted
+  discover:
+    - "Link preview or unfurl code: open graph fetchers, og:image parsing, cheerio or jsdom on fetched HTML, metascraper, LinkPreview"
+    - "Image processing on fetched content: sharp, ImageMagick, Pillow, libvips, ffmpeg, thumbnailer services"
+    - Timeout, max size, and redirect settings in the fetch call
+  procedure:
+    - Find fetchers that retrieve arbitrary user-supplied URLs for previews or thumbnails
+    - Check timeout, maximum response size, and redirect limits on the fetch
+    - Check that the content type is verified before decoding and that parsing runs in a worker or separate service
+    - Check that the fetcher cannot reach internal networks (see SEC-SSR-002) or use a managed preview service
+  validEquivalents:
+    - Managed third-party preview API with no internal network access
+    - Fetcher deployed in an isolated network segment with egress restrictions
+  failSignals:
+    - Preview fetch with no timeout or size cap
+    - Image decoder runs in the main request process on fetched bytes with no content-type check
+  passSignals:
+    - Timeout, size cap, and redirect limit on every preview fetch
+    - Parsing runs in an isolated worker
+agentConditions: []

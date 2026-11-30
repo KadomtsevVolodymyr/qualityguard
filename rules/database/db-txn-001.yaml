@@ -1,0 +1,65 @@
+id: DB-TXN-001
+version: 1.0.0
+title: Related writes share a transaction
+category: database
+subcategory: txn
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - postgresql
+  - mysql
+  - sqlite
+  - mongodb
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  performsMultiStepWrites: true
+intent: Multi-step writes without a transaction leave partial state on failure.
+checks:
+  - Check dependent writes are committed atomically or compensated explicitly.
+acceptanceCriteria:
+  - A failure midway leaves no partial state.
+exceptions:
+  - Independent audit log inserts.
+falsePositiveIndicators:
+  - A single atomic statement performs the change.
+evidence:
+  required:
+    - fileLocation
+    - affectedQueryOrSchema
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: postgres-docs
+requires:
+  - sqlDatabase
+audit:
+  mode: ai-assisted
+  discover:
+    - "Transaction primitives: BEGIN, COMMIT, transaction(, $transaction, db.transaction, withTransaction, @Transactional, session.start_transaction, with db.atomic, ActiveRecord transaction blocks, ORM unit-of-work"
+    - "Multi-step writes: consecutive insert/update/delete calls in one function, saves on several models in one handler"
+  procedure:
+    - Find handlers and services that perform two or more dependent writes.
+    - Check the writes run inside one transaction or a single atomic statement.
+    - Check whether a compensating action is explicitly implemented where a transaction cannot span the writes (for example across services).
+  validEquivalents:
+    - Single atomic SQL statement or CTE performing all changes
+    - Independent audit log inserts that may fail without corrupting state
+    - Explicit saga or compensation for cross-service writes
+  failSignals:
+    - Insert order then insert payment as two separate calls with no transaction and no compensation
+    - Second write fails and the first is never rolled back
+  passSignals:
+    - Dependent writes commit atomically or failures are compensated explicitly

@@ -1,0 +1,70 @@
+id: UX-DST-003
+version: 1.0.0
+title: Destructive action label states the outcome
+category: usability
+subcategory: destructive
+status: active
+classification: conditional
+severity: medium
+fixRisk: low
+autofix: conditional
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appHasDestructiveActions: true
+intent: Make the confirm button describe what will happen.
+checks:
+  - Read the confirm button label in every destructive dialog, alert and sheet
+  - Flag generic labels such as OK, Yes, Confirm or Continue that do not name the action
+  - Check a Cancel action exists next to the destructive action
+acceptanceCriteria:
+  - Destructive confirm button label is a verb and object such as Delete note or Remove photo
+  - Cancel is clearly offered in the same dialog
+exceptions:
+  - Platform-supplied system dialogs whose labels the app does not control
+  - Single-button informational alerts that are not confirmations
+falsePositiveIndicators:
+  - Label comes from localization resources whose resolved text names the action (resolve the key before reporting)
+  - A shared dialog helper takes the label as a required parameter from each caller
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: apple-hig-alerts
+  - sourceId: material-dialogs
+audit:
+  mode: ai-assisted
+  discover:
+    - "Dart: AlertDialog, CupertinoAlertDialog, showDialog, actions: [TextButton(...)], .arb localization keys"
+    - "Swift: Alert, confirmationDialog, UIAlertAction with .destructive, Localizable.strings"
+    - "Kotlin/Android: AlertDialog.Builder, setPositiveButton, MaterialAlertDialogBuilder, strings.xml"
+    - "Web/React: Dialog or Modal components with a confirm button, window.confirm, i18n keys (i18next, react-intl)"
+  procedure:
+    - Find dialogs and sheets whose body or title mentions delete, remove, clear, reset, sign out or discard
+    - Read the destructive button label; resolve localization keys to their actual text
+    - Flag labels that are generic (OK, Yes, Confirm, Continue) or that do not name the action
+    - Check a Cancel action exists and is not hidden or merged into the destructive action
+  validEquivalents:
+    - Label such as Delete, Remove, Discard or Sign out, optionally with the object name
+    - Platform system dialog with system-defined labels (for example permission prompts) that the app does not own
+  failSignals:
+    - Destructive confirmation button reads OK, Yes or Confirm with no verb or object
+    - Destructive dialog has no Cancel or dismiss action
+  passSignals:
+    - Destructive button text is a verb plus object (after resolving localization) and a Cancel action sits beside it
+    - Each destructive dialog reached from the code uses a label naming its action

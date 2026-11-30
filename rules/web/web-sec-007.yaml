@@ -1,0 +1,63 @@
+id: WEB-SEC-007
+version: 1.0.0
+title: Title and meta description unique per page
+category: web
+subcategory: csp-pwa-seo
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  webApp: true
+intent: Improve SEO.
+checks:
+  - Check pages have unique titles and descriptions.
+acceptanceCriteria:
+  - Each page unique.
+exceptions:
+  - Private pages.
+falsePositiveIndicators:
+  - The behavior 'Title and meta description unique per page' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: mdn-csp
+  - sourceId: web-pwa
+  - sourceId: google-seo
+requires:
+  - webUi
+audit:
+  mode: ai-assisted
+  discover:
+    - "**/*.{tsx,jsx,vue,svelte,astro,html,ts,js}"
+    - title tags, meta name description, metadata exports, generateMetadata, Head component, useHead, document.title, react-helmet
+    - page route files and dynamic route segments
+  procedure:
+    - List public page routes, including dynamic routes.
+    - Find the title and description source for each route, including layout defaults.
+    - Flag routes that show the same default title or description as other routes, and dynamic routes that have no source.
+  validEquivalents:
+    - Private or authenticated pages (per exceptions)
+    - Layout-level defaults overridden by each public page
+  failSignals:
+    - Every public route renders the same title or description
+    - Dynamic route has no title or description source
+  passSignals:
+    - Each public route defines its own title and description, including dynamic routes

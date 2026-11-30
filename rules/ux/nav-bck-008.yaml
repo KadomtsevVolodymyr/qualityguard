@@ -1,0 +1,73 @@
+id: NAV-BCK-008
+version: 1.0.0
+title: Back from deep link lands in sensible parent
+category: usability
+subcategory: back-navigation
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - runtime
+implementationStatus: ai-instructed
+applicability:
+  appSupportsDeepLinks: true
+intent: Give deep-linked screens a logical back path.
+checks:
+  - Open each deep link in a cold start and in a warm start, then press back
+  - Check the back action lands on the logical parent screen rather than exiting the app
+  - Check a parent stack exists for the deep-linked screen
+acceptanceCriteria:
+  - Back from a deep-linked screen goes to its logical parent
+  - The app does not exit unexpectedly from a deep-linked screen
+exceptions:
+  - Single-screen deep targets such as a share sheet or a one-off confirmation page, where exit is expected
+falsePositiveIndicators:
+  - Task stack built by the navigation library from the deep link path
+  - Deep link handler that pushes the parent route before the target
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+    - reproductionSteps
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: android-navigation
+  - sourceId: apple-hig
+requires:
+  - deepLinks
+audit:
+  mode: ai-assisted
+  discover:
+    - "Android: intent-filter in AndroidManifest, TaskStackBuilder, Navigation deepLinks, onNewIntent handling"
+    - "iOS: onOpenURL, NSUserActivity handling, universal link handlers, NavigationPath building a stack"
+    - "Flutter: go_router routes and redirect, uni_links or app_links handlers, initialLocation from link"
+    - "Web: router routes for deep URL paths, initial route matching without parent routes"
+  procedure:
+    - List each deep link route and the screen it opens
+    - Check the handler builds a parent stack (TaskStackBuilder, nested routes, NavigationPath entries) before the target
+    - Check the back action on a cold-start deep link goes to the parent
+    - Skip single-screen targets the exceptions list names
+  validEquivalents:
+    - Nested routes so the parent is in the stack under the deep-linked screen
+    - Back on a single-entry deep link that goes to the home screen by explicit design
+  failSignals:
+    - Cold-start deep link opens the detail screen and back closes the app
+    - Warm start deep link pushes the target onto an unrelated screen with no parent
+  passSignals:
+    - Back from a deep-linked screen goes to the logical parent
+    - The app does not exit from a non-root deep-linked screen

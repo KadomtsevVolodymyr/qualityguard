@@ -1,0 +1,64 @@
+id: BE-CACHE-002
+version: 1.0.0
+title: Cache stampede protection on hot keys
+category: backend
+subcategory: cache
+status: active
+classification: recommendation
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  usesApplicationCache: true
+intent: Simultaneous expiry of a hot key sends a burst of identical expensive queries to the database.
+checks:
+  - Check hot keys use request coalescing, jittered TTLs or stale-while-revalidate.
+acceptanceCriteria:
+  - A hot key expiry does not multiply backend load.
+exceptions:
+  - Low-traffic keys.
+falsePositiveIndicators:
+  - A CDN or cache library provides coalescing transparently.
+evidence:
+  required:
+    - fileLocation
+    - affectedHandler
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: google-sre-book
+requires: []
+agentConditions:
+  - Project caches keys that are read by many concurrent requests and whose recomputation is expensive (database query or remote call)
+audit:
+  mode: ai-assisted
+  discover:
+    - "Cache read-through helpers: getOrSet, getOrCompute, memoize, cache.get with fallback loader, @Cacheable, remember(), read-through wrappers"
+    - Fixed TTL constants and expiry arguments at cache write sites
+  procedure:
+    - Identify read-through cache helpers and the hot keys they serve (high-traffic list, config or catalog reads).
+    - Check whether concurrent misses are coalesced (single-flight, lock, promise dedupe), TTLs are jittered, or stale-while-revalidate is used.
+    - Rule out coalescing provided by the cache library or a CDN/reverse proxy before reporting.
+  validEquivalents:
+    - Single-flight or promise-deduplication wrapper around the loader
+    - Randomized TTL offset applied at write time
+    - Background refresh before expiry (refresh-ahead)
+  failSignals:
+    - Hot read-through key with a fixed TTL and a loader that issues an expensive query on each miss with no coalescing
+    - Many identical loader calls in logs or code paths triggered by one expiry event
+  passSignals:
+    - Loader calls for a key are coalesced or the TTL is jittered or refreshed before expiry
+    - Hot keys are low traffic or the loader is cheap

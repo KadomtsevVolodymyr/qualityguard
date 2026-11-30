@@ -1,0 +1,68 @@
+id: NET-AUT-002
+version: 1.0.0
+title: Queued requests replay after refresh
+category: networking
+subcategory: token-refresh
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  tokenRefresh: true
+intent: Avoid dropping requests that raced a refresh.
+checks:
+  - Check requests waiting on refresh are replayed with the new token.
+acceptanceCriteria:
+  - Waiting requests complete after refresh without user action.
+exceptions:
+  - Requests marked non-replayable.
+falsePositiveIndicators:
+  - The behavior 'Queued requests replay after refresh' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: oauth-rfc6749
+  - sourceId: owasp-masvs
+requires:
+  - tokenSession
+  - httpClient
+audit:
+  mode: ai-assisted
+  discover:
+    - Same files as NET-AUT-001 (HTTP interceptors, auth client, refresh coordinator)
+    - "Identifiers: pending, queue, waiters, retryRequest, replay, resend, Completer, Continuation, withCheckedThrowingContinuation"
+  procedure:
+    - Find where requests that receive 401 are held while the refresh runs (queue, pending list, awaited future).
+    - Check that each held request is re-sent after refresh completes, and that the re-send builds a new Authorization header from the refreshed token instead of reusing the stale header captured earlier.
+    - Check that no held request is dropped, left pending forever, or completed silently with an empty response when the refresh succeeds.
+    - Rule out a library-level replay mechanism (Dio QueuedInterceptor, OkHttp Authenticator retry, Alamofire RequestInterceptor retry) before reporting a missing replay.
+  validEquivalents:
+    - Library retry that re-runs the original request through the adapter so it picks up the new token
+    - Idempotent re-execution of a request builder function instead of a captured request object
+  failSignals:
+    - Held requests are completed with an error when refresh succeeds
+    - Replayed request reuses the Authorization header value from the original attempt
+    - No code path re-sends queued requests after refresh
+  passSignals:
+    - Queued requests are re-executed after refresh with the new token and resolve with their real response
+    - Replay rebuilds headers from the current token store

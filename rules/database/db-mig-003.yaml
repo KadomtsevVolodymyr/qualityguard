@@ -1,0 +1,66 @@
+id: DB-MIG-003
+version: 1.0.0
+title: Destructive migrations require backup and approval
+category: database
+subcategory: mig
+status: active
+classification: conditional
+severity: critical
+fixRisk: high
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - postgresql
+  - mysql
+  - sqlite
+  - mongodb
+verificationMethods:
+  - manual
+  - ai-assisted
+implementationStatus: ai-instructed
+applicability:
+  usesSchemaMigrations: true
+intent: DROP, TRUNCATE and lossy conversions cannot be undone from a code revert.
+checks:
+  - Find migrations that drop tables, columns or data and check a verified backup and explicit sign-off exist.
+acceptanceCriteria:
+  - No irreversible data loss occurs without approval and restorable backup.
+exceptions:
+  - Dropping objects created in the same unreleased migration batch.
+falsePositiveIndicators:
+  - Table confirmed empty and unused.
+evidence:
+  required:
+    - fileLocation
+    - affectedQueryOrSchema
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: expand-contract-fowler
+requires:
+  - schemaMigrations
+audit:
+  mode: ai-assisted
+  discover:
+    - "Destructive SQL in migrations: DROP TABLE, DROP COLUMN, TRUNCATE, DELETE FROM without WHERE, lossy ALTER ... TYPE, dropTable, drop_table, remove_column, db.collection.drop, $unset over many documents"
+    - "Approval and backup evidence: migration PR templates, runbook references, backup notes in migration comments, CODEOWNERS on migrations folder"
+  procedure:
+    - List all migrations containing destructive or lossy statements, with the file path and release they belong to.
+    - Check each for an explicit approval reference (PR review, ticket, comment) and a documented verified backup or snapshot.
+    - Rule out objects created in the same unreleased migration batch and tables confirmed empty and unused with evidence in the repo.
+  validEquivalents:
+    - Drop of an object introduced in the same unreleased batch
+    - Drop of a table documented as empty and unused with a query result recorded
+    - Destructive change gated by a documented approval and backup step
+  failSignals:
+    - DROP TABLE or TRUNCATE in a migration with no backup or approval reference
+    - Lossy type change (text to integer) on production data with no conversion or backup note
+  passSignals:
+    - Every destructive migration references a backup and an explicit sign-off
+    - No irreversible change ships without approval
+  manualEvidence: Approval record (PR approval or ticket) and proof of a verified backup or snapshot taken before each destructive migration was applied to production.

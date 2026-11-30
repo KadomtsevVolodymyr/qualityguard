@@ -1,0 +1,62 @@
+id: CI-GHA-008
+version: 1.0.0
+title: Job timeouts and concurrency control
+category: infrastructure
+subcategory: gha
+status: active
+classification: recommendation
+severity: low
+fixRisk: trivial
+autofix: conditional
+owner: qualityguard-core
+platforms:
+  - ci
+technologies:
+  - github-actions
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  usesGithubActions: true
+intent: Hung jobs burn minutes and parallel deploys can race.
+checks:
+  - Check jobs set timeout-minutes and deploy workflows use concurrency groups.
+acceptanceCriteria:
+  - Stuck jobs end promptly and deploys do not overlap.
+exceptions:
+  - Long legitimate builds with documented timeout.
+falsePositiveIndicators:
+  - Runner-level defaults are configured.
+evidence:
+  required:
+    - fileLocation
+    - affectedWorkflowJob
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: github-actions-hardening
+requires:
+  - ciPipeline
+audit:
+  mode: ai-assisted
+  discover:
+    - "timeout-minutes: keys on jobs in .github/workflows/*.yml"
+    - "concurrency: blocks at workflow or job level, especially on deploy workflows (group and cancel-in-progress)"
+  procedure:
+    - List jobs and check each sets timeout-minutes, or note a documented exception for long builds.
+    - List deploy workflows and check they declare a concurrency group that prevents overlapping deploys to the same target.
+    - Rule out runner-level default timeouts configured for self-hosted runners in repo config.
+  validEquivalents:
+    - timeout-minutes set on each job
+    - Concurrency group keyed by environment or branch on deploy workflows
+    - Long builds with documented, higher timeout
+  failSignals:
+    - Job without timeout-minutes on a workflow with external network steps
+    - Deploy workflow with no concurrency block
+  passSignals:
+    - Every job has a timeout and deploy workflows serialize with a concurrency group

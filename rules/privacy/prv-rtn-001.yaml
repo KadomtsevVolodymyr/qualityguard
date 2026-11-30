@@ -1,0 +1,71 @@
+id: PRV-RTN-001
+version: 1.0.0
+title: In-app account deletion offered
+category: privacy
+subcategory: retention-deletion
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - ai-assisted
+implementationStatus: ai-instructed
+applicability:
+  supportsAccountCreation: true
+intent: Store policies and privacy law require users to delete accounts.
+checks:
+  - Check account deletion path inside the app and web link
+acceptanceCriteria:
+  - Users can initiate deletion in the app
+  - Process is completed or clearly timed
+exceptions:
+  - Apps without account creation
+falsePositiveIndicators:
+  - Deletion via web link where store allows
+evidence:
+  required:
+    - uiLocation
+    - deletionFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-account-deletion
+  - sourceId: gdpr
+requires:
+  - userAuthentication
+audit:
+  mode: runtime
+  discover:
+    - "Settings or account screens: deleteAccount, delete_account, DeleteAccount, removeAccount, close account, Delete my account"
+    - "Backend routes: DELETE /users, DELETE /account, deleteUser, account.destroy, deleteMe"
+  procedure:
+    - Find the in-app entry point for account deletion and the route or function it calls
+    - Trace the action to a backend endpoint and confirm the signed-in user can reach it
+    - Check the confirmation step and whether it completes the deletion or states its timeframe
+    - Rule out a web page link to deletion only when the app flow or store listing directs users to it
+  validEquivalents:
+    - Deletion through a web page linked from the app when the app directs users there
+    - In-app deletion request handled by support with a stated timeframe
+  failSignals:
+    - Accounts can be created in the app with no deletion path in the app or a linked web page
+    - Delete button present but calls no backend endpoint
+  passSignals:
+    - Signed-in user starts deletion from settings and it calls a backend endpoint
+    - Deletion status or timeframe shown to the user
+  runtimeCheck: Sign in with a test account, start account deletion from the app, then confirm the request reaches the backend and the account can no longer sign in.
+agentConditions:
+  - The product stores personal data about end users and offers account creation to them

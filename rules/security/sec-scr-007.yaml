@@ -1,0 +1,69 @@
+id: SEC-SCR-007
+version: 1.0.0
+title: Secret scanning enabled in the pipeline
+category: security
+subcategory: secrets
+status: active
+classification: recommendation
+severity: low
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  hasCiPipeline: true
+intent: Catch secret leaks before merge through automated detection.
+checks:
+  - Look for a secret scanning step or platform feature in CI or pre-commit
+  - Verify failures block merges
+acceptanceCriteria:
+  - A secret scanner runs on pull requests
+  - Findings block or require triage before merge
+exceptions:
+  - Repositories where the hosting platform already enforces push protection
+falsePositiveIndicators:
+  - Scanner configured at organization level
+evidence:
+  required:
+    - configFile
+    - scannerName
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-top10
+  - sourceId: owasp-cheatsheets
+requires:
+  - ciPipeline
+audit:
+  mode: ai-assisted
+  discover:
+    - "CI config: .github/workflows, .gitlab-ci.yml, bitrise.yml, Jenkinsfile for gitleaks, trufflehog, detect-secrets, git-secrets, GitHub secret scanning or push protection settings"
+    - "Pre-commit configs: .pre-commit-config.yaml, lefthook.yml, husky hooks, .githooks"
+    - "Repository-level config: .gitleaks.toml, .secrets.baseline, .trufflehog configs"
+  procedure:
+    - Look for a secret scanning step in CI workflows or a pre-commit hook in the repo
+    - Check whether the scanning step fails the job on findings or is advisory only (continue-on-error, allow-failure)
+    - Check whether it runs on pull requests, not only on scheduled runs
+    - Accept platform-level push protection or organization-level scanning only if the repo references it in docs
+  validEquivalents:
+    - Platform push protection enabled and documented
+    - Scanner configured at the organization level with blocking mode
+    - Secret scanning performed by the hosting platform, a pre-commit hook outside this repository, or an organization-wide scanner
+  failSignals:
+    - "Secret scanner step present with continue-on-error: true"
+    - No scanning step or pre-commit hook in any pipeline or hook config
+  passSignals:
+    - Blocking scanner runs on every pull request
+    - Pre-commit hook scans staged changes
+agentConditions:
+  - Organization-level scanning or hosting-platform push protection is configured outside this repo

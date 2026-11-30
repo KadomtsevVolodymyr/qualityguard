@@ -1,0 +1,66 @@
+id: NTF-RTG-008
+version: 1.0.0
+title: Duplicate notifications collapsed
+category: notifications
+subcategory: routing-states
+status: active
+classification: recommendation
+severity: low
+fixRisk: trivial
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  pushNotifications: true
+intent: Avoid notification spam.
+checks:
+  - Check collapse keys, thread identifiers or tags group related messages.
+acceptanceCriteria:
+  - Related messages are grouped or replaced.
+exceptions:
+  - Independent events.
+falsePositiveIndicators:
+  - The behavior 'Duplicate notifications collapsed' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: fcm-docs
+  - sourceId: apns-docs
+  - sourceId: android-app-links
+requires:
+  - pushNotifications
+audit:
+  mode: ai-assisted
+  discover:
+    - "Collapse keys: collapse_key, collapseKey, apns-collapse-id in backend send code and client code"
+    - "Threading and grouping: threadIdentifier, thread-id, tag, group key, setGroup in client and backend code"
+    - "Replacement IDs: notification ID reuse in NotificationManager.notify with the same id or tag, or flutter_local_notifications id reuse"
+  procedure:
+    - Find where notifications for related events are sent and how they are identified.
+    - Check for a collapse key, thread identifier, tag or stable notification ID so related updates replace or group.
+    - Check the identifiers are stable per conversation or item and not random for each message.
+    - Rule out independent events, which the rule lists as an exception.
+  validEquivalents:
+    - Collapse key or apns-collapse-id for updates to the same item
+    - Thread identifier or group key for messages in one conversation
+    - Independent events listed as an exception
+  failSignals:
+    - Each update to the same conversation or item creates a new notification with a random ID and no grouping
+    - Related notifications stack with no collapse or group
+  passSignals:
+    - Related updates replace or group through a stable identifier

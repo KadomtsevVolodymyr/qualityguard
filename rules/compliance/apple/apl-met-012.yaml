@@ -1,0 +1,60 @@
+id: APL-MET-012
+version: 1.0.0
+title: Rights secured for materials and fictional account data used
+category: store-compliance
+subcategory: metadata
+status: active
+classification: mandatory
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+technologies:
+  - universal
+verificationMethods:
+  - manual
+implementationStatus: manual-only
+applicability:
+  appSubmittedToAppStore: true
+intent: 2.3.9 and 5.2.1 require rights to all materials and fictional rather than real personal data in screenshots.
+checks:
+  - Review asset licenses, fonts, music, images and screenshot data.
+acceptanceCriteria:
+  - Licenses exist and no real personal data is shown.
+exceptions:
+  - Public-domain material.
+falsePositiveIndicators:
+  - Open-source licenses attached.
+evidence:
+  required:
+    - licenseList
+    - screenshots
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-app-review-guidelines
+    section: 2.3.9
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+audit:
+  mode: manual
+  discover:
+    - "No source evidence; rights are a human and legal question. Triage: third-party assets in assets/**, fonts, images, sample or demo data files, placeholder names and emails in fixtures."
+  procedure:
+    - List third-party images, fonts, audio, video and sample data shipped in the app or in screenshots.
+    - Check the license or written permission for each item, and that the fictional account data is clearly fictional.
+    - Record the license source for each item.
+  validEquivalents:
+    - Assets under a license that allows commercial distribution, with the license file kept in the repository.
+  failSignals:
+    - Shipped asset with no license record.
+    - Demo account data that uses real people's names or contact details.
+  passSignals:
+    - Each third-party item has a recorded license and fictional data is clearly fictional.
+  manualEvidence: A license register for the third-party assets and the fictional account data, signed off by a human, linked to the release ticket.

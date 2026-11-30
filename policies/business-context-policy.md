@@ -1,0 +1,3 @@
+# Business context policy
+
+Before applying rules, establish what the product is meant to do. Use the project context manifest (`project-context.yaml`): detected technologies and platforms, existing features, critical user journeys, product constraints, intentional decisions and audit preferences. Unknown context is recorded as `unknown`; never invent requirements. A rule whose applicability depends on unknown context is reported as needing confirmation, not as a defect. Intentional decisions recorded in the manifest are honored as ACCEPTED while their supporting evidence (the cited files) is unchanged; they cannot suppress mandatory store or security requirements without approval evidence.

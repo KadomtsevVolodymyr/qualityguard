@@ -1,0 +1,62 @@
+id: INF-KUB-002
+version: 1.0.0
+title: Liveness, readiness and startup probes
+category: infrastructure
+subcategory: kub
+status: active
+classification: conditional
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - infrastructure
+technologies:
+  - kubernetes
+verificationMethods:
+  - static
+  - ai-assisted
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  deploysToKubernetes: true
+intent: Without probes traffic reaches pods that are starting or deadlocked.
+checks:
+  - Check readiness gates traffic, liveness detects deadlock, and slow starts use startup probes.
+acceptanceCriteria:
+  - Unready pods receive no traffic and stuck pods restart.
+exceptions:
+  - Batch jobs and cron jobs.
+falsePositiveIndicators:
+  - Probes defined in a shared Helm template.
+evidence:
+  required:
+    - fileLocation
+    - affectedResource
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: k8s-docs
+requires:
+  - kubernetes
+audit:
+  mode: ai-assisted
+  discover:
+    - readinessProbe, livenessProbe, startupProbe blocks in container specs in manifests and Helm templates
+    - "Probe endpoints in app code: /health, /healthz, /ready, /live, /status routes"
+  procedure:
+    - List long-running workloads (Deployments, StatefulSets) and their containers' probes.
+    - Check a readiness probe exists for services that receive traffic, a liveness probe for detecting deadlock, and a startup probe where startup is slow.
+    - Check the probe endpoints actually check the dependencies they claim, and rule out batch and cron jobs and probes defined in a shared Helm template.
+  validEquivalents:
+    - Probes defined in a shared Helm library chart
+    - Startup probe covering a slow boot instead of a long initial delay on liveness
+  failSignals:
+    - Service Deployment with no readinessProbe
+    - livenessProbe with initialDelaySeconds 0 on a slow-starting JVM app with no startupProbe
+  passSignals:
+    - Services have readiness probes gating traffic and liveness probes for deadlock detection

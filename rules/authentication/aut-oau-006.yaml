@@ -1,0 +1,65 @@
+id: AUT-OAU-006
+version: 1.0.0
+title: Scopes and token audiences minimal
+category: authentication
+subcategory: oauth
+status: active
+classification: recommendation
+severity: low
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - ai-assisted
+implementationStatus: ai-instructed
+applicability:
+  usesOauth: true
+intent: Over-broad scopes magnify token theft impact.
+checks:
+  - Review requested scopes and token audience restrictions
+acceptanceCriteria:
+  - Only needed scopes requested
+  - Tokens are audience-restricted
+exceptions:
+  - Admin integrations with documented needs
+falsePositiveIndicators:
+  - Provider-fixed scopes
+evidence:
+  required:
+    - scopeList
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: rfc-6749
+  - sourceId: rfc-9700
+requires: []
+agentConditions:
+  - Project requests OAuth scopes or tokens from third-party providers
+audit:
+  mode: ai-assisted
+  discover:
+    - "Scope lists: scope:, scopes, SCOPES, scope=, https://www.googleapis.com/auth/, offline_access, read:all, admin scope strings"
+    - "Audience settings: audience, aud, resource parameter, token issuance configuration"
+  procedure:
+    - List the scopes requested in each authorisation request and configuration
+    - Compare each scope with the feature that uses it
+    - Check audience restrictions on issued access tokens where the provider supports them
+    - Rule out admin integrations with a documented need for a broad scope
+  validEquivalents:
+    - Minimal scope set documented against features
+    - Audience-restricted tokens
+  failSignals:
+    - Broad scope such as full drive or mailbox access requested for a feature that needs one resource
+    - Access token without audience restriction used across services
+  passSignals:
+    - Requested scopes map one-to-one to features
+    - Tokens audience-restricted where the provider supports it

@@ -1,0 +1,60 @@
+id: HYG-CMT-001
+version: 1.0.0
+title: "Commented-out functional code is removed from shipped sources"
+category: testing
+subcategory: project-hygiene
+status: active
+classification: recommendation
+severity: low
+fixRisk: trivial
+autofix: none
+owner: qualityguard-core
+platforms:
+  - "universal"
+technologies:
+  - "universal"
+verificationMethods:
+  - "static"
+implementationStatus: ai-instructed
+applicability:
+  hasSourceCode: true
+intent: "Large commented-out blocks that once ran hide what the code does and get re-enabled by accident."
+checks:
+  - "Search source files for multi-line blocks of commented code that still look like executable statements"
+  - "Check whether the block is a reference note with a reason or abandoned code"
+  - "Check whether a comment-out switch guards production behavior"
+acceptanceCriteria:
+  - "No shipped source contains large blocks of commented-out executable code, and any disabled behavior is removed or behind a documented flag"
+exceptions:
+  - "Short example snippets in documentation comments that are explicitly marked as examples"
+falsePositiveIndicators:
+  - "Commented block is a documented usage example"
+  - "Comment is a license or generated header"
+evidence:
+  required:
+    - fileLocation
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references: []
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "\"**/*.{dart,ts,tsx,js,jsx,swift,kt,java,py,go,rb,php,cs}\""
+    - "Multi-line comment blocks (/* */, /// with statements, consecutive // lines ending in ; or {)"
+  procedure:
+    - "Find runs of three or more consecutive commented lines that contain code syntax"
+    - "Read the surrounding code to see whether the live path replaced that logic"
+    - "Check whether the block is an example or documentation rather than disabled behavior"
+    - "Report only blocks that disable real logic with no explanation"
+  validEquivalents:
+    - "Documentation example in a doc comment"
+    - "License header"
+  failSignals:
+    - "A 120-line commented block holds the old checkout validation that was disabled during a release and never removed"
+    - "Commented-out call to a payment capture left next to the active code path"
+  passSignals:
+    - "Disabled logic is removed or explicitly documented behind a flag"

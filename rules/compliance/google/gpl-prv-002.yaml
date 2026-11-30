@@ -1,0 +1,64 @@
+id: GPL-PRV-002
+version: 1.0.0
+title: Privacy policy URL is public, non-geofenced, non-editable and not a PDF
+category: store-compliance
+subcategory: privacy
+status: active
+classification: mandatory
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  androidAppPublishedToGooglePlay: true
+intent: The policy must be publicly accessible, non-geofenced, non-editable, named for the app or entity and not a PDF.
+checks:
+  - Open the URL logged out from another region or via VPN as a human.
+acceptanceCriteria:
+  - URL loads as a web page for everyone.
+exceptions:
+  - None.
+falsePositiveIndicators:
+  - None.
+evidence:
+  required:
+    - policyUrl
+    - checkNotes
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: google-play-user-data-policy
+    section: Privacy Policy
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+agentConditions:
+  - App publishes a privacy policy
+audit:
+  mode: ai-assisted
+  discover:
+    - privacy policy URL constants in code, strings.xml, Info.plist and README
+    - Play Console privacy policy URL field (human)
+  procedure:
+    - Extract the policy URL from code and configuration.
+    - Check the URL points to a web page, not a PDF or a document that can be edited, and names the app or the developer.
+    - Open the URL logged out and from another region or VPN (human step), and record whether it loads for everyone.
+  validEquivalents:
+    - Policy hosted on a developer-controlled public web page without geofencing
+  failSignals:
+    - URL is a PDF or an editable document
+    - URL requires login or returns an error
+    - URL is blocked or geofenced when opened from another region
+  passSignals:
+    - URL loads as a public web page for everyone and names the app or developer
+  manualEvidence: Human opens the policy URL logged out, from another region or via VPN, and records the result with the date. Also confirm the URL is the one saved in Play Console (privacy policy field; verify menu path).

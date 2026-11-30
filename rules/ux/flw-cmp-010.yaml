@@ -1,0 +1,69 @@
+id: FLW-CMP-010
+version: 1.0.0
+title: Rating and review prompts are not intrusive
+category: usability
+subcategory: flow-completeness
+status: active
+classification: recommendation
+severity: informational
+fixRisk: low
+autofix: conditional
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appPromptsForRating: true
+intent: Time rating requests after positive moments.
+checks:
+  - Find rating and review prompt triggers (in_app_review, InAppReview, SKStoreReviewController, requestReview, ReviewManager)
+  - Check the trigger follows a positive moment rather than launch or an error
+  - Check the prompt is rate-limited in the app and not shown during a critical task
+acceptanceCriteria:
+  - Prompt is rate-limited and not shown on launch
+  - Prompt is not shown during a critical task such as payment, upload or form entry
+exceptions:
+  - Apps without any rating prompt
+falsePositiveIndicators:
+  - Frequency controlled by the platform's own rate limit, which the app cannot exceed (the app still must not trigger it on launch)
+  - Prompt triggered by an explicit user action such as tapping Rate us
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: apple-hig
+  - sourceId: material-design
+requires:
+  - mobileApp
+audit:
+  mode: ai-assisted
+  discover:
+    - "Dart: in_app_review requestReview, InAppReview.instance.requestReview, rate prompt counters in shared_preferences"
+    - "Swift: SKStoreReviewController.requestReview, SKStoreReviewController calls in success handlers"
+    - "Kotlin/Android: ReviewManagerFactory, requestReviewFlow, launchReviewFlow, Play In-App Review calls"
+  procedure:
+    - Find each review request call and the handler that triggers it
+    - Check the trigger is a positive event and not app start, first run or an error branch
+    - Check the app keeps its own counter or timestamp to limit prompts, or rely on the platform limit with no launch trigger
+    - Check the call is not made during a critical task that the user is in the middle of
+  validEquivalents:
+    - Review request after a user completes several successful tasks, with a stored counter
+    - Explicit Rate the app button in settings that triggers the review request
+  failSignals:
+    - Review prompt is requested in app launch or in the first screen
+    - Review prompt is requested inside an error or payment failure handler
+  passSignals:
+    - Review request follows a positive milestone and is limited by a counter or timestamp
+    - No review request happens on launch or in an error branch

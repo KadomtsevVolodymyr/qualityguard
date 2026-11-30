@@ -1,0 +1,67 @@
+id: ACC-FOC-001
+version: 1.0.0
+title: All functionality is keyboard operable
+category: accessibility
+subcategory: focus
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - runtime
+implementationStatus: ai-instructed
+applicability:
+  webApp: true
+intent: Allow keyboard-only use.
+checks:
+  - Tab through the page
+  - Find mouse-only handlers
+acceptanceCriteria:
+  - All actions reachable and operable by keyboard
+exceptions:
+  - Free-form drawing
+falsePositiveIndicators:
+  - Native elements used
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+    - reproductionSteps
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: wcag22
+  - sourceId: wai-aria-apg
+requires:
+  - webUi
+audit:
+  mode: ai-assisted
+  discover:
+    - "Mouse-only handlers: onClick on div, span or li without role, tabIndex or key handler in **/*.tsx, **/*.jsx, **/*.vue, **/*.svelte"
+    - "Custom widgets: onmousedown, onpointerdown, onmouseover without a keyboard equivalent in **/*.ts, **/*.tsx"
+    - "Native elements: button, a, input, select used as expected"
+  procedure:
+    - Find interactive behavior on non-native elements (div or span with click handlers, custom menus, drag-only controls).
+    - "Check each has a keyboard path: native element, role with tabIndex, and Enter or Space handling, or an arrow-key pattern for composite widgets."
+    - Check that hover-only or drag-only actions have a keyboard alternative.
+    - Rule out shared components that already implement keyboard handling (the native element or a library primitive) before reporting.
+  validEquivalents:
+    - Native button, a, input or select elements
+    - Library primitives that implement keyboard handling and roles
+    - Free-form drawing controls listed as an exception, where a keyboard alternative is documented
+  failSignals:
+    - A clickable element has no keyboard focus and no Enter or Space handler
+    - An action is available only by drag or hover with no keyboard path
+  passSignals:
+    - Every interactive control can be reached and operated with the keyboard alone

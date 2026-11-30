@@ -1,0 +1,70 @@
+id: TQA-GLD-005
+version: 1.0.0
+title: Animations and loaders settle before a visual capture
+category: testing
+subcategory: golden-snapshot
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+  - backend
+technologies:
+  - universal
+  - flutter
+  - playwright
+  - cypress
+verificationMethods:
+  - ai-assisted
+  - static
+implementationStatus: ai-instructed
+applicability:
+  hasAutomatedTests: true
+requires:
+  - automatedTests
+audit:
+  mode: ai-assisted
+  discover:
+    - "Flutter: pumpAndSettle versus a single pump() in golden tests, CircularProgressIndicator, LinearProgressIndicator, AnimationController in widgets under test"
+    - "Web: animations: 'disabled' and caret: 'hide' in toHaveScreenshot, Cypress screenshot options, Storybook disableAnimations, CSS transition and @keyframes"
+    - "Native: Compose waitForIdle, XCUITest waits before snapshot"
+  procedure:
+    - Find each screenshot or golden capture and the wait before it.
+    - Check whether it uses a single pump or frame, or a bounded settle wait.
+    - Check whether animations, loaders and blinking carets are disabled or frozen.
+    - Read the baseline image for in-progress indicators.
+  validEquivalents:
+    - Global configuration disabling animations
+    - Loader state captured on purpose
+  failSignals:
+    - Baseline captured with a spinner visible in a screen that should be settled
+    - Text input baseline includes a blinking caret
+  passSignals:
+    - Bounded settle wait or disabled animations
+    - Captures taken after content loads
+intent: Captures taken mid-animation, with spinners or blinking carets, produce flaky baselines and hide the settled state.
+checks:
+  - Find screenshot tests and check how they wait for the UI to settle.
+  - Check baselines for spinners, carets and in-progress transitions.
+acceptanceCriteria:
+  - Screenshot tests wait for a settled state or disable animations, and baselines contain no spinner or caret unless the test targets that state.
+exceptions:
+  - Golden tests whose purpose is the loading state
+falsePositiveIndicators:
+  - Animation disabled globally in the test configuration
+evidence:
+  required:
+    - fileLocation
+    - captureCall
+    - settleMechanism
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references: []

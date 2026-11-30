@@ -1,0 +1,65 @@
+id: GPL-DSF-004
+version: 1.0.0
+title: WebView-controlled data collection declared
+category: store-compliance
+subcategory: data-safety
+status: active
+classification: mandatory
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  androidAppUsesWebViews: true
+intent: Declarations cover collection by webviews the app controls.
+checks:
+  - Find WebView loads of your own or third-party pages that collect user data.
+acceptanceCriteria:
+  - Webview collection is included.
+exceptions:
+  - Webviews showing static public content.
+falsePositiveIndicators:
+  - Chrome Custom Tabs.
+evidence:
+  required:
+    - webviewUrlList
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: google-play-data-safety
+    section: Data collection
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+  - webViewContent
+agentConditions:
+  - App loads web pages in a WebView
+audit:
+  mode: ai-assisted
+  discover:
+    - WebView, WebViewCompat, webview_flutter, InAppWebView, WKWebView, SFSafariViewController
+    - loadUrl, loadRequest, evaluateJavascript, addJavascriptInterface, CookieManager
+    - URL constants that the WebView loads
+  procedure:
+    - Find every WebView and the URLs it loads, distinguishing the developer's own pages from third-party pages.
+    - Determine whether those pages collect user data through forms, login, or analytics scripts.
+    - Check that data collected in WebViews is included in the declared data types.
+  validEquivalents:
+    - WebViews showing static public content
+    - Chrome Custom Tabs (source false-positive indicator)
+  failSignals:
+    - WebView loads a page that collects user data and the declaration omits it
+  passSignals:
+    - WebView-collected data is declared or the WebView only shows static public content
+  manualEvidence: "Play Console: declared data types (verify menu path) covering data collected in the WebViews listed by this audit."

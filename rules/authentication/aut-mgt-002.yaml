@@ -1,0 +1,64 @@
+id: AUT-MGT-002
+version: 1.0.0
+title: Default and test accounts removed
+category: authentication
+subcategory: account-management
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - ai-assisted
+implementationStatus: ai-instructed
+applicability:
+  hasSeedData: true
+intent: Default credentials are among the first things attackers try.
+checks:
+  - Check seeds, fixtures, and admin bootstrap for known passwords
+acceptanceCriteria:
+  - No default credentials in production
+  - Initial admin setup forces unique credentials
+exceptions:
+  - Non-production environments
+falsePositiveIndicators:
+  - Seeds gated by environment
+evidence:
+  required:
+    - fileLocation
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-top10
+  - sourceId: owasp-cheatsheets
+requires:
+  - userAuthentication
+audit:
+  mode: ai-assisted
+  discover:
+    - "Seed and bootstrap code: seed, seeds, fixtures, factories, bootstrap, init_admin, createAdmin, default user, admin@, test@, password literals such as 'admin' or 'password'"
+    - "Environment gates: NODE_ENV, APP_ENV, ENVIRONMENT, DJANGO_DEBUG, if env !== 'production' checks"
+  procedure:
+    - Search seeds, fixtures and bootstrap code for accounts with fixed or known passwords
+    - Check whether those seeds run in production or are gated by environment
+    - Check that the initial admin is created with a unique generated or operator-supplied credential
+    - Rule out test-only seeds that are gated by environment and documented
+  validEquivalents:
+    - Seed creates test accounts only when the environment is not production
+    - Initial admin password generated per deployment or read from a secret
+  failSignals:
+    - Seed creates an admin with a fixed password not gated by environment
+    - Hard-coded default credential in production configuration
+  passSignals:
+    - Production bootstrap requires unique credentials
+    - Test accounts absent or environment-gated

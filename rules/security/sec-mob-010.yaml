@@ -1,0 +1,68 @@
+id: SEC-MOB-010
+version: 1.0.0
+title: Release builds are obfuscated and symbols handled
+category: security
+subcategory: mobile-platform
+status: active
+classification: optional
+severity: low
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - ai-assisted
+implementationStatus: ai-instructed
+applicability:
+  shipsMobileBinary: true
+intent: Obfuscation raises reverse engineering cost though it is not a security boundary.
+checks:
+  - Check R8, Dart obfuscation flags, and symbol upload
+  - Verify keep rules are not over-broad
+acceptanceCriteria:
+  - Obfuscation enabled where IP or logic is sensitive
+  - Symbols stored privately
+exceptions:
+  - Open-source apps
+falsePositiveIndicators:
+  - Obfuscation handled in CI
+evidence:
+  required:
+    - buildConfig
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-masvs
+requires:
+  - mobileApp
+audit:
+  mode: ai-assisted
+  discover:
+    - "Android: minifyEnabled, shrinkResources, proguard-rules.pro, r8 keep rules, mapping.txt upload config"
+    - "Flutter: flutter build --obfuscate --split-debug-info, Dart symbol directory and upload steps in CI"
+    - "iOS: bitcode or symbol settings, dSYM upload scripts, Fastlane or Shorebird release lanes"
+  procedure:
+    - Check the release build config for R8 or minification and resource shrinking, or Dart obfuscation flags in the release lane
+    - Review keep rules for broad patterns such as -keep class ** or keeping entire packages that defeat obfuscation
+    - Check that symbol and mapping files are uploaded to the crash service privately and not committed or published
+    - Report only where the app holds sensitive logic or IP and obfuscation is absent
+  validEquivalents:
+    - Obfuscation applied in CI release lane instead of the local config
+    - Open-source app where obfuscation is not a goal
+  failSignals:
+    - minifyEnabled false on release with sensitive business logic
+    - Symbol or mapping files committed to a public repository
+  passSignals:
+    - R8 minify and shrink enabled for release
+    - Dart release lane uses --obfuscate with split debug info stored privately
+agentConditions:
+  - App contains proprietary logic or IP where obfuscation adds value

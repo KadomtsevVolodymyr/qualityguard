@@ -1,0 +1,65 @@
+id: MEM-LCY-003
+version: 1.0.0
+title: Timers cancelled on teardown
+category: performance
+subcategory: memory-lifecycle
+status: active
+classification: conditional
+severity: high
+fixRisk: low
+autofix: conditional
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: static-validator
+applicability:
+  lifecycleObjects: true
+intent: Prevent timers firing after screen exit.
+checks:
+  - Check periodic timers and delayed callbacks are cancelled on dispose.
+acceptanceCriteria:
+  - No timer fires after owner teardown.
+exceptions:
+  - App-lifetime scheduler.
+falsePositiveIndicators:
+  - The behavior 'Timers cancelled on teardown' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: flutter-dispose
+  - sourceId: android-perf
+  - sourceId: apple-perf
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - Timer.periodic, Timer(, Future.delayed in stateful code
+    - Handler.postDelayed, Timer.scheduledTimer, CountDownTimer, setInterval, setTimeout, requestAnimationFrame, DispatchQueue.asyncAfter used with a stored timer reference
+  procedure:
+    - Find periodic timers and delayed callbacks started inside a screen or component.
+    - Check each stored timer is cancelled in the owner's teardown, and that delayed callbacks check the owner is still alive when they fire.
+    - Exclude timers owned by app-lifetime services that intentionally run for the app session.
+  validEquivalents:
+    - Timer scoped to a lifecycle-aware coroutine or task that is cancelled with the owner
+    - Timer stored and cancelled in deinit or cleanup
+  failSignals:
+    - Timer.periodic or setInterval started with no stored handle to cancel
+    - Delayed callback calls setState or updates UI after the screen is gone
+  passSignals:
+    - Timer handle cancelled in dispose or cleanup
+    - Delayed work guarded by a mounted or alive check

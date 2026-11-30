@@ -1,0 +1,68 @@
+id: STO-LOC-003
+version: 1.0.0
+title: Database migrations tested
+category: data
+subcategory: local-storage
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  localPersistence: true
+intent: Prevent data loss on app update.
+checks:
+  - Check migrations exist for every schema version bump and have tests or fixtures.
+acceptanceCriteria:
+  - Upgrading from previous versions preserves data.
+exceptions:
+  - First release without prior versions.
+falsePositiveIndicators:
+  - The behavior 'Database migrations tested' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-masvs
+  - sourceId: android-data
+  - sourceId: apple-perf
+requires:
+  - localPersistence
+audit:
+  mode: runtime
+  discover:
+    - "Migration code (identifiers: Migration(, addMigrations, fallbackToDestructiveMigration, stepByStep, onUpgrade, schemaVersion, ALTER TABLE, migrationBlock, lightweight migration, mapping model, MigrationTestHelper, drift schema tests)"
+    - Test files for migrations (test/, androidTest/, *Migration*Test*)
+  procedure:
+    - Compare the current schema version with the previous released version.
+    - Check a migration exists for every version step from the earliest supported version to the current one.
+    - Check tests or fixtures exist for each migration step.
+  validEquivalents:
+    - First release with no earlier schema
+    - Migration tests replaced by a documented manual upgrade test with recorded results
+  failSignals:
+    - Version incremented with no migration for the step
+    - Migration exists with no test or fixture
+    - Skipped version step with no migration
+  passSignals:
+    - Migration present and tested for every step
+    - Upgrade test from the previous release keeps data
+  runtimeCheck: Install the previous released build, create representative data, install the new build over it without uninstalling, and confirm the data is present and readable.

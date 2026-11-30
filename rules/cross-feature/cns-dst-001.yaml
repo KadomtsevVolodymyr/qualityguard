@@ -1,0 +1,62 @@
+id: CNS-DST-001
+version: 1.0.0
+title: "Same destructive action asks for confirmation at every entry point"
+category: usability
+subcategory: cross-feature-consistency
+status: active
+classification: conditional
+severity: high
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - "universal"
+technologies:
+  - "universal"
+verificationMethods:
+  - "static"
+  - "manual"
+  - "runtime"
+implementationStatus: ai-instructed
+applicability:
+  hasDestructiveActions: true
+intent: "Deleting the same record asks for confirmation from one place but removes it instantly from another, so accidental loss depends on the path taken."
+checks:
+  - "Find each entry point for the same irreversible operation: detail button, list swipe, context menu, bulk selection, keyboard shortcut"
+  - "Compare confirmation presence, default focus and undo availability across entry points"
+  - "Check the most dangerous entry point is not less protected than the others"
+acceptanceCriteria:
+  - "Every entry point for a given irreversible operation confirms or offers undo with the same strength"
+exceptions:
+  - "Entry points where the operation is reversible and the same undo is offered on both paths"
+falsePositiveIndicators:
+  - "All entry points call one shared confirmed action"
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references: []
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "\"**/*.{dart,ts,tsx,js,jsx,swift,kt,vue}\""
+    - "Identifiers: onDismissed, Dismissible, swipeAction, .onDelete, delete(, remove(, destroy, clearAll, bulkDelete"
+  procedure:
+    - "Find all call sites of the same delete or leave operation"
+    - "For each, check whether a confirmation dialog or undo precedes the call"
+    - "Compare the strength of protection across paths"
+    - "Report only when one path removes data with no confirmation or undo while another path asks for it"
+  validEquivalents:
+    - "Shared confirmed-action helper"
+    - "Undo snackbar on every path for a reversible operation"
+  failSignals:
+    - "Swipe-to-delete removes the record immediately, while the detail screen's Delete asks for confirmation"
+    - "Bulk delete has no confirmation although single delete asks for it"
+  passSignals:
+    - "Each entry point confirms or offers undo for the same operation with the same strength"

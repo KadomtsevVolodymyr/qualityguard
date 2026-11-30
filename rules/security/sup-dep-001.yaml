@@ -1,0 +1,70 @@
+id: SUP-DEP-001
+version: 1.0.0
+title: Lockfiles committed and used in CI
+category: security
+subcategory: dependencies
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  usesPackageManager: true
+intent: Without lockfiles, builds resolve different versions and invite substitution.
+checks:
+  - Check lockfile presence and frozen installs in CI
+acceptanceCriteria:
+  - Lockfile committed
+  - CI installs from it
+exceptions:
+  - Libraries distributing without locks
+falsePositiveIndicators:
+  - Monorepo root lock
+evidence:
+  required:
+    - lockfile
+    - ciConfig
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: slsa
+  - sourceId: owasp-top10
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "Lockfiles: package-lock.json, yarn.lock, pnpm-lock.yaml, Podfile.lock, Gemfile.lock, poetry.lock, Pipfile.lock, pubspec.lock, gradle lockfiles, go.sum, Cargo.lock, composer.lock"
+    - "Ignore rules: .gitignore entries that exclude a lockfile"
+    - "CI install commands: npm ci, yarn --frozen-lockfile, pnpm install --frozen-lockfile, pip install -r with hashes, bundle install --frozen, flutter pub get with lock, go mod download"
+  procedure:
+    - Identify each package manager in use and its expected lockfile name
+    - "Confirm the lockfile exists at the workspace root (monorepo: one root lock) and is tracked, using git ls-files when available"
+    - Check .gitignore does not exclude the lockfile
+    - Check CI install steps use a frozen or locked install that fails when the lockfile is out of date
+    - "When the audited tree has no version-control metadata (a snapshot), a missing lockfile may be an artifact of the snapshot: report UNVERIFIED instead of FAIL unless the manifest or CI clearly depends on a lockfile"
+  validEquivalents:
+    - Applications commit lockfile; libraries that intentionally omit it with documented reason
+    - Hash-pinned requirements file in place of a lockfile
+  failSignals:
+    - package.json present with no lockfile tracked
+    - CI runs npm install (not npm ci) with lockfile present
+    - Lockfile listed in .gitignore
+  passSignals:
+    - Lockfile tracked at the repo or workspace root
+    - CI uses a frozen install command
+agentConditions: []

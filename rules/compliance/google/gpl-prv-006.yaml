@@ -1,0 +1,63 @@
+id: GPL-PRV-006
+version: 1.0.0
+title: Personal data transmitted with modern cryptography
+category: store-compliance
+subcategory: privacy
+status: active
+classification: mandatory
+severity: high
+fixRisk: high
+autofix: none
+owner: qualityguard-core
+platforms:
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+implementationStatus: ai-instructed
+applicability:
+  androidAppTransmitsPersonalData: true
+intent: Personal and sensitive data must be handled securely, including modern cryptography in transit such as HTTPS.
+checks:
+  - Check cleartext traffic flags, network security config and http URLs.
+acceptanceCriteria:
+  - No cleartext transport of personal data.
+exceptions:
+  - Localhost and development hosts in debug builds.
+falsePositiveIndicators:
+  - Cleartext permitted only for non-personal hosts.
+evidence:
+  required:
+    - networkSecurityConfig
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: google-play-user-data-policy
+    section: Personal and Sensitive User Data
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+agentConditions:
+  - App transmits personal data over the network
+audit:
+  mode: ai-assisted
+  discover:
+    - android:usesCleartextTraffic in AndroidManifest.xml
+    - network_security_config.xml cleartext settings
+    - http:// base URLs and endpoints in code and config
+    - NSAllowsArbitraryLoads in Info.plist
+  procedure:
+    - Check the manifest and network security config for cleartext traffic permissions and which domains they cover.
+    - Search code and config for http:// URLs and base URLs.
+    - Confirm every endpoint that carries personal data uses HTTPS.
+  validEquivalents:
+    - Localhost and development hosts in debug builds (source exception)
+    - Cleartext permitted only for hosts that carry no personal data
+  failSignals:
+    - Personal data sent over cleartext HTTP to a production host
+  passSignals:
+    - All endpoints that carry personal data use HTTPS

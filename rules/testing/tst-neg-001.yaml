@@ -1,0 +1,66 @@
+id: TST-NEG-001
+version: 1.0.0
+title: Negative and boundary cases for validated inputs
+category: testing
+subcategory: neg
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  acceptsExternalInput: true
+intent: Validation code is mostly boundaries, which happy-path tests miss.
+checks:
+  - Check validators have tests for empty, maximum, malformed and unauthorized inputs.
+acceptanceCriteria:
+  - Boundary values and rejections are covered.
+exceptions:
+  - Trivial pass-through fields.
+falsePositiveIndicators:
+  - Property-based tests cover the domain.
+evidence:
+  required:
+    - fileLocation
+    - affectedTestOrFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: martin-fowler-testing
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "validation code: validate, validator, zod, yup, Joi, class-validator, pydantic models, Bean Validation annotations, guard clauses"
+    - "external input entry points: request handlers, form submit handlers, deep link parsers, file parsers"
+    - test files covering those validators
+  procedure:
+    - Find validation functions and schemas that handle external input.
+    - List the tests that cover each validator.
+    - Check each validator has tests for empty, maximum-length, malformed and unauthorized input, not only the valid case.
+    - If the project has no automated test suite, do not report this rule; the absence is covered by TST-REG-002
+  validEquivalents:
+    - Trivial pass-through fields with no validation rule (per exceptions)
+    - Property-based tests that cover the input domain
+    - "Repository with no automated tests at all: report TST-REG-002 once instead of every missing-scenario rule"
+  failSignals:
+    - A validator has only a happy-path test
+    - An endpoint that accepts input has no test for over-length or malformed input
+  passSignals:
+    - Validators have tests for empty, boundary, malformed and unauthorized inputs

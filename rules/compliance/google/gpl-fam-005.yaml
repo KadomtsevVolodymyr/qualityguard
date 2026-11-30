@@ -1,0 +1,64 @@
+id: GPL-FAM-005
+version: 1.0.0
+title: Prohibited ad formats absent for child audiences
+category: store-compliance
+subcategory: families
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  androidAppShowsAdsToChildren: true
+intent: Formats such as launch interstitials, undismissible full-screen ads and deceptive designs are prohibited.
+checks:
+  - Review triggers and dismiss timing; rewarded ads must close after 5 seconds.
+acceptanceCriteria:
+  - None of the listed formats.
+exceptions:
+  - None.
+falsePositiveIndicators:
+  - None.
+evidence:
+  required:
+    - triggerLocation
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: google-play-families-policy
+    section: "Ads and Monetization: Ads format requirements"
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+agentConditions:
+  - App shows ads to children
+audit:
+  mode: ai-assisted
+  discover:
+    - InterstitialAd, showInterstitial, RewardedAd, FullScreenContentCallback
+    - ad calls in onCreate, splash, app start and screen transitions
+    - dismiss, close and skip controls and their timing
+  procedure:
+    - Find every full-screen ad trigger and check none runs at launch, on the splash screen or at other unexpected points.
+    - Check rewarded ads close after 5 seconds as stated in the rule checks.
+    - Check dismiss controls are visible and do not disguise ads as other controls.
+  failSignals:
+    - Full-screen ad at app launch or splash
+    - Full-screen ad cannot be dismissed
+    - Rewarded ad does not close after 5 seconds
+    - Ad design disguises itself as a functional control
+  passSignals:
+    - None of the listed prohibited formats is present

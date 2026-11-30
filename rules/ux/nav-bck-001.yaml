@@ -1,0 +1,68 @@
+id: NAV-BCK-001
+version: 1.0.0
+title: Android back button is handled predictably
+category: usability
+subcategory: back-navigation
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  androidApp: true
+intent: Make system back navigate to the previous logical screen.
+checks:
+  - Find system back handlers and callbacks (onBackPressed overrides, BackHandler, OnBackPressedCallback, PopScope, WillPopScope, back key interception)
+  - Check whether back returns to the previous logical screen or dismisses the topmost overlay first
+  - Check no screen traps back or ignores it without a visible reason, and that back on the root exits the app
+acceptanceCriteria:
+  - Back returns to the previous screen or dismisses the topmost overlay first
+  - Back on the root screen exits the app
+exceptions:
+  - Kiosk apps with documented back behavior
+falsePositiveIndicators:
+  - Back handled by navigation library defaults (Navigation Compose, Jetpack navigation, go_router) with no custom handler
+  - Custom handler that calls the default back behavior after its own checks
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: android-navigation
+  - sourceId: android-predictive-back
+requires:
+  - mobileApp
+audit:
+  mode: ai-assisted
+  discover:
+    - "Kotlin: BackHandler, OnBackPressedCallback, onBackPressedDispatcher, onBackPressed override, KeyEvent.KEYCODE_BACK interception"
+    - "Flutter: WillPopScope, PopScope canPop, Navigator.maybePop overrides, onWillPop callbacks"
+    - "Android Views: OnBackPressedCallback, FragmentManager back stack handling"
+  procedure:
+    - List back handlers and the screens they belong to
+    - Check each handler either calls the default pop or first closes an overlay, and never swallows back without an action
+    - Check the root screen does not block the back exit
+    - Trace navigation library defaults before reporting a missing handler
+  validEquivalents:
+    - Handler that closes a drawer or dialog and then calls the default back
+    - Navigation library default back behavior with no custom code
+  failSignals:
+    - Back does nothing on a screen with no visible reason
+    - Back jumps from a detail screen to the app root instead of the previous screen
+  passSignals:
+    - Back follows the logical stack and closes overlays first
+    - Back on the root exits the app

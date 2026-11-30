@@ -1,0 +1,65 @@
+id: PRV-MIN-004
+version: 1.0.0
+title: Precise location and sensitive categories only when needed
+category: privacy
+subcategory: data-minimization
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - ai-assisted
+implementationStatus: ai-instructed
+applicability:
+  usesLocation: true
+intent: Precise location, health, and biometric data carry elevated risk.
+checks:
+  - Check permission granularity requested and collection frequency
+acceptanceCriteria:
+  - Coarse location used when sufficient
+  - Collection stops when feature unused
+exceptions:
+  - Navigation features requiring precision
+falsePositiveIndicators:
+  - Background use justified
+evidence:
+  required:
+    - permissionConfig
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: gdpr
+requires:
+  - locationData
+audit:
+  mode: ai-assisted
+  discover:
+    - "Location APIs: geolocator, Geolocator.getCurrentPosition, CLLocationManager, requestWhenInUseAuthorization, FusedLocationProvider, navigator.geolocation, desiredAccuracy, LocationAccuracy"
+    - "Background location: allowsBackgroundLocationUpdates, UIBackgroundModes location, ACCESS_BACKGROUND_LOCATION, background_location"
+  procedure:
+    - Find each location request and its accuracy setting (best or high versus coarse or reduced)
+    - Check whether the feature that needs location can work with coarse location
+    - Check when location collection starts and stops relative to feature use
+    - Rule out navigation or delivery features that document a need for precise location
+  validEquivalents:
+    - Precise location used only during an active navigation session with documented need
+    - Coarse or reduced accuracy for city-level features
+  failSignals:
+    - Precise location requested for a feature that needs only city or region
+    - Location collected continuously while the feature is unused, or background mode without justification
+  passSignals:
+    - Coarse accuracy for coarse-grained features
+    - Collection stops when the feature is closed
+  runtimeCheck: Open and close the location feature, then confirm location updates stop and the permission request asks for the least precision the feature needs.

@@ -1,0 +1,65 @@
+id: GPL-TGT-001
+version: 1.0.0
+title: New mobile apps and updates target API level 36
+category: store-compliance
+subcategory: target-api
+status: active
+classification: mandatory
+severity: critical
+fixRisk: high
+autofix: none
+owner: qualityguard-core
+platforms:
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+implementationStatus: ai-instructed
+applicability:
+  androidAppPublishedToGooglePlay: true
+  formFactor: phone-tablet
+intent: From August 31, 2026 new apps and updates must target Android 16 (API 36) or higher to be submitted.
+checks:
+  - Read targetSdk in the app module Gradle files or merged manifest of release variants.
+acceptanceCriteria:
+  - Release targetSdk is 36 or higher.
+exceptions:
+  - Permanently private organization-internal apps; apps granted an extension to November 1, 2026 (account state, manual).
+falsePositiveIndicators:
+  - Library modules with their own targetSdk that do not ship.
+evidence:
+  required:
+    - gradleFile
+    - targetSdkValue
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: google-play-target-api-help
+    section: Starting August 31, 2026 (page header and tables)
+    verifiedOn: 2026-11-30
+effectiveFrom: 2026-08-31
+requires:
+  - mobileApp
+agentConditions:
+  - App is a phone or tablet app, not Wear OS, Android Automotive, Android TV or Android XR
+audit:
+  mode: ai-assisted
+  discover:
+    - "android/app/build.gradle and build.gradle.kts: targetSdk, targetSdkVersion"
+    - productFlavors and buildTypes that ship to Play
+    - merged release manifest or build output with android:targetSdkVersion
+  procedure:
+    - Read targetSdk in the app module build file for each release buildType and flavor.
+    - Check the merged release manifest or build output for the effective targetSdk, since library manifests can change it.
+    - Compare the effective value with 36.
+  validEquivalents:
+    - Library modules with their own targetSdk that do not ship in the app
+  failSignals:
+    - Release targetSdk below 36 for a shipped flavor
+  passSignals:
+    - Release targetSdk is 36 or higher for every shipped flavor
+  manualEvidence: Whether the app is permanently private, or has an extension to November 1, 2026, is account state in Play Console (Policy status page; verify location). The audit cannot read it; the developer supplies the status.

@@ -1,0 +1,64 @@
+id: OBS-DBG-001
+version: 1.0.0
+title: "User-reportable errors show a short reference code for support"
+category: observability
+subcategory: support-diagnostics
+status: active
+classification: conditional
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - "ios"
+  - "android"
+  - "web"
+technologies:
+  - "universal"
+verificationMethods:
+  - "static"
+  - "manual"
+implementationStatus: ai-instructed
+applicability:
+  showsErrorsToUsers: true
+intent: "Support cannot find the matching log entry for a user's complaint when the error screen gives no reference."
+checks:
+  - "Find user-facing error dialogs or screens for server and unexpected failures"
+  - "Check the error includes a short reference generated from a request or correlation id"
+  - "Check the reference is the one written to logs and error tracking, and it contains no personal data"
+acceptanceCriteria:
+  - "Unexpected server or app failures show a short reference that matches the logged request"
+exceptions:
+  - "Apps with no backend and no error tracking"
+falsePositiveIndicators:
+  - "Request id shown and logged"
+  - "Reference derived from error tracker event id"
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references: []
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "\"**/*.{dart,ts,tsx,js,jsx,swift,kt,py,go}\""
+    - "Identifiers: requestId, x-request-id, correlationId, traceId, eventId, showError, errorDialog, support code"
+  procedure:
+    - "Find where generic failure screens or dialogs are rendered"
+    - "Check whether a request or event identifier is included in the displayed text"
+    - "Check the same identifier is logged on the server or error tracker"
+    - "Report only when unexpected failures give users no way to be matched to a log"
+  validEquivalents:
+    - "Error tracker event id shown"
+    - "Support email with the request id copied"
+  failSignals:
+    - "Generic 'Something went wrong' screen shows no identifier, so the support team cannot locate the failure"
+    - "Request id is returned by the API but not shown to the user or logged alongside the error"
+  passSignals:
+    - "Unexpected failures display a reference that is also present in logs or error tracking"

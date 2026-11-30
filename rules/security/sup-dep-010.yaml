@@ -1,0 +1,63 @@
+id: SUP-DEP-010
+version: 1.0.0
+title: Private package registry credentials scoped
+category: security
+subcategory: dependencies
+status: active
+classification: recommendation
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  usesPrivateRegistry: true
+intent: Registry tokens leak publish rights.
+checks:
+  - Check token scope and storage
+acceptanceCriteria:
+  - Read-only tokens for installs
+exceptions:
+  - Single user
+falsePositiveIndicators:
+  - CI secrets
+evidence:
+  required:
+    - npmrc
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-cheatsheets
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "Private registry config: .npmrc with _authToken, pip.conf or .pypirc with passwords, Gemfile credentials, Maven settings.xml servers, .yarnrc.yml npmAuthToken, Cargo config registries token, Docker config auths"
+    - "CI secret references for registry tokens: NPM_TOKEN, PYPI_TOKEN, GITHUB_PACKAGES token, secret store names"
+    - Publish workflows that use a write or admin token where read-only would suffice
+  procedure:
+    - Search tracked files for registry token literals or auth lines in .npmrc, .pypirc, pip.conf, settings.xml, and config files
+    - Confirm tokens are read from environment variables or CI secrets at install time, not committed
+    - Check whether CI install jobs use a read-only token and publish jobs use a separate, narrower token
+    - Flag tokens with publish rights used in install or test jobs
+  validEquivalents:
+    - Environment variable reference such as ${NPM_TOKEN} in .npmrc with the value supplied by CI
+    - Read-only install token separate from the publish token
+  failSignals:
+    - _authToken literal in a tracked .npmrc
+    - Publish token with write scope used in a pull request workflow
+    - Single admin token shared across install and publish
+  passSignals:
+    - Registry token referenced from environment only
+    - Install and publish tokens separated and scoped
+agentConditions: []

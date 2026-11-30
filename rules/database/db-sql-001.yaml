@@ -1,0 +1,63 @@
+id: DB-SQL-001
+version: 1.0.0
+title: SQLite WAL mode and busy timeout
+category: database
+subcategory: sql
+status: active
+classification: conditional
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - sqlite
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  usesSqlite: true
+intent: Default journal mode and zero busy timeout cause lock errors under concurrent access.
+checks:
+  - Check connections enable WAL where appropriate and set a busy timeout.
+acceptanceCriteria:
+  - Concurrent readers and one writer do not fail with immediate locked errors.
+exceptions:
+  - Single-connection read-only usage.
+falsePositiveIndicators:
+  - Mobile database library configures this by default.
+evidence:
+  required:
+    - fileLocation
+    - affectedQueryOrSchema
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: sqlite-docs
+requires:
+  - sqlDatabase
+agentConditions:
+  - Project uses SQLite
+audit:
+  mode: ai-assisted
+  discover:
+    - 'SQLite connection setup: sqlite3.connect, new Database(, sqflite openDatabase, Room, GRDB, Core Data sqlite store, better-sqlite3, rusqlite, sql.Open("sqlite3"), SQLite URL with mode=, PRAGMA journal_mode, busy_timeout'
+    - "Pragma calls: PRAGMA journal_mode=WAL, PRAGMA busy_timeout, setBusyTimeout, timeout= parameter on connect"
+  procedure:
+    - Find where SQLite connections are opened and the pragmas applied right after open.
+    - Check journal_mode is WAL for concurrent readers and writers, and a busy timeout (or equivalent) is set.
+    - Rule out single-connection read-only usage and mobile database libraries that configure these by default.
+  validEquivalents:
+    - Library that enables WAL and busy timeout by default and is not overridden
+    - Single-connection read-only database
+  failSignals:
+    - Connection opened with default journal mode and no busy timeout while background and UI threads write
+    - SQLITE_BUSY or 'database is locked' errors handled by retry-free code
+  passSignals:
+    - Connections enable WAL where concurrency exists and set a busy timeout

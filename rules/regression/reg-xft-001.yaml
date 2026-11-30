@@ -1,0 +1,68 @@
+id: REG-XFT-001
+version: 1.0.0
+title: "Shared component or theme change keeps existing consumers working"
+category: testing
+subcategory: regression
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - "universal"
+technologies:
+  - "universal"
+verificationMethods:
+  - "static"
+  - "ai-assisted"
+  - "manual"
+implementationStatus: ai-instructed
+applicability:
+  hasSharedUiComponents: true
+intent: "A change to a shared widget, token or global style silently alters screens that were not part of the change."
+checks:
+  - "Identify shared widgets, theme tokens and global style files used by more than one feature folder"
+  - "For each changed shared element, list its consumers and compare default values, sizes, states and removed or renamed parameters against them"
+  - "Check a test, golden or snapshot covers at least one consumer of each changed shared element"
+acceptanceCriteria:
+  - "Every consumer of a changed shared element keeps its behavior or is updated in the same change"
+  - "No consumer references a removed or renamed prop, token, class or style key"
+exceptions:
+  - "Projects with a single screen that uses the shared element"
+  - "Purely additive changes where new optional parameters keep existing defaults"
+falsePositiveIndicators:
+  - "Shared element is consumed by one feature only"
+  - "Shared element is versioned in a separate design-system package with consumers pinned to a version"
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references: []
+requires: []
+agentConditions:
+  - "Project defines shared widgets, design tokens or a global theme that more than one feature screen uses"
+audit:
+  mode: ai-assisted
+  discover:
+    - "\"**/*.{dart,tsx,jsx,vue,svelte,swift,kt,xml,css,scss}\""
+    - "Theme files: ThemeData, theme.ts, tailwind.config.*, tokens.json, styles/*.css, values/themes.xml, Colors.xcassets"
+    - "Shared folders: common, shared, widgets, components, ui, design_system, core/ui"
+  procedure:
+    - "Find the changed shared widget, token or style definition in the diff"
+    - "Search for its consumers across feature folders and note each default used"
+    - "Check whether each consumer keeps its behavior or is changed in the same diff"
+    - "Check existing tests or snapshots that exercise at least one consumer before reporting"
+  validEquivalents:
+    - "Additive optional parameter with unchanged defaults"
+    - "Consumer updated in the same change and covered by a test or snapshot"
+  failSignals:
+    - "A changed default size, color or spacing alters existing consumers that were not updated"
+    - "A renamed token or removed parameter leaves a consumer reference unresolved or falling back to an unstyled default"
+  passSignals:
+    - "Every consumer of changed shared elements keeps its behavior or is updated and covered by a test or snapshot"

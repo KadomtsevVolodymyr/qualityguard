@@ -1,0 +1,68 @@
+id: AUT-MFA-003
+version: 1.0.0
+title: OTP codes are short-lived, single-use, and rate limited
+category: authentication
+subcategory: mfa
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - ai-assisted
+implementationStatus: static-validator
+applicability:
+  usesOtp: true
+intent: Predictable or reusable OTPs enable takeover.
+checks:
+  - Check code length, expiry, attempt limits, and invalidation
+acceptanceCriteria:
+  - OTPs expire quickly and cannot be reused
+  - Attempts are limited
+exceptions:
+  - Provider-managed verification
+falsePositiveIndicators:
+  - SMS provider verify service
+evidence:
+  required:
+    - fileLocation
+    - otpPolicy
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-cheatsheets
+  - sourceId: owasp-asvs
+requires:
+  - userAuthentication
+agentConditions:
+  - Project issues one-time codes for login or verification
+audit:
+  mode: ai-assisted
+  discover:
+    - "OTP generation: generateOtp, otp, randomInt, secrets.randbelow, random.randint, verification_code, six-digit code helpers"
+    - "OTP storage and checks: expiresAt, expires_at, attempts, maxAttempts, used_at, consumed, verifyOtp"
+  procedure:
+    - Find OTP generation and check the code length and randomness source (CSPRNG versus Math.random or the random module)
+    - Check the expiry time and that the code is invalidated after one successful use
+    - Check attempt counting and lockout per code and per account
+    - Rule out provider-managed verification (e.g. a verify service) where the provider enforces these controls and the configuration is evidenced
+  validEquivalents:
+    - Provider verify service with expiry, attempt limits and single use
+    - TOTP codes validated with replay protection
+  failSignals:
+    - OTP generated with Math.random or another predictable source
+    - Code remains valid after a successful use or has no expiry
+  passSignals:
+    - CSPRNG code with short expiry and single use
+    - Attempt limits enforced per code
+  runtimeCheck: Request a code, use it once, then reuse it; expect the second use to fail. Enter wrong codes repeatedly and expect lockout or throttling.

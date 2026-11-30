@@ -1,0 +1,61 @@
+id: REL-FLG-001
+version: 1.0.0
+title: Kill switch for risky new features
+category: production
+subcategory: flg
+status: active
+classification: recommendation
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - universal
+technologies:
+  - universal
+verificationMethods:
+  - manual
+  - ai-assisted
+implementationStatus: ai-instructed
+applicability:
+  shipsToProduction: true
+intent: A remote disable path avoids an emergency redeploy.
+checks:
+  - Check risky features can be disabled via configuration without a build.
+acceptanceCriteria:
+  - Feature can be turned off within minutes.
+exceptions:
+  - Features reversible by simple rollback.
+falsePositiveIndicators:
+  - Mobile code push is available for rapid fix.
+evidence:
+  required:
+    - fileLocation
+    - affectedConfiguration
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: google-sre-book
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "remote config and flag SDKs: LaunchDarkly, Unleash, Firebase Remote Config, Flagsmith, remoteConfig, feature flag clients"
+    - "kill switch keys: kill_switch, disable_, feature_enabled, config keys read at startup or per request"
+    - "risky feature code paths: payments, sync, new endpoints, new screens"
+  procedure:
+    - Identify recently added risky feature code paths.
+    - Confirm each is gated by a runtime value (flag or remote config) that can be changed without a new build.
+    - Confirm the gate is evaluated at runtime and is not compiled out.
+    - Check the runbook for the steps to disable the feature.
+  validEquivalents:
+    - Feature reversible by a simple, documented rollback (per exceptions)
+    - Mobile code push used for a fast fix of Dart or JavaScript code where the project documents it
+  failSignals:
+    - Risky new feature is always on with no config gate
+    - Gate value is compiled into the build, so changing it requires a new build
+  passSignals:
+    - Risky features check a runtime flag or remote config value that can disable them without a new build

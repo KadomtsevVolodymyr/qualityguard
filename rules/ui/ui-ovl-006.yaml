@@ -1,0 +1,68 @@
+id: UI-OVL-006
+version: 1.0.0
+title: Overlays do not stack indefinitely
+category: usability
+subcategory: overlays
+status: active
+classification: conditional
+severity: low
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - runtime
+implementationStatus: ai-instructed
+applicability:
+  appUsesOverlays: true
+intent: Avoid overlapping blocking layers.
+checks:
+  - Trigger overlays concurrently
+  - Check queueing
+acceptanceCriteria:
+  - One blocking overlay at a time
+  - Queued messages are shown in order
+exceptions:
+  - Alerts over sheets by platform
+falsePositiveIndicators:
+  - Manager queues
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+    - reproductionSteps
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-hig-alerts
+  - sourceId: material-dialogs
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "Calls that show overlays: showDialog, showModalBottomSheet, present(, .sheet, .alert, AlertDialog, OverlayEntry, Snackbar, toast in **/*.dart, **/*.swift, **/*.kt, **/*.tsx"
+    - "Queueing or manager code: any class or store that holds pending dialogs or messages"
+  procedure:
+    - Find places where more than one blocking overlay can be triggered from the same screen or flow (for example an error dialog from a network callback while a permission dialog is open).
+    - Check for a queue, a single-presenter manager or a guard (if already showing, do not show again).
+    - Check that queued messages are shown in order and not dropped.
+    - Rule out a platform rule that forbids or serializes stacking (for example one alert presentation at a time), since that behavior is platform-defined.
+  validEquivalents:
+    - A single overlay manager that queues or replaces pending overlays
+    - Platform-defined presentation order that the framework serializes
+    - Alert over a sheet where the platform requires it, listed as an exception
+  failSignals:
+    - Two blocking overlays are presented at once with no queue or guard
+    - Overlays triggered in a loop or from repeated events accumulate without limit
+  passSignals:
+    - Only one blocking overlay is visible at a time and queued overlays appear in order

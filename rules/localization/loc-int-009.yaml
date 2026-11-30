@@ -1,0 +1,65 @@
+id: LOC-INT-009
+version: 1.0.0
+title: Permission strings and labels localized
+category: localization
+subcategory: internationalization
+status: active
+classification: recommendation
+severity: low
+fixRisk: trivial
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  multiLocale: true
+intent: Complete localized experience.
+checks:
+  - Check iOS usage descriptions and Android labels are localized.
+acceptanceCriteria:
+  - Permission prompts match language.
+exceptions:
+  - Single market apps.
+falsePositiveIndicators:
+  - The behavior 'Permission strings and labels localized' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: android-l10n
+  - sourceId: unicode-cldr
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "iOS: NSCameraUsageDescription, NSLocationWhenInUseUsageDescription, NSUserTrackingUsageDescription in Info.plist; InfoPlist.strings and InfoPlist.xcstrings localized variants"
+    - "Android: permission rationale strings in res/values*/strings.xml, android:label in AndroidManifest.xml, permission request dialogs in **/*.kt"
+    - "Flutter: InfoPlist localization in ios/Runner/*.lproj, permission rationale strings in lib/**/*.dart"
+  procedure:
+    - List the permission usage descriptions in the iOS Info.plist and any Android permission rationale text.
+    - Check whether each has a localized variant for each supported locale (InfoPlist.strings, InfoPlist.xcstrings, values-xx resources).
+    - Check that in-app rationale strings for permissions are localized.
+    - Rule out single-market apps listed as an exception.
+  validEquivalents:
+    - Localized InfoPlist.strings or InfoPlist.xcstrings for each supported language
+    - Permission rationale in localized app resources
+    - Single-market apps listed as an exception
+  failSignals:
+    - An iOS permission prompt text exists only in English for an app that supports other languages
+    - Android permission rationale is hard-coded in one language
+  passSignals:
+    - Permission prompts and rationale text are localized for each supported language

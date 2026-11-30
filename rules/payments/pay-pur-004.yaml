@@ -1,0 +1,66 @@
+id: PAY-PUR-004
+version: 1.0.0
+title: Cancelled purchase handled quietly
+category: payments
+subcategory: purchases
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  inAppPurchases: true
+intent: Avoid error UI on user cancel.
+checks:
+  - Check user cancellation is handled without error dialogs and state resets.
+acceptanceCriteria:
+  - Cancel returns to prior state.
+exceptions:
+  - Analytics that deliberately record cancellation.
+falsePositiveIndicators:
+  - The behavior 'Cancelled purchase handled quietly' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: storekit-docs
+  - sourceId: play-billing
+  - sourceId: app-store-review
+requires:
+  - purchases
+audit:
+  mode: ai-assisted
+  discover:
+    - "**/*.{dart,kt,java,swift,ts,tsx,js}"
+    - userCancelled, USER_CANCELED, BillingResponseCode.USER_CANCELED, SKErrorPaymentCancelled, PurchaseResult.userCancelled
+    - catch or error callbacks around purchase and restore calls
+    - purchase loading flags such as isPurchasing, isLoading, busy
+  procedure:
+    - Locate the code that maps store error or result codes, and find the cancellation branch.
+    - Confirm the cancellation branch does not show an error dialog, snackbar or toast.
+    - Confirm loading or busy flags are cleared and the paywall returns to its prior state.
+    - Check whether an SDK wrapper already suppresses cancellation errors before reporting.
+  validEquivalents:
+    - Cancellation silently dismissed by a purchase SDK's paywall UI
+    - Cancellation logged to analytics only, with no user-facing message
+  failSignals:
+    - Any cancellation path shows an error message
+    - Loading indicator remains visible after the user cancels
+  passSignals:
+    - Cancellation branch resets loading state and returns to the paywall without an error message

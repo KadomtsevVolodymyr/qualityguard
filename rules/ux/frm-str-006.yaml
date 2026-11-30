@@ -1,0 +1,71 @@
+id: FRM-STR-006
+version: 1.0.0
+title: Focus order follows field order
+category: usability
+subcategory: structure
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: conditional
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  screenHasFormFields: true
+intent: Make Next and Tab move through fields predictably.
+checks:
+  - Check focus order follows the visual order of fields (FocusTraversalGroup, tabindex, focusOrder, FocusRequester chains, Tab order in the DOM)
+  - Check Next or Tab moves focus to the next visible field without skipping hidden or disabled ones incorrectly
+  - Check the focus moves into the first field when a form or step opens where that is expected
+acceptanceCriteria:
+  - Focus moves through fields in visual order
+  - Focus is not moved to hidden or disabled fields
+exceptions:
+  - Single-field screens
+falsePositiveIndicators:
+  - Order set by the native layout that matches the visual order
+  - Focus order managed by a form library that follows field registration order which matches the layout
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: wcag22
+  - sourceId: apple-hig-entering-data
+requires:
+  - editableTextInput
+audit:
+  mode: ai-assisted
+  discover:
+    - "Dart: FocusNode per field with nextFocus or requestFocus, FocusTraversalGroup, FocusTraversalOrder, onFieldSubmitted"
+    - "Swift: @FocusState with an enum of fields, .focused, onSubmit moving focus"
+    - "Kotlin/Compose: FocusRequester per field, moveFocus, focusProperties next, LocalFocusManager"
+    - "Web: tabindex values greater than zero, DOM order versus visual order (flex order, grid placement), autofocus on the first field"
+  procedure:
+    - List the fields of each form and the order they appear in the layout
+    - Check the focus traversal order (explicit FocusNode chain, tabindex, DOM order) matches that visual order
+    - Check Next or Tab skips hidden and disabled fields
+    - Check the first field receives focus on open only where that matches the screen purpose
+  validEquivalents:
+    - Native layout order with no explicit traversal overrides
+    - Explicit focus chain that matches the layout
+  failSignals:
+    - Next moves focus to a field that is visually below the next one
+    - Tab order in the web form jumps across the layout due to positive tabindex or CSS order
+  passSignals:
+    - Focus follows the visual order through all visible fields
+    - Hidden or disabled fields are skipped

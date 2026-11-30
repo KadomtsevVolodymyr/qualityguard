@@ -1,0 +1,68 @@
+id: SES-LIF-003
+version: 1.0.0
+title: Logout invalidates sessions server-side
+category: authentication
+subcategory: session-lifecycle
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  hasLogout: true
+intent: Client-only logout leaves stolen tokens usable.
+checks:
+  - Check logout revokes session or refresh token on the server
+  - Verify token reuse after logout fails
+acceptanceCriteria:
+  - Server-side invalidation occurs on logout
+  - Tokens cannot be replayed after logout
+exceptions:
+  - Short-lived access tokens with documented expiry window
+falsePositiveIndicators:
+  - Denylist or version counter in use
+evidence:
+  required:
+    - logoutHandler
+    - testResult
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-top10
+  - sourceId: owasp-cheatsheets
+  - sourceId: owasp-asvs
+requires:
+  - tokenSession
+audit:
+  mode: ai-assisted
+  discover:
+    - "Logout handlers: logout, signOut, sign_out, destroySession, session.destroy, revokeToken, /logout, clearCookie"
+    - "Server-side token state: refresh_token table, sessions table, denylist, blocklist, tokenVersion, token_version, revoked_at"
+  procedure:
+    - Find the logout handler and what it does on the server
+    - Check whether it deletes or revokes the server-side session or refresh token
+    - Check whether the access token is still accepted after logout and how it is invalidated
+    - Rule out short-lived access tokens with a documented expiry only when refresh tokens and sessions are still revoked on logout
+  validEquivalents:
+    - Session deletion on logout
+    - Denylist or token version counter checked on each request
+  failSignals:
+    - Logout only clears the client cookie or storage
+    - Refresh token still valid after logout
+  passSignals:
+    - Server session or refresh token revoked on logout
+    - Replay of a pre-logout token fails
+  runtimeCheck: Log in, capture the access and refresh tokens, log out, then replay both; expect rejection for both.

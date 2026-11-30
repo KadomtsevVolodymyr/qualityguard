@@ -1,0 +1,65 @@
+id: MOB-REL-008
+version: 1.0.0
+title: Crash reporting configured with symbols
+category: mobile
+subcategory: release-config
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  mobileRelease: true
+intent: Make crashes actionable.
+checks:
+  - Check crash reporter uploads dSYM or mapping files.
+acceptanceCriteria:
+  - Stack traces symbolicate.
+exceptions:
+  - Privacy-restricted apps without crash reporting.
+falsePositiveIndicators:
+  - The behavior 'Crash reporting configured with symbols' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: android-manifest
+  - sourceId: app-store-review
+  - sourceId: owasp-masvs
+requires:
+  - mobileApp
+audit:
+  mode: ai-assisted
+  discover:
+    - "Crash reporter setup (identifiers: Crashlytics, FirebaseCrashlytics, Sentry, sentry-android, Bugsnag, Datadog, crashlytics.recordError, FlutterError.onError, PlatformDispatcher.onError)"
+    - Symbol upload configuration (Gradle mapping upload tasks or plugins, Run Script build phases for dSYM upload, Fastlane lanes, CI steps that upload mapping.txt, dSYM, debug symbols)
+  procedure:
+    - Confirm a crash reporter is initialized for release builds.
+    - Find the step that uploads ProGuard or R8 mapping files and iOS dSYM files for each release.
+    - Check the upload runs in the release pipeline and not only in local debug builds.
+  validEquivalents:
+    - Crash reporter that uploads symbols automatically through its Gradle or Xcode plugin
+    - No crash reporting, with the exception documented in the rule
+  failSignals:
+    - Crash reporter present in release but no mapping or dSYM upload step
+    - Release pipeline builds without any symbol upload
+  passSignals:
+    - Symbol upload configured for each release build
+    - Crash reporter initialized in release with symbol upload in CI
+  manualEvidence: Crash dashboard for the latest release build showing symbolicated stack traces.

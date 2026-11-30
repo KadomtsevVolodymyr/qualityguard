@@ -1,0 +1,63 @@
+id: PRD-DBG-001
+version: 1.0.0
+title: Debug flags disabled in production builds
+category: production
+subcategory: dbg
+status: active
+classification: conditional
+severity: high
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - universal
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: static-validator
+applicability:
+  shipsToProduction: true
+intent: Debug mode exposes internals and relaxes safeguards.
+checks:
+  - Check DEBUG, development mode and verbose error settings default to off in production configuration.
+acceptanceCriteria:
+  - Production artifacts run with debug disabled.
+exceptions:
+  - Intentional diagnostic flag gated by authentication.
+falsePositiveIndicators:
+  - Build tool strips debug code for release.
+evidence:
+  required:
+    - fileLocation
+    - affectedConfiguration
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: twelve-factor
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "**/*.{ts,js,mjs,py,rb,php,java,kt,go,cs,dart,swift,yaml,yml,json,env,toml,gradle,xcconfig}"
+    - "debug flags: DEBUG, debug: true, app.debug, FLASK_DEBUG, Django DEBUG setting, isDebug, kDebugMode, BuildConfig.DEBUG"
+    - NODE_ENV and environment defaults in production config
+    - verbose error settings and stack trace rendering in error handlers
+  procedure:
+    - Find debug flags and their default values in production configuration (env files, settings modules, build configuration).
+    - "Confirm release builds resolve debug to off: release build type, NODE_ENV=production, DEBUG false."
+    - Check error handlers to confirm they do not render stack traces or framework debug pages when production configuration is active.
+  validEquivalents:
+    - Build tool strips debug-only code in release builds (kDebugMode, BuildConfig.DEBUG)
+    - Diagnostic flag gated by authentication (per exceptions)
+  failSignals:
+    - Debug defaults to true or is unset in production configuration
+    - Production error responses include stack traces or the framework debug page
+  passSignals:
+    - Production configuration sets debug off, and error responses omit internal details
+  runtimeCheck: Start the production configuration, request a route that throws, and confirm the response has no stack trace and no debug page is served.

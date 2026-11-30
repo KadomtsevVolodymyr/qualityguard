@@ -1,0 +1,62 @@
+id: PRD-SBM-001
+version: 1.0.0
+title: Software bill of materials produced
+category: production
+subcategory: sbm
+status: active
+classification: optional
+severity: informational
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - universal
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  shipsDistributedSoftware: true
+intent: An SBOM speeds response when a new vulnerability is announced.
+checks:
+  - Check releases publish an SBOM in a standard format.
+acceptanceCriteria:
+  - SBOM is generated for each release artifact.
+exceptions:
+  - Internal tools.
+falsePositiveIndicators:
+  - Provider generates SBOM at registry level.
+evidence:
+  required:
+    - fileLocation
+    - affectedConfiguration
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: spdx
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "SBOM tools: cyclonedx, cdxgen, syft, spdx-sbom-generator, microsoft sbom-tool"
+    - "SBOM output names: sbom.json, bom.xml, *.spdx.json, *.cdx.json"
+    - release workflow files in .github/workflows, Makefile release targets, Fastlane lanes
+    - "release artifact upload steps: gh release upload, store upload, registry push"
+  procedure:
+    - Find the release workflow or build script that produces each release artifact.
+    - Confirm an SBOM generation step runs for each artifact and writes a CycloneDX or SPDX file.
+    - Confirm the SBOM is attached to the release or stored with the artifact.
+  validEquivalents:
+    - Registry or platform that generates an SBOM for the published artifact
+    - Internal tools (per exceptions)
+  failSignals:
+    - Release pipeline produces artifacts with no SBOM step
+    - SBOM is generated only in a non-standard format
+  passSignals:
+    - Release step writes a CycloneDX or SPDX SBOM for each artifact and attaches it to the release

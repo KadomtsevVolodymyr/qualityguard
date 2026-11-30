@@ -1,0 +1,60 @@
+id: GPL-PRV-011
+version: 1.0.0
+title: App Set ID used only for essential purposes
+category: store-compliance
+subcategory: privacy
+status: active
+classification: mandatory
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+implementationStatus: ai-instructed
+applicability:
+  androidAppUsesAppSetId: true
+intent: App Set ID is limited to analytics and fraud prevention and may not feed ad personalisation or be joined to the advertising ID.
+checks:
+  - Find App Set ID reads and their consumers.
+acceptanceCriteria:
+  - No ad uses.
+exceptions:
+  - None.
+falsePositiveIndicators:
+  - SDK reads it for fraud only.
+evidence:
+  required:
+    - fileLocation
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: google-play-user-data-policy
+    section: Usage of App Set ID
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+agentConditions:
+  - App reads the App Set ID
+audit:
+  mode: ai-assisted
+  discover:
+    - AppSetIdClient, getAppSetIdInfo, appSetId
+    - "consumers of the App Set ID: analytics, fraud, ad SDK configuration"
+  procedure:
+    - Find every App Set ID read and where its value is passed.
+    - Confirm its use is limited to analytics or fraud prevention.
+    - Confirm it is not used for ad personalization and is not joined with the advertising ID.
+  validEquivalents:
+    - SDK that reads the App Set ID for fraud prevention only
+  failSignals:
+    - App Set ID used for ad personalization or joined with the advertising ID
+  passSignals:
+    - App Set ID used only for analytics or fraud prevention

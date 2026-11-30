@@ -1,0 +1,65 @@
+id: REL-RBK-002
+version: 1.0.0
+title: Previous app version works with new schema
+category: production
+subcategory: rbk
+status: active
+classification: conditional
+severity: high
+fixRisk: high
+autofix: none
+owner: qualityguard-core
+platforms:
+  - universal
+technologies:
+  - postgresql
+  - mysql
+  - mongodb
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  usesSchemaMigrations: true
+intent: Rolling back code is impossible if the new schema breaks the old version.
+checks:
+  - Check migrations in a release are compatible with the immediately preceding application version.
+acceptanceCriteria:
+  - The prior version can run against the migrated database.
+exceptions:
+  - Releases with announced downtime and tested restore.
+falsePositiveIndicators:
+  - Release is data-only additive.
+evidence:
+  required:
+    - fileLocation
+    - affectedConfiguration
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: google-sre-book
+requires:
+  - schemaMigrations
+audit:
+  mode: ai-assisted
+  discover:
+    - "migration directories: migrations/, db/migrate, alembic/versions, flyway V*.sql, prisma/migrations, schema.prisma"
+    - "destructive SQL in migrations: DROP COLUMN, DROP TABLE, RENAME COLUMN, RENAME TO, ALTER COLUMN TYPE"
+    - NOT NULL added without DEFAULT in migration files
+    - release tags or commit range used to diff migrations against the previous release
+  procedure:
+    - List migrations added since the previous release tag.
+    - "Flag destructive or incompatible changes: dropped or renamed columns and tables, new NOT NULL columns without default, narrowed types."
+    - Check whether such changes are split across releases (expand then contract), so the previous application version still works against the migrated schema.
+  validEquivalents:
+    - Additive-only migrations such as new nullable columns or new tables
+    - Releases with announced downtime and a tested restore (per exceptions)
+  failSignals:
+    - Migration drops or renames a column that the previous app version reads in the same release
+    - NOT NULL column is added without default in a single release
+  passSignals:
+    - Migrations are additive or split across releases so the previous version runs against the migrated schema

@@ -1,0 +1,215 @@
+- id: apple-app-review-guidelines
+  title: "Apple App Review Guidelines"
+  provider: apple
+  url: https://developer.apple.com/app-store/review/guidelines/
+  category: store-policy
+  verifiedOn: 2026-11-30
+  notes: "verification: automated (plain HTTP or Apple docs JSON, no human review); 71 source-verified, 5 partially-verified, 0 unreadable records in registries/verification.json."
+- id: apple-upcoming-requirements
+  title: "Apple Upcoming Requirements"
+  provider: apple
+  url: https://developer.apple.com/news/upcoming-requirements/
+  category: store-requirements
+  verifiedOn: 2026-11-30
+  notes: "verification: automated (plain HTTP or Apple docs JSON, no human review); 9 source-verified, 0 partially-verified, 0 unreadable records in registries/verification.json."
+- id: apple-privacy-manifest
+  title: "Apple Privacy manifest files documentation"
+  provider: apple
+  url: https://developer.apple.com/documentation/bundleresources/privacy-manifest-files
+  category: privacy-manifest
+  verifiedOn: 2026-11-30
+  notes: "verification: automated (plain HTTP or Apple docs JSON, no human review); 1 source-verified, 1 partially-verified, 0 unreadable records in registries/verification.json."
+- id: apple-required-reason-api
+  title: "Apple Describing use of required reason API"
+  provider: apple
+  url: https://developer.apple.com/documentation/bundleresources/describing-use-of-required-reason-api
+  category: privacy-manifest
+  verifiedOn: 2026-11-30
+  notes: "verification: automated (plain HTTP or Apple docs JSON, no human review); 2 source-verified, 0 partially-verified, 0 unreadable records in registries/verification.json."
+- id: google-play-target-sdk
+  title: "Android Developers: Meet Google Play's target API level requirement"
+  provider: google
+  url: https://developer.android.com/google/play/requirements/target-sdk
+  category: store-requirements
+  verifiedOn: 2026-11-30
+  notes: "verification: automated (plain HTTP or Apple docs JSON, no human review); 1 source-verified, 1 partially-verified, 0 unreadable records in registries/verification.json."
+- id: google-play-target-api-help
+  title: "Play Console Help: Target API level requirements for Google Play apps"
+  provider: google
+  url: https://support.google.com/googleplay/android-developer/answer/11926878
+  category: store-requirements
+  verifiedOn: 2026-11-30
+  notes: "verification: automated (plain HTTP or Apple docs JSON, no human review); 5 source-verified, 0 partially-verified, 0 unreadable records in registries/verification.json."
+- id: google-play-data-safety
+  title: "Play Console Help: Provide information for Google Play's Data safety section"
+  provider: google
+  url: https://support.google.com/googleplay/android-developer/answer/10787469
+  category: store-policy
+  verifiedOn: 2026-11-30
+  notes: "verification: automated (plain HTTP or Apple docs JSON, no human review); 9 source-verified, 0 partially-verified, 0 unreadable records in registries/verification.json."
+- id: google-play-user-data-policy
+  title: "Google Play User Data policy"
+  provider: google
+  url: https://support.google.com/googleplay/android-developer/answer/10144311
+  category: store-policy
+  verifiedOn: 2026-11-30
+  notes: "verification: automated (plain HTTP or Apple docs JSON, no human review); 15 source-verified, 0 partially-verified, 0 unreadable records in registries/verification.json."
+- id: google-play-payments-policy
+  title: "Google Play Payments policy"
+  provider: google
+  url: https://support.google.com/googleplay/android-developer/answer/9858738
+  category: store-policy
+  verifiedOn: 2026-11-30
+  notes: "verification: automated (plain HTTP or Apple docs JSON, no human review); 7 source-verified, 0 partially-verified, 0 unreadable records in registries/verification.json."
+- id: google-play-account-deletion
+  title: "Play Console Help: Account deletion requirements"
+  provider: google
+  url: https://support.google.com/googleplay/android-developer/answer/13327111
+  category: store-policy
+  verifiedOn: 2026-11-30
+  notes: "verification: automated (plain HTTP or Apple docs JSON, no human review); 3 source-verified, 1 partially-verified, 0 unreadable records in registries/verification.json."
+- id: google-play-program-policy-center
+  title: "Play Console Help: Prepare your app for review (App content page)"
+  provider: google
+  url: https://support.google.com/googleplay/android-developer/answer/9859455
+  category: store-policy
+  verifiedOn: 2026-11-30
+  notes: "verification: automated (plain HTTP or Apple docs JSON, no human review); 4 source-verified, 0 partially-verified, 0 unreadable records in registries/verification.json."
+- id: google-play-permissions-policy
+  title: "Google Play Permissions and APIs that Access Sensitive Information policy"
+  provider: google
+  url: https://support.google.com/googleplay/android-developer/answer/9888170
+  category: store-policy
+  verifiedOn: 2026-11-30
+  notes: "verification: automated (plain HTTP or Apple docs JSON, no human review); 10 source-verified, 0 partially-verified, 0 unreadable records in registries/verification.json."
+- id: google-play-families-policy
+  title: "Google Play Families policy"
+  provider: google
+  url: https://support.google.com/googleplay/android-developer/answer/9893335
+  category: store-policy
+  verifiedOn: 2026-11-30
+  notes: "verification: automated (plain HTTP or Apple docs JSON, no human review); 8 source-verified, 0 partially-verified, 0 unreadable records in registries/verification.json."
+- id: google-play-ads-policy
+  title: "Google Play Ads policy"
+  provider: google
+  url: https://support.google.com/googleplay/android-developer/answer/9857753
+  category: store-policy
+  verifiedOn: 2026-11-30
+  notes: "verification: automated (plain HTTP or Apple docs JSON, no human review); 5 source-verified, 0 partially-verified, 0 unreadable records in registries/verification.json."
+- id: google-play-deceptive-behavior
+  title: "Google Play Deceptive Behavior policy"
+  provider: google
+  url: https://support.google.com/googleplay/android-developer/answer/9888077
+  category: store-policy
+  verifiedOn: 2026-11-30
+  notes: "verification: automated (plain HTTP or Apple docs JSON, no human review); 4 source-verified, 2 partially-verified, 0 unreadable records in registries/verification.json."
+- id: google-play-restricted-permissions-help
+  title: "Play Console Help: Permissions declaration form (attempted URL)"
+  provider: google
+  url: https://support.google.com/googleplay/android-developer/answer/9877467
+  category: store-policy
+  notes: "HTTP 404 on 2026-11-30; not verified. Replaced by google-play-permissions-declaration."
+- id: apple-privacy-accessed-api-type
+  title: "Apple NSPrivacyAccessedAPIType (required reason categories and reasons)"
+  provider: apple
+  url: https://developer.apple.com/documentation/bundleresources/app-privacy-configuration/nsprivacyaccessedapitypes/nsprivacyaccessedapitype
+  category: privacy-manifest
+  verifiedOn: 2026-11-30
+  notes: "verification: automated (plain HTTP or Apple docs JSON, no human review); 1 source-verified, 0 partially-verified, 0 unreadable records in registries/verification.json."
+- id: apple-adding-privacy-manifest
+  title: "Apple Adding a privacy manifest to your app or third-party SDK"
+  provider: apple
+  url: https://developer.apple.com/documentation/bundleresources/adding-a-privacy-manifest-to-your-app-or-third-party-sdk
+  category: privacy-manifest
+  verifiedOn: 2026-11-30
+  notes: "verification: automated (plain HTTP or Apple docs JSON, no human review); 1 source-verified, 0 partially-verified, 0 unreadable records in registries/verification.json."
+- id: apple-third-party-sdk-requirements
+  title: "Apple Third-party SDK requirements"
+  provider: apple
+  url: https://developer.apple.com/support/third-party-SDK-requirements/
+  category: store-requirements
+  verifiedOn: 2026-11-30
+  notes: "verification: automated (plain HTTP or Apple docs JSON, no human review); 1 source-verified, 0 partially-verified, 0 unreadable records in registries/verification.json."
+- id: apple-app-tracking-transparency
+  title: "Apple App Tracking Transparency documentation"
+  provider: apple
+  url: https://developer.apple.com/documentation/apptrackingtransparency
+  category: privacy-manifest
+  verifiedOn: 2026-11-30
+  notes: "verification: automated (plain HTTP or Apple docs JSON, no human review); 1 source-verified, 0 partially-verified, 0 unreadable records in registries/verification.json."
+- id: apple-verifying-xcframework-origin
+  title: "Apple Verifying the origin of your XCFrameworks"
+  provider: apple
+  url: https://developer.apple.com/documentation/xcode/verifying-the-origin-of-your-xcframeworks
+  category: privacy-manifest
+  verifiedOn: 2026-11-30
+  notes: "verification: automated (plain HTTP or Apple docs JSON, no human review); 1 source-verified, 0 partially-verified, 0 unreadable records in registries/verification.json."
+- id: apple-storekit-external-purchase
+  title: "Apple StoreKit External Purchase documentation"
+  provider: apple
+  url: https://developer.apple.com/documentation/storekit/external-purchase
+  category: store-policy
+  notes: "verification: automated (plain HTTP or Apple docs JSON, no human review); 0 source-verified, 1 partially-verified, 0 unreadable records in registries/verification.json."
+- id: google-play-subscriptions-policy
+  title: "Google Play Subscriptions policy"
+  provider: google
+  url: https://support.google.com/googleplay/android-developer/answer/9900533
+  category: store-policy
+  verifiedOn: 2026-11-30
+  notes: "verification: automated (plain HTTP or Apple docs JSON, no human review); 1 source-verified, 0 partially-verified, 0 unreadable records in registries/verification.json."
+- id: google-play-families-self-certified-ads-sdk
+  title: "Play Console Help: Families Self-Certified Ads SDK Program"
+  provider: google
+  url: https://support.google.com/googleplay/android-developer/answer/9283445
+  category: store-policy
+  verifiedOn: 2026-11-30
+  notes: "verification: automated (plain HTTP or Apple docs JSON, no human review); 1 source-verified, 0 partially-verified, 0 unreadable records in registries/verification.json."
+- id: google-play-permissions-declaration
+  title: "Play Console Help: Declare permissions for your app"
+  provider: google
+  url: https://support.google.com/googleplay/android-developer/answer/9214102
+  category: store-policy
+  verifiedOn: 2026-11-30
+  notes: "verification: automated (plain HTTP or Apple docs JSON, no human review); 1 source-verified, 0 partially-verified, 0 unreadable records in registries/verification.json."
+- id: google-play-background-location-help
+  title: "Play Console Help: Understanding location in the background permissions"
+  provider: google
+  url: https://support.google.com/googleplay/android-developer/answer/9799150
+  category: store-policy
+  verifiedOn: 2026-11-30
+  notes: "verification: automated (plain HTTP or Apple docs JSON, no human review); 1 source-verified, 0 partially-verified, 0 unreadable records in registries/verification.json."
+- id: google-play-query-all-packages-help
+  title: "Play Console Help: QUERY_ALL_PACKAGES permission"
+  provider: google
+  url: https://support.google.com/googleplay/android-developer/answer/10158779
+  category: store-policy
+  verifiedOn: 2026-11-30
+  notes: "verification: automated (plain HTTP or Apple docs JSON, no human review); 1 source-verified, 0 partially-verified, 0 unreadable records in registries/verification.json."
+- id: google-play-sms-call-log-help
+  title: "Play Console Help: Use of SMS or Call Log permission groups"
+  provider: google
+  url: https://support.google.com/googleplay/android-developer/answer/10208820
+  category: store-policy
+  verifiedOn: 2026-11-30
+  notes: "verification: automated (plain HTTP or Apple docs JSON, no human review); 1 source-verified, 0 partially-verified, 0 unreadable records in registries/verification.json."
+- id: google-play-billing-library-deprecation
+  title: "Android Developers: Google Play Billing Library version deprecation"
+  provider: google
+  url: https://developer.android.com/google/play/billing/deprecation-faq
+  category: store-requirements
+  verifiedOn: 2026-11-30
+  notes: "verification: automated (plain HTTP or Apple docs JSON, no human review); 1 source-verified, 0 partially-verified, 0 unreadable records in registries/verification.json."
+- id: android-16kb-page-sizes
+  title: "Android Developers: Support 16 KB page sizes"
+  provider: google
+  url: https://developer.android.com/guide/practices/page-sizes
+  category: store-requirements
+  verifiedOn: 2026-11-30
+  notes: "verification: automated (plain HTTP or Apple docs JSON, no human review); 1 source-verified, 0 partially-verified, 0 unreadable records in registries/verification.json."
+- id: google-play-user-choice-billing
+  title: "Play Console Help: Understanding user choice billing on Google Play"
+  provider: google
+  url: https://support.google.com/googleplay/android-developer/answer/13821247
+  category: store-policy
+  verifiedOn: 2026-11-30
+  notes: "verification: automated (plain HTTP or Apple docs JSON, no human review); 1 source-verified, 0 partially-verified, 0 unreadable records in registries/verification.json."

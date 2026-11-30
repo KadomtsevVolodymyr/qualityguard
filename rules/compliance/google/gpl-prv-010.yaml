@@ -1,0 +1,60 @@
+id: GPL-PRV-010
+version: 1.0.0
+title: SDK compliance evidence available on request
+category: store-compliance
+subcategory: privacy
+status: active
+classification: mandatory
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - manual
+implementationStatus: manual-only
+applicability:
+  androidAppBundlesThirdPartySdks: true
+intent: SDKs that collect data by default must be provable compliant within 2 weeks of a Play request.
+checks:
+  - Confirm a process exists to obtain SDK vendor evidence.
+acceptanceCriteria:
+  - Process documented.
+exceptions:
+  - SDKs that collect nothing.
+falsePositiveIndicators:
+  - None.
+evidence:
+  required:
+    - processDocument
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: google-play-user-data-policy
+    section: "Prominent Disclosure & Consent Requirement"
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+agentConditions:
+  - App bundles third-party SDKs that collect data by default
+audit:
+  mode: manual
+  discover:
+    - SDK list from build.gradle, build.gradle.kts, pubspec.yaml and Podfile
+  procedure:
+    - List third-party SDKs from dependency files and mark those that collect data by default.
+    - Check (human step) that a documented process exists to obtain each collecting SDK's compliance evidence within the window stated in the rule.
+    - Record the process owner and where the evidence is stored.
+  validEquivalents:
+    - SDKs that collect nothing (source exception)
+  failSignals:
+    - No process exists to obtain compliance evidence from a collecting SDK vendor
+  passSignals:
+    - Documented process covers each collecting SDK
+  manualEvidence: Developer's internal SDK compliance process document, the owner, and the vendor contact or evidence location for each collecting SDK. The response window stated in the rule was not checked against the current policy text in this audit.

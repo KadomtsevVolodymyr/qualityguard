@@ -1,0 +1,67 @@
+id: GPL-PAY-001
+version: 1.0.0
+title: Digital in-app features use Google Play billing
+category: store-compliance
+subcategory: payments
+status: active
+classification: mandatory
+severity: critical
+fixRisk: high
+autofix: none
+owner: qualityguard-core
+platforms:
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  androidAppSellsDigitalGoods: true
+intent: Payments policy Section 2 requires Play billing for in-app features, content and services including virtual currency and subscriptions unless an exception applies.
+checks:
+  - Find digital purchase flows and payment SDKs.
+  - Exception eligibility (Section 3, 8, 9) is manual.
+acceptanceCriteria:
+  - Digital purchases use Play Billing or a documented exception.
+exceptions:
+  - Physical goods and services, peer-to-peer payments, donations and listed exceptions.
+falsePositiveIndicators:
+  - Payment SDK for physical goods only.
+evidence:
+  required:
+    - fileLocation
+    - exceptionBasis
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: google-play-payments-policy
+    section: Section 2 (In-app purchases)
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+agentConditions:
+  - App sells in-app features, content, subscriptions or virtual currency
+audit:
+  mode: ai-assisted
+  discover:
+    - "billing SDKs: com.android.billingclient, BillingClient, in_app_purchase, purchases_flutter, RevenueCat, StoreKit"
+    - "other payment SDKs: Stripe, PaymentSheet, Braintree, Adyen, PayPal, PaymentIntent"
+    - "purchase UI: paywall, premium, unlock, coins, gems, subscribe, buy"
+  procedure:
+    - Find every purchase flow for digital content, features, subscriptions or virtual currency.
+    - Identify the payment mechanism used for each flow.
+    - For flows that do not use Play Billing, record which documented exception the developer relies on (eligibility is a human decision).
+  validEquivalents:
+    - Payments for physical goods or services
+    - Peer-to-peer payments, donations and other exceptions listed in the source
+  failSignals:
+    - Digital feature bought through a non-Play payment provider with no exception
+    - Subscription or virtual currency sold without Play Billing
+  passSignals:
+    - Digital purchases use Play Billing, or a documented exception covers each non-Play flow
+  manualEvidence: Exception eligibility (Sections 3, 8 and 9 of the payments policy) is decided by a human. Record the exception claimed for each non-Play flow and the evidence for it.

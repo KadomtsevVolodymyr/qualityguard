@@ -1,0 +1,73 @@
+id: UX-INT-010
+version: 1.0.0
+title: Dismissing a sheet or dialog does not discard typed input
+category: usability
+subcategory: interaction-quality
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appHasSheetsOrDialogsWithInput: true
+intent: Stop an accidental scrim tap or drag from discarding text the user has typed into a sheet or dialog.
+checks:
+  - Find sheets and dialogs that contain text fields or other user input
+  - Check whether scrim tap, drag or back dismisses them
+  - Check whether dismissal with non-empty input warns, keeps a draft or is blocked
+acceptanceCriteria:
+  - Dismissing a sheet with typed input either asks for confirmation or keeps the draft
+  - Reopening the sheet does not silently lose the entered text
+exceptions:
+  - Dialogs with confirmation only and no typed input
+falsePositiveIndicators:
+  - Input is held in state that survives dismissal and restores on reopen
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+    - reproductionSteps
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: material-bottom-sheets
+  - sourceId: apple-hig-sheets
+requires:
+  - editableTextInput
+agentConditions:
+  - The app shows sheets or dialogs with text fields
+audit:
+  mode: ai-assisted
+  discover:
+    - "Flutter: showModalBottomSheet with TextField and default isDismissible, showDialog with barrierDismissible: true in lib/**/*.dart"
+    - "SwiftUI: .sheet with TextField and no interactiveDismissDisabled in **/*.swift"
+    - "Compose: ModalBottomSheet or Dialog with TextField and onDismissRequest that clears state in **/*.kt"
+    - "Web: modal dialog with TextField that closes on backdrop click in **/*.tsx"
+  procedure:
+    - List sheets and dialogs that include user input
+    - Check the dismissal paths (scrim, drag, back)
+    - Check the input state handling on dismissal
+    - Rule out dialogs with no typed input
+  validEquivalents:
+    - Discard prompt shown when the input is not empty
+    - Draft kept in state and restored when the sheet reopens
+  failSignals:
+    - A sheet or dialog with a form is dismissed by tapping the scrim or dragging down, and its typed content is discarded without warning or draft
+  passSignals:
+    - Dismissal with typed input warns or keeps the entered text
+  runtimeCheck: Type text into a sheet or dialog, then tap outside it or drag it down. Confirm the user is warned or the text is kept on reopen.

@@ -1,0 +1,63 @@
+id: BE-JOB-002
+version: 1.0.0
+title: Dead-letter handling for failing jobs
+category: backend
+subcategory: job
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  runsBackgroundJobs: true
+intent: Poison messages that fail forever block queues or are silently lost.
+checks:
+  - Check that queues define a maximum delivery count and a dead-letter destination that is monitored.
+acceptanceCriteria:
+  - Repeatedly failing messages move to a dead-letter store and raise an alert.
+exceptions:
+  - Fire-and-forget telemetry jobs where loss is acceptable.
+falsePositiveIndicators:
+  - The managed queue service applies a redrive policy defined in infrastructure code.
+evidence:
+  required:
+    - fileLocation
+    - affectedHandler
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: google-sre-book
+requires:
+  - backgroundJobs
+audit:
+  mode: ai-assisted
+  discover:
+    - "Queue configuration: maxRetries, attempts, max_retries, maxReceiveCount, redrive policy, deadLetterQueue, dead_letter, dlq, retry_policy in queue or worker setup"
+    - "Infrastructure definitions for queues: Terraform aws_sqs_queue redrive_policy, Pub/Sub dead letter topic, serverless.yml queue settings"
+  procedure:
+    - Find each queue or job type and its maximum delivery or attempt count.
+    - Check that a dead-letter destination is configured in code or infrastructure and that it is monitored (alarm, dashboard or alert rule).
+    - Confirm failing jobs without a dead-letter path are not silently dropped by a catch-all.
+  validEquivalents:
+    - Managed queue redrive policy defined in infrastructure code with a DLQ alarm
+    - Fire-and-forget telemetry jobs where loss is documented as acceptable
+  failSignals:
+    - Retry loop with no attempt limit on a queue consumer
+    - No dead-letter destination configured for a queue that carries business data
+    - Dead-letter queue exists but has no alarm or consumer
+  passSignals:
+    - Max attempts is finite and failing messages move to a DLQ
+    - A DLQ alert or dashboard exists in the repo or infrastructure code

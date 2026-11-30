@@ -1,0 +1,64 @@
+id: DLC-BKP-001
+version: 1.0.0
+title: "Restore from backup leaves the app and server data consistent"
+category: database
+subcategory: data-lifecycle
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - "universal"
+technologies:
+  - "universal"
+verificationMethods:
+  - "static"
+  - "manual"
+implementationStatus: ai-instructed
+applicability:
+  hasBackupOrRestore: true
+intent: "A restore that brings back one store without its counterpart leaves references pointing to records that do not exist."
+checks:
+  - "Find backup and restore code and the stores each one covers"
+  - "Check restored records keep their foreign keys and references to other stores, or are re-linked on restore"
+  - "Check restore is idempotent and does not duplicate records that already exist"
+acceptanceCriteria:
+  - "After a restore, references between restored records and other stores resolve, and running the restore twice creates no duplicates"
+exceptions:
+  - "Apps where backup is provided only by the platform at the device level with no app-level restore"
+falsePositiveIndicators:
+  - "Restore re-links references by stable ids"
+  - "Restore validates reference integrity and reports the result"
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references: []
+requires: []
+agentConditions:
+  - "App offers user backup or restore, or stores data in more than one system that must match"
+audit:
+  mode: ai-assisted
+  discover:
+    - "\"**/*.{dart,kt,java,swift,ts,tsx,js,py,go,sql}\""
+    - "Identifiers: backup, restore, import, export, dump, pg_restore, mysqldump, Backup, BackupAgent, importData, seed"
+  procedure:
+    - "Find the restore entry point and the stores it writes"
+    - "Check how foreign keys or external references are reconstructed"
+    - "Check a second run for duplicate creation or overwrite"
+    - "Report only when a restore leaves dangling references or duplicates records"
+  validEquivalents:
+    - "Restore by stable business key with upsert"
+    - "Platform device backup with app-level state excluded and documented"
+  failSignals:
+    - "Restoring orders creates new customer ids, so the restored orders point to customers that were never restored"
+    - "Running import twice doubles every line item"
+  passSignals:
+    - "Restore keeps references consistent and is safe to run again"

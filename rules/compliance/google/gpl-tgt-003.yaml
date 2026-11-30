@@ -1,0 +1,64 @@
+id: GPL-TGT-003
+version: 1.0.0
+title: Android TV and XR apps target API level 34
+category: store-compliance
+subcategory: target-api
+status: active
+classification: mandatory
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+implementationStatus: ai-instructed
+applicability:
+  androidAppPublishedToGooglePlay: true
+  formFactor: tv-or-xr
+intent: Android TV (since August 31, 2025) and Android XR (from August 31, 2026) new apps and updates need Android 14 (API 34) or higher.
+checks:
+  - Read targetSdk of the TV or XR module.
+acceptanceCriteria:
+  - Value is 34 or higher.
+exceptions:
+  - Permanently private apps.
+falsePositiveIndicators:
+  - Phone modules follow GPL-TGT-001.
+evidence:
+  required:
+    - gradleFile
+    - targetSdkValue
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: google-play-target-api-help
+    section: Starting August 31, 2026 (page header and tables)
+    verifiedOn: 2026-11-30
+effectiveFrom: 2025-08-31
+requires:
+  - mobileApp
+agentConditions:
+  - App is an Android TV or Android XR app
+audit:
+  mode: ai-assisted
+  discover:
+    - uses-feature android.software.leanback or android.hardware.type.television in manifests
+    - XR feature declarations in manifests
+    - build.gradle targetSdk in the TV or XR module
+  procedure:
+    - Identify Android TV and Android XR modules from their manifest features.
+    - Read the effective targetSdk in each module's build file and merged manifest.
+    - Compare the value with 34.
+  validEquivalents:
+    - Phone modules in the same project, which are covered by GPL-TGT-001
+  failSignals:
+    - TV or XR module ships with targetSdk below 34
+  passSignals:
+    - TV or XR module targets 34 or higher

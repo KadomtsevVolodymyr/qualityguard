@@ -1,0 +1,69 @@
+id: ACC-VIS-001
+version: 1.0.0
+title: Text contrast meets minimum
+category: accessibility
+subcategory: visual
+status: active
+classification: conditional
+severity: high
+fixRisk: low
+autofix: conditional
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - runtime
+implementationStatus: ai-instructed
+applicability:
+  appHasText: true
+intent: Make text readable against its background.
+checks:
+  - Measure contrast of text and backgrounds
+  - Check states
+acceptanceCriteria:
+  - Normal text at least 4.5:1 and large text 3:1
+  - Holds in all themes
+exceptions:
+  - Disabled and decorative text
+falsePositiveIndicators:
+  - Design tokens already audited
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+    - reproductionSteps
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: wcag22
+  - sourceId: material-a11y
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "Colour tokens: ThemeData, ColorScheme, Colors.* in lib/**/*.dart; UIColor and asset colours in **/*.swift and .xcassets; Color and MaterialTheme in **/*.kt; CSS custom properties and hex values in **/*.css, **/*.scss, theme files"
+    - "Text styles: TextStyle color, Text color, foregroundColor, color: in component files"
+    - "Backgrounds: Container color, Scaffold backgroundColor, surface and card tokens"
+  procedure:
+    - Collect the text colour and the background colour each text style is used on (token or literal), for each theme variant.
+    - Compute the contrast ratio between each pair using the WCAG relative luminance formula (or the design-token audit output if present).
+    - "Apply the thresholds: 4.5:1 for normal text, 3:1 for large text (18 pt regular or 14 pt bold and above)."
+    - Report only pairs where the background is known. Translucent or image backgrounds need a runtime check and are reported as NEEDS_RUNTIME_TEST.
+  validEquivalents:
+    - Pairs that meet the ratio in every theme variant
+    - Disabled and decorative text, which the rule excludes
+    - Token pairs already verified by a design-token contrast audit, cited by file
+  failSignals:
+    - A text colour and its actual background give a ratio below 4.5:1 for normal text or 3:1 for large text, computed from the values in code
+    - Text on a component surface fails in dark mode or in a hover or pressed state
+  passSignals:
+    - Every text colour pair reviewed meets the threshold in each theme and state

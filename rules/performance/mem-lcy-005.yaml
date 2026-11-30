@@ -1,0 +1,65 @@
+id: MEM-LCY-005
+version: 1.0.0
+title: No state update after dispose
+category: performance
+subcategory: memory-lifecycle
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: conditional
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: static-validator
+applicability:
+  lifecycleObjects: true
+intent: Prevent crashes from late async completion.
+checks:
+  - Check async continuations guard against disposed or unmounted owners.
+acceptanceCriteria:
+  - Late results do not touch disposed state.
+exceptions:
+  - Global state holders.
+falsePositiveIndicators:
+  - The behavior 'No state update after dispose' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: flutter-dispose
+  - sourceId: android-perf
+  - sourceId: apple-perf
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - Async completion in component or view model code (await, then, Future, async, Task, Promise, DispatchQueue.main.async, lifecycleScope, setState, notifyListeners, mutableState assignments)
+    - Guards (mounted, isDisposed, isAlive, cancelled, weak self, [weak self], isFinishing, ViewModel cleared)
+  procedure:
+    - Find async operations started by a screen or component that update its state after the await or callback.
+    - Check each completion checks the owner is still alive (mounted, disposed, weak reference is nil, job cancelled) before writing state or calling setState.
+    - Rule out a framework that cancels or ignores completions for disposed owners (lifecycle-scoped coroutines, Riverpod or Bloc with auto-dispose).
+  validEquivalents:
+    - Framework scope that drops completions after disposal
+    - Update to a global store that is alive for the app session
+  failSignals:
+    - setState or notifyListeners called after await with no mounted check
+    - Closure captures a view or controller strongly and writes to it after the screen is closed
+    - Background callback updates UI without a liveness check
+  passSignals:
+    - Mounted or alive check before each post-await state write
+    - Owner cancels its work on dispose

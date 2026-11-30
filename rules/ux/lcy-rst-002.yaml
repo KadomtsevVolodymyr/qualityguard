@@ -1,0 +1,72 @@
+id: LCY-RST-002
+version: 1.0.0
+title: Scroll position is preserved
+category: usability
+subcategory: state-restoration
+status: active
+classification: conditional
+severity: low
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - runtime
+implementationStatus: ai-instructed
+applicability:
+  appHasScrollableLists: true
+intent: Maintain scroll position across navigation and rotation.
+checks:
+  - Scroll a long list to a middle position, open an item, and navigate back
+  - Rotate or resize the device while the list is scrolled and check the position
+  - Check the list does not jump to the top on rebuild, unless it refreshes its data on return by design
+acceptanceCriteria:
+  - Scroll position is kept when returning from detail and across rotation
+  - Lists do not visibly jump when they reload
+exceptions:
+  - Feed lists that refresh and reset to the top on return by design
+falsePositiveIndicators:
+  - List keys or stable identities keep the position across rebuilds (verify the position after the run)
+  - Scroll position restored by the navigation framework or PageStorageKey
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+    - reproductionSteps
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: android-saving-state
+  - sourceId: apple-hig
+audit:
+  mode: runtime
+  discover:
+    - "Dart: ListView without PageStorageKey, ScrollController recreated in build, Navigator push and pop on lists"
+    - "Swift: List or ScrollView recreated on navigation without scroll restoration"
+    - "Kotlin/Compose: LazyColumn with rememberLazyListState inside a composable recreated on navigation, rememberSaveable for scroll state"
+    - "Web: scroll restoration settings in the router, scrollRestoration history API"
+  procedure:
+    - Find list screens and where their scroll controllers or states are created
+    - Check whether the state is kept across navigation, using PageStorageKey, rememberSaveable or the router scroll restoration
+    - Run the runtime check to confirm the position after going back and after rotation
+    - Exclude lists the exceptions list names
+  validEquivalents:
+    - Router scroll restoration configured for the list route
+    - Shared list state held in the view model and reused on return
+  failSignals:
+    - Going back from a detail screen returns the list to the top
+    - Rotating the device resets a long list to its first item
+  passSignals:
+    - Returning from detail restores the scroll offset
+    - Rotation keeps the offset
+  runtimeCheck: On a long list, scroll to about the middle, open an item, press back. Then scroll again and rotate or resize the device. Pass when the list shows the same position after back navigation and after rotation without a jump to the top.

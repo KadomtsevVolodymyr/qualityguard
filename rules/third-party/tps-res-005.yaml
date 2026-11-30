@@ -1,0 +1,65 @@
+id: TPS-RES-005
+version: 1.0.0
+title: "Push provider unavailability does not block in-app flows"
+category: notifications
+subcategory: third-party-resilience
+status: active
+classification: conditional
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - "ios"
+  - "android"
+  - "web"
+technologies:
+  - "universal"
+verificationMethods:
+  - "static"
+  - "manual"
+implementationStatus: ai-instructed
+applicability:
+  pushNotifications: true
+intent: "Push token registration or the push SDK failing must not block sign-in, onboarding or the main screen."
+checks:
+  - "Find push token retrieval and registration calls and where they sit in the startup and sign-in sequence"
+  - "Check the sign-in and onboarding flow does not await token registration without a timeout"
+  - "Check a failed registration is retried later and not reported to the user as an error blocking the app"
+acceptanceCriteria:
+  - "Sign-in and onboarding complete when push registration fails, and registration is retried later"
+exceptions:
+  - "Apps where push is a required sign-in step, documented"
+falsePositiveIndicators:
+  - "Registration fire-and-forget with retry"
+  - "Bounded await with timeout"
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references: []
+requires:
+  - "pushNotifications"
+audit:
+  mode: ai-assisted
+  discover:
+    - "\"**/*.{dart,kt,java,swift,ts,tsx,js}\""
+    - "Identifiers: getToken, FirebaseMessaging, registerForRemoteNotifications, requestPermission, onesignal, OneSignal.login, expo-notifications getExpoPushTokenAsync"
+  procedure:
+    - "Find token retrieval and registration calls in the sign-in path"
+    - "Check whether the sign-in flow awaits them and with what timeout"
+    - "Check the failure branch for retry or user-facing error"
+    - "Report only when a push failure blocks progress or shows a blocking error"
+  validEquivalents:
+    - "Registration retried in background"
+    - "Push registration after first screen"
+  failSignals:
+    - "Onboarding waits on a push token that never returns on a restricted network and the Next button stays disabled"
+    - "Sign-in shows 'Could not register device' as a blocking error and the user cannot enter the app"
+  passSignals:
+    - "Push failures are retried quietly and never block sign-in or the main screen"

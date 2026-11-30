@@ -1,0 +1,63 @@
+id: DB-TXN-003
+version: 1.0.0
+title: Isolation level fits the invariant
+category: database
+subcategory: txn
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - postgresql
+  - mysql
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  performsReadModifyWrite: true
+intent: Default isolation permits lost updates and write skew for check-then-act logic.
+checks:
+  - Review check-then-act flows for locking reads, serializable isolation or constraints.
+acceptanceCriteria:
+  - Concurrent runs cannot violate the invariant.
+exceptions:
+  - Idempotent single-statement updates.
+falsePositiveIndicators:
+  - Unique constraint guards the invariant.
+evidence:
+  required:
+    - fileLocation
+    - affectedQueryOrSchema
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: postgres-docs
+requires:
+  - sqlDatabase
+audit:
+  mode: ai-assisted
+  discover:
+    - "Check-then-act code: SELECT then INSERT or UPDATE in separate statements, if (balance >= amount) before update, count-based limits checked before insert, inventory decrement logic, coupon redemption checks"
+    - "Locking and isolation: SELECT ... FOR UPDATE, FOR SHARE, SERIALIZABLE, REPEATABLE READ settings, isolation option on transaction starts, optimistic version checks"
+  procedure:
+    - Find read-then-decide-then-write flows that protect an invariant (balance, stock, seat count, uniqueness, quota).
+    - Check the flow uses a locking read, serializable isolation, a conditional single UPDATE, or a unique constraint.
+    - Rule out idempotent single-statement updates and invariants guarded by a unique constraint.
+  validEquivalents:
+    - Conditional UPDATE ... WHERE stock > 0 with rows-affected check
+    - SELECT ... FOR UPDATE inside a transaction
+    - Unique constraint guarding the invariant
+  failSignals:
+    - SELECT stock then UPDATE stock = stock - 1 in application code with no lock or conditional
+    - Coupon redeemed check by SELECT followed by INSERT with no unique constraint
+  passSignals:
+    - Invariant-protecting flows use a locking read, serializable isolation, a conditional update or a unique constraint

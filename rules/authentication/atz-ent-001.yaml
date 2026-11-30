@@ -1,0 +1,70 @@
+id: ATZ-ENT-001
+version: 1.0.0
+title: Paid entitlements verified server-side
+category: authentication
+subcategory: entitlements
+status: active
+classification: conditional
+severity: high
+fixRisk: high
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - ai-assisted
+implementationStatus: ai-instructed
+applicability:
+  hasPaidFeatures: true
+intent: Purchases and subscription state must be verified on a trusted backend, not asserted by the client.
+checks:
+  - Check receipt or entitlement validation location
+  - Look for client-set premium flags that unlock server resources
+acceptanceCriteria:
+  - Server validates store receipts or provider webhooks
+  - Premium API access depends on server state
+exceptions:
+  - Purely local cosmetic unlocks
+falsePositiveIndicators:
+  - Verification delegated to a managed provider server
+evidence:
+  required:
+    - fileLocation
+    - validationFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-masvs
+  - sourceId: owasp-top10
+requires: []
+agentConditions:
+  - App sells paid features, subscriptions or in-app purchases
+audit:
+  mode: ai-assisted
+  discover:
+    - "Receipt and purchase verification: verifyReceipt, validateReceipt, purchases.products.get, subscriptions.get, App Store Server API, Google Play Developer API, RevenueCat webhooks, Stripe webhooks, constructEvent"
+    - "Client-set entitlement flags: isPremium, is_pro, hasSubscription, entitlement, unlocked, plan === 'pro' read from request or local storage"
+  procedure:
+    - "Find where entitlement state is set and by which code path: client purchase callback or server-side verification"
+    - Trace each premium API or resource to the check that reads entitlement
+    - Check that the server validates store receipts or provider webhooks before granting access
+    - Rule out cosmetic-only unlocks, and managed-provider setups where the backend queries the provider's verified entitlement state
+  validEquivalents:
+    - Managed entitlement provider whose verified state is queried by the backend
+    - Client-side cosmetic unlocks that grant no server resource access
+  failSignals:
+    - Premium API accepts a client-sent isPremium or plan flag
+    - Entitlement set only from the client purchase callback with no server validation
+  passSignals:
+    - Server checks receipt or provider webhook state before serving premium resources
+    - Entitlement read from server-side state on each premium request
+  runtimeCheck: With a non-subscribed test account, call a premium endpoint directly with a client-side premium flag set; expect rejection.

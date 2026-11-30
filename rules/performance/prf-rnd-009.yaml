@@ -1,0 +1,64 @@
+id: PRF-RND-009
+version: 1.0.0
+title: Startup path deferred initialization
+category: performance
+subcategory: rendering-main-thread
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  uiScreens: true
+intent: Reduce time to first frame.
+checks:
+  - Check non-essential SDKs and data loads are deferred after first render.
+acceptanceCriteria:
+  - Launch does not await non-critical initialization.
+exceptions:
+  - Initialization required before first screen, such as auth state.
+falsePositiveIndicators:
+  - The behavior 'Startup path deferred initialization' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: flutter-perf
+  - sourceId: android-perf
+  - sourceId: apple-perf
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - App entry and startup code (main(), main.dart runApp, Application.onCreate, AppDelegate didFinishLaunching, index.tsx, App init, splash screen code)
+    - Awaited initializations before the first screen (await Firebase.initializeApp, await SDK init, await remote config, await database open, initialize() calls)
+  procedure:
+    - List the awaited work before the first frame or the first screen.
+    - Classify each item as essential (auth state, routing, theme) or non-essential (analytics, ads, remote config, prefetch).
+    - Check non-essential items run after first render or in the background.
+  validEquivalents:
+    - Initialization required before the first screen such as auth state, routing or required config
+    - SDK initialization that must complete before the SDK is used, performed lazily
+  failSignals:
+    - Analytics, ads or prefetch awaited before runApp or the first screen
+    - Multiple network calls awaited sequentially at startup
+  passSignals:
+    - Only essential setup is awaited before first frame
+    - Non-essential SDKs initialized after the first screen or in parallel

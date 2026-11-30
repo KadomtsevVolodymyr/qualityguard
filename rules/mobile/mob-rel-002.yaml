@@ -1,0 +1,67 @@
+id: MOB-REL-002
+version: 1.0.0
+title: Cleartext traffic disallowed
+category: mobile
+subcategory: release-config
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: static-validator
+applicability:
+  mobileRelease: true
+intent: Enforce encryption.
+checks:
+  - Check usesCleartextTraffic is false and ATS exceptions are minimal.
+acceptanceCriteria:
+  - Production uses HTTPS only.
+exceptions:
+  - Local dev flavors.
+falsePositiveIndicators:
+  - The behavior 'Cleartext traffic disallowed' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: android-manifest
+  - sourceId: app-store-review
+  - sourceId: owasp-masvs
+requires:
+  - mobileApp
+audit:
+  mode: ai-assisted
+  discover:
+    - android/app/src/main/AndroidManifest.xml (android:usesCleartextTraffic) and res/xml/network_security_config.xml (cleartextTrafficPermitted, domain-config)
+    - iOS Info.plist NSAppTransportSecurity (NSAllowsArbitraryLoads, NSExceptionDomains, NSAllowsLocalNetworking)
+    - Base URL and environment config (http:// strings in release flavor, config files, .env.production)
+  procedure:
+    - Check the Android manifest and network security config for cleartext permission in the release configuration.
+    - Check the iOS ATS settings for arbitrary loads and exception domains that cover production hosts.
+    - Search the release config for http:// base URLs or endpoints.
+  validEquivalents:
+    - Cleartext allowed only for localhost or emulator hosts in a debug-only network security config
+    - ATS exception for one legacy host with a documented reason
+  failSignals:
+    - usesCleartextTraffic="true" or cleartextTrafficPermitted for a production domain
+    - NSAllowsArbitraryLoads true in the release Info.plist
+    - Production base URL uses http://
+  passSignals:
+    - Production traffic is HTTPS only
+    - Cleartext permitted only in debug network config

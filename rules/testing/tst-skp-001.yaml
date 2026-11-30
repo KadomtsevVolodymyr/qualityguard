@@ -1,0 +1,64 @@
+id: TST-SKP-001
+version: 1.0.0
+title: Skipped tests are tracked
+category: testing
+subcategory: skp
+status: active
+classification: recommendation
+severity: low
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - manual
+  - ai-assisted
+implementationStatus: ai-instructed
+applicability:
+  hasAutomatedTests: true
+intent: Permanently skipped tests are dead protection.
+checks:
+  - Check skipped or disabled tests carry a reason and issue reference.
+acceptanceCriteria:
+  - No unexplained skipped tests remain.
+exceptions:
+  - Platform-conditional skips.
+falsePositiveIndicators:
+  - Skip list is reviewed on a schedule.
+evidence:
+  required:
+    - fileLocation
+    - affectedTestOrFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: martin-fowler-testing
+requires:
+  - automatedTests
+audit:
+  mode: ai-assisted
+  discover:
+    - "skip markers: @Skip, skip:, xit(, it.skip, describe.skip, test.skip, @pytest.mark.skip, @unittest.skip, @Disabled, @Ignore, XCTSkip, skipIf"
+    - runner exclusion config that drops tests from runs
+    - comments or marker arguments that reference issues
+  procedure:
+    - Grep test directories and runner config for skip and disable markers.
+    - For each, check for a reason and an issue reference in the marker argument or a nearby comment.
+    - Exclude platform-conditional skips that have an explicit condition.
+  validEquivalents:
+    - Platform-conditional skips with an explicit condition (per exceptions)
+    - Skip list reviewed on a schedule, with dated entries
+  failSignals:
+    - A skipped test has no reason and no issue reference
+    - A skip marker is added with no linked issue and no removal plan
+  passSignals:
+    - Every skipped test has a reason and an issue reference, or is conditional on a platform

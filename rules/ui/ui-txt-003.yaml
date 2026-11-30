@@ -1,0 +1,71 @@
+id: UI-TXT-003
+version: 1.0.0
+title: Changing button labels do not shift the layout
+category: usability
+subcategory: text-layout
+status: active
+classification: conditional
+severity: low
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appHasStatefulLabels: true
+intent: Prevent a button whose label changes (Save to Saving...) from resizing and moving the controls around it.
+checks:
+  - Find buttons whose label switches between states of different length
+  - Check whether the button width or height changes with the label
+  - Check whether neighbouring controls move when the label changes
+acceptanceCriteria:
+  - A label change keeps the button size or the neighbouring controls stay in place
+  - The control the user just tapped stays under the pointer
+exceptions:
+  - Buttons that resize by design with a single state change while no other control is near
+falsePositiveIndicators:
+  - A fixed minimum width or a spinner that replaces the label without a size change
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: material-design
+requires: []
+agentConditions:
+  - The app changes button labels during loading or submission
+audit:
+  mode: ai-assisted
+  discover:
+    - "Flutter: ElevatedButton child switched between Text and other text with different length, no constraints or minimumSize in lib/**/*.dart"
+    - "SwiftUI: Button label conditional on state with no frame(minWidth:) in **/*.swift"
+    - "Compose: Button Text switched by state with no Modifier.widthIn in **/*.kt"
+    - "Web: button text ternary with no min-width in **/*.tsx"
+  procedure:
+    - List buttons whose label changes with state
+    - Compare the label lengths of the states
+    - Check whether the button has a minimum width or a fixed size
+    - Check whether neighbouring controls are affected by the size change
+  validEquivalents:
+    - Button with a minimum width that fits the longest state label
+    - Spinner that replaces the label without changing the button size
+  failSignals:
+    - A button label changes to a longer state text and the button resizes so neighbouring controls move under the pointer
+    - A status text swap changes the line count and pushes the controls below it down
+  passSignals:
+    - Label changes keep the layout stable at every state
+  runtimeCheck: Trigger a save on a form with a button next to another control. Confirm the button size and the position of the neighbouring control do not change when the label changes.

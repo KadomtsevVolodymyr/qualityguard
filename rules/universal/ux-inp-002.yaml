@@ -1,0 +1,74 @@
+id: UX-INP-002
+version: 1.0.0
+title: Keyboard does not obscure focused input
+category: usability
+subcategory: keyboard
+status: active
+classification: conditional
+severity: medium
+fixRisk: low
+autofix: conditional
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+requires:
+  - editableTextInput
+applicability:
+  requiresEditableTextInput: true
+intent: Keep the focused input visible while the keyboard is open.
+checks:
+  - Find screens with editable inputs near the bottom of the viewport
+  - Check the layout reacts to the keyboard inset (resizeToAvoidBottomInset, MediaQuery viewInsets, adjustResize, KeyboardAvoidingView, scroll-into-view on focus)
+  - Check the primary action remains reachable by scrolling while the keyboard is open
+acceptanceCriteria:
+  - The focused input remains fully visible with the keyboard open
+  - Primary action stays reachable by scrolling
+  - Layout returns to normal when the keyboard closes
+exceptions:
+  - Full-screen non-scrolling inputs designed to sit above the keyboard.
+falsePositiveIndicators:
+  - The screen already uses a resize-aware scaffold or a scroll view that accounts for the keyboard inset.
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: apple-hig
+  - sourceId: material-design
+audit:
+  mode: ai-assisted
+  discover:
+    - "Dart: Scaffold resizeToAvoidBottomInset, MediaQuery.viewInsets.bottom, SingleChildScrollView with reverse or padding, Form in ListView, KeyboardAvoidingView equivalents"
+    - "Swift: ScrollView with keyboard avoidance, .ignoresSafeArea(.keyboard) overrides, UIKeyboardWillShowNotification handlers, IQKeyboardManager"
+    - "Kotlin/Android: android:windowSoftInputMode, WindowInsets.ime, imePadding, adjustResize, Modifier.imePadding"
+    - "Web: position fixed bottom bars, 100vh layouts, visualViewport resize handling, scrollIntoView on focus"
+  procedure:
+    - Find screens with editable inputs placed in fixed or non-scrolling layouts
+    - Check whether the screen resizes, insets or scrolls on keyboard show using one of the discover mechanisms
+    - Check bottom action bars and buttons are inside the keyboard-aware region, not hidden behind it
+    - Trace shared scaffolds or base screens for keyboard handling before reporting its absence
+  validEquivalents:
+    - Scaffold with resizeToAvoidBottomInset true and a scrollable body
+    - Full-screen input designed to sit above the keyboard with its own inset padding
+    - Chat composers that pin to the keyboard by design
+  failSignals:
+    - Fixed bottom button or input is covered by the keyboard with no scroll or resize
+    - Screen with inputs in a non-scrolling Column and resizeToAvoidBottomInset false
+  passSignals:
+    - Screen resizes or scrolls so the focused input and primary action stay visible with the keyboard open
+    - Keyboard inset is read from the platform (viewInsets, WindowInsets.ime, keyboard notifications) rather than hard-coded
+  runtimeCheck: On a small screen (iPhone SE class or a 360dp-wide Android emulator), open the form, focus the lowest input and keep the keyboard open. Confirm the focused input and the primary action are visible or scrollable into view, and the layout returns to normal after the keyboard closes.

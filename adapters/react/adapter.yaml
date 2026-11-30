@@ -1,0 +1,29 @@
+name: react
+title: React
+kind: framework
+status: guidance
+detects:
+  files: ["**/*.jsx", "**/*.tsx", "**/vite.config.{ts,js,mjs}", "**/src/main.{jsx,tsx}"]
+  dependencies: ["react", "react-dom"]
+  content: ["react-dom/client", "createRoot", "hydrateRoot", "useActionState", "getDerivedStateFromError"]
+capabilities:
+  detection: true
+  aiGuidance: true
+  staticValidators:
+    - ACC-SRD-003
+    - ACC-SRD-007
+    - MEM-LCY-004
+    - SEC-STO-006
+    - SEC-WEB-001
+    - SEC-WEB-002
+  runtime: false
+limitations:
+  - "Executable validators: ACC-SRD-003, ACC-SRD-007, MEM-LCY-004, SEC-STO-006, SEC-WEB-001, SEC-WEB-002. JavaScript, TypeScript, JSX and TSX are parsed with the TypeScript compiler AST for part of these checks; HTML, Vue and Svelte templates and other languages are matched by patterns. Everything else is review-only."
+  - "Covers React DOM applications. Next.js, Vue, Angular and Svelte have their own adapters."
+  - "Routing guidance names React Router; other routers (TanStack Router, Wouter) follow the same concepts but different APIs."
+  - "Does not prove runtime behavior (focus order, announcements, hydration mismatches) without a running app."
+versionNotes:
+  - "React 19 stable: <form action>, useActionState, useFormStatus, useOptimistic, use(), ref as a prop, createRoot onCaughtError/onUncaughtError. Verify against current docs."
+  - "React 18 and earlier: ReactDOM.useFormState and ReactDOM.render (legacy). Both are valid in old code; do not report them as bugs by themselves."
+  - "React Router v7 is published as react-router; v6 uses react-router-dom. Verify API names against current docs."
+guidance: guidance.md

@@ -1,0 +1,65 @@
+id: DB-CON-001
+version: 1.0.0
+title: Constraints enforce core invariants
+category: database
+subcategory: con
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - postgresql
+  - mysql
+  - sqlite
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  definesRelationalSchema: true
+intent: Application checks alone cannot prevent duplicates or nulls under concurrency.
+checks:
+  - Check required columns are NOT NULL and natural unique keys have UNIQUE constraints.
+acceptanceCriteria:
+  - Violating rows cannot be inserted even by concurrent writers.
+exceptions:
+  - Staging tables for raw imports.
+falsePositiveIndicators:
+  - Uniqueness is guaranteed by a unique index defined in migrations.
+evidence:
+  required:
+    - fileLocation
+    - affectedQueryOrSchema
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: postgres-docs
+requires:
+  - sqlDatabase
+audit:
+  mode: ai-assisted
+  discover:
+    - "Schema files: migrations/**, db/migrate, prisma/schema.prisma, *.sql, schema.rb, Alembic versions, Flyway V*__.sql, Entity definitions with @Column(nullable), TypeORM @Unique, Sequelize allowNull and unique"
+    - "Constraint DDL: NOT NULL, UNIQUE, CREATE UNIQUE INDEX, PRIMARY KEY, CHECK"
+  procedure:
+    - List tables and the columns the application treats as required or identifying (ids, emails, slugs, external ids, foreign keys).
+    - Check each such column is NOT NULL and natural keys have a UNIQUE constraint or unique index in migrations.
+    - Check the unique constraint is in the schema, not only validated in application code before insert.
+  validEquivalents:
+    - Unique index created in a migration instead of a UNIQUE constraint
+    - Staging tables for raw imports with the constraint enforced at promotion
+    - Composite unique key covering the natural key
+  failSignals:
+    - Email column marked required in the model but nullable and without a unique index in the migration
+    - Natural key checked with SELECT before INSERT and no unique index
+    - Required business column nullable in DDL
+  passSignals:
+    - Required columns are NOT NULL in DDL and natural keys have unique constraints or unique indexes

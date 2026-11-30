@@ -1,0 +1,68 @@
+id: PRF-RND-007
+version: 1.0.0
+title: Stable keys and identities for list items
+category: performance
+subcategory: rendering-main-thread
+status: active
+classification: recommendation
+severity: low
+fixRisk: trivial
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  uiScreens: true
+intent: Preserve state and animation correctness while reordering.
+checks:
+  - Check list items have stable keys or identifiers.
+acceptanceCriteria:
+  - Reordering retains item state.
+exceptions:
+  - Static lists.
+falsePositiveIndicators:
+  - The behavior 'Stable keys and identities for list items' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: flutter-perf
+  - sourceId: android-perf
+  - sourceId: apple-perf
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "Flutter: ListView.builder itemBuilder with no key, ValueKey, ObjectKey, UniqueKey created in build, key: UniqueKey()"
+    - "React: map(...) rendering elements without key or with key={index} on reorderable lists"
+    - "Android: DiffUtil.ItemCallback, stableIds, setHasStableIds, LazyColumn items without key"
+    - "iOS: ForEach with id: \\.self on mutable items, UITableViewDiffableDataSource identifiers"
+    - "Vue: v-for without :key, Angular: *ngFor without trackBy"
+  procedure:
+    - Find dynamic lists that can be reordered, inserted or removed.
+    - Check that each item has a stable identifier from the data (id, uuid) used as the key or identity.
+    - Flag index-based keys or keys created on each build for reorderable lists.
+  validEquivalents:
+    - Static list that never changes order
+    - Index keys on a list that only appends and has no item state
+  failSignals:
+    - Key is the list index on a list that can be reordered or filtered
+    - UniqueKey or random key created in build
+    - Keys missing on a list with per-item state such as text fields or animations
+  passSignals:
+    - Keys derived from stable item ids
+    - DiffUtil or diffable data source uses ids

@@ -1,0 +1,3261 @@
+[
+ {
+  "sourceId": "apple-app-review-guidelines",
+  "url": "https://developer.apple.com/app-store/review/guidelines/",
+  "retrievedSection": "1.2 User-Generated Content",
+  "requirement": "Apps with user-generated content must provide content filtering, a reporting mechanism with timely responses, user blocking, and published contact information.",
+  "excerpt": "A method for filtering objectionable material from being posted to the app",
+  "verifiedAt": "2026-11-30T02:35:46Z",
+  "method": "http-get-html",
+  "evidenceSha256": "1d2c70527cc22e807c1a1436b0f17f7d800051ef032d5a5a81aeced690ae1b95",
+  "effectiveDate": null,
+  "ruleIds": [
+   "APL-TEC-016"
+  ],
+  "limitations": "Guideline text is the published page; Apple may change it without notice. Rule checkability (code vs App Store Connect state) is not assessed here. Response-time quality is an operational fact.",
+  "status": "source-verified",
+  "rawSha256": "5a4c5e3169c04a1361e998455d7b53ff181e7072ca654997b72f64945e35553d"
+ },
+ {
+  "sourceId": "apple-app-review-guidelines",
+  "url": "https://developer.apple.com/app-store/review/guidelines/",
+  "retrievedSection": "1.3 Kids Category",
+  "requirement": "Kids Category apps keep outbound links and purchases behind a parental gate and send no identifiable or device data to third parties; third-party analytics and ads are discouraged.",
+  "excerpt": "must not include links out of the app, purchasing opportunities, or other distractions to kids unless reserved for a designated area behind a parental gate",
+  "verifiedAt": "2026-11-30T02:35:46Z",
+  "method": "http-get-html",
+  "evidenceSha256": "daa24d43ee05e0b165387396e03f12ea37a7809c9b2637b9726529a3eb8fea1a",
+  "effectiveDate": null,
+  "ruleIds": [
+   "APL-KID-001"
+  ],
+  "limitations": "Guideline text is the published page; Apple may change it without notice. Rule checkability (code vs App Store Connect state) is not assessed here. Category enrollment is an App Store Connect setting.",
+  "status": "source-verified",
+  "rawSha256": "5a4c5e3169c04a1361e998455d7b53ff181e7072ca654997b72f64945e35553d"
+ },
+ {
+  "sourceId": "apple-app-review-guidelines",
+  "url": "https://developer.apple.com/app-store/review/guidelines/",
+  "retrievedSection": "1.5 Developer Information",
+  "requirement": "The app and its Support URL must offer an easy way to reach the developer.",
+  "excerpt": "Make sure your app and its Support URL include an easy way to contact you",
+  "verifiedAt": "2026-11-30T02:35:46Z",
+  "method": "http-get-html",
+  "evidenceSha256": "25a5e6e37648e46352d2fc2fbe43325b64e4575646fabb3bbff1f29a2e30364d",
+  "effectiveDate": null,
+  "ruleIds": [
+   "APL-MET-003"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "5a4c5e3169c04a1361e998455d7b53ff181e7072ca654997b72f64945e35553d"
+ },
+ {
+  "sourceId": "apple-app-review-guidelines",
+  "url": "https://developer.apple.com/app-store/review/guidelines/",
+  "retrievedSection": "1.6 Data Security",
+  "requirement": "Apps need appropriate security measures to prevent unauthorized use, disclosure or access to collected user information.",
+  "excerpt": "Apps should implement appropriate security measures to ensure proper handling of user information",
+  "verifiedAt": "2026-11-30T02:35:46Z",
+  "method": "http-get-html",
+  "evidenceSha256": "188515daf72effbf3f18fc2ab1c2141dc937b91f7262eaa8517d4bfa9a1e0683",
+  "effectiveDate": null,
+  "ruleIds": [
+   "APL-PRV-023"
+  ],
+  "limitations": "Guideline text is the published page; Apple may change it without notice. Rule checkability (code vs App Store Connect state) is not assessed here. The guideline gives no concrete control list; the rule checks are interpretive.",
+  "status": "partially-verified",
+  "rawSha256": "5a4c5e3169c04a1361e998455d7b53ff181e7072ca654997b72f64945e35553d"
+ },
+ {
+  "sourceId": "apple-app-review-guidelines",
+  "url": "https://developer.apple.com/app-store/review/guidelines/",
+  "retrievedSection": "2.1(a) App Completeness",
+  "requirement": "Submissions must be final, with complete metadata and working URLs; placeholder text and empty websites are not acceptable.",
+  "excerpt": "placeholder text, empty websites, and other temporary content should be scrubbed before submission",
+  "verifiedAt": "2026-11-30T02:35:46Z",
+  "method": "http-get-html",
+  "evidenceSha256": "79fae41dae97c0f6b9f35c7fa50e69dcd912b18d66ec1dd27710f12ed2c92a4e",
+  "effectiveDate": null,
+  "ruleIds": [
+   "APL-MET-001"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "5a4c5e3169c04a1361e998455d7b53ff181e7072ca654997b72f64945e35553d"
+ },
+ {
+  "sourceId": "apple-app-review-guidelines",
+  "url": "https://developer.apple.com/app-store/review/guidelines/",
+  "retrievedSection": "2.1(a) App Completeness (demo account)",
+  "requirement": "Apps with a login must give reviewers demo credentials (or a built-in demo mode) and keep the back end running during review.",
+  "excerpt": "include demo account info (and turn on your back-end service!) if your app includes a login",
+  "verifiedAt": "2026-11-30T02:35:46Z",
+  "method": "http-get-html",
+  "evidenceSha256": "79fae41dae97c0f6b9f35c7fa50e69dcd912b18d66ec1dd27710f12ed2c92a4e",
+  "effectiveDate": null,
+  "ruleIds": [
+   "APL-MET-002"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "5a4c5e3169c04a1361e998455d7b53ff181e7072ca654997b72f64945e35553d"
+ },
+ {
+  "sourceId": "apple-app-review-guidelines",
+  "url": "https://developer.apple.com/app-store/review/guidelines/",
+  "retrievedSection": "2.1(b) App Completeness",
+  "requirement": "In-app purchases must be complete, current, reachable by the reviewer and working; unreachable items must be explained in review notes.",
+  "excerpt": "make sure they are complete, up-to-date, visible to the reviewer and functional",
+  "verifiedAt": "2026-11-30T02:35:46Z",
+  "method": "http-get-html",
+  "evidenceSha256": "0491b35755e398f87407d479ed279098e9343089f37d47d0e9625e2c2ae2a14b",
+  "effectiveDate": null,
+  "ruleIds": [
+   "APL-IAP-013"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "5a4c5e3169c04a1361e998455d7b53ff181e7072ca654997b72f64945e35553d"
+ },
+ {
+  "sourceId": "apple-app-review-guidelines",
+  "url": "https://developer.apple.com/app-store/review/guidelines/",
+  "retrievedSection": "2.2 Beta Testing",
+  "requirement": "Demo, beta and trial builds belong in TestFlight, not on the App Store.",
+  "excerpt": "Demos, betas, and trial versions of your app don\u2019t belong on the App Store",
+  "verifiedAt": "2026-11-30T02:35:46Z",
+  "method": "http-get-html",
+  "evidenceSha256": "fb9893d96e6fef51e0d1a89020c36182fa446fdfc2859055bd74e922d14f7587",
+  "effectiveDate": null,
+  "ruleIds": [
+   "APL-TEC-020"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "5a4c5e3169c04a1361e998455d7b53ff181e7072ca654997b72f64945e35553d"
+ },
+ {
+  "sourceId": "apple-app-review-guidelines",
+  "url": "https://developer.apple.com/app-store/review/guidelines/",
+  "retrievedSection": "2.3.1(a) Accurate Metadata",
+  "requirement": "New features and product changes must be described specifically in Notes for Review; misleading marketing is grounds for removal.",
+  "excerpt": "must be described with specificity in the Notes for Review section of App Store Connect",
+  "verifiedAt": "2026-11-30T02:35:46Z",
+  "method": "http-get-html",
+  "evidenceSha256": "12327eabbbc610d9efe010b2236f2b5f6ec5e439c59c5776a2c8df6a71cd8de8",
+  "effectiveDate": null,
+  "ruleIds": [
+   "APL-MET-004"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "5a4c5e3169c04a1361e998455d7b53ff181e7072ca654997b72f64945e35553d"
+ },
+ {
+  "sourceId": "apple-app-review-guidelines",
+  "url": "https://developer.apple.com/app-store/review/guidelines/",
+  "retrievedSection": "2.3.2 Accurate Metadata",
+  "requirement": "Listing metadata must make clear which featured items need additional purchases.",
+  "excerpt": "clearly indicate whether any featured items, levels, subscriptions, etc. require additional purchases",
+  "verifiedAt": "2026-11-30T02:35:46Z",
+  "method": "http-get-html",
+  "evidenceSha256": "4b96704c1d9b3829fd2dfac02dda8df7efabffb2951fa70ec5711ce20f4ede38",
+  "effectiveDate": null,
+  "ruleIds": [
+   "APL-IAP-014"
+  ],
+  "limitations": "Guideline text is the published page; Apple may change it without notice. Rule checkability (code vs App Store Connect state) is not assessed here. The listing-metadata part is verified; the SKPaymentTransactionObserver promoted-purchase handling is stated in the same paragraph.",
+  "status": "partially-verified",
+  "rawSha256": "5a4c5e3169c04a1361e998455d7b53ff181e7072ca654997b72f64945e35553d"
+ },
+ {
+  "sourceId": "apple-app-review-guidelines",
+  "url": "https://developer.apple.com/app-store/review/guidelines/",
+  "retrievedSection": "2.3.2 Accurate Metadata (promoted purchases)",
+  "requirement": "Apps promoting in-app purchases must handle the SKPaymentTransactionObserver method so a purchase can complete when the app launches.",
+  "excerpt": "your app properly handles the SKPaymentTransactionObserver method",
+  "verifiedAt": "2026-11-30T02:35:46Z",
+  "method": "http-get-html",
+  "evidenceSha256": "4b96704c1d9b3829fd2dfac02dda8df7efabffb2951fa70ec5711ce20f4ede38",
+  "effectiveDate": null,
+  "ruleIds": [
+   "APL-IAP-014"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "5a4c5e3169c04a1361e998455d7b53ff181e7072ca654997b72f64945e35553d"
+ },
+ {
+  "sourceId": "apple-app-review-guidelines",
+  "url": "https://developer.apple.com/app-store/review/guidelines/",
+  "retrievedSection": "2.3.3 Accurate Metadata",
+  "requirement": "Screenshots must show the app in use rather than title art, login or splash screens.",
+  "excerpt": "Screenshots should show the app in use, and not merely the title art, login page, or splash screen.",
+  "verifiedAt": "2026-11-30T02:35:46Z",
+  "method": "http-get-html",
+  "evidenceSha256": "4092b7972c5096f75f73a5f120a1ab5f1ff4b547172114cccb51a6feebfccb9b",
+  "effectiveDate": null,
+  "ruleIds": [
+   "APL-MET-005"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "5a4c5e3169c04a1361e998455d7b53ff181e7072ca654997b72f64945e35553d"
+ },
+ {
+  "sourceId": "apple-app-review-guidelines",
+  "url": "https://developer.apple.com/app-store/review/guidelines/",
+  "retrievedSection": "2.3.4 Accurate Metadata",
+  "requirement": "Previews may only use screen-capture video of the app itself (narration and overlays allowed).",
+  "excerpt": "previews may only use video screen captures of the app itself",
+  "verifiedAt": "2026-11-30T02:35:46Z",
+  "method": "http-get-html",
+  "evidenceSha256": "81f109f72f195afda6c9b14e322ece3ec653619101c2eaa1269b22ea130f955f",
+  "effectiveDate": null,
+  "ruleIds": [
+   "APL-MET-006"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "5a4c5e3169c04a1361e998455d7b53ff181e7072ca654997b72f64945e35553d"
+ },
+ {
+  "sourceId": "apple-app-review-guidelines",
+  "url": "https://developer.apple.com/app-store/review/guidelines/",
+  "retrievedSection": "2.3.6 Accurate Metadata",
+  "requirement": "Age-rating answers must be honest so the app aligns with parental controls.",
+  "excerpt": "Answer the age rating questions in App Store Connect honestly",
+  "verifiedAt": "2026-11-30T02:35:46Z",
+  "method": "http-get-html",
+  "evidenceSha256": "76ab06ed5ff22d0ad0af74b7fe6ce3ee27cb6866a0a92b875b1ede0aeebdd7f5",
+  "effectiveDate": null,
+  "ruleIds": [
+   "APL-MET-007"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "5a4c5e3169c04a1361e998455d7b53ff181e7072ca654997b72f64945e35553d"
+ },
+ {
+  "sourceId": "apple-app-review-guidelines",
+  "url": "https://developer.apple.com/app-store/review/guidelines/",
+  "retrievedSection": "2.3.7 Accurate Metadata",
+  "requirement": "App names are limited to 30 characters; metadata must not be stuffed with trademarks, popular app names or pricing terms.",
+  "excerpt": "App names must be limited to 30 characters.",
+  "verifiedAt": "2026-11-30T02:35:46Z",
+  "method": "http-get-html",
+  "evidenceSha256": "3463380f27a393f8c5d76ff995290430d7eb193e861866013208688fa1d756fc",
+  "effectiveDate": null,
+  "ruleIds": [
+   "APL-MET-008"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "5a4c5e3169c04a1361e998455d7b53ff181e7072ca654997b72f64945e35553d"
+ },
+ {
+  "sourceId": "apple-app-review-guidelines",
+  "url": "https://developer.apple.com/app-store/review/guidelines/",
+  "retrievedSection": "2.3.8 Accurate Metadata",
+  "requirement": "App and in-app purchase icons, screenshots and previews must suit a 4+ rating; For Kids and For Children terms are reserved for the Kids Category.",
+  "excerpt": "adhere to a 4+ age rating even if your app is rated higher",
+  "verifiedAt": "2026-11-30T02:35:46Z",
+  "method": "http-get-html",
+  "evidenceSha256": "d8bffc2c6d3bd0c10c904309d10ccec1f3c383f9c4973c890e0a90a43006299e",
+  "effectiveDate": null,
+  "ruleIds": [
+   "APL-MET-009"
+  ],
+  "limitations": "Guideline text is the published page; Apple may change it without notice. Rule checkability (code vs App Store Connect state) is not assessed here. The Kids-term reservation is restated in 5.1.4(b).",
+  "status": "source-verified",
+  "rawSha256": "5a4c5e3169c04a1361e998455d7b53ff181e7072ca654997b72f64945e35553d"
+ },
+ {
+  "sourceId": "apple-app-review-guidelines",
+  "url": "https://developer.apple.com/app-store/review/guidelines/",
+  "retrievedSection": "2.3.9 Accurate Metadata",
+  "requirement": "Developers must hold rights to all material in icons, screenshots and previews and show fictional rather than real personal account data.",
+  "excerpt": "You are responsible for securing the rights to use all materials in your app icons, screenshots, and previews",
+  "verifiedAt": "2026-11-30T02:35:46Z",
+  "method": "http-get-html",
+  "evidenceSha256": "a127fb19d4ec1aeb87893d0152f72b02401cc2bed36f47b4c0dda1126340bdd9",
+  "effectiveDate": null,
+  "ruleIds": [
+   "APL-MET-012"
+  ],
+  "limitations": "Guideline text is the published page; Apple may change it without notice. Rule checkability (code vs App Store Connect state) is not assessed here. The rule also cites 5.2.1 (protected third-party material).",
+  "status": "source-verified",
+  "rawSha256": "5a4c5e3169c04a1361e998455d7b53ff181e7072ca654997b72f64945e35553d"
+ },
+ {
+  "sourceId": "apple-app-review-guidelines",
+  "url": "https://developer.apple.com/app-store/review/guidelines/",
+  "retrievedSection": "2.3.10 Accurate Metadata",
+  "requirement": "No names, icons or imagery of other mobile platforms or alternative marketplaces in the app or metadata unless approved interactive functionality exists.",
+  "excerpt": "don\u2019t include names, icons, or imagery of other mobile platforms or alternative app marketplaces in your app or metadata",
+  "verifiedAt": "2026-11-30T02:35:46Z",
+  "method": "http-get-html",
+  "evidenceSha256": "4775cbe069958985ee5ea6e0c9d267924244ca89796c1d938c0cab1b4916152d",
+  "effectiveDate": null,
+  "ruleIds": [
+   "APL-MET-010"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "5a4c5e3169c04a1361e998455d7b53ff181e7072ca654997b72f64945e35553d"
+ },
+ {
+  "sourceId": "apple-app-review-guidelines",
+  "url": "https://developer.apple.com/app-store/review/guidelines/",
+  "retrievedSection": "2.3.12 Accurate Metadata",
+  "requirement": "Release notes must describe significant changes; generic text is only acceptable for minor fixes.",
+  "excerpt": "Apps must clearly describe new features and product changes in their \u201cWhat\u2019s New\u201d text.",
+  "verifiedAt": "2026-11-30T02:35:46Z",
+  "method": "http-get-html",
+  "evidenceSha256": "22ca194919f23b6e182f6443d69723af7065db79587fc1e94e89c0a3ce0a2a0c",
+  "effectiveDate": null,
+  "ruleIds": [
+   "APL-MET-011"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "5a4c5e3169c04a1361e998455d7b53ff181e7072ca654997b72f64945e35553d"
+ },
+ {
+  "sourceId": "apple-app-review-guidelines",
+  "url": "https://developer.apple.com/app-store/review/guidelines/",
+  "retrievedSection": "2.4.2 Hardware Compatibility",
+  "requirement": "Apps must use power efficiently and not drain the battery, overheat the device or run unrelated background processes such as cryptocurrency mining.",
+  "excerpt": "may not run unrelated background processes, such as cryptocurrency mining",
+  "verifiedAt": "2026-11-30T02:35:46Z",
+  "method": "http-get-html",
+  "evidenceSha256": "1255a3afcd3041fcaadf355e19a31bdbf1d60a92c62d4fa9b376332ee9a258de",
+  "effectiveDate": null,
+  "ruleIds": [
+   "APL-TEC-009"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "5a4c5e3169c04a1361e998455d7b53ff181e7072ca654997b72f64945e35553d"
+ },
+ {
+  "sourceId": "apple-app-review-guidelines",
+  "url": "https://developer.apple.com/app-store/review/guidelines/",
+  "retrievedSection": "2.5.1 Software Requirements",
+  "requirement": "Apps may use only public APIs, must run on the shipping OS and use frameworks for their intended purposes.",
+  "excerpt": "Apps may only use public APIs and must run on the currently shipping OS.",
+  "verifiedAt": "2026-11-30T02:35:46Z",
+  "method": "http-get-html",
+  "evidenceSha256": "b4f2d709e3d29461014f03e0c29e7e6807ddfd80b1581ffc2763501a25dc9117",
+  "effectiveDate": null,
+  "ruleIds": [
+   "APL-TEC-001"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "5a4c5e3169c04a1361e998455d7b53ff181e7072ca654997b72f64945e35553d"
+ },
+ {
+  "sourceId": "apple-app-review-guidelines",
+  "url": "https://developer.apple.com/app-store/review/guidelines/",
+  "retrievedSection": "2.5.2 Software Requirements",
+  "requirement": "Apps must be self-contained and may not download, install or execute code that introduces or changes app features (narrow educational exception).",
+  "excerpt": "may not read or write data outside the designated container area",
+  "verifiedAt": "2026-11-30T02:35:46Z",
+  "method": "http-get-html",
+  "evidenceSha256": "89e6cd232bee07e9867e27c9f83f274ff015790d6f22b02d5d6bb22857bd48e5",
+  "effectiveDate": null,
+  "ruleIds": [
+   "APL-TEC-002"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "5a4c5e3169c04a1361e998455d7b53ff181e7072ca654997b72f64945e35553d"
+ },
+ {
+  "sourceId": "apple-app-review-guidelines",
+  "url": "https://developer.apple.com/app-store/review/guidelines/",
+  "retrievedSection": "2.5.4 Software Requirements",
+  "requirement": "Background services may be used only for their intended purposes such as VoIP, audio, location and task completion.",
+  "excerpt": "may only use background services for their intended purposes",
+  "verifiedAt": "2026-11-30T02:35:46Z",
+  "method": "http-get-html",
+  "evidenceSha256": "64e6734d3e95f90ac5dbb132d1d4b7ef6224058176dc268f450bad9ec48ec22c",
+  "effectiveDate": null,
+  "ruleIds": [
+   "APL-TEC-003"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "5a4c5e3169c04a1361e998455d7b53ff181e7072ca654997b72f64945e35553d"
+ },
+ {
+  "sourceId": "apple-app-review-guidelines",
+  "url": "https://developer.apple.com/app-store/review/guidelines/",
+  "retrievedSection": "2.5.5 Software Requirements",
+  "requirement": "Apps must work fully on IPv6-only networks.",
+  "excerpt": "Apps must be fully functional on IPv6-only networks.",
+  "verifiedAt": "2026-11-30T02:35:46Z",
+  "method": "http-get-html",
+  "evidenceSha256": "0da30363e7301a2b97d3af5500a3914ac11a042a7d02c146fb5b34cacdad2426",
+  "effectiveDate": null,
+  "ruleIds": [
+   "APL-TEC-004"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "5a4c5e3169c04a1361e998455d7b53ff181e7072ca654997b72f64945e35553d"
+ },
+ {
+  "sourceId": "apple-app-review-guidelines",
+  "url": "https://developer.apple.com/app-store/review/guidelines/",
+  "retrievedSection": "2.5.13 Software Requirements",
+  "requirement": "Face-based account authentication should use LocalAuthentication and needs an alternate method for users under 13.",
+  "excerpt": "must use LocalAuthentication (and not ARKit or other facial recognition technology) where possible",
+  "verifiedAt": "2026-11-30T02:35:46Z",
+  "method": "http-get-html",
+  "evidenceSha256": "e0f9779bbb0f89c4e71ce122793b41d461d4c0017c1f4c7967a95428a993066b",
+  "effectiveDate": null,
+  "ruleIds": [
+   "APL-TEC-008"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "5a4c5e3169c04a1361e998455d7b53ff181e7072ca654997b72f64945e35553d"
+ },
+ {
+  "sourceId": "apple-app-review-guidelines",
+  "url": "https://developer.apple.com/app-store/review/guidelines/",
+  "retrievedSection": "2.5.14 Software Requirements",
+  "requirement": "Recording or logging user activity (camera, microphone, screen, inputs) requires explicit consent and a clear indicator.",
+  "excerpt": "provide a clear visual and/or audible indication when recording",
+  "verifiedAt": "2026-11-30T02:35:46Z",
+  "method": "http-get-html",
+  "evidenceSha256": "c33b31566468ce7ca98effd5ff738b3936a9752e7bbd62c1ff7807b0ba514089",
+  "effectiveDate": null,
+  "ruleIds": [
+   "APL-TEC-005"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "5a4c5e3169c04a1361e998455d7b53ff181e7072ca654997b72f64945e35553d"
+ },
+ {
+  "sourceId": "apple-app-review-guidelines",
+  "url": "https://developer.apple.com/app-store/review/guidelines/",
+  "retrievedSection": "2.5.18 Software Requirements",
+  "requirement": "Display ads belong in the main app binary only, not in extensions, widgets, notifications or similar surfaces.",
+  "excerpt": "Display advertising should be limited to your main app binary",
+  "verifiedAt": "2026-11-30T02:35:46Z",
+  "method": "http-get-html",
+  "evidenceSha256": "985688d37927f373b9fb95b17efffbf1cbaf6f50e7ec31d5cd3d23315a3644d8",
+  "effectiveDate": null,
+  "ruleIds": [
+   "APL-TEC-006"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "5a4c5e3169c04a1361e998455d7b53ff181e7072ca654997b72f64945e35553d"
+ },
+ {
+  "sourceId": "apple-app-review-guidelines",
+  "url": "https://developer.apple.com/app-store/review/guidelines/",
+  "retrievedSection": "2.5.19 Software Requirements",
+  "requirement": "Apps must not contain hidden, dormant or undocumented features, nor obfuscate such features from App Review.",
+  "excerpt": "Don\u2019t include any hidden, dormant, or undocumented features in your app",
+  "verifiedAt": "2026-11-30T02:35:46Z",
+  "method": "http-get-html",
+  "evidenceSha256": "0a2250c301f85f907b61a44998834941149df3385c6256a16cc324bbfc795ee2",
+  "effectiveDate": null,
+  "ruleIds": [
+   "APL-TEC-007"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "5a4c5e3169c04a1361e998455d7b53ff181e7072ca654997b72f64945e35553d"
+ },
+ {
+  "sourceId": "apple-app-review-guidelines",
+  "url": "https://developer.apple.com/app-store/review/guidelines/",
+  "retrievedSection": "3.1.1 In-App Purchase",
+  "requirement": "Unlocking features or functionality (subscriptions, currencies, levels, premium content, full version) requires in-app purchase.",
+  "excerpt": "you must use in-app purchase",
+  "verifiedAt": "2026-11-30T02:35:46Z",
+  "method": "http-get-html",
+  "evidenceSha256": "32dd5d4951876366eb19b1a6cc9458fef40725cc5a08c09c6a18b4c5ed9e99de",
+  "effectiveDate": null,
+  "ruleIds": [
+   "APL-IAP-001"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "5a4c5e3169c04a1361e998455d7b53ff181e7072ca654997b72f64945e35553d"
+ },
+ {
+  "sourceId": "apple-app-review-guidelines",
+  "url": "https://developer.apple.com/app-store/review/guidelines/",
+  "retrievedSection": "3.1.1 In-App Purchase (prohibited unlock mechanisms)",
+  "requirement": "Own unlock mechanisms such as license keys, AR markers, QR codes and crypto wallets are not allowed.",
+  "excerpt": "Apps may not use their own mechanisms to unlock content or functionality, such as license keys, augmented reality markers, QR codes, cryptocurrencies and cryptocurrency wallets",
+  "verifiedAt": "2026-11-30T02:35:46Z",
+  "method": "http-get-html",
+  "evidenceSha256": "32dd5d4951876366eb19b1a6cc9458fef40725cc5a08c09c6a18b4c5ed9e99de",
+  "effectiveDate": null,
+  "ruleIds": [
+   "APL-IAP-002"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "5a4c5e3169c04a1361e998455d7b53ff181e7072ca654997b72f64945e35553d"
+ },
+ {
+  "sourceId": "apple-app-review-guidelines",
+  "url": "https://developer.apple.com/app-store/review/guidelines/",
+  "retrievedSection": "3.1.1 In-App Purchase (restore and expiry)",
+  "requirement": "Purchased credits or currencies may not expire, and restorable purchases need a restore mechanism.",
+  "excerpt": "Any credits or in-game currencies purchased via in-app purchase may not expire, and you should make sure you have a restore mechanism",
+  "verifiedAt": "2026-11-30T02:35:46Z",
+  "method": "http-get-html",
+  "evidenceSha256": "32dd5d4951876366eb19b1a6cc9458fef40725cc5a08c09c6a18b4c5ed9e99de",
+  "effectiveDate": null,
+  "ruleIds": [
+   "APL-IAP-003",
+   "APL-IAP-005"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "5a4c5e3169c04a1361e998455d7b53ff181e7072ca654997b72f64945e35553d"
+ },
+ {
+  "sourceId": "apple-app-review-guidelines",
+  "url": "https://developer.apple.com/app-store/review/guidelines/",
+  "retrievedSection": "3.1.1 In-App Purchase (loot boxes)",
+  "requirement": "Randomized-item purchases must disclose the odds of each item type before purchase.",
+  "excerpt": "must disclose the odds of receiving each type of item to customers prior to purchase",
+  "verifiedAt": "2026-11-30T02:35:46Z",
+  "method": "http-get-html",
+  "evidenceSha256": "32dd5d4951876366eb19b1a6cc9458fef40725cc5a08c09c6a18b4c5ed9e99de",
+  "effectiveDate": null,
+  "ruleIds": [
+   "APL-IAP-004"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "5a4c5e3169c04a1361e998455d7b53ff181e7072ca654997b72f64945e35553d"
+ },
+ {
+  "sourceId": "apple-app-review-guidelines",
+  "url": "https://developer.apple.com/app-store/review/guidelines/",
+  "retrievedSection": "3.1.1 In-App Purchase (non-subscription trials)",
+  "requirement": "Non-subscription apps may offer a time-based trial via a Tier 0 non-consumable named XX-day Trial and must disclose duration, lost access and downstream charges before it starts.",
+  "excerpt": "Prior to the start of the trial, your app must clearly identify its duration",
+  "verifiedAt": "2026-11-30T02:35:46Z",
+  "method": "http-get-html",
+  "evidenceSha256": "32dd5d4951876366eb19b1a6cc9458fef40725cc5a08c09c6a18b4c5ed9e99de",
+  "effectiveDate": null,
+  "ruleIds": [
+   "APL-IAP-006"
+  ],
+  "limitations": "Guideline text is the published page; Apple may change it without notice. Rule checkability (code vs App Store Connect state) is not assessed here. The text covers non-subscription trials; subscription free trials are configured in App Store Connect (see 3.1.2(a)). Rule APL-IAP-006 intent was narrowed accordingly.",
+  "status": "partially-verified",
+  "rawSha256": "5a4c5e3169c04a1361e998455d7b53ff181e7072ca654997b72f64945e35553d"
+ },
+ {
+  "sourceId": "apple-app-review-guidelines",
+  "url": "https://developer.apple.com/app-store/review/guidelines/",
+  "retrievedSection": "3.1.1(a) Link to Other Purchase Methods",
+  "requirement": "Outside the US storefront, calls to action to purchase elsewhere need a StoreKit External Purchase Link or similar entitlement; the US storefront is exempt.",
+  "excerpt": "These entitlements are not required for developers to include buttons, external links, or other calls to action in their United States storefront apps.",
+  "verifiedAt": "2026-11-30T02:35:46Z",
+  "method": "http-get-html",
+  "evidenceSha256": "683ebc0d900bdcd7dd3256c8c2f1757bebb5740f07c0c14fb638c0b10a4bb78a",
+  "effectiveDate": null,
+  "ruleIds": [
+   "APL-IAP-010"
+  ],
+  "limitations": "Guideline text is the published page; Apple may change it without notice. Rule checkability (code vs App Store Connect state) is not assessed here. Entitlement-approved regions and destinations vary and are described outside this page.",
+  "status": "source-verified",
+  "rawSha256": "5a4c5e3169c04a1361e998455d7b53ff181e7072ca654997b72f64945e35553d"
+ },
+ {
+  "sourceId": "apple-app-review-guidelines",
+  "url": "https://developer.apple.com/app-store/review/guidelines/",
+  "retrievedSection": "3.1.2(a) Subscriptions: Permissible uses",
+  "requirement": "Auto-renewable subscriptions must provide ongoing value, run at least seven days and work on all of the user\u2019s devices.",
+  "excerpt": "the subscription period must last at least seven days and be available across all of the user\u2019s devices",
+  "verifiedAt": "2026-11-30T02:35:46Z",
+  "method": "http-get-html",
+  "evidenceSha256": "5e0bea74d33adfb64d3fff0b9f5b26210bde51a3f2ed5d87006acee7d13be905",
+  "effectiveDate": null,
+  "ruleIds": [
+   "APL-IAP-007"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "5a4c5e3169c04a1361e998455d7b53ff181e7072ca654997b72f64945e35553d"
+ },
+ {
+  "sourceId": "apple-app-review-guidelines",
+  "url": "https://developer.apple.com/app-store/review/guidelines/",
+  "retrievedSection": "3.1.2(b) Subscriptions: Upgrades and Downgrades",
+  "requirement": "Plan changes must be seamless and users must not accidentally hold several variants of one subscription.",
+  "excerpt": "should not be able to inadvertently subscribe to multiple variations of the same thing",
+  "verifiedAt": "2026-11-30T02:35:46Z",
+  "method": "http-get-html",
+  "evidenceSha256": "17819c4f1aa873156bfc510777a3e30a6d7226a1a0f11acbbf0dcc699a88175b",
+  "effectiveDate": null,
+  "ruleIds": [
+   "APL-IAP-009"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "5a4c5e3169c04a1361e998455d7b53ff181e7072ca654997b72f64945e35553d"
+ },
+ {
+  "sourceId": "apple-app-review-guidelines",
+  "url": "https://developer.apple.com/app-store/review/guidelines/",
+  "retrievedSection": "3.1.2(c) Subscriptions: Subscription Information",
+  "requirement": "Before asking users to subscribe, clearly describe what they get for the price and the Schedule 2 license-agreement items.",
+  "excerpt": "you should clearly describe what the user will get for the price",
+  "verifiedAt": "2026-11-30T02:35:46Z",
+  "method": "http-get-html",
+  "evidenceSha256": "c00f2cd0bf839118b281a345b952db26fafc31cdaf96a272e1f8171d11ffaac7",
+  "effectiveDate": null,
+  "ruleIds": [
+   "APL-IAP-008"
+  ],
+  "limitations": "Guideline text is the published page; Apple may change it without notice. Rule checkability (code vs App Store Connect state) is not assessed here. Schedule 2 of the Developer Program License Agreement is not on this page.",
+  "status": "partially-verified",
+  "rawSha256": "5a4c5e3169c04a1361e998455d7b53ff181e7072ca654997b72f64945e35553d"
+ },
+ {
+  "sourceId": "apple-app-review-guidelines",
+  "url": "https://developer.apple.com/app-store/review/guidelines/",
+  "retrievedSection": "3.1.3 Other Purchase Methods",
+  "requirement": "Listed app types may use other purchase methods but cannot steer users in-app to them, except on the US storefront and under the stated entitlements.",
+  "excerpt": "cannot, within the app, encourage users to use a purchasing method other than in-app purchase",
+  "verifiedAt": "2026-11-30T02:35:46Z",
+  "method": "http-get-html",
+  "evidenceSha256": "ec953115edd1fdfd4c80d1fa82b4e5699b08f3eb0f4c25b898e3b35eced5191a",
+  "effectiveDate": null,
+  "ruleIds": [
+   "APL-IAP-011"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "5a4c5e3169c04a1361e998455d7b53ff181e7072ca654997b72f64945e35553d"
+ },
+ {
+  "sourceId": "apple-app-review-guidelines",
+  "url": "https://developer.apple.com/app-store/review/guidelines/",
+  "retrievedSection": "3.1.5 Cryptocurrencies",
+  "requirement": "Crypto wallets need organization enrollment; on-device mining is barred; exchanges, ICOs and similar need licensing or approved institutions; no currency for completing tasks.",
+  "excerpt": "Apps may facilitate virtual currency storage, provided they are offered by developers enrolled as an organization.",
+  "verifiedAt": "2026-11-30T02:35:46Z",
+  "method": "http-get-html",
+  "evidenceSha256": "8be9517146e378beefba07e5ffb7ddeeadf90fe51c8395513e183ebdbff1cd45",
+  "effectiveDate": null,
+  "ruleIds": [
+   "APL-IAP-012"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "5a4c5e3169c04a1361e998455d7b53ff181e7072ca654997b72f64945e35553d"
+ },
+ {
+  "sourceId": "apple-app-review-guidelines",
+  "url": "https://developer.apple.com/app-store/review/guidelines/",
+  "retrievedSection": "3.2.2(x) Unacceptable",
+  "requirement": "Apps may not force rating, reviewing or downloading other apps to access functionality.",
+  "excerpt": "Apps must not force users to rate the app, review the app, download other apps",
+  "verifiedAt": "2026-11-30T02:35:46Z",
+  "method": "http-get-html",
+  "evidenceSha256": "8b7fec858664d62bc1235223a3261123d702ad7f8d6436ba5bcc9eea531d26cd",
+  "effectiveDate": null,
+  "ruleIds": [
+   "APL-TEC-019"
+  ],
+  "limitations": "Guideline text is the published page; Apple may change it without notice. Rule checkability (code vs App Store Connect state) is not assessed here. Rule APL-TEC-019 reference lists 5.6.1 only; 3.2.2(x) is the second half.",
+  "status": "source-verified",
+  "rawSha256": "5a4c5e3169c04a1361e998455d7b53ff181e7072ca654997b72f64945e35553d"
+ },
+ {
+  "sourceId": "apple-app-review-guidelines",
+  "url": "https://developer.apple.com/app-store/review/guidelines/",
+  "retrievedSection": "4.2 Minimum Functionality",
+  "requirement": "Apps must offer more than a repackaged website; 4.2.2 adds that apps should not primarily be marketing material, link collections or web clippings.",
+  "excerpt": "Your app should include features, content, and UI that elevate it beyond a repackaged website.",
+  "verifiedAt": "2026-11-30T02:35:46Z",
+  "method": "http-get-html",
+  "evidenceSha256": "355c6047334cb48b96bd66e87c0f1f7d2a8f59ff35e0b03e35773ebb3f0f092f",
+  "effectiveDate": null,
+  "ruleIds": [
+   "APL-TEC-010"
+  ],
+  "limitations": "Guideline text is the published page; Apple may change it without notice. Rule checkability (code vs App Store Connect state) is not assessed here. 4.2.2 is a separate numbered item.",
+  "status": "source-verified",
+  "rawSha256": "5a4c5e3169c04a1361e998455d7b53ff181e7072ca654997b72f64945e35553d"
+ },
+ {
+  "sourceId": "apple-app-review-guidelines",
+  "url": "https://developer.apple.com/app-store/review/guidelines/",
+  "retrievedSection": "4.2.3 Minimum Functionality",
+  "requirement": "Apps needing extra resources at first launch must disclose download size and prompt first; apps must also work without installing another app.",
+  "excerpt": "disclose the size of the download and prompt users before doing so",
+  "verifiedAt": "2026-11-30T02:35:46Z",
+  "method": "http-get-html",
+  "evidenceSha256": "0d22b0f4f4760e06028c8ccdcacb956a0974b19dddb071cbbd630be2165ab207",
+  "effectiveDate": null,
+  "ruleIds": [
+   "APL-TEC-011"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "5a4c5e3169c04a1361e998455d7b53ff181e7072ca654997b72f64945e35553d"
+ },
+ {
+  "sourceId": "apple-app-review-guidelines",
+  "url": "https://developer.apple.com/app-store/review/guidelines/",
+  "retrievedSection": "4.3 Spam",
+  "requirement": "Do not submit several bundle IDs of the same app (for example per city); do not submit apps indistinguishable from widely available ones.",
+  "excerpt": "Don\u2019t create multiple Bundle IDs of the same app",
+  "verifiedAt": "2026-11-30T02:35:46Z",
+  "method": "http-get-html",
+  "evidenceSha256": "ae94e3a3954472074ba4d99c59aa696c7a8ce570688e82c2cac85c297584a674",
+  "effectiveDate": null,
+  "ruleIds": [
+   "APL-TEC-012"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "5a4c5e3169c04a1361e998455d7b53ff181e7072ca654997b72f64945e35553d"
+ },
+ {
+  "sourceId": "apple-app-review-guidelines",
+  "url": "https://developer.apple.com/app-store/review/guidelines/",
+  "retrievedSection": "4.4.1 Extensions (keyboards)",
+  "requirement": "Keyboard extensions must type input, offer next-keyboard control, work without network or full access and collect activity only to improve the keyboard.",
+  "excerpt": "Remain functional without full network access and without requiring full access",
+  "verifiedAt": "2026-11-30T02:35:46Z",
+  "method": "http-get-html",
+  "evidenceSha256": "adc02d47764f68b3be15fb4828fce70180afe5ba5cf2556d304d473b32fcd2d9",
+  "effectiveDate": null,
+  "ruleIds": [
+   "APL-TEC-013"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "5a4c5e3169c04a1361e998455d7b53ff181e7072ca654997b72f64945e35553d"
+ },
+ {
+  "sourceId": "apple-app-review-guidelines",
+  "url": "https://developer.apple.com/app-store/review/guidelines/",
+  "retrievedSection": "4.5.4 Apple Sites and Services",
+  "requirement": "Push must not be required for the app to function or carry sensitive data; promotional push needs explicit opt-in consent and an opt-out.",
+  "excerpt": "Push Notifications must not be required for the app to function",
+  "verifiedAt": "2026-11-30T02:35:46Z",
+  "method": "http-get-html",
+  "evidenceSha256": "1dc04cf1777751f07ae2b8573f70874a02f3839b52ec9fff078f2a21a88863fc",
+  "effectiveDate": null,
+  "ruleIds": [
+   "APL-TEC-014"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "5a4c5e3169c04a1361e998455d7b53ff181e7072ca654997b72f64945e35553d"
+ },
+ {
+  "sourceId": "apple-app-review-guidelines",
+  "url": "https://developer.apple.com/app-store/review/guidelines/",
+  "retrievedSection": "4.8 Login Services",
+  "requirement": "Apps using third-party or social login for the primary account must also offer an equivalent login that limits data to name and email, allows a private email and does not track for advertising, unless an exemption applies.",
+  "excerpt": "must also offer as an equivalent option another login service",
+  "verifiedAt": "2026-11-30T02:35:46Z",
+  "method": "http-get-html",
+  "evidenceSha256": "1762b5fc54ea6e424d637714743891d7df34b2632064d5a214fdffcdf1ac0f21",
+  "effectiveDate": null,
+  "ruleIds": [
+   "APL-TEC-015"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "5a4c5e3169c04a1361e998455d7b53ff181e7072ca654997b72f64945e35553d"
+ },
+ {
+  "sourceId": "apple-app-review-guidelines",
+  "url": "https://developer.apple.com/app-store/review/guidelines/",
+  "retrievedSection": "5.1.1(i) Privacy Policies",
+  "requirement": "A privacy policy link is required in App Store Connect metadata and in the app.",
+  "excerpt": "include a link to their privacy policy in the App Store Connect metadata field and within the app",
+  "verifiedAt": "2026-11-30T02:35:46Z",
+  "method": "http-get-html",
+  "evidenceSha256": "f137de804de2d71d5e3d89e14b7bbe38da9fd4f87175071486ab296af3f380fd",
+  "effectiveDate": null,
+  "ruleIds": [
+   "APL-PRV-001"
+  ],
+  "limitations": "Guideline text is the published page; Apple may change it without notice. Rule checkability (code vs App Store Connect state) is not assessed here. The App Store Connect field state is account data and not readable here.",
+  "status": "source-verified",
+  "rawSha256": "5a4c5e3169c04a1361e998455d7b53ff181e7072ca654997b72f64945e35553d"
+ },
+ {
+  "sourceId": "apple-app-review-guidelines",
+  "url": "https://developer.apple.com/app-store/review/guidelines/",
+  "retrievedSection": "5.1.1(i) Privacy Policies (content)",
+  "requirement": "The policy must say what data is collected, how and why, confirm equal protection by third parties, and explain retention, deletion and consent revocation.",
+  "excerpt": "Explain its data retention/deletion policies and describe how a user can revoke consent and/or request deletion of the user\u2019s data.",
+  "verifiedAt": "2026-11-30T02:35:46Z",
+  "method": "http-get-html",
+  "evidenceSha256": "f137de804de2d71d5e3d89e14b7bbe38da9fd4f87175071486ab296af3f380fd",
+  "effectiveDate": null,
+  "ruleIds": [
+   "APL-PRV-002"
+  ],
+  "limitations": "Guideline text is the published page; Apple may change it without notice. Rule checkability (code vs App Store Connect state) is not assessed here. Legal sufficiency of a policy is not assessable from the page.",
+  "status": "source-verified",
+  "rawSha256": "5a4c5e3169c04a1361e998455d7b53ff181e7072ca654997b72f64945e35553d"
+ },
+ {
+  "sourceId": "apple-app-review-guidelines",
+  "url": "https://developer.apple.com/app-store/review/guidelines/",
+  "retrievedSection": "5.1.1(ii) Permission",
+  "requirement": "Collecting user or usage data requires consent even when anonymous.",
+  "excerpt": "Apps that collect user or usage data must secure user consent for the collection, even if such data is considered to be anonymous",
+  "verifiedAt": "2026-11-30T02:35:46Z",
+  "method": "http-get-html",
+  "evidenceSha256": "dbdfe0c11c15d0b2f6c4e364e0fe9870d0fcb98dbb7a4b730cd84041d883600b",
+  "effectiveDate": null,
+  "ruleIds": [
+   "APL-PRV-003"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "5a4c5e3169c04a1361e998455d7b53ff181e7072ca654997b72f64945e35553d"
+ },
+ {
+  "sourceId": "apple-app-review-guidelines",
+  "url": "https://developer.apple.com/app-store/review/guidelines/",
+  "retrievedSection": "5.1.1(ii) Permission (paid functionality)",
+  "requirement": "Paid functionality may not depend on the user granting data access.",
+  "excerpt": "Paid functionality must not be dependent on or require a user to grant access to this data.",
+  "verifiedAt": "2026-11-30T02:35:46Z",
+  "method": "http-get-html",
+  "evidenceSha256": "dbdfe0c11c15d0b2f6c4e364e0fe9870d0fcb98dbb7a4b730cd84041d883600b",
+  "effectiveDate": null,
+  "ruleIds": [
+   "APL-PRV-004"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "5a4c5e3169c04a1361e998455d7b53ff181e7072ca654997b72f64945e35553d"
+ },
+ {
+  "sourceId": "apple-app-review-guidelines",
+  "url": "https://developer.apple.com/app-store/review/guidelines/",
+  "retrievedSection": "5.1.1(ii) Permission (withdraw consent)",
+  "requirement": "Apps must give an easy way to withdraw consent.",
+  "excerpt": "provide the customer with an easily accessible and understandable way to withdraw consent",
+  "verifiedAt": "2026-11-30T02:35:46Z",
+  "method": "http-get-html",
+  "evidenceSha256": "dbdfe0c11c15d0b2f6c4e364e0fe9870d0fcb98dbb7a4b730cd84041d883600b",
+  "effectiveDate": null,
+  "ruleIds": [
+   "APL-PRV-005"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "5a4c5e3169c04a1361e998455d7b53ff181e7072ca654997b72f64945e35553d"
+ },
+ {
+  "sourceId": "apple-app-review-guidelines",
+  "url": "https://developer.apple.com/app-store/review/guidelines/",
+  "retrievedSection": "5.1.1(ii) Permission (purpose strings)",
+  "requirement": "Permission purpose strings must clearly and completely describe the data use.",
+  "excerpt": "Ensure your purpose strings clearly and completely describe your use of the data.",
+  "verifiedAt": "2026-11-30T02:35:46Z",
+  "method": "http-get-html",
+  "evidenceSha256": "dbdfe0c11c15d0b2f6c4e364e0fe9870d0fcb98dbb7a4b730cd84041d883600b",
+  "effectiveDate": null,
+  "ruleIds": [
+   "APL-PRV-006"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "5a4c5e3169c04a1361e998455d7b53ff181e7072ca654997b72f64945e35553d"
+ },
+ {
+  "sourceId": "apple-app-review-guidelines",
+  "url": "https://developer.apple.com/app-store/review/guidelines/",
+  "retrievedSection": "5.1.1(iii) Data Minimization",
+  "requirement": "Request only data relevant to core functionality and prefer out-of-process pickers or share sheets over full access.",
+  "excerpt": "Apps should only request access to data relevant to the core functionality of the app",
+  "verifiedAt": "2026-11-30T02:35:46Z",
+  "method": "http-get-html",
+  "evidenceSha256": "08914f9d649c050dc03af50be9d2e9880f097ae83677325386ab643e7488c5b1",
+  "effectiveDate": null,
+  "ruleIds": [
+   "APL-PRV-007"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "5a4c5e3169c04a1361e998455d7b53ff181e7072ca654997b72f64945e35553d"
+ },
+ {
+  "sourceId": "apple-app-review-guidelines",
+  "url": "https://developer.apple.com/app-store/review/guidelines/",
+  "retrievedSection": "5.1.1(iv) Access",
+  "requirement": "Respect permission settings, do not coerce consent, and offer alternatives such as manual address entry when access is denied.",
+  "excerpt": "Where possible, provide alternative solutions for users who don\u2019t grant consent.",
+  "verifiedAt": "2026-11-30T02:35:46Z",
+  "method": "http-get-html",
+  "evidenceSha256": "ee7048a6ed8f43036da6bd391a7a0f2c9991cc1d4b98a42cdc5b7e0200841313",
+  "effectiveDate": null,
+  "ruleIds": [
+   "APL-PRV-008"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "5a4c5e3169c04a1361e998455d7b53ff181e7072ca654997b72f64945e35553d"
+ },
+ {
+  "sourceId": "apple-app-review-guidelines",
+  "url": "https://developer.apple.com/app-store/review/guidelines/",
+  "retrievedSection": "5.1.1(v) Account Sign-In",
+  "requirement": "Apps that support account creation must offer account deletion within the app.",
+  "excerpt": "If your app supports account creation, you must also offer account deletion within the app",
+  "verifiedAt": "2026-11-30T02:35:46Z",
+  "method": "http-get-html",
+  "evidenceSha256": "bdd8f7c55012ec7a0bf5ebaaaa5acfae0b39fe5392281344731a26a120835d7a",
+  "effectiveDate": null,
+  "ruleIds": [
+   "APL-PRV-009"
+  ],
+  "limitations": "Guideline text is the published page; Apple may change it without notice. Rule checkability (code vs App Store Connect state) is not assessed here. The Sign in with Apple token-revocation step named in a rule check is not in the guideline text.",
+  "status": "partially-verified",
+  "rawSha256": "5a4c5e3169c04a1361e998455d7b53ff181e7072ca654997b72f64945e35553d"
+ },
+ {
+  "sourceId": "apple-app-review-guidelines",
+  "url": "https://developer.apple.com/app-store/review/guidelines/",
+  "retrievedSection": "5.1.1(v) Account Sign-In (no forced login)",
+  "requirement": "Apps without significant account features must work without login; personal data requests must be tied to core functionality.",
+  "excerpt": "If your app doesn\u2019t include significant account-based features, let people use it without a login.",
+  "verifiedAt": "2026-11-30T02:35:46Z",
+  "method": "http-get-html",
+  "evidenceSha256": "bdd8f7c55012ec7a0bf5ebaaaa5acfae0b39fe5392281344731a26a120835d7a",
+  "effectiveDate": null,
+  "ruleIds": [
+   "APL-PRV-010"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "5a4c5e3169c04a1361e998455d7b53ff181e7072ca654997b72f64945e35553d"
+ },
+ {
+  "sourceId": "apple-app-review-guidelines",
+  "url": "https://developer.apple.com/app-store/review/guidelines/",
+  "retrievedSection": "5.1.1(v) Account Sign-In (social credentials)",
+  "requirement": "Social-login apps need an in-app way to revoke social credentials and must not keep social tokens off-device.",
+  "excerpt": "The app must also include a mechanism to revoke social network credentials",
+  "verifiedAt": "2026-11-30T02:35:46Z",
+  "method": "http-get-html",
+  "evidenceSha256": "bdd8f7c55012ec7a0bf5ebaaaa5acfae0b39fe5392281344731a26a120835d7a",
+  "effectiveDate": null,
+  "ruleIds": [
+   "APL-PRV-011"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "5a4c5e3169c04a1361e998455d7b53ff181e7072ca654997b72f64945e35553d"
+ },
+ {
+  "sourceId": "apple-app-review-guidelines",
+  "url": "https://developer.apple.com/app-store/review/guidelines/",
+  "retrievedSection": "5.1.1(vii) SafariViewController",
+  "requirement": "SafariViewController must be visibly presented and not hidden or used to track users covertly.",
+  "excerpt": "the controller may not be hidden or obscured by other views or layers",
+  "verifiedAt": "2026-11-30T02:35:46Z",
+  "method": "http-get-html",
+  "evidenceSha256": "5da0832e7825da80654681142e341da39ef114e0614da29e0410cef34d5ed2f2",
+  "effectiveDate": null,
+  "ruleIds": [
+   "APL-PRV-012"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "5a4c5e3169c04a1361e998455d7b53ff181e7072ca654997b72f64945e35553d"
+ },
+ {
+  "sourceId": "apple-app-review-guidelines",
+  "url": "https://developer.apple.com/app-store/review/guidelines/",
+  "retrievedSection": "5.1.1(ix) Regulated services",
+  "requirement": "Apps in highly regulated fields must come from the legal entity providing the service, not an individual.",
+  "excerpt": "should be submitted by a legal entity that provides the services, and not by an individual developer",
+  "verifiedAt": "2026-11-30T02:35:46Z",
+  "method": "http-get-html",
+  "evidenceSha256": "d72ecfba8722a28167f5ae5236f69d905007954dc59d9ce056fed008aaafeeb8",
+  "effectiveDate": null,
+  "ruleIds": [
+   "APL-TEC-021"
+  ],
+  "limitations": "Guideline text is the published page; Apple may change it without notice. Rule checkability (code vs App Store Connect state) is not assessed here. Seller type is developer-account state.",
+  "status": "source-verified",
+  "rawSha256": "5a4c5e3169c04a1361e998455d7b53ff181e7072ca654997b72f64945e35553d"
+ },
+ {
+  "sourceId": "apple-app-review-guidelines",
+  "url": "https://developer.apple.com/app-store/review/guidelines/",
+  "retrievedSection": "5.1.1(x) Basic contact information",
+  "requirement": "Basic contact requests must be optional with features not conditional on providing them.",
+  "excerpt": "so long as the request is optional for the user, features and services are not conditional on providing the information",
+  "verifiedAt": "2026-11-30T02:35:46Z",
+  "method": "http-get-html",
+  "evidenceSha256": "09a0e5d38a6fbec2797fadede0a35a9a722ca9ac1bd604d41247bf2f3d38fe0f",
+  "effectiveDate": null,
+  "ruleIds": [
+   "APL-PRV-013"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "5a4c5e3169c04a1361e998455d7b53ff181e7072ca654997b72f64945e35553d"
+ },
+ {
+  "sourceId": "apple-app-review-guidelines",
+  "url": "https://developer.apple.com/app-store/review/guidelines/",
+  "retrievedSection": "5.1.2(i) Data Use and Sharing",
+  "requirement": "Personal data may not be used or shared without permission; third-party sharing including AI needs clear disclosure and explicit permission.",
+  "excerpt": "You must clearly disclose where personal data will be shared with third parties, including with third-party AI, and obtain explicit permission",
+  "verifiedAt": "2026-11-30T02:35:46Z",
+  "method": "http-get-html",
+  "evidenceSha256": "6535cce5b6f7406285a7e37647a5d7df1d7617d3730fdcaaebe1f33a5eefc620",
+  "effectiveDate": null,
+  "ruleIds": [
+   "APL-PRV-014"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "5a4c5e3169c04a1361e998455d7b53ff181e7072ca654997b72f64945e35553d"
+ },
+ {
+  "sourceId": "apple-app-review-guidelines",
+  "url": "https://developer.apple.com/app-store/review/guidelines/",
+  "retrievedSection": "5.1.2(i) Data Use and Sharing (tracking)",
+  "requirement": "Tracking users requires explicit permission through App Tracking Transparency.",
+  "excerpt": "You must receive explicit permission from users via the App Tracking Transparency APIs to track their activity.",
+  "verifiedAt": "2026-11-30T02:35:46Z",
+  "method": "http-get-html",
+  "evidenceSha256": "6535cce5b6f7406285a7e37647a5d7df1d7617d3730fdcaaebe1f33a5eefc620",
+  "effectiveDate": null,
+  "ruleIds": [
+   "APL-PRV-015"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "5a4c5e3169c04a1361e998455d7b53ff181e7072ca654997b72f64945e35553d"
+ },
+ {
+  "sourceId": "apple-app-review-guidelines",
+  "url": "https://developer.apple.com/app-store/review/guidelines/",
+  "retrievedSection": "5.1.2(i) Data Use and Sharing (system features)",
+  "requirement": "Apps may not require enabling system features such as push, location or tracking to access functionality or content.",
+  "excerpt": "Your app may not require users to enable system functionalities (such as push notifications, location services, tracking)",
+  "verifiedAt": "2026-11-30T02:35:46Z",
+  "method": "http-get-html",
+  "evidenceSha256": "6535cce5b6f7406285a7e37647a5d7df1d7617d3730fdcaaebe1f33a5eefc620",
+  "effectiveDate": null,
+  "ruleIds": [
+   "APL-PRV-016"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "5a4c5e3169c04a1361e998455d7b53ff181e7072ca654997b72f64945e35553d"
+ },
+ {
+  "sourceId": "apple-app-review-guidelines",
+  "url": "https://developer.apple.com/app-store/review/guidelines/",
+  "retrievedSection": "5.1.2(ii) Data Use and Sharing",
+  "requirement": "Data collected for one purpose may not be repurposed without further consent unless the law permits.",
+  "excerpt": "Data collected for one purpose may not be repurposed without further consent",
+  "verifiedAt": "2026-11-30T02:35:46Z",
+  "method": "http-get-html",
+  "evidenceSha256": "d746b33bdd0bef68652239d594048ba6616e6bb49118c2fb0efb173ecd150e4c",
+  "effectiveDate": null,
+  "ruleIds": [
+   "APL-PRV-017"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "5a4c5e3169c04a1361e998455d7b53ff181e7072ca654997b72f64945e35553d"
+ },
+ {
+  "sourceId": "apple-app-review-guidelines",
+  "url": "https://developer.apple.com/app-store/review/guidelines/",
+  "retrievedSection": "5.1.2(iv) Data Use and Sharing",
+  "requirement": "No contact databases built from Contacts or Photos data and no collection of installed-app lists for analytics or marketing.",
+  "excerpt": "don\u2019t collect information about which other apps are installed on a user\u2019s device for the purposes of analytics or advertising/marketing",
+  "verifiedAt": "2026-11-30T02:35:46Z",
+  "method": "http-get-html",
+  "evidenceSha256": "2707c91c178c03e1fef7df77a5b91f809c047e5f9b7279cf409865562296aa50",
+  "effectiveDate": null,
+  "ruleIds": [
+   "APL-PRV-018"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "5a4c5e3169c04a1361e998455d7b53ff181e7072ca654997b72f64945e35553d"
+ },
+ {
+  "sourceId": "apple-app-review-guidelines",
+  "url": "https://developer.apple.com/app-store/review/guidelines/",
+  "retrievedSection": "5.1.2(v) Data Use and Sharing",
+  "requirement": "Contact people from Contacts or Photos data only at the user\u2019s individual initiative, with no Select All and a message preview.",
+  "excerpt": "do not include a Select All option or default the selection of all contacts",
+  "verifiedAt": "2026-11-30T02:35:46Z",
+  "method": "http-get-html",
+  "evidenceSha256": "4ab3b0bdfa7695ebe040f5f83d281c41375c2bce7bbc9124547462b7be7580e9",
+  "effectiveDate": null,
+  "ruleIds": [
+   "APL-PRV-019"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "5a4c5e3169c04a1361e998455d7b53ff181e7072ca654997b72f64945e35553d"
+ },
+ {
+  "sourceId": "apple-app-review-guidelines",
+  "url": "https://developer.apple.com/app-store/review/guidelines/",
+  "retrievedSection": "5.1.2(vi) Data Use and Sharing",
+  "requirement": "HomeKit, HealthKit, ClassKit and depth or face-mapping data may not be used for marketing, advertising or data mining.",
+  "excerpt": "may not be used for marketing, advertising or use-based data mining, including by third parties",
+  "verifiedAt": "2026-11-30T02:35:46Z",
+  "method": "http-get-html",
+  "evidenceSha256": "8449b5041bba2e07759f449c61267cc5639da178dc647ea9ef40650cbbfe32d1",
+  "effectiveDate": null,
+  "ruleIds": [
+   "APL-PRV-020"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "5a4c5e3169c04a1361e998455d7b53ff181e7072ca654997b72f64945e35553d"
+ },
+ {
+  "sourceId": "apple-app-review-guidelines",
+  "url": "https://developer.apple.com/app-store/review/guidelines/",
+  "retrievedSection": "5.1.3(i) Health and Health Research",
+  "requirement": "Health, fitness and medical research data may not go to third parties for advertising, marketing or data mining; disclose the specific health data collected.",
+  "excerpt": "for advertising, marketing, or other use-based data mining purposes",
+  "verifiedAt": "2026-11-30T02:35:46Z",
+  "method": "http-get-html",
+  "evidenceSha256": "609e068bb0096f21ba8dae1236b3449e5069f662a98ac326e5cd31c267e51328",
+  "effectiveDate": null,
+  "ruleIds": [
+   "APL-PRV-020"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "5a4c5e3169c04a1361e998455d7b53ff181e7072ca654997b72f64945e35553d"
+ },
+ {
+  "sourceId": "apple-app-review-guidelines",
+  "url": "https://developer.apple.com/app-store/review/guidelines/",
+  "retrievedSection": "5.1.3(ii) Health and Health Research",
+  "requirement": "Apps must not write false data into HealthKit and may not store personal health information in iCloud.",
+  "excerpt": "may not store personal health information in iCloud",
+  "verifiedAt": "2026-11-30T02:35:46Z",
+  "method": "http-get-html",
+  "evidenceSha256": "303d4c72b8e96c6a64f59349550f7fe298c888cd22c11b16186d1279f1d8f662",
+  "effectiveDate": null,
+  "ruleIds": [
+   "APL-PRV-021"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "5a4c5e3169c04a1361e998455d7b53ff181e7072ca654997b72f64945e35553d"
+ },
+ {
+  "sourceId": "apple-app-review-guidelines",
+  "url": "https://developer.apple.com/app-store/review/guidelines/",
+  "retrievedSection": "5.1.4 Kids",
+  "requirement": "Kids data needs legal care; birthdate and parental contact only for statutory compliance; kids apps need a privacy policy and no third-party analytics or ads except limited cases.",
+  "excerpt": "Apps may ask for birthdate and parental contact information only for the purpose of complying with these statutes",
+  "verifiedAt": "2026-11-30T02:35:46Z",
+  "method": "http-get-html",
+  "evidenceSha256": "bdf1c2ed439243e3ad94c8cdda7590ae772c8e8e1acce79726ce77985050e43f",
+  "effectiveDate": null,
+  "ruleIds": [
+   "APL-PRV-027"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "5a4c5e3169c04a1361e998455d7b53ff181e7072ca654997b72f64945e35553d"
+ },
+ {
+  "sourceId": "apple-app-review-guidelines",
+  "url": "https://developer.apple.com/app-store/review/guidelines/",
+  "retrievedSection": "5.1.5 Location Services",
+  "requirement": "Use location only when directly relevant, with notice, consent and an in-app purpose explanation; not for emergency services or vehicle control.",
+  "excerpt": "Ensure that you notify and obtain consent before collecting, transmitting, or using location data.",
+  "verifiedAt": "2026-11-30T02:35:46Z",
+  "method": "http-get-html",
+  "evidenceSha256": "dec8c1c2e324c71f89c1566a926abc7b05845bd4315d0c1f39ef9a8d1d3b3429",
+  "effectiveDate": null,
+  "ruleIds": [
+   "APL-PRV-022"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "5a4c5e3169c04a1361e998455d7b53ff181e7072ca654997b72f64945e35553d"
+ },
+ {
+  "sourceId": "apple-app-review-guidelines",
+  "url": "https://developer.apple.com/app-store/review/guidelines/",
+  "retrievedSection": "5.2.4 Apple Endorsements",
+  "requirement": "Do not imply that Apple supplies or endorses the app or its quality.",
+  "excerpt": "Don\u2019t suggest or imply that Apple is a source or supplier of the App",
+  "verifiedAt": "2026-11-30T02:35:46Z",
+  "method": "http-get-html",
+  "evidenceSha256": "632e530494a79df5f144c759c474270547ab7bc9e6b81582bbd325795ec1884d",
+  "effectiveDate": null,
+  "ruleIds": [
+   "APL-MET-013"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "5a4c5e3169c04a1361e998455d7b53ff181e7072ca654997b72f64945e35553d"
+ },
+ {
+  "sourceId": "apple-app-review-guidelines",
+  "url": "https://developer.apple.com/app-store/review/guidelines/",
+  "retrievedSection": "5.3.3 Gaming, Gambling, and Lotteries",
+  "requirement": "In-app purchase may not buy credit or currency for real-money gaming.",
+  "excerpt": "may not use in-app purchase to purchase credit or currency for use in conjunction with real money gaming",
+  "verifiedAt": "2026-11-30T02:35:46Z",
+  "method": "http-get-html",
+  "evidenceSha256": "069c7308bfae7a442f47d368dc3d583a50f4f0c1b76db3dcce7c6c777050d3ca",
+  "effectiveDate": null,
+  "ruleIds": [
+   "APL-IAP-015"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "5a4c5e3169c04a1361e998455d7b53ff181e7072ca654997b72f64945e35553d"
+ },
+ {
+  "sourceId": "apple-app-review-guidelines",
+  "url": "https://developer.apple.com/app-store/review/guidelines/",
+  "retrievedSection": "5.3.4 Gaming, Gambling, and Lotteries",
+  "requirement": "Real-money gaming and lottery apps need licenses, geo-restriction and must be free on the App Store.",
+  "excerpt": "must be geo-restricted to those locations, and must be free on the App Store",
+  "verifiedAt": "2026-11-30T02:35:46Z",
+  "method": "http-get-html",
+  "evidenceSha256": "6e8a0d66cad9285b1150e5d87948df4b7fd73967f3b470cea2e464f2ba1bf924",
+  "effectiveDate": null,
+  "ruleIds": [
+   "APL-TEC-017"
+  ],
+  "limitations": "Guideline text is the published page; Apple may change it without notice. Rule checkability (code vs App Store Connect state) is not assessed here. Licensing is account and legal fact.",
+  "status": "source-verified",
+  "rawSha256": "5a4c5e3169c04a1361e998455d7b53ff181e7072ca654997b72f64945e35553d"
+ },
+ {
+  "sourceId": "apple-app-review-guidelines",
+  "url": "https://developer.apple.com/app-store/review/guidelines/",
+  "retrievedSection": "5.4 VPN Apps",
+  "requirement": "VPN apps must use NEVPNManager, come from organizations, declare data collection on screen and must not sell or disclose data.",
+  "excerpt": "Apps offering VPN services must utilize the NEVPNManager API and may only be offered by developers enrolled as an organization.",
+  "verifiedAt": "2026-11-30T02:35:46Z",
+  "method": "http-get-html",
+  "evidenceSha256": "89d93745714c86f2aff94b36efe34d8d923aad8965774e8936dacbf22afdd3ec",
+  "effectiveDate": null,
+  "ruleIds": [
+   "APL-TEC-018"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "5a4c5e3169c04a1361e998455d7b53ff181e7072ca654997b72f64945e35553d"
+ },
+ {
+  "sourceId": "apple-app-review-guidelines",
+  "url": "https://developer.apple.com/app-store/review/guidelines/",
+  "retrievedSection": "5.6.1 App Store Reviews",
+  "requirement": "Use Apple\u2019s provided review-prompt API; custom review prompts are disallowed.",
+  "excerpt": "we will disallow custom review prompts",
+  "verifiedAt": "2026-11-30T02:35:46Z",
+  "method": "http-get-html",
+  "evidenceSha256": "cfe97cd229393aaf611bc6642206b47ee16e88e8def31f1ca55906171e0dcbe0",
+  "effectiveDate": null,
+  "ruleIds": [
+   "APL-TEC-019"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "5a4c5e3169c04a1361e998455d7b53ff181e7072ca654997b72f64945e35553d"
+ },
+ {
+  "sourceId": "apple-upcoming-requirements",
+  "url": "https://developer.apple.com/news/upcoming-requirements/",
+  "retrievedSection": "SDK minimum requirements",
+  "requirement": "Uploads to App Store Connect since April 28, 2026 must be built with Xcode 26 or later against the OS 26 SDKs.",
+  "excerpt": "Apps uploaded to App Store Connect must be built with Xcode 26 or later using an SDK for iOS 26",
+  "verifiedAt": "2026-11-30T02:35:47Z",
+  "method": "http-get-html",
+  "evidenceSha256": "d721096c928ae5df368f9c55e4b2d7aab92b0a0f69d7c86fdcff367814bb32b8",
+  "effectiveDate": "2026-04-28",
+  "ruleIds": [
+   "APL-BLD-001"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "e93f8aa37c28c5b3b24ca94264773f7d66b1137515f29e78363c24d22f13d977"
+ },
+ {
+  "sourceId": "apple-upcoming-requirements",
+  "url": "https://developer.apple.com/news/upcoming-requirements/",
+  "retrievedSection": "iOS and iPadOS minimum system requirements",
+  "requirement": "Since September 9, 2026 iOS and iPadOS uploads must target iOS 13 or later.",
+  "excerpt": "iOS and iPadOS apps uploaded to App Store Connect must target iOS 13 or later.",
+  "verifiedAt": "2026-11-30T02:35:47Z",
+  "method": "http-get-html",
+  "evidenceSha256": "eb822d7dc67ff011e3105b00947ae1194c8f530fa006819ce747452b1ecd1a97",
+  "effectiveDate": "2026-09-09",
+  "ruleIds": [
+   "APL-BLD-002"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "e93f8aa37c28c5b3b24ca94264773f7d66b1137515f29e78363c24d22f13d977"
+ },
+ {
+  "sourceId": "apple-upcoming-requirements",
+  "url": "https://developer.apple.com/news/upcoming-requirements/",
+  "retrievedSection": "Age Rating Updates",
+  "requirement": "Developers had to answer the updated age rating questions by January 31, 2026 to avoid interrupted submissions.",
+  "excerpt": "Provide responses to the updated age rating questions for each of your apps by January 31, 2026",
+  "verifiedAt": "2026-11-30T02:35:47Z",
+  "method": "http-get-html",
+  "evidenceSha256": "cfa6ba91f80c1b9938e76f5b0237cb75d553bbe99a456b020fd1ff2942b3bf64",
+  "effectiveDate": "2026-01-31",
+  "ruleIds": [
+   "APL-BLD-003"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "e93f8aa37c28c5b3b24ca94264773f7d66b1137515f29e78363c24d22f13d977"
+ },
+ {
+  "sourceId": "apple-upcoming-requirements",
+  "url": "https://developer.apple.com/news/upcoming-requirements/",
+  "retrievedSection": "DSA trader status required for apps in the EU",
+  "requirement": "Apps without verified DSA trader status are removed from the EU App Store.",
+  "excerpt": "Apps without trader status will be removed from the App Store in the European Union",
+  "verifiedAt": "2026-11-30T02:35:47Z",
+  "method": "http-get-html",
+  "evidenceSha256": "11393ba3c356fc8c49a218f4391e7d0812f908bfed3ab52c481398ae5761489f",
+  "effectiveDate": "2025-02-17",
+  "ruleIds": [
+   "APL-BLD-004"
+  ],
+  "limitations": "Trader status is developer-account state.",
+  "status": "source-verified",
+  "rawSha256": "e93f8aa37c28c5b3b24ca94264773f7d66b1137515f29e78363c24d22f13d977"
+ },
+ {
+  "sourceId": "apple-upcoming-requirements",
+  "url": "https://developer.apple.com/news/upcoming-requirements/",
+  "retrievedSection": "App Store Receipt Signing Intermediate Certificate",
+  "requirement": "On-device receipt validation must support SHA-256 receipts (or use the AppTransaction and Transaction APIs).",
+  "excerpt": "make sure it supports the SHA-256 algorithm",
+  "verifiedAt": "2026-11-30T02:35:47Z",
+  "method": "http-get-html",
+  "evidenceSha256": "e880b63fbc8c600e8600da5420c3140dc9f4961e39c343e0ce6ff487a160f198",
+  "effectiveDate": "2025-01-24",
+  "ruleIds": [
+   "APL-BLD-005"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "e93f8aa37c28c5b3b24ca94264773f7d66b1137515f29e78363c24d22f13d977"
+ },
+ {
+  "sourceId": "apple-upcoming-requirements",
+  "url": "https://developer.apple.com/news/upcoming-requirements/",
+  "retrievedSection": "APNs Certificate Update",
+  "requirement": "Apps that pin APNs trust must include the USERTrust RSA Certification Authority root in their trust store.",
+  "excerpt": "Update your application\u2019s Trust Store to include the new server certificate",
+  "verifiedAt": "2026-11-30T02:35:47Z",
+  "method": "http-get-html",
+  "evidenceSha256": "e72b3b68ce502ccded37459f5505cc1b2b479e7f6ec6bbc019aef16def47339c",
+  "effectiveDate": "2025-02-24",
+  "ruleIds": [
+   "APL-BLD-006"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "e93f8aa37c28c5b3b24ca94264773f7d66b1137515f29e78363c24d22f13d977"
+ },
+ {
+  "sourceId": "apple-upcoming-requirements",
+  "url": "https://developer.apple.com/news/upcoming-requirements/",
+  "retrievedSection": "Game Center entitlement and configuration requirement",
+  "requirement": "Game Center apps need the Game Center entitlement and App Store Connect configuration before submission.",
+  "excerpt": "need to include the Game Center entitlement in the entitlements plist",
+  "verifiedAt": "2026-11-30T02:35:47Z",
+  "method": "http-get-html",
+  "evidenceSha256": "087299463cd4be2bd24fee9d5b3181bf6f1254e0e6f0c4a23bd04de8034d32d4",
+  "effectiveDate": "2023-08-16",
+  "ruleIds": [
+   "APL-BLD-007"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "e93f8aa37c28c5b3b24ca94264773f7d66b1137515f29e78363c24d22f13d977"
+ },
+ {
+  "sourceId": "apple-upcoming-requirements",
+  "url": "https://developer.apple.com/news/upcoming-requirements/",
+  "retrievedSection": "Quarantine attribute in macOS apps uploaded to App Store Connect",
+  "requirement": "macOS uploads must not contain the com.apple.quarantine extended attribute.",
+  "excerpt": "you must remove this attribute from all files within macOS apps",
+  "verifiedAt": "2026-11-30T02:35:47Z",
+  "method": "http-get-html",
+  "evidenceSha256": "a304bf372189bf2670894e75010393019aea697faf39acd81f1af211b225009c",
+  "effectiveDate": "2025-02-18",
+  "ruleIds": [
+   "APL-BLD-008"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "e93f8aa37c28c5b3b24ca94264773f7d66b1137515f29e78363c24d22f13d977"
+ },
+ {
+  "sourceId": "apple-upcoming-requirements",
+  "url": "https://developer.apple.com/news/upcoming-requirements/",
+  "retrievedSection": "Approved reasons for APIs",
+  "requirement": "Since May 1, 2024 uploads must declare approved reasons for the listed APIs, including those used by third-party SDK code.",
+  "excerpt": "You\u2019ll need to include approved reasons for the listed APIs used by your app\u2019s code (including from third-party SDKs)",
+  "verifiedAt": "2026-11-30T02:35:47Z",
+  "method": "http-get-html",
+  "evidenceSha256": "bcfb5453a4224bbfb98ae514b99b63906ff4086bdad159bdbebbbf9d3d772320",
+  "effectiveDate": "2024-05-01",
+  "ruleIds": [
+   "APL-PRV-024",
+   "APL-PRV-025"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "e93f8aa37c28c5b3b24ca94264773f7d66b1137515f29e78363c24d22f13d977"
+ },
+ {
+  "sourceId": "apple-required-reason-api",
+  "url": "https://developer.apple.com/documentation/bundleresources/describing-use-of-required-reason-api",
+  "retrievedSection": "Overview (Describing use of required reason API)",
+  "requirement": "Apps and SDKs that use required-reason APIs must list each API category and an accurate approved reason in NSPrivacyAccessedAPITypes; undeclared use is rejected from May 1, 2024.",
+  "excerpt": "Starting May 1, 2024, apps that don\u2019t describe their use of required reason API in their privacy manifest file aren\u2019t accepted by App Store Connect.",
+  "verifiedAt": "2026-11-30T02:35:48Z",
+  "method": "apple-docs-json",
+  "evidenceSha256": "fa84cb8fc8030e67ef860f22755350200cf1904c5bd85954de7282cd97015e76",
+  "effectiveDate": "2024-05-01",
+  "ruleIds": [
+   "APL-PRV-024"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "d49be095f6898f0b441e395c2b4ff9f8b4227afdfbe77046208868ae7108a1cd"
+ },
+ {
+  "sourceId": "apple-required-reason-api",
+  "url": "https://developer.apple.com/documentation/bundleresources/describing-use-of-required-reason-api",
+  "retrievedSection": "Overview (SDK declarations)",
+  "requirement": "A third-party SDK must report its own required-reason API use in its own manifest and cannot rely on app manifests.",
+  "excerpt": "If you use the API in your third-party SDK\u2019s code, then you need to report the API in your third-party SDK\u2019s privacy manifest file.",
+  "verifiedAt": "2026-11-30T02:35:48Z",
+  "method": "apple-docs-json",
+  "evidenceSha256": "fa84cb8fc8030e67ef860f22755350200cf1904c5bd85954de7282cd97015e76",
+  "effectiveDate": null,
+  "ruleIds": [
+   "APL-PRV-025"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "d49be095f6898f0b441e395c2b4ff9f8b4227afdfbe77046208868ae7108a1cd"
+ },
+ {
+  "sourceId": "apple-privacy-accessed-api-type",
+  "url": "https://developer.apple.com/documentation/bundleresources/app-privacy-configuration/nsprivacyaccessedapitypes/nsprivacyaccessedapitype",
+  "retrievedSection": "NSPrivacyAccessedAPIType (categories and reasons)",
+  "requirement": "Five categories need reasons: file timestamp, system boot time, disk space, active keyboards and user defaults; the page also lists 17 allowed reason codes (for example C617.1, 35F9.1, E174.1, 3EC4.1, CA92.1).",
+  "excerpt": "The following APIs for accessing file timestamps require reasons for use.",
+  "verifiedAt": "2026-11-30T02:36:43Z",
+  "method": "apple-docs-json",
+  "evidenceSha256": "0806c7efebde225a61836ed1e0fcae4f22949a27d0a736f9b1aee34066fc3774",
+  "effectiveDate": null,
+  "ruleIds": [
+   "APL-PRV-024"
+  ],
+  "limitations": "Reason codes are present in the JSON value definitions but not in the flattened text hashed here; 17 codes were counted from the JSON.",
+  "status": "source-verified",
+  "rawSha256": "0d7433b45081771a4d1d886e1b753746d678e158f8705a159db6979bc46ecae9"
+ },
+ {
+  "sourceId": "apple-privacy-manifest",
+  "url": "https://developer.apple.com/documentation/bundleresources/privacy-manifest-files",
+  "retrievedSection": "Overview (Privacy manifest files)",
+  "requirement": "Apps and SDKs bundle PrivacyInfo.xcprivacy recording collected data types and required-reason API use; SDKs on Apple\u2019s list, or using such APIs or tracking domains, must include one.",
+  "excerpt": "You need to include a privacy manifest file in your third-party SDK if it\u2019s listed in",
+  "verifiedAt": "2026-11-30T02:35:48Z",
+  "method": "apple-docs-json",
+  "evidenceSha256": "202b9d51d2d88e09101e91f9647848f636304a7b38aed45975e7b35655fba3cf",
+  "effectiveDate": null,
+  "ruleIds": [
+   "APL-PRV-026"
+  ],
+  "limitations": "Page documents the manifest contents; the rule goal of keeping the manifest aligned with the privacy policy and nutrition label is a recommendation not stated in the page.",
+  "status": "partially-verified",
+  "rawSha256": "ac4729cabb8088dae110896ee0be586fbf8dc9c42bf21408a908bb26e8823444"
+ },
+ {
+  "sourceId": "apple-privacy-manifest",
+  "url": "https://developer.apple.com/documentation/bundleresources/privacy-manifest-files",
+  "retrievedSection": "Create a privacy manifest (keys)",
+  "requirement": "Top-level manifest keys cover tracking (NSPrivacyTracking), tracking domains, collected data types and accessed API types; tracking-domain requests fail without ATT consent.",
+  "excerpt": "If the user has not granted tracking permission through the App Tracking Transparency framework, network requests to these domains fail",
+  "verifiedAt": "2026-11-30T02:35:48Z",
+  "method": "apple-docs-json",
+  "evidenceSha256": "b9577972e8995d77809f39ae7abde0d6ca7d29a620813d38c7d2c32069febcd8",
+  "effectiveDate": null,
+  "ruleIds": [],
+  "limitations": "Key names are paraphrased from descriptions in the flattened JSON text. Supports the key semantics referenced by APL-PRV-026 but not its alignment goal.",
+  "status": "source-verified",
+  "rawSha256": "ac4729cabb8088dae110896ee0be586fbf8dc9c42bf21408a908bb26e8823444"
+ },
+ {
+  "sourceId": "apple-adding-privacy-manifest",
+  "url": "https://developer.apple.com/documentation/bundleresources/adding-a-privacy-manifest-to-your-app-or-third-party-sdk",
+  "retrievedSection": "Overview (Adding a privacy manifest)",
+  "requirement": "App Store Connect rejects invalid manifests, and since February 12, 2025 submissions that include certain commonly used SDKs must contain a valid manifest for them.",
+  "excerpt": "apps you submit for review in App Store Connect must contain a valid privacy manifest file for a certain number of commonly used third-party SDKs",
+  "verifiedAt": "2026-11-30T02:36:42Z",
+  "method": "apple-docs-json",
+  "evidenceSha256": "94ec0e97e293ff8f3bf605f43968b49a26199e747aec6b747ff487ba3a2eb9c5",
+  "effectiveDate": "2025-02-12",
+  "ruleIds": [
+   "APL-PRV-025"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "6855eff96ded55d187d1aa1c02c7895e9961b5b80ab95245de8a5bd81ce785fd"
+ },
+ {
+  "sourceId": "apple-third-party-sdk-requirements",
+  "url": "https://developer.apple.com/support/third-party-SDK-requirements/",
+  "retrievedSection": "SDKs that require a privacy manifest and signature",
+  "requirement": "Listed commonly used SDKs (for example Alamofire, Firebase pods, Flutter, GoogleSignIn, OneSignal, SDWebImage, shared_preferences_ios, sqflite, url_launcher) must ship a privacy manifest, and a signature when used as binary dependencies.",
+  "excerpt": "You must include the privacy manifest for any SDK listed below when you submit new apps in App Store Connect",
+  "verifiedAt": "2026-11-30T02:37:04Z",
+  "method": "http-get-html",
+  "evidenceSha256": "32fddba4c2c4b86ea8c3fcdde23a9e00c3910c20c119fb76f4291af0bc5bb098",
+  "effectiveDate": null,
+  "ruleIds": [
+   "APL-PRV-025"
+  ],
+  "limitations": "The list is a fixed set of named SDKs; it has about 85 entries and may be extended by Apple.",
+  "status": "source-verified",
+  "rawSha256": "0b889fbb17ec3b5366b7cb449a92fb54b749cf0da439cbfc811e770743c7dc51"
+ },
+ {
+  "sourceId": "apple-app-tracking-transparency",
+  "url": "https://developer.apple.com/documentation/apptrackingtransparency",
+  "retrievedSection": "App Tracking Transparency overview",
+  "requirement": "Apps that collect data and share it with other companies to track people must use ATT, with NSUserTrackingUsageDescription and a requestTrackingAuthorization call.",
+  "excerpt": "if it collects data about people and shares it with other companies to track them across apps and websites",
+  "verifiedAt": "2026-11-30T02:36:45Z",
+  "method": "apple-docs-json",
+  "evidenceSha256": "17588535fbd96533547acdb2cfd15b6c5172f64fa5a7fb26b180cb254a033418",
+  "effectiveDate": null,
+  "ruleIds": [
+   "APL-PRV-015"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "9127e8100518185319a184caba30ea9f83f7ca22ee819f783bd35f02086e0928"
+ },
+ {
+  "sourceId": "apple-verifying-xcframework-origin",
+  "url": "https://developer.apple.com/documentation/xcode/verifying-the-origin-of-your-xcframeworks",
+  "retrievedSection": "Verifying the origin of your XCFrameworks",
+  "requirement": "Xcode validates XCFramework code signatures and fails the build when a signature is removed, invalid or changed to another signer.",
+  "excerpt": "Use Xcode to inspect the information in the code signature embedded in an XCFramework when you add it to your project.",
+  "verifiedAt": "2026-11-30T02:36:46Z",
+  "method": "apple-docs-json",
+  "evidenceSha256": "2ca0e01c70664fb0cefc1cf2dd9c82879b52b243139c6b7f10db8e1d8f35d08c",
+  "effectiveDate": null,
+  "ruleIds": [],
+  "limitations": "Background for the SDK signature requirement; no rule consumes it yet.",
+  "status": "source-verified",
+  "rawSha256": "c1f838c909612f5ffb85df1cc011d31e838b6c9816c00d09b27b7771f8c32dec"
+ },
+ {
+  "sourceId": "apple-storekit-external-purchase",
+  "url": "https://developer.apple.com/documentation/storekit/external-purchase",
+  "retrievedSection": "External Purchase (Overview)",
+  "requirement": "External purchases through alternative providers or link-outs are available to qualifying apps via optional StoreKit entitlements that depend on region and approval.",
+  "excerpt": "you may complete a request for optional entitlements that allow you to offer external purchases",
+  "verifiedAt": "2026-11-30T02:44:17Z",
+  "method": "apple-docs-json",
+  "evidenceSha256": "f8f566f328b75c6c266e959014d2c9244cd377029fec1ef85b5ff2b7e0679426",
+  "effectiveDate": null,
+  "ruleIds": [
+   "APL-IAP-010"
+  ],
+  "limitations": "Region eligibility is described on linked pages; entitlement approval is account state.",
+  "status": "partially-verified",
+  "rawSha256": "1dd4ec9f85a30eebe585517e85ad63fe4f1e4de16f802a248d0ea2d1da9bfc0a"
+ },
+ {
+  "sourceId": "google-play-target-api-help",
+  "url": "https://support.google.com/googleplay/android-developer/answer/11926878",
+  "retrievedSection": "Target API level requirements for Google Play apps (Starting August 31, 2026)",
+  "requirement": "From August 31, 2026 new apps and updates must target Android 16 (API 36) or higher to be submitted.",
+  "excerpt": "New apps and app updates must target Android 16 (API level 36) or higher to be submitted to Google Play",
+  "verifiedAt": "2026-11-30T02:35:49Z",
+  "method": "http-get-html",
+  "evidenceSha256": "afa7ed5e8880d3b4decc5fd577ba7d84dfa528a0a8bf3ede7f7e0e5cf34bdc4f",
+  "effectiveDate": "2026-08-31",
+  "ruleIds": [
+   "GPL-TGT-001"
+  ],
+  "limitations": "Page fetched as raw HTML over plain HTTP and converted to text locally; Google may change it without notice. Extension to November 1, 2026 is available on request.",
+  "status": "source-verified",
+  "rawSha256": "196313201a64c771fef25ebcee381dd825afb4a4023767fba941b9ab3f7fd5c3"
+ },
+ {
+  "sourceId": "google-play-target-api-help",
+  "url": "https://support.google.com/googleplay/android-developer/answer/11926878",
+  "retrievedSection": "Target API level requirements for Google Play apps (Wear OS and Automotive)",
+  "requirement": "Wear OS and Android Automotive OS new apps and updates need API 35 or higher from August 31, 2026.",
+  "excerpt": "except for Wear OS, and Android Automotive OS apps, which must target Android 15 (API level 35) or higher",
+  "verifiedAt": "2026-11-30T02:35:49Z",
+  "method": "http-get-html",
+  "evidenceSha256": "afa7ed5e8880d3b4decc5fd577ba7d84dfa528a0a8bf3ede7f7e0e5cf34bdc4f",
+  "effectiveDate": "2026-08-31",
+  "ruleIds": [
+   "GPL-TGT-002"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "196313201a64c771fef25ebcee381dd825afb4a4023767fba941b9ab3f7fd5c3"
+ },
+ {
+  "sourceId": "google-play-target-api-help",
+  "url": "https://support.google.com/googleplay/android-developer/answer/11926878",
+  "retrievedSection": "Target API level requirements for Google Play apps (TV and XR)",
+  "requirement": "Android TV and Android XR new apps and updates need API 34 or higher.",
+  "excerpt": "and Android TV and Android XR apps, which must target Android 14 (API level 34) or higher",
+  "verifiedAt": "2026-11-30T02:35:49Z",
+  "method": "http-get-html",
+  "evidenceSha256": "afa7ed5e8880d3b4decc5fd577ba7d84dfa528a0a8bf3ede7f7e0e5cf34bdc4f",
+  "effectiveDate": "2026-08-31",
+  "ruleIds": [
+   "GPL-TGT-003"
+  ],
+  "limitations": "Page fetched as raw HTML over plain HTTP and converted to text locally; Google may change it without notice. The tables give August 31, 2025 for TV and August 31, 2026 for XR.",
+  "status": "source-verified",
+  "rawSha256": "196313201a64c771fef25ebcee381dd825afb4a4023767fba941b9ab3f7fd5c3"
+ },
+ {
+  "sourceId": "google-play-target-api-help",
+  "url": "https://support.google.com/googleplay/android-developer/answer/11926878",
+  "retrievedSection": "Target API level requirements for Google Play apps (existing apps)",
+  "requirement": "Existing apps targeting below API 35 stay available only on devices running an OS at or below their target level.",
+  "excerpt": "will only be available on devices running Android OS that are the same or lower than your apps\u2019 target API level",
+  "verifiedAt": "2026-11-30T02:35:49Z",
+  "method": "http-get-html",
+  "evidenceSha256": "15189726a202aeb991dcaf69c6b28f535033c5b9d2ff525773154d074685192f",
+  "effectiveDate": "2026-08-31",
+  "ruleIds": [
+   "GPL-TGT-004"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "196313201a64c771fef25ebcee381dd825afb4a4023767fba941b9ab3f7fd5c3"
+ },
+ {
+  "sourceId": "google-play-target-api-help",
+  "url": "https://support.google.com/googleplay/android-developer/answer/11926878",
+  "retrievedSection": "Where can I find the extension form to continue distributing to all Google Play users until November 1, 2026?",
+  "requirement": "Non-compliant apps can request an extension to November 1, 2026 through the warning on the Policy status page.",
+  "excerpt": "The extension form is available through the details page of the warning or issue on the Policy status page in Play Console.",
+  "verifiedAt": "2026-11-30T02:35:49Z",
+  "method": "http-get-html",
+  "evidenceSha256": "bedca6e376b247222e437598a4bde28d37ba75465a5066ef9fe445ebefa7305b",
+  "effectiveDate": "2026-11-01",
+  "ruleIds": [
+   "GPL-TGT-005"
+  ],
+  "limitations": "Page fetched as raw HTML over plain HTTP and converted to text locally; Google may change it without notice. Extension state is account-specific and requires Play Console login.",
+  "status": "source-verified",
+  "rawSha256": "196313201a64c771fef25ebcee381dd825afb4a4023767fba941b9ab3f7fd5c3"
+ },
+ {
+  "sourceId": "google-play-target-sdk",
+  "url": "https://developer.android.com/google/play/requirements/target-sdk",
+  "retrievedSection": "Check and update your SDKs and libraries",
+  "requirement": "Confirm third-party SDK dependencies support the newly targeted API level; the page text uses API 31 as its worked example.",
+  "excerpt": "Make sure that your third-party SDK dependencies support API 31",
+  "verifiedAt": "2026-11-30T02:35:57Z",
+  "method": "http-get-html",
+  "evidenceSha256": "f460411ce9c5bdc4ce3dec0dcb62dc1bc8f0b3ba8faa6d15eeb2e249816f1708",
+  "effectiveDate": null,
+  "ruleIds": [
+   "GPL-TGT-006"
+  ],
+  "limitations": "Page fetched as raw HTML over plain HTTP and converted to text locally; Google may change it without notice. The page wording is specific to API 31, so the rule generalizes it.",
+  "status": "partially-verified",
+  "rawSha256": "71dca3613025287b8fb3e6bb65646cb25ef4112f0f9a8c0ca5a5470f16c9e212"
+ },
+ {
+  "sourceId": "google-play-target-sdk",
+  "url": "https://developer.android.com/google/play/requirements/target-sdk",
+  "retrievedSection": "Migrate from Android 12 and higher (API level 31) to a more recent version",
+  "requirement": "Follow the per-version behavior-change lists for Android 13 to 16 when raising the target API level.",
+  "excerpt": "To update your app to target a more recent version of Android, follow the relevant behavior changes list",
+  "verifiedAt": "2026-11-30T02:35:57Z",
+  "method": "http-get-html",
+  "evidenceSha256": "6250bc36ba104194cd701d255f89e6c75e9984e59a32bbc97034875d7c6b8291",
+  "effectiveDate": null,
+  "ruleIds": [
+   "GPL-TGT-007"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "71dca3613025287b8fb3e6bb65646cb25ef4112f0f9a8c0ca5a5470f16c9e212"
+ },
+ {
+  "sourceId": "google-play-permissions-policy",
+  "url": "https://support.google.com/googleplay/android-developer/answer/9888170",
+  "retrievedSection": "Effective January 27, 2027 (Upcoming Changes)",
+  "requirement": "From January 27, 2027 apps targeting API 37 or higher must use the location button for one-time or infrequent location requests and declare fine-location need.",
+  "excerpt": "Apps targeting Android 17 (API 37+) must use the Android location button for one-time or infrequent location requests.",
+  "verifiedAt": "2026-11-30T02:35:53Z",
+  "method": "http-get-html",
+  "evidenceSha256": "27cbb81a34c94de53f32512b37c52e4480ca4f2603c78d13dd12d705586ed3e5",
+  "effectiveDate": "2027-01-27",
+  "ruleIds": [
+   "GPL-TGT-008"
+  ],
+  "limitations": "Page fetched as raw HTML over plain HTTP and converted to text locally; Google may change it without notice.",
+  "status": "source-verified",
+  "rawSha256": "076c5fde2ab2f5c417fc10cd09cc3798b939adad556169880f08f8ebb50f1ca1"
+ },
+ {
+  "sourceId": "google-play-permissions-policy",
+  "url": "https://support.google.com/googleplay/android-developer/answer/9888170",
+  "retrievedSection": "SMS and Call Log Permissions",
+  "requirement": "Only the default SMS, Phone or Assistant handler may declare SMS and call-log permissions, including placeholders, and must stop using them when no longer default.",
+  "excerpt": "Apps lacking default SMS, Phone, or Assistant handler capability may not declare use of the above permissions in the manifest.",
+  "verifiedAt": "2026-11-30T02:35:53Z",
+  "method": "http-get-html",
+  "evidenceSha256": "681a40db5353f215241ebd745ded43d20c1f3ca0282111c50919119dc3c26776",
+  "effectiveDate": null,
+  "ruleIds": [
+   "GPL-PRM-001"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "076c5fde2ab2f5c417fc10cd09cc3798b939adad556169880f08f8ebb50f1ca1"
+ },
+ {
+  "sourceId": "google-play-permissions-policy",
+  "url": "https://support.google.com/googleplay/android-developer/answer/9888170",
+  "retrievedSection": "Location Permissions",
+  "requirement": "Background location needs a user-benefiting core feature; the page also tells apps to request minimum scope and never request location solely for ads or analytics.",
+  "excerpt": "Background location may only be used to provide features beneficial to the user and relevant to the core functionality of the app.",
+  "verifiedAt": "2026-11-30T02:35:53Z",
+  "method": "http-get-html",
+  "evidenceSha256": "3ce2b579a1f6a3063b1528770a155e44b920d78be2520e4f404c7265456364e4",
+  "effectiveDate": null,
+  "ruleIds": [
+   "GPL-PRM-002",
+   "GPL-PRM-003"
+  ],
+  "limitations": "Page fetched as raw HTML over plain HTTP and converted to text locally; Google may change it without notice. The Console declaration for background location is mentioned only in Key Considerations; details are on the linked help page.",
+  "status": "source-verified",
+  "rawSha256": "076c5fde2ab2f5c417fc10cd09cc3798b939adad556169880f08f8ebb50f1ca1"
+ },
+ {
+  "sourceId": "google-play-permissions-policy",
+  "url": "https://support.google.com/googleplay/android-developer/answer/9888170",
+  "retrievedSection": "All Files Access Permission",
+  "requirement": "Apps targeting API 30+ may request MANAGE_EXTERNAL_STORAGE only if platform intents such as Storage Access Framework are insufficient, with a Console declaration.",
+  "excerpt": "may only request the MANAGE_EXTERNAL_STORAGE permission if platform intents",
+  "verifiedAt": "2026-11-30T02:35:53Z",
+  "method": "http-get-html",
+  "evidenceSha256": "24a22a1fa9823857d1c46d9193b0b927ae19a715aff2ed8b8066d0e666212a64",
+  "effectiveDate": null,
+  "ruleIds": [
+   "GPL-PRM-004"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "076c5fde2ab2f5c417fc10cd09cc3798b939adad556169880f08f8ebb50f1ca1"
+ },
+ {
+  "sourceId": "google-play-permissions-policy",
+  "url": "https://support.google.com/googleplay/android-developer/answer/9888170",
+  "retrievedSection": "Package (App) Visibility Permission",
+  "requirement": "QUERY_ALL_PACKAGES is for apps whose core purpose is launching, searching or interoperating with other apps and is barred when targeted queries work.",
+  "excerpt": "You may not use QUERY_ALL_PACKAGES if your app can operate with a more targeted scoped package visibility declaration",
+  "verifiedAt": "2026-11-30T02:35:53Z",
+  "method": "http-get-html",
+  "evidenceSha256": "52a7fb84dd817805f1e7af8b17679d076fe0da1a257b16af4de04fd6d8b876db",
+  "effectiveDate": null,
+  "ruleIds": [
+   "GPL-PRM-005"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "076c5fde2ab2f5c417fc10cd09cc3798b939adad556169880f08f8ebb50f1ca1"
+ },
+ {
+  "sourceId": "google-play-permissions-policy",
+  "url": "https://support.google.com/googleplay/android-developer/answer/9888170",
+  "retrievedSection": "Photo and Video Permissions",
+  "requirement": "Apps targeting API 33+ may request READ_MEDIA_IMAGES or READ_MEDIA_VIDEO only if system pickers are insufficient and must submit a Console declaration.",
+  "excerpt": "may only request the READ_MEDIA_IMAGES and READ_MEDIA_VIDEO permissions if system pickers",
+  "verifiedAt": "2026-11-30T02:35:53Z",
+  "method": "http-get-html",
+  "evidenceSha256": "ed3ca72b2bb2bbf5e99f1f0342379f65fedb55fdaeed56906bb227cbfa5b8902",
+  "effectiveDate": null,
+  "ruleIds": [
+   "GPL-PRM-006"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "076c5fde2ab2f5c417fc10cd09cc3798b939adad556169880f08f8ebb50f1ca1"
+ },
+ {
+  "sourceId": "google-play-permissions-policy",
+  "url": "https://support.google.com/googleplay/android-developer/answer/9888170",
+  "retrievedSection": "Accessibility API",
+  "requirement": "The Accessibility API may not change settings, block uninstalling, bypass privacy controls, record call audio or run autonomous agents; isAccessibilityTool is for disability support only.",
+  "excerpt": "The Accessibility API is not designed and cannot be requested for",
+  "verifiedAt": "2026-11-30T02:35:53Z",
+  "method": "http-get-html",
+  "evidenceSha256": "1bcd18279d8ff0fc74c648009b5e0a4b4951fc5d6d2cd95042de705e0f67463d",
+  "effectiveDate": null,
+  "ruleIds": [
+   "GPL-PRM-007"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "076c5fde2ab2f5c417fc10cd09cc3798b939adad556169880f08f8ebb50f1ca1"
+ },
+ {
+  "sourceId": "google-play-permissions-policy",
+  "url": "https://support.google.com/googleplay/android-developer/answer/9888170",
+  "retrievedSection": "VPN Service",
+  "requirement": "VpnService is for core VPN apps or listed exceptions, must be disclosed in the listing, must not collect data without disclosure and consent, and must encrypt traffic to the tunnel endpoint.",
+  "excerpt": "Must encrypt the data from the device to VPN tunnel end point",
+  "verifiedAt": "2026-11-30T02:35:53Z",
+  "method": "http-get-html",
+  "evidenceSha256": "9ac0d4471329dcba5f197f63bab76b7c9dadaf91d67350818090f2fdb4007541",
+  "effectiveDate": null,
+  "ruleIds": [
+   "GPL-PRM-008"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "076c5fde2ab2f5c417fc10cd09cc3798b939adad556169880f08f8ebb50f1ca1"
+ },
+ {
+  "sourceId": "google-play-permissions-policy",
+  "url": "https://support.google.com/googleplay/android-developer/answer/9888170",
+  "retrievedSection": "Exact Alarm Permission",
+  "requirement": "USE_EXACT_ALARM is for alarm, timer and calendar-notification apps; others should use SCHEDULE_EXACT_ALARM, which the user grants.",
+  "excerpt": "USE_EXACT_ALARM is a restricted permission and apps must only declare this permission if their core functionality supports the need for an exact alarm",
+  "verifiedAt": "2026-11-30T02:35:53Z",
+  "method": "http-get-html",
+  "evidenceSha256": "d86964f997e825f8044e7524f49ef93d3b824c8cd27236a5c3ed0601b0300209",
+  "effectiveDate": null,
+  "ruleIds": [
+   "GPL-PRM-009"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "076c5fde2ab2f5c417fc10cd09cc3798b939adad556169880f08f8ebb50f1ca1"
+ },
+ {
+  "sourceId": "google-play-permissions-policy",
+  "url": "https://support.google.com/googleplay/android-developer/answer/9888170",
+  "retrievedSection": "Full-Screen Intent Permission",
+  "requirement": "On API 34+ USE_FULL_SCREEN_INTENT is auto-granted only for alarm and call apps; others must ask the user, and it may not be used for disruptive ads.",
+  "excerpt": "Apps will only be automatically granted to use the USE_FULL_SCREEN_INTENT permission if the core functionality of their app falls under one of the below categories",
+  "verifiedAt": "2026-11-30T02:35:53Z",
+  "method": "http-get-html",
+  "evidenceSha256": "60db59219f68f1eeb805cb33fe27e482a097dc4d02956457d5a6f846a001d513",
+  "effectiveDate": null,
+  "ruleIds": [
+   "GPL-PRM-010"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "076c5fde2ab2f5c417fc10cd09cc3798b939adad556169880f08f8ebb50f1ca1"
+ },
+ {
+  "sourceId": "google-play-permissions-declaration",
+  "url": "https://support.google.com/googleplay/android-developer/answer/9214102",
+  "retrievedSection": "Declare permissions for your app",
+  "requirement": "High-risk permissions may require a Permissions Declaration Form with core functionality, review instructions and a demo video, approved by Google Play.",
+  "excerpt": "you may be required to complete the Permissions Declaration Form and receive approval from Google Play",
+  "verifiedAt": "2026-11-30T02:38:03Z",
+  "method": "http-get-html",
+  "evidenceSha256": "19a34990522238362f7a66b7fc339653b294d18952d483f366d158b9386bfeac",
+  "effectiveDate": null,
+  "ruleIds": [
+   "GPL-PRM-001",
+   "GPL-PRM-002",
+   "GPL-PRM-004",
+   "GPL-PRM-005",
+   "GPL-PRM-010"
+  ],
+  "limitations": "Page fetched as raw HTML over plain HTTP and converted to text locally; Google may change it without notice. Replaces the 404 article answer/9877467. Form status is Play Console state.",
+  "status": "source-verified",
+  "rawSha256": "fc99d94d852c6a618261d2ab7f1e55e4a91d3cb8f7810ed65ca4a174d72067d5"
+ },
+ {
+  "sourceId": "google-play-background-location-help",
+  "url": "https://support.google.com/googleplay/android-developer/answer/9799150",
+  "retrievedSection": "Does your app need access to the location in the background?",
+  "requirement": "Background location must be core and significantly beneficial, and needs approval through the permission declaration process.",
+  "excerpt": "apps that access location in the background must be approved via the permission declaration process",
+  "verifiedAt": "2026-11-30T02:40:53Z",
+  "method": "http-get-html",
+  "evidenceSha256": "93bbc0c81e4d284ae8d66a1cfe42b84b79afb46ce07de1c9f012de6aef94ce6b",
+  "effectiveDate": null,
+  "ruleIds": [
+   "GPL-PRM-002"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "332f309178405c5c53e83eb8194ad835e04da91449cba29bafec43b3b11267e2"
+ },
+ {
+  "sourceId": "google-play-query-all-packages-help",
+  "url": "https://support.google.com/googleplay/android-developer/answer/10158779",
+  "retrievedSection": "When should you request the QUERY_ALL_PACKAGES permission?",
+  "requirement": "QUERY_ALL_PACKAGES takes effect for API 30+, needs a core purpose of searching all apps, and requires justification that narrower visibility is insufficient.",
+  "excerpt": "You must be able to adequately justify why a less intrusive method of app visibility will not sufficiently enable",
+  "verifiedAt": "2026-11-30T02:40:53Z",
+  "method": "http-get-html",
+  "evidenceSha256": "94fefe1960a6e2acb28867c365b991c6dc06ac6a7edd81ddd5faf1f36a74e26a",
+  "effectiveDate": null,
+  "ruleIds": [
+   "GPL-PRM-005"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "28f7c43b4f44c8253c73947d14f73d18852c4a13057cfec8e16162db1fb1f99e"
+ },
+ {
+  "sourceId": "google-play-sms-call-log-help",
+  "url": "https://support.google.com/googleplay/android-developer/answer/10208820",
+  "retrievedSection": "Use of SMS or Call Log permission groups",
+  "requirement": "SMS and call-log permissions only for permitted uses in critical core functionality, declared through Play Console.",
+  "excerpt": "Only access Call Log or SMS permissions when your app falls within permitted uses",
+  "verifiedAt": "2026-11-30T02:40:54Z",
+  "method": "http-get-html",
+  "evidenceSha256": "3c155bb8b19ce7e972270bcb4fdcd5e80e4941f4581dbda3c3b11f5210e8756f",
+  "effectiveDate": "2027-01-27",
+  "ruleIds": [
+   "GPL-PRM-001"
+  ],
+  "limitations": "Page fetched as raw HTML over plain HTTP and converted to text locally; Google may change it without notice. A change effective January 27, 2027 removes account verification via call as a READ_CALL_LOG use case.",
+  "status": "source-verified",
+  "rawSha256": "a90d6f5d0197f18dcbd6801c89e00b50d3002544f96e16d11f32e7d8a12cb18c"
+ },
+ {
+  "sourceId": "google-play-data-safety",
+  "url": "https://support.google.com/googleplay/android-developer/answer/10787469",
+  "retrievedSection": "Which developers need to complete the Data safety form in Play Console?",
+  "requirement": "Every app on closed, open or production tracks needs a Data safety form, even without data collection; internal-only apps are exempt.",
+  "excerpt": "must complete the Data safety form, including apps on closed, open, or production testing tracks",
+  "verifiedAt": "2026-11-30T02:35:50Z",
+  "method": "http-get-html",
+  "evidenceSha256": "361ffc57787a328b7192a6ee872b83445d4f014b2e738ba632a9b8bad76c8b64",
+  "effectiveDate": null,
+  "ruleIds": [
+   "GPL-DSF-001"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "8eefe70f9fb17dfc84e4cd9b9f952bece342b8a8357538d21e9b210954746cf1"
+ },
+ {
+  "sourceId": "google-play-data-safety",
+  "url": "https://support.google.com/googleplay/android-developer/answer/10787469",
+  "retrievedSection": "Overview (developer responsibility)",
+  "requirement": "The developer alone is responsible for complete and accurate declarations; discrepancies may lead to enforcement.",
+  "excerpt": "You alone are responsible for making complete and accurate declarations in your app\u2019s store listing on Google Play.",
+  "verifiedAt": "2026-11-30T02:35:50Z",
+  "method": "http-get-html",
+  "evidenceSha256": "ff67eb2cc1377ef5de5f93da2bd90b1a603fc2fa2954486b9dcec0eb37a2c5c3",
+  "effectiveDate": null,
+  "ruleIds": [
+   "GPL-DSF-002"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "8eefe70f9fb17dfc84e4cd9b9f952bece342b8a8357538d21e9b210954746cf1"
+ },
+ {
+  "sourceId": "google-play-data-safety",
+  "url": "https://support.google.com/googleplay/android-developer/answer/10787469",
+  "retrievedSection": "Data collection (libraries and SDKs)",
+  "requirement": "Collection includes data sent off-device by libraries and SDKs, whether to the developer or a third party.",
+  "excerpt": "Libraries and SDKs: This includes user data transmitted off device from your app by libraries and/or SDKs used in your app",
+  "verifiedAt": "2026-11-30T02:35:50Z",
+  "method": "http-get-html",
+  "evidenceSha256": "9274f080bef1a127742b235c07d358e876b30e113699706fa56a92a69d91da58",
+  "effectiveDate": null,
+  "ruleIds": [
+   "GPL-DSF-003"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "8eefe70f9fb17dfc84e4cd9b9f952bece342b8a8357538d21e9b210954746cf1"
+ },
+ {
+  "sourceId": "google-play-data-safety",
+  "url": "https://support.google.com/googleplay/android-developer/answer/10787469",
+  "retrievedSection": "Data collection (webview)",
+  "requirement": "Data collected via a webview whose code the app controls must be declared; open-web browsing is exempt.",
+  "excerpt": "user data collected from a webview which has been opened from your app",
+  "verifiedAt": "2026-11-30T02:35:50Z",
+  "method": "http-get-html",
+  "evidenceSha256": "9274f080bef1a127742b235c07d358e876b30e113699706fa56a92a69d91da58",
+  "effectiveDate": null,
+  "ruleIds": [
+   "GPL-DSF-004"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "8eefe70f9fb17dfc84e4cd9b9f952bece342b8a8357538d21e9b210954746cf1"
+ },
+ {
+  "sourceId": "google-play-data-safety",
+  "url": "https://support.google.com/googleplay/android-developer/answer/10787469",
+  "retrievedSection": "Data sharing",
+  "requirement": "Sharing includes server transfers, on-device transfers to other apps, SDK transfers and controlled webviews, with exemptions such as service providers and legal purposes.",
+  "excerpt": "Transferring user data from your app to another app directly on the device.",
+  "verifiedAt": "2026-11-30T02:35:50Z",
+  "method": "http-get-html",
+  "evidenceSha256": "79d28423ba7dc85db54589fe5541d52a7c1ecadd368dfc8f7b29597dc1484e07",
+  "effectiveDate": null,
+  "ruleIds": [
+   "GPL-DSF-005"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "8eefe70f9fb17dfc84e4cd9b9f952bece342b8a8357538d21e9b210954746cf1"
+ },
+ {
+  "sourceId": "google-play-data-safety",
+  "url": "https://support.google.com/googleplay/android-developer/answer/10787469",
+  "retrievedSection": "Complete and submit your form",
+  "requirement": "The form asks whether collected data is encrypted in transit and whether users can request deletion, then data types, purposes and handling per type.",
+  "excerpt": "Whether or not all of the user data collected by your app is encrypted in transit.",
+  "verifiedAt": "2026-11-30T02:35:50Z",
+  "method": "http-get-html",
+  "evidenceSha256": "37901d83220507b789ad90095aa48bf941f75f7aa0187bbd77b9448c3ffb54b3",
+  "effectiveDate": null,
+  "ruleIds": [
+   "GPL-DSF-006"
+  ],
+  "limitations": "Page fetched as raw HTML over plain HTTP and converted to text locally; Google may change it without notice. The optional-versus-required choice is in the Data handling section of the same page.",
+  "status": "source-verified",
+  "rawSha256": "8eefe70f9fb17dfc84e4cd9b9f952bece342b8a8357538d21e9b210954746cf1"
+ },
+ {
+  "sourceId": "google-play-data-safety",
+  "url": "https://support.google.com/googleplay/android-developer/answer/10787469",
+  "retrievedSection": "Frequently asked questions: deletion request mechanism",
+  "requirement": "The deletion badge applies if users can request deletion or data is deleted or anonymized within 90 days of collection.",
+  "excerpt": "automatically initiate deletion or anonymization of collected data within 90 days of collection",
+  "verifiedAt": "2026-11-30T02:35:50Z",
+  "method": "http-get-html",
+  "evidenceSha256": "a8a41ee8a862843baaa964c5ccbd04dfa27af6edce00c444428d0f497e06a3fc",
+  "effectiveDate": null,
+  "ruleIds": [
+   "GPL-DSF-007"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "8eefe70f9fb17dfc84e4cd9b9f952bece342b8a8357538d21e9b210954746cf1"
+ },
+ {
+  "sourceId": "google-play-data-safety",
+  "url": "https://support.google.com/googleplay/android-developer/answer/10787469",
+  "retrievedSection": "Frequently asked questions: global form",
+  "requirement": "One global form per package must cover practices across all app versions, regions and user ages.",
+  "excerpt": "one global Data safety form and Data safety section in the Google Play store listing per package name",
+  "verifiedAt": "2026-11-30T02:35:50Z",
+  "method": "http-get-html",
+  "evidenceSha256": "ba3365cabe4ab9d6ab1110cc16751270f5b8a1034b3a72b6bc94bbc0ec39ccd6",
+  "effectiveDate": null,
+  "ruleIds": [
+   "GPL-DSF-008"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "8eefe70f9fb17dfc84e4cd9b9f952bece342b8a8357538d21e9b210954746cf1"
+ },
+ {
+  "sourceId": "google-play-data-safety",
+  "url": "https://support.google.com/googleplay/android-developer/answer/10787469",
+  "retrievedSection": "Data collection (ephemeral processing)",
+  "requirement": "Ephemeral processing excludes data used to build advertising or user profiles, which must be declared.",
+  "excerpt": "using data to build advertising profiles or other user profiles cannot be treated as ephemeral",
+  "verifiedAt": "2026-11-30T02:35:50Z",
+  "method": "http-get-html",
+  "evidenceSha256": "a51671fe8ef35f75d8208a146cad9638517f1c68ae5e52ffa79e0c8b99fea164",
+  "effectiveDate": null,
+  "ruleIds": [
+   "GPL-DSF-009"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "8eefe70f9fb17dfc84e4cd9b9f952bece342b8a8357538d21e9b210954746cf1"
+ },
+ {
+  "sourceId": "google-play-user-data-policy",
+  "url": "https://support.google.com/googleplay/android-developer/answer/10144311",
+  "retrievedSection": "Data safety section",
+  "requirement": "The Data safety section must be accurate, current and consistent with the privacy policy.",
+  "excerpt": "Where relevant, the section must be consistent with the disclosures made in the app's privacy policy.",
+  "verifiedAt": "2026-11-30T02:35:50Z",
+  "method": "http-get-html",
+  "evidenceSha256": "12daadbdd57e9337adec693ccc9ddb40a1d78fed5717fa39b067a15bc338507f",
+  "effectiveDate": null,
+  "ruleIds": [
+   "GPL-DSF-010",
+   "GPL-DSF-008"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "10a64192fdf521c126c06b4575184ac49c540e2643980383ceaa5ddcb33f14cc"
+ },
+ {
+  "sourceId": "google-play-user-data-policy",
+  "url": "https://support.google.com/googleplay/android-developer/answer/10144311",
+  "retrievedSection": "Privacy Policy",
+  "requirement": "A privacy policy link is required in Play Console and in the app, even for apps with no sensitive data.",
+  "excerpt": "a privacy policy link or text within the app itself",
+  "verifiedAt": "2026-11-30T02:35:50Z",
+  "method": "http-get-html",
+  "evidenceSha256": "b003b920e0cdb7c40cc749b55ade086e5bced516cca9e577927485d8ce0eced7",
+  "effectiveDate": null,
+  "ruleIds": [
+   "GPL-PRV-001"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "10a64192fdf521c126c06b4575184ac49c540e2643980383ceaa5ddcb33f14cc"
+ },
+ {
+  "sourceId": "google-play-user-data-policy",
+  "url": "https://support.google.com/googleplay/android-developer/answer/10144311",
+  "retrievedSection": "Privacy Policy (URL requirements)",
+  "requirement": "The policy URL must be active, public, not geofenced, not a PDF and not editable, and must name the app or the listed entity.",
+  "excerpt": "available on an active, publicly accessible and non-geofenced URL (no PDFs) and is non-editable",
+  "verifiedAt": "2026-11-30T02:35:50Z",
+  "method": "http-get-html",
+  "evidenceSha256": "b003b920e0cdb7c40cc749b55ade086e5bced516cca9e577927485d8ce0eced7",
+  "effectiveDate": null,
+  "ruleIds": [
+   "GPL-PRV-002"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "10a64192fdf521c126c06b4575184ac49c540e2643980383ceaa5ddcb33f14cc"
+ },
+ {
+  "sourceId": "google-play-user-data-policy",
+  "url": "https://support.google.com/googleplay/android-developer/answer/10144311",
+  "retrievedSection": "Privacy Policy (required content)",
+  "requirement": "The policy must give developer contact, data types and sharing parties, secure handling, retention and deletion, and a clear privacy-policy label.",
+  "excerpt": "The developer's data retention and deletion policy.",
+  "verifiedAt": "2026-11-30T02:35:50Z",
+  "method": "http-get-html",
+  "evidenceSha256": "b003b920e0cdb7c40cc749b55ade086e5bced516cca9e577927485d8ce0eced7",
+  "effectiveDate": null,
+  "ruleIds": [
+   "GPL-PRV-003"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "10a64192fdf521c126c06b4575184ac49c540e2643980383ceaa5ddcb33f14cc"
+ },
+ {
+  "sourceId": "google-play-user-data-policy",
+  "url": "https://support.google.com/googleplay/android-developer/answer/10144311",
+  "retrievedSection": "Prominent Disclosure & Consent Requirement (disclosure)",
+  "requirement": "In-app disclosure must be shown in normal use, describe data access and sharing, and immediately precede consent or runtime permission requests.",
+  "excerpt": "Must be displayed in the normal usage of the app and not require the user to navigate into a menu or settings",
+  "verifiedAt": "2026-11-30T02:35:50Z",
+  "method": "http-get-html",
+  "evidenceSha256": "6f10f0e1a225d6bfe52a2718f6b98c744c94d789651f938212a7cd8d9a98858d",
+  "effectiveDate": null,
+  "ruleIds": [
+   "GPL-PRV-004"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "10a64192fdf521c126c06b4575184ac49c540e2643980383ceaa5ddcb33f14cc"
+ },
+ {
+  "sourceId": "google-play-user-data-policy",
+  "url": "https://support.google.com/googleplay/android-developer/answer/10144311",
+  "retrievedSection": "Prominent Disclosure & Consent Requirement (consent)",
+  "requirement": "Consent needs affirmative action; navigating away, auto-dismissal or expiry do not count.",
+  "excerpt": "Must not interpret navigation away from the disclosure (including tapping away or pressing the back or home button) as consent",
+  "verifiedAt": "2026-11-30T02:35:50Z",
+  "method": "http-get-html",
+  "evidenceSha256": "6f10f0e1a225d6bfe52a2718f6b98c744c94d789651f938212a7cd8d9a98858d",
+  "effectiveDate": null,
+  "ruleIds": [
+   "GPL-PRV-005"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "10a64192fdf521c126c06b4575184ac49c540e2643980383ceaa5ddcb33f14cc"
+ },
+ {
+  "sourceId": "google-play-user-data-policy",
+  "url": "https://support.google.com/googleplay/android-developer/answer/10144311",
+  "retrievedSection": "Personal and Sensitive User Data (secure handling)",
+  "requirement": "Handle personal and sensitive data securely, using modern cryptography such as HTTPS in transit.",
+  "excerpt": "Handle all personal and sensitive user data securely, including transmitting it using modern cryptography (for example, over HTTPS).",
+  "verifiedAt": "2026-11-30T02:35:50Z",
+  "method": "http-get-html",
+  "evidenceSha256": "e74d68a0d55b0a769cced314b631a193c0d7a13ba93b25f98dec9aaac1312d44",
+  "effectiveDate": null,
+  "ruleIds": [
+   "GPL-PRV-006"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "10a64192fdf521c126c06b4575184ac49c540e2643980383ceaa5ddcb33f14cc"
+ },
+ {
+  "sourceId": "google-play-user-data-policy",
+  "url": "https://support.google.com/googleplay/android-developer/answer/10144311",
+  "retrievedSection": "Personal and Sensitive User Data (runtime permissions)",
+  "requirement": "Request runtime permissions before accessing permission-gated data.",
+  "excerpt": "Use a runtime permissions request whenever available, prior to accessing data gated by Android permissions",
+  "verifiedAt": "2026-11-30T02:35:50Z",
+  "method": "http-get-html",
+  "evidenceSha256": "e74d68a0d55b0a769cced314b631a193c0d7a13ba93b25f98dec9aaac1312d44",
+  "effectiveDate": null,
+  "ruleIds": [
+   "GPL-PRV-007"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "10a64192fdf521c126c06b4575184ac49c540e2643980383ceaa5ddcb33f14cc"
+ },
+ {
+  "sourceId": "google-play-user-data-policy",
+  "url": "https://support.google.com/googleplay/android-developer/answer/10144311",
+  "retrievedSection": "Personal and Sensitive User Data (sale)",
+  "requirement": "Selling personal and sensitive data is prohibited; user-initiated transfers are not a sale.",
+  "excerpt": "Not sell personal and sensitive user data.",
+  "verifiedAt": "2026-11-30T02:35:50Z",
+  "method": "http-get-html",
+  "evidenceSha256": "e74d68a0d55b0a769cced314b631a193c0d7a13ba93b25f98dec9aaac1312d44",
+  "effectiveDate": null,
+  "ruleIds": [
+   "GPL-PRV-008"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "10a64192fdf521c126c06b4575184ac49c540e2643980383ceaa5ddcb33f14cc"
+ },
+ {
+  "sourceId": "google-play-user-data-policy",
+  "url": "https://support.google.com/googleplay/android-developer/answer/10144311",
+  "retrievedSection": "Restrictions for Personal and Sensitive Data Access (persistent identifiers)",
+  "requirement": "Persistent identifiers such as IMEI, IMSI and SIM serial may not be linked to personal data or resettable identifiers, except telephony and enterprise device-owner cases with prominent disclosure.",
+  "excerpt": "Persistent device identifiers may not be linked to other personal and sensitive user data or resettable device identifiers",
+  "verifiedAt": "2026-11-30T02:35:50Z",
+  "method": "http-get-html",
+  "evidenceSha256": "3b388e21ae410d45cd28e2fae1cead30252211f95510af1363be1d387fb949aa",
+  "effectiveDate": null,
+  "ruleIds": [
+   "GPL-PRV-009"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "10a64192fdf521c126c06b4575184ac49c540e2643980383ceaa5ddcb33f14cc"
+ },
+ {
+  "sourceId": "google-play-user-data-policy",
+  "url": "https://support.google.com/googleplay/android-developer/answer/10144311",
+  "retrievedSection": "Prominent Disclosure & Consent Requirement (SDK evidence)",
+  "requirement": "Apps embedding SDKs that collect data by default must show within two weeks of a Google request that disclosure and consent requirements are met.",
+  "excerpt": "within 2 weeks of receipt of a request from Google Play",
+  "verifiedAt": "2026-11-30T02:35:50Z",
+  "method": "http-get-html",
+  "evidenceSha256": "6f10f0e1a225d6bfe52a2718f6b98c744c94d789651f938212a7cd8d9a98858d",
+  "effectiveDate": null,
+  "ruleIds": [
+   "GPL-PRV-010"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "10a64192fdf521c126c06b4575184ac49c540e2643980383ceaa5ddcb33f14cc"
+ },
+ {
+  "sourceId": "google-play-user-data-policy",
+  "url": "https://support.google.com/googleplay/android-developer/answer/10144311",
+  "retrievedSection": "Usage of App Set ID",
+  "requirement": "App Set ID is for analytics and fraud prevention only and may not drive ad personalization or be joined to Android identifiers for advertising.",
+  "excerpt": "App set ID must not be used for ads personalization and ads measurement.",
+  "verifiedAt": "2026-11-30T02:35:50Z",
+  "method": "http-get-html",
+  "evidenceSha256": "8a8f6dffe1596eba609a79aaac3776871a75b4b5a377388c327268035db6f014",
+  "effectiveDate": null,
+  "ruleIds": [
+   "GPL-PRV-011"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "10a64192fdf521c126c06b4575184ac49c540e2643980383ceaa5ddcb33f14cc"
+ },
+ {
+  "sourceId": "google-play-user-data-policy",
+  "url": "https://support.google.com/googleplay/android-developer/answer/10144311",
+  "retrievedSection": "Restrictions for Personal and Sensitive Data Access (financial data)",
+  "requirement": "Financial, payment and government ID data may never be disclosed publicly.",
+  "excerpt": "Your app must never publicly disclose any personal and sensitive user data related to financial or payment activities or any government identification numbers.",
+  "verifiedAt": "2026-11-30T02:35:50Z",
+  "method": "http-get-html",
+  "evidenceSha256": "3b388e21ae410d45cd28e2fae1cead30252211f95510af1363be1d387fb949aa",
+  "effectiveDate": null,
+  "ruleIds": [
+   "GPL-PRV-012"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "10a64192fdf521c126c06b4575184ac49c540e2643980383ceaa5ddcb33f14cc"
+ },
+ {
+  "sourceId": "google-play-user-data-policy",
+  "url": "https://support.google.com/googleplay/android-developer/answer/10144311",
+  "retrievedSection": "EU-U.S., UK, and Swiss Data Privacy Frameworks",
+  "requirement": "Apps processing EU, UK or Swiss personal information provided by Google must follow privacy laws, use data only consistently with consent, protect it and provide transfer-mechanism-level protection.",
+  "excerpt": "Comply with all applicable privacy, data security, and data protection laws, directives, regulations, and rules",
+  "verifiedAt": "2026-11-30T02:35:50Z",
+  "method": "http-get-html",
+  "evidenceSha256": "64a05e7660a680e9e7551635562f496a37d9f9c3a7f62aee5df030c42c2d318d",
+  "effectiveDate": null,
+  "ruleIds": [
+   "GPL-PRV-013"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "10a64192fdf521c126c06b4575184ac49c540e2643980383ceaa5ddcb33f14cc"
+ },
+ {
+  "sourceId": "google-play-user-data-policy",
+  "url": "https://support.google.com/googleplay/android-developer/answer/10144311",
+  "retrievedSection": "Account Deletion Requirement",
+  "requirement": "Account freezing or deactivation is not deletion; associated data must be deleted, with retention disclosed in the privacy policy.",
+  "excerpt": "Temporary account deactivation, disabling, or \u201cfreezing\u201d the app account does not qualify as account deletion.",
+  "verifiedAt": "2026-11-30T02:35:50Z",
+  "method": "http-get-html",
+  "evidenceSha256": "985e6bf012f27f091c24de6d77ecd757b4e0922deb44bd8153c30a2f4801fc54",
+  "effectiveDate": null,
+  "ruleIds": [
+   "GPL-ACD-003",
+   "GPL-ACD-004"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "10a64192fdf521c126c06b4575184ac49c540e2643980383ceaa5ddcb33f14cc"
+ },
+ {
+  "sourceId": "google-play-account-deletion",
+  "url": "https://support.google.com/googleplay/android-developer/answer/13327111",
+  "retrievedSection": "Overview (Account Deletion Requirement)",
+  "requirement": "Apps with in-app account creation must give an in-app path to delete accounts and data.",
+  "excerpt": "provide users with an in-app path to delete their app accounts and associated data",
+  "verifiedAt": "2026-11-30T02:35:52Z",
+  "method": "http-get-html",
+  "evidenceSha256": "9df4715b2f7df1b472e178f5a9043808e350f51e1fe0fd7bcc27c4973355b9e7",
+  "effectiveDate": null,
+  "ruleIds": [
+   "GPL-ACD-001"
+  ],
+  "limitations": "Page fetched as raw HTML over plain HTTP and converted to text locally; Google may change it without notice. The FAQ allows an in-app link to the web resource as an alternative to a full in-app flow.",
+  "status": "source-verified",
+  "rawSha256": "fd753ffe2da2e38ac5def12ba11531496fe601e120d9745f7069973907b44021"
+ },
+ {
+  "sourceId": "google-play-account-deletion",
+  "url": "https://support.google.com/googleplay/android-developer/answer/13327111",
+  "retrievedSection": "Overview and FAQ: web link requirements",
+  "requirement": "A web resource must let users request deletion without reinstalling, load without error, show the path prominently and reference the app or developer name.",
+  "excerpt": "The weblink must be functional (for example, loads without error)",
+  "verifiedAt": "2026-11-30T02:35:52Z",
+  "method": "http-get-html",
+  "evidenceSha256": "c1e30268e25b1a1e289e31a41a5624cff4d02e3b01179263336bb3b393125c02",
+  "effectiveDate": null,
+  "ruleIds": [
+   "GPL-ACD-002"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "fd753ffe2da2e38ac5def12ba11531496fe601e120d9745f7069973907b44021"
+ },
+ {
+  "sourceId": "google-play-account-deletion",
+  "url": "https://support.google.com/googleplay/android-developer/answer/13327111",
+  "retrievedSection": "Frequently asked questions: retained data",
+  "requirement": "All data declared in Data safety is in scope; retention for security, fraud or regulation is allowed but regulated-industry retention must be disclosed.",
+  "excerpt": "must clearly inform users within their data retention policies",
+  "verifiedAt": "2026-11-30T02:35:52Z",
+  "method": "http-get-html",
+  "evidenceSha256": "a2b8386c6dddd85a373ab789f4c5cee207a76d86aa55110cdb30762dbe83204d",
+  "effectiveDate": null,
+  "ruleIds": [
+   "GPL-ACD-004"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "fd753ffe2da2e38ac5def12ba11531496fe601e120d9745f7069973907b44021"
+ },
+ {
+  "sourceId": "google-play-account-deletion",
+  "url": "https://support.google.com/googleplay/android-developer/answer/13327111",
+  "retrievedSection": "Frequently asked questions: third-party processors",
+  "requirement": "Delete data from your own servers and ask service providers to do the same; the page says should, not must.",
+  "excerpt": "you should delete the data from your own servers and request the service provider to do the same",
+  "verifiedAt": "2026-11-30T02:35:52Z",
+  "method": "http-get-html",
+  "evidenceSha256": "755aa0a5b63cd538f4f6ef025d0bfb343ffea8d2837f1bb91636f2e2cec0a9b0",
+  "effectiveDate": null,
+  "ruleIds": [
+   "GPL-ACD-005"
+  ],
+  "limitations": "Page fetched as raw HTML over plain HTTP and converted to text locally; Google may change it without notice. Source wording is advisory; rule intent was softened to match.",
+  "status": "partially-verified",
+  "rawSha256": "fd753ffe2da2e38ac5def12ba11531496fe601e120d9745f7069973907b44021"
+ },
+ {
+  "sourceId": "google-play-ads-policy",
+  "url": "https://support.google.com/googleplay/android-developer/answer/9857753",
+  "retrievedSection": "Disruptive Ads",
+  "requirement": "Apps may not force ad clicks or ad data before use, use false dismiss buttons or place ads over functional taps; ads must be dismissible without penalty.",
+  "excerpt": "Your app cannot force a user to click an ad or submit personal information for advertising purposes before they can fully use an app.",
+  "verifiedAt": "2026-11-30T02:35:54Z",
+  "method": "http-get-html",
+  "evidenceSha256": "01e42064662b11dc1e73b5e98b852f46a2f86b920e161e555f57192e632ed520",
+  "effectiveDate": null,
+  "ruleIds": [
+   "GPL-ADS-001"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "7cb76ff5ca3929c791d499ebf580a271fa07437016f8905abc95cc8c70e61ad9"
+ },
+ {
+  "sourceId": "google-play-ads-policy",
+  "url": "https://support.google.com/googleplay/android-developer/answer/9857753",
+  "retrievedSection": "Better Ads Experiences",
+  "requirement": "Unexpected full-screen interstitials, ads at level start and pre-splash video ads are barred; interstitials must be closeable by 15 seconds unless opt-in or non-interrupting.",
+  "excerpt": "Full screen interstitial ads of all formats that are not closeable after 15 seconds are not allowed.",
+  "verifiedAt": "2026-11-30T02:35:54Z",
+  "method": "http-get-html",
+  "evidenceSha256": "176bf49fea5e2808f86a111263ad9268b20f10e4acf36edd2bd5694e0027e62a",
+  "effectiveDate": null,
+  "ruleIds": [
+   "GPL-ADS-002"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "7cb76ff5ca3929c791d499ebf580a271fa07437016f8905abc95cc8c70e61ad9"
+ },
+ {
+  "sourceId": "google-play-ads-policy",
+  "url": "https://support.google.com/googleplay/android-developer/answer/9857753",
+  "retrievedSection": "Disruptive Ads and Lockscreen Monetization",
+  "requirement": "Ads must stay inside the serving app, not interfere with device functions or other apps, and not mimic system UI; lockscreen monetization is limited to lockscreen apps.",
+  "excerpt": "Ads may only be displayed inside of the app serving them",
+  "verifiedAt": "2026-11-30T02:35:54Z",
+  "method": "http-get-html",
+  "evidenceSha256": "01e42064662b11dc1e73b5e98b852f46a2f86b920e161e555f57192e632ed520",
+  "effectiveDate": null,
+  "ruleIds": [
+   "GPL-ADS-003"
+  ],
+  "limitations": "Page fetched as raw HTML over plain HTTP and converted to text locally; Google may change it without notice. Lockscreen Monetization and Deceptive Ads are separate headings on the same page.",
+  "status": "source-verified",
+  "rawSha256": "7cb76ff5ca3929c791d499ebf580a271fa07437016f8905abc95cc8c70e61ad9"
+ },
+ {
+  "sourceId": "google-play-ads-policy",
+  "url": "https://support.google.com/googleplay/android-developer/answer/9857753",
+  "retrievedSection": "Usage of Android Advertising ID",
+  "requirement": "AAID is for advertising and analytics only, must honor the opt-out on every access and may not be tied to persistent identifiers.",
+  "excerpt": "must only be used for advertising and user analytics",
+  "verifiedAt": "2026-11-30T02:35:54Z",
+  "method": "http-get-html",
+  "evidenceSha256": "9514186116d6dc0f01719fb747f04df616dcbdbd9f714dcf9a079ae3eb3a6bea",
+  "effectiveDate": null,
+  "ruleIds": [
+   "GPL-ADS-004"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "7cb76ff5ca3929c791d499ebf580a271fa07437016f8905abc95cc8c70e61ad9"
+ },
+ {
+  "sourceId": "google-play-ads-policy",
+  "url": "https://support.google.com/googleplay/android-developer/answer/9857753",
+  "retrievedSection": "Inappropriate Ads",
+  "requirement": "Ads and their offers must match the app\u2019s content rating.",
+  "excerpt": "must be appropriate for the content rating of your app",
+  "verifiedAt": "2026-11-30T02:35:54Z",
+  "method": "http-get-html",
+  "evidenceSha256": "a291e4ba26a8f92b5e834e1c0f0ebc7a6f3be9cc9c7548ec4ad0bffdd347a942",
+  "effectiveDate": null,
+  "ruleIds": [
+   "GPL-ADS-005"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "7cb76ff5ca3929c791d499ebf580a271fa07437016f8905abc95cc8c70e61ad9"
+ },
+ {
+  "sourceId": "google-play-program-policy-center",
+  "url": "https://support.google.com/googleplay/android-developer/answer/9859455",
+  "retrievedSection": "Ads (App content page)",
+  "requirement": "Developers must declare whether the app contains ads, including SDK, native and house ads.",
+  "excerpt": "You must declare whether your app contains ads.",
+  "verifiedAt": "2026-11-30T02:35:52Z",
+  "method": "http-get-html",
+  "evidenceSha256": "60afc3c5b44f45d6add8fa0ce6e80cda736cc363d467f0e2be037e39efe58a19",
+  "effectiveDate": null,
+  "ruleIds": [
+   "GPL-ADS-006"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "136429fcd0fd12f7a2ad35dd9bf8c0af51a041d5edee8cb4709a3174b764763f"
+ },
+ {
+  "sourceId": "google-play-program-policy-center",
+  "url": "https://support.google.com/googleplay/android-developer/answer/9859455",
+  "retrievedSection": "Sign-in details",
+  "requirement": "Apps gated by login, membership or location must provide reviewers access details in App content.",
+  "excerpt": "you must provide all required details to enable access to your app",
+  "verifiedAt": "2026-11-30T02:35:52Z",
+  "method": "http-get-html",
+  "evidenceSha256": "20bbac6c1b98ec122f1cbb5a7aaa882b47266eff63a0fbd5b369c5880c94c74a",
+  "effectiveDate": null,
+  "ruleIds": [
+   "GPL-DEC-007"
+  ],
+  "limitations": "Page fetched as raw HTML over plain HTTP and converted to text locally; Google may change it without notice. Declaration state is Play Console state.",
+  "status": "source-verified",
+  "rawSha256": "136429fcd0fd12f7a2ad35dd9bf8c0af51a041d5edee8cb4709a3174b764763f"
+ },
+ {
+  "sourceId": "google-play-program-policy-center",
+  "url": "https://support.google.com/googleplay/android-developer/answer/9859455",
+  "retrievedSection": "Content ratings",
+  "requirement": "Fill out the content rating questionnaire for every app; unrated apps may be removed.",
+  "excerpt": "Unrated apps may be removed from Google Play.",
+  "verifiedAt": "2026-11-30T02:35:52Z",
+  "method": "http-get-html",
+  "evidenceSha256": "b887f10cc264ff1aebe34dc5fd0cb648924413b1d3ef13444049aa0122d56331",
+  "effectiveDate": null,
+  "ruleIds": [
+   "GPL-DEC-008"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "136429fcd0fd12f7a2ad35dd9bf8c0af51a041d5edee8cb4709a3174b764763f"
+ },
+ {
+  "sourceId": "google-play-program-policy-center",
+  "url": "https://support.google.com/googleplay/android-developer/answer/9859455",
+  "retrievedSection": "Target audience and content",
+  "requirement": "Declare the target age group; children in the audience trigger Families policy.",
+  "excerpt": "You must declare your app's target age group.",
+  "verifiedAt": "2026-11-30T02:35:52Z",
+  "method": "http-get-html",
+  "evidenceSha256": "e036426975054c492ddc711f6a81724deffe7f818a56cfd9246a13f2a8693bb0",
+  "effectiveDate": null,
+  "ruleIds": [
+   "GPL-FAM-001"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "136429fcd0fd12f7a2ad35dd9bf8c0af51a041d5edee8cb4709a3174b764763f"
+ },
+ {
+  "sourceId": "google-play-families-policy",
+  "url": "https://support.google.com/googleplay/android-developer/answer/9893335",
+  "retrievedSection": "Play Console Requirements: Target Audience and Content",
+  "requirement": "Declare target age groups; child-appealing imagery or terms can influence Google\u2019s assessment of the audience.",
+  "excerpt": "imagery and terminology in your app that could be considered targeting children, this may impact Google Play's assessment",
+  "verifiedAt": "2026-11-30T02:35:54Z",
+  "method": "http-get-html",
+  "evidenceSha256": "622f89f0edac7f3c0af46855c5e8b96d871b7576ae861be2dd21716d0e7c4242",
+  "effectiveDate": null,
+  "ruleIds": [
+   "GPL-FAM-001"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "1dcb7e4376f828dc5791490868f6b790ad4303ba8833a2577b18f0523025bf96"
+ },
+ {
+  "sourceId": "google-play-families-policy",
+  "url": "https://support.google.com/googleplay/android-developer/answer/9893335",
+  "retrievedSection": "Families Policy Requirements: Data practices",
+  "requirement": "Child-only apps must not transmit AAID or listed device identifiers and should not request AD_ID at API 33+.",
+  "excerpt": "Apps solely targeted to children should not request AD_ID permission when targeting Android API 33 or higher.",
+  "verifiedAt": "2026-11-30T02:35:54Z",
+  "method": "http-get-html",
+  "evidenceSha256": "79ec064f2c2af5efa051cea9bd3c9f3cb3e387bb3b8becd9ffb040e01fb7ecb4",
+  "effectiveDate": null,
+  "ruleIds": [
+   "GPL-FAM-002"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "1dcb7e4376f828dc5791490868f6b790ad4303ba8833a2577b18f0523025bf96"
+ },
+ {
+  "sourceId": "google-play-families-policy",
+  "url": "https://support.google.com/googleplay/android-developer/answer/9893335",
+  "retrievedSection": "Families Policy Requirements: APIs and SDKs",
+  "requirement": "Child-only apps may use only APIs and SDKs approved for child-directed services.",
+  "excerpt": "Apps that solely target children must not contain any APIs or SDKs that are not approved for use in primarily child-directed services.",
+  "verifiedAt": "2026-11-30T02:35:54Z",
+  "method": "http-get-html",
+  "evidenceSha256": "d3263c175c1959fdadd486c9f822395858c8477b062448cbbef14e4bed1eb056",
+  "effectiveDate": null,
+  "ruleIds": [
+   "GPL-FAM-003"
+  ],
+  "limitations": "Page fetched as raw HTML over plain HTTP and converted to text locally; Google may change it without notice. Approval status of individual SDKs is not listed on this page.",
+  "status": "source-verified",
+  "rawSha256": "1dcb7e4376f828dc5791490868f6b790ad4303ba8833a2577b18f0523025bf96"
+ },
+ {
+  "sourceId": "google-play-families-policy",
+  "url": "https://support.google.com/googleplay/android-developer/answer/9893335",
+  "retrievedSection": "Ads and Monetization: Ads requirements",
+  "requirement": "Ads shown to children or users of unknown age must use Families Self-Certified Ads SDKs and no interest-based advertising or remarketing.",
+  "excerpt": "Only use Google Play Families Self-Certified Ads SDKs to display ads to those users",
+  "verifiedAt": "2026-11-30T02:35:54Z",
+  "method": "http-get-html",
+  "evidenceSha256": "faf571e3423e903210dc25e48cf0eeecb03c606bbc9c5820db1c567e4d4b4a67",
+  "effectiveDate": null,
+  "ruleIds": [
+   "GPL-FAM-004"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "1dcb7e4376f828dc5791490868f6b790ad4303ba8833a2577b18f0523025bf96"
+ },
+ {
+  "sourceId": "google-play-families-self-certified-ads-sdk",
+  "url": "https://support.google.com/googleplay/android-developer/answer/9283445",
+  "retrievedSection": "Participate in the Families Self-Certified Ads SDK Program",
+  "requirement": "Apps whose audience includes children must serve ads only via one of the self-certified SDK versions listed on the program page.",
+  "excerpt": "you must use one of the self-certified ads SDK versions below",
+  "verifiedAt": "2026-11-30T02:38:02Z",
+  "method": "http-get-html",
+  "evidenceSha256": "13ba5bed53f3873ccb7c2c6021ec5819c20b6e70ec7eb1ce9a74176f5717fe20",
+  "effectiveDate": null,
+  "ruleIds": [
+   "GPL-FAM-004"
+  ],
+  "limitations": "Page fetched as raw HTML over plain HTTP and converted to text locally; Google may change it without notice. Per-version status lives on the Play SDK Index, which was not read.",
+  "status": "source-verified",
+  "rawSha256": "69b32867c07abe348568eb2d587d5b046c062ea7f85519fc1e9fd4c1e886a949"
+ },
+ {
+  "sourceId": "google-play-families-policy",
+  "url": "https://support.google.com/googleplay/android-developer/answer/9893335",
+  "retrievedSection": "Ads and Monetization: Ads format requirements",
+  "requirement": "Prohibited formats for children include disruptive full-screen ads, launch interstitials, ads not closeable after 5 seconds, multiple placements and deceptive designs.",
+  "excerpt": "Interstitial monetization and advertising displayed immediately upon app launch.",
+  "verifiedAt": "2026-11-30T02:35:54Z",
+  "method": "http-get-html",
+  "evidenceSha256": "0d8cadf12b80736b3533c8584d3d8f8bcccdc9ef259a8b2f72d85baa835c8799",
+  "effectiveDate": null,
+  "ruleIds": [
+   "GPL-FAM-005"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "1dcb7e4376f828dc5791490868f6b790ad4303ba8833a2577b18f0523025bf96"
+ },
+ {
+  "sourceId": "google-play-families-policy",
+  "url": "https://support.google.com/googleplay/android-developer/answer/9893335",
+  "retrievedSection": "Families Policy Requirements: Data practices (location)",
+  "requirement": "Child-only apps may not request location permission or collect precise location.",
+  "excerpt": "Apps that solely target children may not request location permission",
+  "verifiedAt": "2026-11-30T02:35:54Z",
+  "method": "http-get-html",
+  "evidenceSha256": "79ec064f2c2af5efa051cea9bd3c9f3cb3e387bb3b8becd9ffb040e01fb7ecb4",
+  "effectiveDate": null,
+  "ruleIds": [
+   "GPL-FAM-006"
+  ],
+  "limitations": "Page fetched as raw HTML over plain HTTP and converted to text locally; Google may change it without notice. The same bullet list also requires Companion Device Manager for Bluetooth, which the rule title mentions.",
+  "status": "source-verified",
+  "rawSha256": "1dcb7e4376f828dc5791490868f6b790ad4303ba8833a2577b18f0523025bf96"
+ },
+ {
+  "sourceId": "google-play-families-policy",
+  "url": "https://support.google.com/googleplay/android-developer/answer/9893335",
+  "retrievedSection": "Families Policy Requirements: Social Apps & Features",
+  "requirement": "Social apps and features for child audiences need an online-safety reminder, adult action before exchanging personal information and adult management controls.",
+  "excerpt": "must provide an in-app reminder to be safe online",
+  "verifiedAt": "2026-11-30T02:35:54Z",
+  "method": "http-get-html",
+  "evidenceSha256": "a7e98779d4963f031de032fb941e359e1db70ecb600578b81da993dbc029a587",
+  "effectiveDate": null,
+  "ruleIds": [
+   "GPL-FAM-007"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "1dcb7e4376f828dc5791490868f6b790ad4303ba8833a2577b18f0523025bf96"
+ },
+ {
+  "sourceId": "google-play-families-policy",
+  "url": "https://support.google.com/googleplay/android-developer/answer/9893335",
+  "retrievedSection": "Families Policy Requirements: App functionality",
+  "requirement": "Apps for children must not just wrap a website or primarily drive affiliate traffic without the site owner\u2019s permission.",
+  "excerpt": "must not merely provide a webview of a website or have a primary purpose of driving affiliate traffic to a website without permission",
+  "verifiedAt": "2026-11-30T02:35:54Z",
+  "method": "http-get-html",
+  "evidenceSha256": "829a58a08d2413d2dae79014986f996bfb8c35f7e380789e0c2621851167127d",
+  "effectiveDate": null,
+  "ruleIds": [
+   "GPL-FAM-008"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "1dcb7e4376f828dc5791490868f6b790ad4303ba8833a2577b18f0523025bf96"
+ },
+ {
+  "sourceId": "google-play-deceptive-behavior",
+  "url": "https://support.google.com/googleplay/android-developer/answer/9888077",
+  "retrievedSection": "1. Misleading Claims",
+  "requirement": "Store listing text and images must not contain false or misleading claims or impossible functions.",
+  "excerpt": "We don't allow apps that contain false or misleading information or claims, including in the description, title, icon, and screenshots.",
+  "verifiedAt": "2026-11-30T02:35:55Z",
+  "method": "http-get-html",
+  "evidenceSha256": "f5e73515097c4587f95af698c602fd0479ea6960929ce786e78fa92a76709d64",
+  "effectiveDate": null,
+  "ruleIds": [
+   "GPL-DEC-001"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "8f2163e2151e420f8d88bd755733541b0ab3b2083738b466e415c722e15861f3"
+ },
+ {
+  "sourceId": "google-play-deceptive-behavior",
+  "url": "https://support.google.com/googleplay/android-developer/answer/9888077",
+  "retrievedSection": "2. Deceptive Device Settings Changes",
+  "requirement": "Device settings changes outside the app need knowledge and consent and must be reversible.",
+  "excerpt": "We don't allow apps that make changes to the user's device settings or features outside of the app without the user's knowledge and consent.",
+  "verifiedAt": "2026-11-30T02:35:55Z",
+  "method": "http-get-html",
+  "evidenceSha256": "d9a1e765df06db87d4ab4566e58c3d4cb03cce533cbedbb0904ab65d51b45c24",
+  "effectiveDate": null,
+  "ruleIds": [
+   "GPL-DEC-002"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "8f2163e2151e420f8d88bd755733541b0ab3b2083738b466e415c722e15861f3"
+ },
+ {
+  "sourceId": "google-play-deceptive-behavior",
+  "url": "https://support.google.com/googleplay/android-developer/answer/9888077",
+  "retrievedSection": "5. Behavior Transparency",
+  "requirement": "No hidden, dormant or undocumented features; techniques to evade app review are not allowed.",
+  "excerpt": "don't include any hidden, dormant, or undocumented features within your app",
+  "verifiedAt": "2026-11-30T02:35:55Z",
+  "method": "http-get-html",
+  "evidenceSha256": "1ab8d953d3a3f35ab67fd634f68cd0bcfab959d6080d61b15430d0d58bde872e",
+  "effectiveDate": null,
+  "ruleIds": [
+   "GPL-DEC-003"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "8f2163e2151e420f8d88bd755733541b0ab3b2083738b466e415c722e15861f3"
+ },
+ {
+  "sourceId": "google-play-deceptive-behavior",
+  "url": "https://support.google.com/googleplay/android-developer/answer/9888077",
+  "retrievedSection": "5. Behavior Transparency (key considerations: remote code)",
+  "requirement": "Do not download and execute remote code that adds features absent from review.",
+  "excerpt": "Don't dynamically download and execute code from a remote source that introduces features or functionality not present during the app review.",
+  "verifiedAt": "2026-11-30T02:35:55Z",
+  "method": "http-get-html",
+  "evidenceSha256": "1ab8d953d3a3f35ab67fd634f68cd0bcfab959d6080d61b15430d0d58bde872e",
+  "effectiveDate": null,
+  "ruleIds": [
+   "GPL-DEC-004"
+  ],
+  "limitations": "Page fetched as raw HTML over plain HTTP and converted to text locally; Google may change it without notice. Stated only in the Key Considerations summary, which the page says is not the full policy.",
+  "status": "partially-verified",
+  "rawSha256": "8f2163e2151e420f8d88bd755733541b0ab3b2083738b466e415c722e15861f3"
+ },
+ {
+  "sourceId": "google-play-deceptive-behavior",
+  "url": "https://support.google.com/googleplay/android-developer/answer/9888077",
+  "retrievedSection": "5. Behavior Transparency (key considerations: reviewer parity)",
+  "requirement": "The app must behave identically for users and reviewers and must not detect the review environment to hide features.",
+  "excerpt": "Make sure your app behaves identically for a regular user and for a Google Play reviewer.",
+  "verifiedAt": "2026-11-30T02:35:55Z",
+  "method": "http-get-html",
+  "evidenceSha256": "1ab8d953d3a3f35ab67fd634f68cd0bcfab959d6080d61b15430d0d58bde872e",
+  "effectiveDate": null,
+  "ruleIds": [
+   "GPL-DEC-005"
+  ],
+  "limitations": "Page fetched as raw HTML over plain HTTP and converted to text locally; Google may change it without notice. Stated only in the Key Considerations summary; the full policy sentence prohibits techniques to evade app review.",
+  "status": "partially-verified",
+  "rawSha256": "8f2163e2151e420f8d88bd755733541b0ab3b2083738b466e415c722e15861f3"
+ },
+ {
+  "sourceId": "google-play-deceptive-behavior",
+  "url": "https://support.google.com/googleplay/android-developer/answer/9888077",
+  "retrievedSection": "3. Enabling Dishonest Behavior (3.2 additional assets)",
+  "requirement": "Downloaded additional resources need to be necessary and policy-compliant, with a prompt and download-size disclosure first.",
+  "excerpt": "before beginning the download, the app should prompt users and clearly disclose the download size",
+  "verifiedAt": "2026-11-30T02:35:55Z",
+  "method": "http-get-html",
+  "evidenceSha256": "b7bd27164ecc74aa255c91271b773ed7fb7bd434f4bd5d26f987e0a800d5b1c3",
+  "effectiveDate": null,
+  "ruleIds": [
+   "GPL-DEC-006"
+  ],
+  "limitations": "Text matched against the current published page; no human review.",
+  "status": "source-verified",
+  "rawSha256": "8f2163e2151e420f8d88bd755733541b0ab3b2083738b466e415c722e15861f3"
+ },
+ {
+  "sourceId": "google-play-payments-policy",
+  "url": "https://support.google.com/googleplay/android-developer/answer/9858738",
+  "retrievedSection": "Section 2 (In-app purchases)",
+  "requirement": "In-app features, content and services, including virtual currency and subscriptions, must use Google Play billing unless Section 3, 8 or 9 applies.",
+  "excerpt": "must use Google Play\u2019s billing system for those transactions unless Section 3, 8, or 9 applies",
+  "verifiedAt": "2026-11-30T02:35:51Z",
+  "method": "http-get-html",
+  "evidenceSha256": "739a494819845f5dddb68ece3770ff16e5fa0eea6b6430e3d5f1aaabe91e9af8",
+  "effectiveDate": null,
+  "ruleIds": [
+   "GPL-PAY-001"
+  ],
+  "limitations": "Page fetched as raw HTML over plain HTTP and converted to text locally; Google may change it without notice. Section numbers come from the ordered-list numbering in the HTML (ol start attributes).",
+  "status": "source-verified",
+  "rawSha256": "696501fccb3ce5340c419fc236be86107b76d604bf0ed073efed86a47a39b8bd"
+ },
+ {
+  "sourceId": "google-play-payments-policy",
+  "url": "https://support.google.com/googleplay/android-developer/answer/9858738",
+  "retrievedSection": "Section 1 (Digital app downloads)",
+  "requirement": "Charging for app downloads must use Google Play billing.",
+  "excerpt": "must use Google Play's billing system as the method of payment for those transactions",
+  "verifiedAt": "2026-11-30T02:35:51Z",
+  "method": "http-get-html",
+  "evidenceSha256": "63985c3d97d199c75d7739f2124910bc327ae647a3916f2759a3be4053eb9ef5",
+  "effectiveDate": null,
+  "ruleIds": [
+   "GPL-PAY-002"
+  ],
+  "limitations": "Page fetched as raw HTML over plain HTTP and converted to text locally; Google may change it without notice. Section numbers come from the ordered-list numbering in the HTML.",
+  "status": "source-verified",
+  "rawSha256": "696501fccb3ce5340c419fc236be86107b76d604bf0ed073efed86a47a39b8bd"
+ },
+ {
+  "sourceId": "google-play-payments-policy",
+  "url": "https://support.google.com/googleplay/android-developer/answer/9858738",
+  "retrievedSection": "Section 4 (Steering)",
+  "requirement": "Apps may not lead users to other payment methods through the listing, in-app promotions, webviews, buttons, links, ads or sign-up flows, except under Sections 3, 8 and 9.",
+  "excerpt": "apps may not lead users to a payment method other than Google Play's billing system",
+  "verifiedAt": "2026-11-30T02:35:51Z",
+  "method": "http-get-html",
+  "evidenceSha256": "20c9ace3e3ae9830aabc7309f883680f1e3a1eeb25bab6ed9e80f10707ebe7dc",
+  "effectiveDate": null,
+  "ruleIds": [
+   "GPL-PAY-003"
+  ],
+  "limitations": "Page fetched as raw HTML over plain HTTP and converted to text locally; Google may change it without notice. Section numbers come from the ordered-list numbering in the HTML.",
+  "status": "source-verified",
+  "rawSha256": "696501fccb3ce5340c419fc236be86107b76d604bf0ed073efed86a47a39b8bd"
+ },
+ {
+  "sourceId": "google-play-payments-policy",
+  "url": "https://support.google.com/googleplay/android-developer/answer/9858738",
+  "retrievedSection": "Section 5 (Virtual currency)",
+  "requirement": "Virtual currency is usable only within the app or game where it was bought.",
+  "excerpt": "In-app virtual currencies must only be used within the app or game title for which they were purchased.",
+  "verifiedAt": "2026-11-30T02:35:51Z",
+  "method": "http-get-html",
+  "evidenceSha256": "a48873c94018afac0702ecba9e015950f86b5e65417721aabcb31599051a099e",
+  "effectiveDate": null,
+  "ruleIds": [
+   "GPL-PAY-004"
+  ],
+  "limitations": "Page fetched as raw HTML over plain HTTP and converted to text locally; Google may change it without notice. Section numbers come from the ordered-list numbering in the HTML.",
+  "status": "source-verified",
+  "rawSha256": "696501fccb3ce5340c419fc236be86107b76d604bf0ed073efed86a47a39b8bd"
+ },
+ {
+  "sourceId": "google-play-payments-policy",
+  "url": "https://support.google.com/googleplay/android-developer/answer/9858738",
+  "retrievedSection": "Section 6 (Pricing and subscription disclosure)",
+  "requirement": "Terms and pricing must be clear, in-app prices must match the Play billing interface, and listings must say when paid features need payment.",
+  "excerpt": "In-app pricing must match the pricing displayed in the user-facing Play billing interface.",
+  "verifiedAt": "2026-11-30T02:35:51Z",
+  "method": "http-get-html",
+  "evidenceSha256": "81b5d26fd4bde94f0a4cbb4aa2bc3a804ebec3eca262d634978c3f9b860cfe44",
+  "effectiveDate": null,
+  "ruleIds": [
+   "GPL-PAY-005"
+  ],
+  "limitations": "Page fetched as raw HTML over plain HTTP and converted to text locally; Google may change it without notice. Section numbers come from the ordered-list numbering in the HTML.",
+  "status": "source-verified",
+  "rawSha256": "696501fccb3ce5340c419fc236be86107b76d604bf0ed073efed86a47a39b8bd"
+ },
+ {
+  "sourceId": "google-play-payments-policy",
+  "url": "https://support.google.com/googleplay/android-developer/answer/9858738",
+  "retrievedSection": "Section 7 (Randomized items)",
+  "requirement": "Randomized-item purchases such as loot boxes must disclose odds in advance of and close to the purchase.",
+  "excerpt": "must clearly disclose the odds of receiving those items in advance of, and in close and timely proximity to, that purchase",
+  "verifiedAt": "2026-11-30T02:35:51Z",
+  "method": "http-get-html",
+  "evidenceSha256": "407b313627e4d9381228182cde87c0446d40570c99fe5083a6b5fbd7a0d67b8b",
+  "effectiveDate": null,
+  "ruleIds": [
+   "GPL-PAY-006"
+  ],
+  "limitations": "Page fetched as raw HTML over plain HTTP and converted to text locally; Google may change it without notice. Section numbers come from the ordered-list numbering in the HTML.",
+  "status": "source-verified",
+  "rawSha256": "696501fccb3ce5340c419fc236be86107b76d604bf0ed073efed86a47a39b8bd"
+ },
+ {
+  "sourceId": "google-play-payments-policy",
+  "url": "https://support.google.com/googleplay/android-developer/answer/9858738",
+  "retrievedSection": "Sections 8 and 9 (Alternative billing and external offers)",
+  "requirement": "Alternative billing and external offers are limited to eligible countries and regions after enrolling in the program; the page links to the eligible-country list instead of listing it.",
+  "excerpt": "Developers serving users in eligible countries/regions may offer users an alternative billing system within the app if they enroll",
+  "verifiedAt": "2026-11-30T02:35:51Z",
+  "method": "http-get-html",
+  "evidenceSha256": "d0b0873a971236b0d3ee82fa4a4632d8340c2d73b6a781ca173eedf49106d508",
+  "effectiveDate": null,
+  "ruleIds": [
+   "GPL-PAY-007"
+  ],
+  "limitations": "Page fetched as raw HTML over plain HTTP and converted to text locally; Google may change it without notice. Eligible countries are on answer/13821247 (separate record); enrollment is account state.",
+  "status": "source-verified",
+  "rawSha256": "696501fccb3ce5340c419fc236be86107b76d604bf0ed073efed86a47a39b8bd"
+ },
+ {
+  "sourceId": "google-play-subscriptions-policy",
+  "url": "https://support.google.com/googleplay/android-developer/answer/9900533",
+  "retrievedSection": "Subscriptions (policy)",
+  "requirement": "Subscriptions need clear terms and price, billing frequency and renewal terms, and sustained recurring value; one-time benefits must be in-app products.",
+  "excerpt": "Subscriptions must provide sustained or recurring value to users throughout the life of the subscription",
+  "verifiedAt": "2026-11-30T02:38:02Z",
+  "method": "http-get-html",
+  "evidenceSha256": "c50054f6e6c7783e8dd044c00e41c567b79512f1e25f89a95ab75c9fe938c567",
+  "effectiveDate": "2027-01-27",
+  "ruleIds": [],
+  "limitations": "Page fetched as raw HTML over plain HTTP and converted to text locally; Google may change it without notice. No GPL rule covers subscription terms yet. A January 27, 2027 revision adds eligibility-discount disclosure.",
+  "status": "source-verified",
+  "rawSha256": "c10d7c9496255c80132bdaf6e2a725369e44d354b5e8cc2561ce1a43972370b0"
+ },
+ {
+  "sourceId": "google-play-billing-library-deprecation",
+  "url": "https://developer.android.com/google/play/billing/deprecation-faq",
+  "retrievedSection": "Support timeline for different versions",
+  "requirement": "Since August 31, 2026 (extension to November 1, 2026, which has also passed) all new apps and updates must use Play Billing Library version 8 or later; versions 5, 6 and 7 are deprecated.",
+  "excerpt": "By Aug 31, 2026, all new apps and updates to existing apps must use Billing Library version 8 or later.",
+  "verifiedAt": "2026-11-30T10:29:01Z",
+  "method": "http-get-html",
+  "evidenceSha256": "ef9c1ad5c9946629c9fe0755ee75c1cb452b449d357b9c2fb41ff7b979d49d06",
+  "effectiveDate": "2026-08-31",
+  "ruleIds": [],
+  "limitations": "Table cells are flattened in the page text; no GPL rule covers the billing library version yet.",
+  "status": "source-verified",
+  "rawSha256": "d43026c71bf3c46641cf401b16e7488ba66f08fff01ebb75ffe28508e942d465"
+ },
+ {
+  "sourceId": "android-16kb-page-sizes",
+  "url": "https://developer.android.com/guide/practices/page-sizes",
+  "retrievedSection": "Google Play compatibility requirement",
+  "requirement": "Apps targeting API 35+ must support 16 KB memory page sizes on 64-bit devices; from February 1, 2027 non-compliant updates cannot be released.",
+  "excerpt": "Starting February 1, 2027, if your app updates don't support 16 KB memory page sizes, you won't be able to release these updates.",
+  "verifiedAt": "2026-11-30T02:38:09Z",
+  "method": "http-get-html",
+  "evidenceSha256": "649949b2599ff62dbdc6e81ad700c9fca41abff81ed0038a3428afda142ba806",
+  "effectiveDate": "2027-02-01",
+  "ruleIds": [],
+  "limitations": "No GPL rule covers 16 KB page size yet.",
+  "status": "source-verified",
+  "rawSha256": "d22b093d777ae265ba7208f3ebaa730b4b12ed4848f58bee815c0c322ea9c643"
+ },
+ {
+  "sourceId": "google-play-user-choice-billing",
+  "url": "https://support.google.com/googleplay/android-developer/answer/13821247",
+  "retrievedSection": "Explore our user choice billing program(s)",
+  "requirement": "Alternative billing is offered in program-defined eligible markets (Australia, Brazil, Indonesia, Japan, South Africa, United Kingdom and the EEA) after enrolling; each program has its own eligibility criteria.",
+  "excerpt": "Australia, Brazil, Indonesia, Japan, South Africa, United Kingdom, or EEA",
+  "verifiedAt": "2026-11-30T02:44:16Z",
+  "method": "http-get-html",
+  "evidenceSha256": "51d69ba5ba54553a37eca98fba06e4e683134513492af1c27130480ddb7d75c5",
+  "effectiveDate": null,
+  "ruleIds": [
+   "GPL-PAY-007"
+  ],
+  "limitations": "Page fetched as raw HTML over plain HTTP and converted to text locally; Google may change it without notice. Program lists change; enrollment status is Play Console state.",
+  "status": "source-verified",
+  "rawSha256": "6acc5a57c13f4d73d681ce04dfcfe9a9cb29d9c46b6f54bf343da7f71975ecf7"
+ },
+ {
+  "sourceId": "google-play-restricted-permissions-help",
+  "url": "https://support.google.com/googleplay/android-developer/answer/9877467",
+  "retrievedSection": "(page not found)",
+  "requirement": "Permissions declaration form criteria for restricted permissions (SMS, call log, background location, all files access).",
+  "excerpt": null,
+  "verifiedAt": "2026-11-30T02:35:56Z",
+  "method": "http-get-html",
+  "evidenceSha256": "454896ac0332abb62ff3f4660fe56ce4f6d9383f9977925c11103cd4cdb26ca8",
+  "effectiveDate": null,
+  "ruleIds": [
+   "GPL-PRM-001",
+   "GPL-PRM-002",
+   "GPL-PRM-004"
+  ],
+  "limitations": "HTTP 404 on the article id used earlier. The current form process is read from answer/9214102 and permission-specific help articles instead, which are separate records.",
+  "status": "unreadable",
+  "rawSha256": "47c136a23b2f3c73471ff2448a43c349560926207439e28b4cffbf7b13b32a0b"
+ },
+ {
+  "sourceId": "google-play-sdk-index",
+  "url": "https://play.google.com/sdks",
+  "retrievedSection": "Play SDK Index (per-SDK Families certification)",
+  "requirement": "Per-version Families Self-Certified status of each ads SDK, and each SDK data-practice disclosure.",
+  "excerpt": null,
+  "verifiedAt": "2026-11-30T02:44:16Z",
+  "method": "http-get-html",
+  "evidenceSha256": "99983f83ce714fd85c4c60e7713d93edc6a2131879f4b0fa61e6c81d1c6dfe88",
+  "effectiveDate": null,
+  "ruleIds": [
+   "GPL-FAM-003",
+   "GPL-FAM-004",
+   "GPL-DSF-003",
+   "GPL-PRV-010"
+  ],
+  "limitations": "The page is script-rendered; the HTTP response contained only the title text, so no per-SDK data could be read over plain HTTP.",
+  "status": "unreadable",
+  "rawSha256": "ac6d33b86ba2346df00df0ed924af6ee285393e4e7d66a439eeb2218db7355ce"
+ },
+ {
+  "sourceId": "apple-app-store-connect-state",
+  "url": "https://appstoreconnect.apple.com",
+  "retrievedSection": "App information: privacy policy URL field and Support URL",
+  "requirement": "Saved privacy policy URL equals the in-app URL and the Support URL is reachable.",
+  "excerpt": null,
+  "verifiedAt": null,
+  "method": "none",
+  "evidenceSha256": null,
+  "effectiveDate": null,
+  "ruleIds": [
+   "APL-PRV-001",
+   "APL-MET-003"
+  ],
+  "limitations": "Account-specific state behind a developer login; not retrievable over plain HTTP and never accessed by this verification. Needs a human with account access.",
+  "status": "unreadable",
+  "rawSha256": null
+ },
+ {
+  "sourceId": "apple-app-store-connect-state",
+  "url": "https://appstoreconnect.apple.com",
+  "retrievedSection": "Age rating answers, Kids Category selection and Notes for Review",
+  "requirement": "Age rating answers, Kids Category enrollment, review notes and demo credentials as submitted.",
+  "excerpt": null,
+  "verifiedAt": null,
+  "method": "none",
+  "evidenceSha256": null,
+  "effectiveDate": null,
+  "ruleIds": [
+   "APL-MET-002",
+   "APL-MET-004",
+   "APL-MET-007",
+   "APL-BLD-003",
+   "APL-KID-001"
+  ],
+  "limitations": "Account-specific state behind a developer login; not retrievable over plain HTTP and never accessed by this verification. Needs a human with account access.",
+  "status": "unreadable",
+  "rawSha256": null
+ },
+ {
+  "sourceId": "apple-app-store-connect-state",
+  "url": "https://appstoreconnect.apple.com",
+  "retrievedSection": "Business and account settings: DSA trader status, seller type, licensing, VPN enrollment",
+  "requirement": "Trader status, organization or legal-entity seller type, gambling or VPN licensing and enrollment.",
+  "excerpt": null,
+  "verifiedAt": null,
+  "method": "none",
+  "evidenceSha256": null,
+  "effectiveDate": null,
+  "ruleIds": [
+   "APL-BLD-004",
+   "APL-TEC-017",
+   "APL-TEC-018",
+   "APL-TEC-021"
+  ],
+  "limitations": "Account-specific state behind a developer login; not retrievable over plain HTTP and never accessed by this verification. Needs a human with account access.",
+  "status": "unreadable",
+  "rawSha256": null
+ },
+ {
+  "sourceId": "apple-app-store-connect-state",
+  "url": "https://appstoreconnect.apple.com",
+  "retrievedSection": "In-app purchase products and Game Center configuration",
+  "requirement": "State of IAP products, review screenshots and Game Center configuration for a given app.",
+  "excerpt": null,
+  "verifiedAt": null,
+  "method": "none",
+  "evidenceSha256": null,
+  "effectiveDate": null,
+  "ruleIds": [
+   "APL-IAP-013",
+   "APL-BLD-007",
+   "APL-MET-001"
+  ],
+  "limitations": "Account-specific state behind a developer login; not retrievable over plain HTTP and never accessed by this verification. Needs a human with account access.",
+  "status": "unreadable",
+  "rawSha256": null
+ },
+ {
+  "sourceId": "google-play-console-state",
+  "url": "https://play.google.com/console",
+  "retrievedSection": "App content declarations (Data safety, Ads, Sign-in details, Target audience, Content rating, Privacy policy, deletion URL)",
+  "requirement": "Whether each declaration is complete and matches the shipped app.",
+  "excerpt": null,
+  "verifiedAt": null,
+  "method": "none",
+  "evidenceSha256": null,
+  "effectiveDate": null,
+  "ruleIds": [
+   "GPL-DSF-001",
+   "GPL-DSF-002",
+   "GPL-DSF-006",
+   "GPL-DSF-007",
+   "GPL-ADS-006",
+   "GPL-DEC-007",
+   "GPL-DEC-008",
+   "GPL-FAM-001",
+   "GPL-PRV-001",
+   "GPL-ACD-002"
+  ],
+  "limitations": "Account-specific state behind a developer login; not retrievable over plain HTTP and never accessed by this verification. Needs a human with account access.",
+  "status": "unreadable",
+  "rawSha256": null
+ },
+ {
+  "sourceId": "google-play-console-state",
+  "url": "https://play.google.com/console",
+  "retrievedSection": "Policy status: target API extension and Play Billing extension forms",
+  "requirement": "Whether an extension to November 1, 2026 was requested or granted.",
+  "excerpt": null,
+  "verifiedAt": null,
+  "method": "none",
+  "evidenceSha256": null,
+  "effectiveDate": null,
+  "ruleIds": [
+   "GPL-TGT-004",
+   "GPL-TGT-005"
+  ],
+  "limitations": "Account-specific state behind a developer login; not retrievable over plain HTTP and never accessed by this verification. Needs a human with account access.",
+  "status": "unreadable",
+  "rawSha256": null
+ },
+ {
+  "sourceId": "google-play-console-state",
+  "url": "https://play.google.com/console",
+  "retrievedSection": "Permissions declaration forms and alternative billing program enrollment",
+  "requirement": "Approval state of declarations for restricted permissions and enrollment in alternative billing or external offers programs.",
+  "excerpt": null,
+  "verifiedAt": null,
+  "method": "none",
+  "evidenceSha256": null,
+  "effectiveDate": null,
+  "ruleIds": [
+   "GPL-PRM-001",
+   "GPL-PRM-002",
+   "GPL-PRM-004",
+   "GPL-PRM-005",
+   "GPL-PRM-006",
+   "GPL-PRM-007",
+   "GPL-PRM-010",
+   "GPL-PAY-007"
+  ],
+  "limitations": "Account-specific state behind a developer login; not retrievable over plain HTTP and never accessed by this verification. Needs a human with account access.",
+  "status": "unreadable",
+  "rawSha256": null
+ },
+ {
+  "sourceId": "apple-storekit-external-purchase-regions",
+  "url": "https://developer.apple.com/support/communication-and-promotion-of-offers-on-the-app-store-in-the-eu/",
+  "retrievedSection": "Payment options on the App Store in the EU: entitlement keys",
+  "requirement": "Which storefronts and destinations an external purchase link entitlement permits.",
+  "excerpt": "Key: com.apple.developer.storekit.custom-purchase-link.allowed-regions Type: Array of strings Value: Include an entry fo",
+  "verifiedAt": "2026-11-30T10:28:13Z",
+  "method": "http-get-html",
+  "evidenceSha256": "e9abdbc19312601cfb8dbad30b5657eaf649a8aa39bbe42504fd191c399ebf33",
+  "effectiveDate": null,
+  "ruleIds": [
+   "APL-IAP-010"
+  ],
+  "limitations": "Replacement of a dead URL found by search on the official domain. Automated retrieval only; not human review. Region lists change; account-specific entitlement state is not verifiable here.",
+  "status": "source-verified",
+  "rawSha256": "3ee06107885e63d107c4c82d62fe980dfdf39ed89c26ffa76409b6da765c7ef3"
+ },
+ {
+  "sourceId": "google-play-use-of-sdks-policy",
+  "url": "https://support.google.com/googleplay/android-developer/answer/13326895",
+  "retrievedSection": "Using SDKs safely and securely",
+  "requirement": "Third-party SDK conduct rules referenced from the policy overview.",
+  "excerpt": "If you include an SDK in your app, you are responsible for ensuring that their third-party code and practices are compli",
+  "verifiedAt": "2026-11-30T10:28:14Z",
+  "method": "http-get-html",
+  "evidenceSha256": "d480867d73a2e1d0b2f54f373507623e269a2049050259ff2f47e740a5410f7c",
+  "effectiveDate": null,
+  "ruleIds": [],
+  "limitations": "Replacement of a dead URL found by search on the official domain. Automated retrieval only; not human review. Region lists change; account-specific entitlement state is not verifiable here.",
+  "status": "source-verified",
+  "rawSha256": "6c9b082340e3803906a4a9d7b7901a765c61cfb3818c0a89a9573509c83c1d13"
+ }
+]

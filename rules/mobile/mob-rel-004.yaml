@@ -1,0 +1,66 @@
+id: MOB-REL-004
+version: 1.0.0
+title: Exported components restricted
+category: mobile
+subcategory: release-config
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: static-validator
+applicability:
+  mobileRelease: true
+intent: Prevent unintended access.
+checks:
+  - Check exported attributes are explicit and protected by permissions.
+acceptanceCriteria:
+  - Only necessary components are exported.
+exceptions:
+  - Launcher activity.
+falsePositiveIndicators:
+  - The behavior 'Exported components restricted' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: android-manifest
+  - sourceId: app-store-review
+  - sourceId: owasp-masvs
+requires:
+  - mobileApp
+audit:
+  mode: ai-assisted
+  discover:
+    - Merged AndroidManifest.xml (activity, service, receiver, provider entries with android:exported and intent-filter children)
+    - Provider code (ContentProvider subclasses), receivers that handle sensitive broadcasts
+  procedure:
+    - List every component that is exported or has an intent-filter, using the merged manifest so library components are included.
+    - Check android:exported is set explicitly on each component that has an intent-filter or is exported.
+    - For each exported component that changes state or returns sensitive data, check it requires a permission (android:permission) and validates its input.
+  validEquivalents:
+    - Launcher activity
+    - Components exported for a documented partner integration with permission protection
+    - Components not exported by default
+  failSignals:
+    - exported="true" on a component that performs sensitive actions with no permission
+    - ContentProvider exported with no read or write permission
+    - Intent-filter without an explicit exported attribute
+  passSignals:
+    - Only necessary components exported
+    - Exported components protected by signature or dangerous permission checks

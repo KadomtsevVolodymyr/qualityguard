@@ -1,0 +1,92 @@
+{
+  "app": "react-shop-clean",
+  "seeded": [],
+  "nearMisses": [
+    {
+      "ruleId": "ACC-SRD-001",
+      "file": "src/components/Header.tsx",
+      "line": 32,
+      "why": "Decorative icon is hidden with aria-hidden and the link has the visible text Cart, so its accessible name is valid."
+    },
+    {
+      "ruleId": "ACC-FOC-002",
+      "file": "src/styles/tokens.css",
+      "line": 21,
+      "why": "Default outline is removed only on :focus and replaced by a visible :focus-visible ring, so keyboard focus stays visible."
+    },
+    {
+      "ruleId": "ACC-VIS-001",
+      "file": "src/styles/tokens.css",
+      "line": 5,
+      "why": "Disabled controls are inactive UI components, which WCAG 1.4.3 exempts from the text contrast minimum."
+    },
+    {
+      "ruleId": "NET-TMO-005",
+      "file": "src/pages/ProductDetailPage.tsx",
+      "line": 24,
+      "why": "Request is aborted when the screen unmounts or the id changes, so no stale callback runs."
+    },
+    {
+      "ruleId": "UX-INP-004",
+      "file": "src/pages/LoginPage.tsx",
+      "line": 15,
+      "why": "Submit handler is guarded by a pending flag and the button is disabled while submitting."
+    },
+    {
+      "ruleId": "SEC-WEB-002",
+      "file": "src/pages/ProductDetailPage.tsx",
+      "line": 34,
+      "why": "Raw HTML is passed through DOMPurify before rendering, the vetted sanitizer the rule requires."
+    },
+    {
+      "ruleId": "SEC-STO-006",
+      "file": "src/components/SearchFilters.tsx",
+      "line": 7,
+      "why": "Stores a non-sensitive UI preference (sort order), not a credential or session identifier."
+    },
+    {
+      "ruleId": "SEC-SCR-004",
+      "file": "src/config.ts",
+      "line": 1,
+      "why": "Only a public API base URL is exposed through a VITE_ variable; no secret is inlined."
+    }
+  ],
+  "notApplicable": [
+    "SEC-BAS-005",
+    "APL-BLD-001",
+    "GPL-DSF-003",
+    "SEC-MOB-003",
+    "SEC-MOB-004",
+    "UI-MED-008",
+    "API-GRP-001",
+    "DB-SQL-001"
+  ],
+  "confirmedUnseeded": [
+    {
+      "ruleId": "LCY-RST-010",
+      "file": "src/pages/ProductsPage.tsx",
+      "line": 13,
+      "why": "Filters live in useState only, lost on reload; sort saved to localStorage is never read back."
+    }
+  ],
+  "questionable": [
+    {
+      "ruleId": "SUP-DEP-001",
+      "file": "package.json",
+      "line": 10,
+      "why": "No lockfile beside package.json matches the literal fail signal; fixture design does not exempt it."
+    },
+    {
+      "ruleId": "STO-LOC-009",
+      "file": "src/components/SearchFilters.tsx",
+      "line": 7,
+      "why": "Unguarded setItem is a literal fail signal; handler errors bypass error boundary. Low severity."
+    },
+    {
+      "ruleId": "UX-STA-004",
+      "file": "src/pages/ProductDetailPage.tsx",
+      "line": 22,
+      "why": "Loading is distinct; network errors shown as not-found is arguable conflation, not clearly the rule's empty-vs-error case."
+    }
+  ]
+}

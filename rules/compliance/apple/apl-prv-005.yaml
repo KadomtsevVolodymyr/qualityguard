@@ -1,0 +1,67 @@
+id: APL-PRV-005
+version: 1.0.0
+title: Easy way to withdraw data consent
+category: store-compliance
+subcategory: privacy
+status: active
+classification: mandatory
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appRequestsDataConsent: true
+intent: Users must be able to withdraw consent easily (5.1.1(ii)).
+checks:
+  - Locate a settings control that revokes consent and verify it stops the related collection.
+acceptanceCriteria:
+  - Consent withdrawal is reachable within a few taps and takes effect without reinstalling.
+exceptions:
+  - Consent managed entirely through system permissions, which the user can revoke in iOS Settings.
+falsePositiveIndicators:
+  - Consent toggle is rendered by a remote consent-management platform.
+evidence:
+  required:
+    - fileLocation
+    - settingsPath
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-app-review-guidelines
+    section: 5.1.1(ii)
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+audit:
+  mode: ai-assisted
+  discover:
+    - "**/*.swift"
+    - "**/*.dart"
+    - "**/*.kt"
+    - "**/*settings*"
+    - "**/*privacy*"
+    - "**/*consent*"
+    - "**/*delete*"
+  procedure:
+    - Find the consent state store (flag, preference, consent SDK) and every place it is set.
+    - Find the UI that lets a user change or withdraw the consent after granting it (settings, privacy center).
+    - Confirm withdrawing consent stops the related collection (the flag is read by the SDK or collection code).
+  validEquivalents:
+    - A consent management SDK whose preference center is reachable from settings.
+  failSignals:
+    - Consent granted in onboarding with no way to withdraw in the app.
+    - Withdrawal sets a flag that collection code ignores.
+  passSignals:
+    - A reachable withdraw control that stops the related collection.
+  runtimeCheck: Grant consent, then withdraw it in settings and confirm the related analytics or tracking calls stop.

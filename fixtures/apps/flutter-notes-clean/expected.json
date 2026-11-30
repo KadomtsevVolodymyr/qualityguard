@@ -1,0 +1,114 @@
+{
+  "app": "flutter-notes-clean",
+  "seeded": [],
+  "nearMisses": [
+    {
+      "ruleId": "SEC-TLS-001",
+      "file": "lib/config/env.dart",
+      "line": 5,
+      "why": "Cleartext loopback URL is used only for the dev flavor against a local emulator host, not for production."
+    },
+    {
+      "ruleId": "STO-LOC-001",
+      "file": "lib/core/settings_store.dart",
+      "line": 9,
+      "why": "Onboarding flag is non-sensitive preference data, so SharedPreferences is appropriate."
+    },
+    {
+      "ruleId": "UX-INP-001",
+      "file": "lib/auth/login_screen.dart",
+      "line": 45,
+      "why": "Keyboard dismissal is provided by the shared KeyboardDismissScaffold base wrapper."
+    },
+    {
+      "ruleId": "UX-INP-004",
+      "file": "lib/auth/login_screen.dart",
+      "line": 70,
+      "why": "Submission is guarded by the shared GuardedButton pending state, so repeated taps are ignored."
+    },
+    {
+      "ruleId": "UX-UNS-001",
+      "file": "lib/notes/note_detail_screen.dart",
+      "line": 6,
+      "why": "Read-only detail screen has no edits, so leaving it without a prompt is correct."
+    },
+    {
+      "ruleId": "MEM-LCY-001",
+      "file": "lib/notes/notes_list_screen.dart",
+      "line": 161,
+      "why": "Controller is owned and disposed by the parent state; the child list widget only borrows it."
+    },
+    {
+      "ruleId": "MOB-PLT-002",
+      "file": "lib/notes/photo_attach.dart",
+      "line": 19,
+      "why": "Permanent denial is handled through the shared PermissionGate with a settings route."
+    }
+  ],
+  "notApplicable": [
+    "SEC-BAS-008",
+    "SEC-BAS-009",
+    "WEB-SEC-008",
+    "DB-CON-001",
+    "APL-KID-001",
+    "API-WHK-001"
+  ],
+  "confirmedUnseeded": [
+    {
+      "ruleId": "STO-LOC-008",
+      "file": "lib/auth/auth_repository.dart",
+      "line": 19,
+      "why": "signOut clears only token; note drafts in SharedPreferences persist to next account."
+    },
+    {
+      "ruleId": "NET-TMO-002",
+      "file": "lib/core/api_client.dart",
+      "line": 34,
+      "why": "Shared http.Client has no timeout anywhere."
+    },
+    {
+      "ruleId": "APL-PRV-001",
+      "file": "lib/notes/notes_list_screen.dart",
+      "line": 100,
+      "why": "grep finds no privacy policy link anywhere in lib; line anchor arbitrary."
+    },
+    {
+      "ruleId": "NTF-PRM-005",
+      "file": "lib/notifications/push_service.dart",
+      "line": 22,
+      "why": "Token fetched and discarded; never registered with backend."
+    },
+    {
+      "ruleId": "SUB-ENT-007",
+      "file": "lib/paywall/paywall_screen.dart",
+      "line": 52,
+      "why": "No terms or privacy link on paywall."
+    }
+  ],
+  "questionable": [
+    {
+      "ruleId": "SES-LIF-003",
+      "file": "lib/auth/auth_repository.dart",
+      "line": 19,
+      "why": "Server-side revoke not verifiable from client code."
+    },
+    {
+      "ruleId": "FLW-CMP-001",
+      "file": "lib/notes/note_editor_screen.dart",
+      "line": 109,
+      "why": "Rule targets no-op handlers; picked photo is shown but dropped on save, an incomplete feature, arguable."
+    },
+    {
+      "ruleId": "UX-STA-004",
+      "file": "lib/paywall/paywall_screen.dart",
+      "line": 25,
+      "why": "Query failure is unhandled, but empty and error are not conflated into a misleading message; minor, arguable."
+    },
+    {
+      "ruleId": "PAY-PUR-002",
+      "file": "lib/paywall/subscription_service.dart",
+      "line": 26,
+      "why": "Client-only entitlement; gates nothing visible; arguable."
+    }
+  ]
+}

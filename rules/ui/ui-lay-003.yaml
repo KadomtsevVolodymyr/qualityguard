@@ -1,0 +1,73 @@
+id: UI-LAY-003
+version: 1.0.0
+title: Dynamic type and font scaling supported
+category: usability
+subcategory: layout
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - runtime
+implementationStatus: ai-instructed
+applicability:
+  appHasText: true
+intent: Respect user text size settings.
+checks:
+  - Search for fixed text sizes (fontSize in px or pt, sp-less values, hard-coded TextStyle sizes) and scale clamping (textScaler, textScaleFactor, maxScaleFactor, sizeCategory caps)
+  - Test at the largest system text size on iOS and Android, and at 200 percent browser text zoom on web
+acceptanceCriteria:
+  - Layout remains usable at largest system size
+  - Text uses scalable units
+exceptions:
+  - Non-text glyph sizing
+falsePositiveIndicators:
+  - Scaling cap with justification
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+    - reproductionSteps
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-hig-typography
+  - sourceId: material-a11y
+requires: []
+audit:
+  mode: runtime
+  discover:
+    - "Flutter: TextStyle fontSize, textScaler, textScaleFactor, MediaQuery.textScalerOf in lib/**/*.dart"
+    - "SwiftUI: .font(.system(size:)), dynamicTypeSize, sizeCategory in **/*.swift"
+    - "Compose: TextUnit in sp vs dp, fontScale in **/*.kt"
+    - "Web: px font-size values, rem or em usage, zoom in **/*.css"
+    - "Tokens: typography definitions in theme or design-token files"
+  procedure:
+    - Search typography definitions for fixed sizes in px (web) or raw points and dp (native) and count how many text styles are fixed.
+    - Search for scale clamps (textScaler capped, maxFontSize, dynamicTypeSize limits) and read the stated justification.
+    - Confirm the theme or shared text style uses scalable units for most text roles.
+    - Run the largest-size test (runtimeCheck) on the flagged screens.
+  validEquivalents:
+    - Text sizes given in sp (Android), in text styles that follow Dynamic Type (iOS), or in rem or em (web)
+    - A documented scale cap on a specific decorative label with a written justification
+    - Icon and glyph sizing, which the rule excludes
+  failSignals:
+    - Body or label text uses a fixed px, pt or dp size with no scaling, and the screen breaks at the largest size
+    - A global or per-screen text scale is capped below the system setting with no justification
+  passSignals:
+    - Text uses scalable units or system text styles throughout the flagged screens
+    - Layout stays usable at the largest size
+  runtimeCheck: Set the largest system text size (iOS Accessibility Larger Text or Android font size maximum) and open each main screen. Confirm text is not clipped, controls remain reachable and the layout remains usable. On web, set browser text zoom to 200 percent and repeat.

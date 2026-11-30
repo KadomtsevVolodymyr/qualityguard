@@ -1,0 +1,65 @@
+id: DB-RED-004
+version: 1.0.0
+title: Distributed locks with expiry and ownership
+category: database
+subcategory: red
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - redis
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  usesRedisLocks: true
+intent: Locks without TTL or owner checks leave stuck resources or release another holder's lock.
+checks:
+  - Check locks set NX with expiry, use unique tokens for release and tolerate lock loss.
+acceptanceCriteria:
+  - A crashed holder cannot block work forever and unlock cannot release foreign locks.
+exceptions:
+  - Locks that are advisory optimisations only.
+falsePositiveIndicators:
+  - Correctness is protected by fencing tokens or database constraints.
+evidence:
+  required:
+    - fileLocation
+    - affectedQueryOrSchema
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: redis-docs
+requires:
+  - nosqlDatabase
+agentConditions:
+  - Project uses Redis for distributed locks
+audit:
+  mode: ai-assisted
+  discover:
+    - "Lock acquisition: SET key token NX PX, SETNX with EXPIRE in separate calls, redlock, redis-lock, node-redlock, Redisson RLock, lock() helpers around redis clients"
+    - "Release paths: DEL key, Lua scripts that compare token before delete, unlock functions, finally blocks around lock release"
+  procedure:
+    - Find every lock acquisition and check it sets NX and an expiry in one atomic command.
+    - Check the release compares a unique owner token before deleting (a Lua script or GET then DEL guarded by the token).
+    - Check the protected work tolerates lock loss after expiry, or uses fencing tokens or database constraints for correctness.
+  validEquivalents:
+    - Redlock or Redisson with owner tokens
+    - Locks used only as advisory optimisation
+    - Correctness enforced by fencing tokens or database unique constraints
+  failSignals:
+    - SETNX followed by a separate EXPIRE call (crash between the two leaves a stuck lock)
+    - DEL lock_key on release with no owner token check
+    - Lock with no expiry
+  passSignals:
+    - Locks are set atomically with NX and TTL, released only by the owner token, and lock loss is tolerated

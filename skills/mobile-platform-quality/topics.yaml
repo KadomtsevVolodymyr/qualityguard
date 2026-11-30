@@ -1,0 +1,54 @@
+topics:
+  - name: mob-permissions-process-death
+    summary: permissions lifecycle and process death in mobile and web projects against the linked QualityGuard rules
+    rules:
+      - MOB-PLT-001
+      - MOB-PLT-002
+      - MOB-PLT-003
+      - MOB-PLT-004
+      - MOB-PLT-005
+      - MOB-PLT-006
+      - MOB-PLT-007
+      - MOB-PLT-008
+      - MOB-PLT-009
+      - MOB-PLT-010
+      - CNS-PRM-001
+  - name: mob-release-config-manifests
+    summary: release configuration and manifests in mobile and web projects against the linked QualityGuard rules
+    rules:
+      - MOB-REL-001
+      - MOB-REL-002
+      - MOB-REL-003
+      - MOB-REL-004
+      - MOB-REL-005
+      - MOB-REL-006
+      - MOB-REL-007
+      - MOB-REL-008
+      - MOB-REL-009
+      - MOB-REL-010
+      - MOB-REL-011
+  - name: ntf-permission-token-lifecycle
+    summary: notification permission and token lifecycle in mobile and web projects against the linked QualityGuard rules
+    rules:
+      - NTF-PRM-001
+      - NTF-PRM-002
+      - NTF-PRM-003
+      - NTF-PRM-004
+      - NTF-PRM-005
+      - NTF-PRM-006
+      - NTF-PRM-007
+      - NTF-PRM-008
+      - NTF-PRM-009
+      - NTF-PRM-010
+      - TPS-RES-005
+  - name: ntf-routing-app-states
+    summary: notification routing across app states in mobile and web projects against the linked QualityGuard rules
+    rules:
+      - NTF-RTG-001
+      - NTF-RTG-002
+      - NTF-RTG-003
+      - NTF-RTG-004
+      - NTF-RTG-005
+      - NTF-RTG-006
+      - NTF-RTG-007
+      - NTF-RTG-008

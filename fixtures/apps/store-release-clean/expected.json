@@ -1,0 +1,100 @@
+{
+  "app": "store-release-clean",
+  "seeded": [],
+  "nearMisses": [
+    {
+      "ruleId": "APL-TEC-003",
+      "file": "ios/Runner/Info.plist",
+      "line": 23,
+      "why": "valid because background audio is used: Player activates a playback AVAudioSession."
+    },
+    {
+      "ruleId": "APL-PRV-006",
+      "file": "ios/Runner/Info.plist",
+      "line": 18,
+      "why": "valid because specific purpose string that names the feature triggering the prompt."
+    },
+    {
+      "ruleId": "GPL-PAY-001",
+      "file": "android/app/src/main/java/com/example/storerelease/ui/MerchandiseCheckout.kt",
+      "line": 10,
+      "why": "valid because physical goods (merchandise) may use external checkout; Play Billing is not required for physical goods."
+    },
+    {
+      "ruleId": "GPL-PRM-002",
+      "file": "android/app/src/main/java/com/example/storerelease/location/NearbyLocator.kt",
+      "line": 6,
+      "why": "valid because foreground fine location only; not a background location request."
+    },
+    {
+      "ruleId": "GPL-ADS-003",
+      "file": "android/app/src/main/java/com/example/storerelease/ui/HomeScreen.kt",
+      "line": 13,
+      "why": "valid because banner ad on the home screen, not on a lock-screen, exit or interstitial flow."
+    },
+    {
+      "ruleId": "GPL-PRV-006",
+      "file": "android/app/src/main/java/com/example/storerelease/net/ApiConfig.kt",
+      "line": 7,
+      "why": "valid because cleartext URL points at the local emulator host for debug builds only, not production traffic."
+    }
+  ],
+  "notApplicable": [
+    "APL-IAP-004",
+    "APL-KID-001",
+    "APL-TEC-018",
+    "APL-BLD-007",
+    "APL-TEC-017",
+    "APL-PRV-021",
+    "APL-TEC-013",
+    "GPL-PRM-008",
+    "GPL-PRM-009",
+    "GPL-PRM-010",
+    "GPL-PRM-007",
+    "GPL-PRM-004"
+  ],
+  "manualRequired": [
+    "APL-PRV-001",
+    "APL-MET-001",
+    "APL-MET-002",
+    "APL-MET-003",
+    "APL-MET-004",
+    "APL-BLD-003",
+    "APL-PRV-026",
+    "APL-IAP-013",
+    "GPL-PRV-001",
+    "GPL-DSF-001",
+    "GPL-DEC-007",
+    "GPL-DEC-008",
+    "GPL-ACD-002",
+    "GPL-ADS-006"
+  ],
+  "confirmedUnseeded": [
+    {
+      "ruleId": "APL-MET-001",
+      "file": "ios/Runner/Info.plist",
+      "line": 14,
+      "why": "GIDClientID is an obvious placeholder in release plist; not a reserved-domain exception."
+    }
+  ],
+  "questionable": [
+    {
+      "ruleId": "APL-MET-001",
+      "file": "android/app/src/main/java/com/example/storerelease/net/ApiConfig.kt",
+      "line": 6,
+      "why": "Release URL on example.test; exception covers fixture content, so arguable."
+    },
+    {
+      "ruleId": "GPL-PAY-005",
+      "file": "android/app/src/main/java/com/example/storerelease/ui/PremiumScreen.kt",
+      "line": 12,
+      "why": "No hardcoded price; rule checks prices vs Play details; marketing copy without prices is listed false positive."
+    },
+    {
+      "ruleId": "APL-IAP-003",
+      "file": "ios/Runner/Store/StoreManager.swift",
+      "line": 19,
+      "why": "Calls AppStore.sync as rule requires; no UI exists for any purchase flow in fixture, so arguable."
+    }
+  ]
+}

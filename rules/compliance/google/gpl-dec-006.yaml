@@ -1,0 +1,64 @@
+id: GPL-DEC-006
+version: 1.0.0
+title: Additional asset downloads prompt users and show size
+category: store-compliance
+subcategory: deception
+status: active
+classification: mandatory
+severity: low
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  androidAppDownloadsAdditionalAssets: true
+intent: Apps that download additional assets must prompt and disclose size first.
+checks:
+  - Locate asset downloads and prompts.
+acceptanceCriteria:
+  - Prompt precedes large downloads.
+exceptions:
+  - Small assets.
+falsePositiveIndicators:
+  - None.
+evidence:
+  required:
+    - fileLocation
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: google-play-deceptive-behavior
+    section: 3. Enabling Dishonest Behavior (3.2)
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+agentConditions:
+  - App downloads additional assets after install
+audit:
+  mode: ai-assisted
+  discover:
+    - DownloadManager, OkHttp or Retrofit calls that fetch files
+    - asset pack and on-demand delivery code
+    - download progress or consent dialogs
+  procedure:
+    - Locate runtime downloads of assets such as models, media packs or data files.
+    - Check that a prompt appears before each download above a small size.
+    - Check the prompt discloses the download size.
+  validEquivalents:
+    - Small assets below the threshold the rule treats as small (source exception)
+  failSignals:
+    - Large download starts without a prompt
+    - Prompt does not show the size
+  passSignals:
+    - Prompt with size precedes each large download

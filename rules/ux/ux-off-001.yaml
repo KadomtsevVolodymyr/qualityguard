@@ -1,0 +1,72 @@
+id: UX-OFF-001
+version: 1.0.0
+title: Offline state is communicated
+category: usability
+subcategory: offline
+status: active
+classification: conditional
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appUsesNetwork: true
+intent: Tell users when failures are caused by lack of connectivity.
+checks:
+  - Find connectivity detection (connectivity_plus, NWPathMonitor, ConnectivityManager, navigator.onLine) and network-error mapping (SocketException, URLError, IOException, TypeError from fetch)
+  - Trace each failed request from the network layer to the message the user sees
+  - Verify a failure caused by no connection shows wording that mentions connectivity or the network
+acceptanceCriteria:
+  - Failures caused by lack of connectivity show a message that mentions connectivity or the network
+  - The offline message is not a generic unknown-error text
+exceptions:
+  - Apps that are fully local with no network calls
+falsePositiveIndicators:
+  - Connectivity UI is provided by a root-level banner that appears on any network failure (confirm the banner's trigger)
+  - Network error mapping is done in a shared repository that returns a typed offline error the UI renders
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: apple-hig
+  - sourceId: material-design
+requires:
+  - httpClient
+audit:
+  mode: ai-assisted
+  discover:
+    - "Dart: SocketException, DioException type connectionError, http ClientException, connectivity_plus, InternetConnectionChecker"
+    - "Swift: URLError.notConnectedToInternet, NWPathMonitor, Reachability"
+    - "Kotlin/Android: IOException, UnknownHostException, ConnectivityManager, NetworkCallback"
+    - "Web/React: fetch TypeError, navigator.onLine, online and offline event listeners, axios network error handling"
+    - "Error UI: SnackBar, Toast, error text, ErrorState widgets and their message strings"
+  procedure:
+    - List the error mapping and the messages it produces for network exceptions
+    - Check whether connectivity exceptions are distinguished from generic exceptions before a message is chosen
+    - "Check the message text: it must mention connectivity or the network, not only unknown error"
+    - Check for a root-level connectivity banner and confirm which events trigger it before accepting it
+  validEquivalents:
+    - Typed offline error from the repository rendered as No internet connection or equivalent text
+    - Root banner shown when the device is offline and hidden when connectivity returns
+  failSignals:
+    - Offline request failure shows Something went wrong or Unknown error with no connectivity hint
+    - Exception from the network layer is caught and shown with its raw type name
+  passSignals:
+    - Offline failure maps to a connectivity-specific message or a root banner tied to connectivity events
+    - Generic error text is used only for non-connectivity failures

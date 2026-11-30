@@ -1,0 +1,66 @@
+id: GPL-PRM-010
+version: 1.0.0
+title: Full-screen intent used only for alarms and calls
+category: store-compliance
+subcategory: permissions
+status: active
+classification: mandatory
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  androidAppDeclaresFullScreenIntent: true
+intent: On Android 14+ auto-grant is for alarm or call apps; others must request permission and explain, and must not use it for ads.
+checks:
+  - Find the permission and notification usage.
+acceptanceCriteria:
+  - Use limited to eligible functions or user-granted.
+exceptions:
+  - None.
+falsePositiveIndicators:
+  - None.
+evidence:
+  required:
+    - manifestEntry
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: google-play-permissions-policy
+    section: Full-Screen Intent Permission
+    verifiedOn: 2026-11-30
+  - sourceId: google-play-permissions-declaration
+    section: Declare permissions for your app
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+agentConditions:
+  - App posts full-screen notifications
+audit:
+  mode: ai-assisted
+  discover:
+    - USE_FULL_SCREEN_INTENT in manifests
+    - setFullScreenIntent, canUseFullScreenIntent calls
+    - notification channels and content that uses full-screen intents
+  procedure:
+    - Find the permission and every setFullScreenIntent call.
+    - "Check the notification purpose: alarm or call is eligible, other purposes need a user grant."
+    - For other purposes, confirm the permission request and its explanation exist, and that full-screen intents are not used for ads.
+  validEquivalents:
+    - Alarm or incoming-call notifications
+  failSignals:
+    - Full-screen intent used for ads
+    - Full-screen intent for non-alarm, non-call content without a user grant
+  passSignals:
+    - Use is limited to eligible functions or the user has granted the permission

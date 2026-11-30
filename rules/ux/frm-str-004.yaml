@@ -1,0 +1,71 @@
+id: FRM-STR-004
+version: 1.0.0
+title: Multi-step form progress is visible
+category: usability
+subcategory: structure
+status: active
+classification: conditional
+severity: low
+fixRisk: low
+autofix: conditional
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appHasMultiStepForms: true
+intent: Let users know where they are in a long flow.
+checks:
+  - Find multi-step forms, wizards and steppers
+  - Check the current step and total step count are visible
+  - Check the step state is exposed to assistive technology (announced as step N of M)
+acceptanceCriteria:
+  - Users can see the current step and the total number of steps
+  - Step changes are announced to assistive technology
+exceptions:
+  - Two-step flows where a count adds no value
+falsePositiveIndicators:
+  - Progress shown by a shared stepper component that renders the count and is accessible
+  - Flow length is unknown by design and the screen states that
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: apple-hig
+  - sourceId: material-design
+requires:
+  - editableTextInput
+audit:
+  mode: ai-assisted
+  discover:
+    - "Dart: Stepper, PageView with step state, LinearProgressIndicator for steps, Step index variables"
+    - "Swift: TabView with page style in a wizard, ProgressView for steps, step index state"
+    - "Kotlin/Compose: HorizontalPager with step state, Stepper components, step counters"
+    - "Web: step components, aria-current on step lists, Step X of Y text"
+  procedure:
+    - Find multi-step flows and their step state variable
+    - Check a visible indicator shows the current step and the total count
+    - Check the step change updates an accessible announcement or live region
+    - Skip two-step flows and flows the exceptions list names
+  validEquivalents:
+    - Stepper with step numbers and an accessible step label
+    - Progress bar with a Step 2 of 5 text label
+  failSignals:
+    - Multi-step flow shows no step count or position
+    - Step indicator is color-only with no text or accessible state
+  passSignals:
+    - Current and total steps are visible as text
+    - Step change is announced or exposed as a live region

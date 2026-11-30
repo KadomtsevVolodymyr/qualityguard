@@ -1,0 +1,67 @@
+id: SEC-API-003
+version: 1.0.0
+title: GraphQL introspection and depth controlled
+category: security
+subcategory: api
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  exposesGraphql: true
+intent: GraphQL permits expensive nested queries and schema discovery.
+checks:
+  - Check depth, complexity, and alias limits
+  - Review introspection exposure in production
+acceptanceCriteria:
+  - Query cost limits are enforced
+  - Introspection is disabled or authorized in production
+exceptions:
+  - Public APIs designed for open schema discovery
+falsePositiveIndicators:
+  - Persisted queries only
+evidence:
+  required:
+    - serverConfig
+    - limitsEvidence
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-api-top10
+  - sourceId: owasp-cheatsheets
+requires:
+  - graphql
+audit:
+  mode: ai-assisted
+  discover:
+    - "GraphQL server setup: Apollo Server, graphql-yoga, graphene, Strawberry, gqlgen, graphql-java, Hot Chocolate"
+    - "Validation rules: depthLimit, graphql-depth-limit, graphql-query-complexity, costAnalysis, maxAliases"
+    - "Introspection flags: introspection, NoSchemaIntrospectionCustomRule, environment checks on NODE_ENV or DEBUG"
+  procedure:
+    - Locate the GraphQL server construction and its validation rule list
+    - Check for a depth limit, a complexity or cost limit, and an alias limit
+    - Check whether introspection is enabled unconditionally or gated to non-production or authorized roles
+    - Confirm persisted-query-only mode if used, which removes the arbitrary-query risk
+  validEquivalents:
+    - Persisted queries or an allowlist of operation hashes enforced at the server
+    - Introspection enabled deliberately for a documented public schema
+  failSignals:
+    - No depth, complexity or alias limit anywhere in the server setup
+    - Introspection on in production config with no authorization gate
+  passSignals:
+    - Depth or cost limit is applied in the validation rules array
+    - Introspection disabled when NODE_ENV is production or behind an admin role

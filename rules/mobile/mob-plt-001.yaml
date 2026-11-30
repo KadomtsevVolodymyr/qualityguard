@@ -1,0 +1,67 @@
+id: MOB-PLT-001
+version: 1.0.0
+title: Permission requested at point of use
+category: mobile
+subcategory: platform-lifecycle
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  runtimePermissions: true
+intent: Improve grant rates and trust.
+checks:
+  - Check permissions are requested when the feature is first used with rationale.
+acceptanceCriteria:
+  - Request follows user action.
+exceptions:
+  - Core-function permissions.
+falsePositiveIndicators:
+  - The behavior 'Permission requested at point of use' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: android-permissions
+  - sourceId: android-saved-state
+  - sourceId: apple-perf
+requires:
+  - runtimePermissions
+audit:
+  mode: ai-assisted
+  discover:
+    - "Permission request calls (identifiers: requestPermissions, requestPermission, ActivityResultContracts.RequestPermission, Permission.camera.request, Permission.notification.request, permission_handler, requestWhenInUseAuthorization, requestAlwaysAuthorization, AVCaptureDevice.requestAccess, PHPhotoLibrary.requestAuthorization, UNUserNotificationCenter.requestAuthorization, requestAuthorization, getUserMedia)"
+    - App startup code (main, initState, App.init, Application.onCreate, application(_:didFinishLaunchingWithOptions:), splash screens)
+  procedure:
+    - Find every permission request call and the function that contains it.
+    - "Trace the caller up to its trigger: a user action on the feature (tap, screen open for that feature) or app startup."
+    - Check whether a rationale is shown before the system prompt when the permission was previously denied.
+    - Exclude permissions the app cannot function without, if the code documents that the feature is core.
+  validEquivalents:
+    - Request in a tap handler for the feature that needs it
+    - Core-function permission requested at first launch with a documented reason in the product spec
+    - Rationale screen shown before the system prompt
+  failSignals:
+    - Camera, location, photos or notification permission requested in app startup for a feature the user has not opened
+    - Multiple permissions requested together on first launch with no context
+  passSignals:
+    - Request triggered by the feature entry point
+    - Rationale shown before the system prompt on repeat requests

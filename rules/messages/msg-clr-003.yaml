@@ -1,0 +1,63 @@
+id: MSG-CLR-003
+version: 1.0.0
+title: "Success and confirmation text states what was saved and what happens next"
+category: usability
+subcategory: text-readability
+status: active
+classification: recommendation
+severity: low
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - "ios"
+  - "android"
+  - "web"
+technologies:
+  - "universal"
+verificationMethods:
+  - "static"
+  - "manual"
+implementationStatus: ai-instructed
+applicability:
+  hasStateChangingActions: true
+intent: "A generic 'Done' after a purchase or submission leaves users unsure what changed or where to find it."
+checks:
+  - "Find success messages after saves, submissions, purchases, invitations and sends"
+  - "Check the message names the object and the outcome"
+  - "Check where the outcome is pending review or processing, the message says so instead of implying completion"
+acceptanceCriteria:
+  - "Success messages name what was done and state pending or next steps when the result is not final"
+exceptions:
+  - "Operations whose outcome is visible on screen and a bare confirmation is clear enough"
+falsePositiveIndicators:
+  - "Shared success component with templated messages"
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references: []
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "\"**/*.{arb,json,strings,xml,dart,ts,tsx,js,jsx,swift,kt}\""
+    - "Identifiers: showSuccess, toast.success, SnackBar, Saved, Success, Submitted, Thanks, Done"
+  procedure:
+    - "Find success messages and the actions that trigger them"
+    - "Check whether the text names the object and the result"
+    - "Check that pending or asynchronous outcomes are not described as completed"
+    - "Report only when the message is misleading or leaves the outcome unclear for a state-changing action"
+  validEquivalents:
+    - "Named success with pending note"
+    - "Visible result on screen that makes a bare confirmation sufficient"
+  failSignals:
+    - "'Done' appears after a submitted refund request that is still awaiting review"
+    - "'Saved' appears for a draft that was only held locally and failed to sync"
+  passSignals:
+    - "Confirmation names the outcome and states when the outcome is pending"

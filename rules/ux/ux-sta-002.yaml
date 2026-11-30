@@ -1,0 +1,69 @@
+id: UX-STA-002
+version: 1.0.0
+title: Empty state for empty collections
+category: usability
+subcategory: async-states
+status: active
+classification: conditional
+severity: medium
+fixRisk: low
+autofix: conditional
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  screenShowsList: true
+intent: Explain an empty list or search result instead of showing a blank area.
+checks:
+  - Trace what renders when a list, feed or search result has zero items
+  - Check the empty view is distinct from the loading and error views
+  - Check the empty view says what is missing and offers a next action when one exists
+acceptanceCriteria:
+  - Empty collections show a message distinct from loading and error
+  - The message offers a next action when one exists, such as create or clear filters
+exceptions:
+  - Lists that can never be empty by construction, such as a fixed set of settings rows
+falsePositiveIndicators:
+  - A shared list wrapper renders the empty view for every list (trace the wrapper before reporting)
+  - Empty state provided by a design system list component
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: apple-hig
+  - sourceId: material-design
+audit:
+  mode: ai-assisted
+  discover:
+    - "Dart: ListView.builder with itemCount, isEmpty checks, empty state widgets, RefreshIndicator child"
+    - "Swift: List or ForEach followed by .overlay or ContentUnavailableView, isEmpty conditions"
+    - "Kotlin/Compose: LazyColumn with items, isEmpty branches, EmptyState composables"
+    - "Web/React: arr.length === 0 branches, empty-state components, table with no rows"
+  procedure:
+    - List collection screens and search result screens
+    - Trace the render path when the collection is empty after a successful load
+    - Check the empty view has text that names what is missing and an action where one exists
+    - Check the empty branch is not reached during loading or after an error
+  validEquivalents:
+    - ContentUnavailableView or equivalent empty component with a message and action
+    - Empty list hidden behind a shared empty component with explicit copy
+  failSignals:
+    - Empty result renders a blank area with no message
+    - Empty branch shows the same text as the loading or error state
+  passSignals:
+    - Empty collections show explicit empty copy distinct from loading and error
+    - Empty view includes a next action where one exists

@@ -1,0 +1,65 @@
+id: CST-IMG-001
+version: 1.0.0
+title: "Images are resized or compressed before upload"
+category: mobile
+subcategory: resource-cost
+status: active
+classification: recommendation
+severity: low
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - "ios"
+  - "android"
+  - "web"
+technologies:
+  - "universal"
+verificationMethods:
+  - "static"
+  - "manual"
+implementationStatus: ai-instructed
+applicability:
+  uploadsImages: true
+intent: "Uploading full-resolution camera images wastes mobile data, upload time and storage, and slows the user's flow."
+checks:
+  - "Find image picker and camera upload calls"
+  - "Check the picker requests a maximum dimension or quality, or the code resizes before upload"
+  - "Check uploads over a size threshold are rejected or compressed with a message"
+acceptanceCriteria:
+  - "Images are constrained to a sensible maximum size before upload, and oversized uploads are handled with a clear message"
+exceptions:
+  - "Apps that must upload originals, such as document scanners, with a documented reason and a size warning"
+falsePositiveIndicators:
+  - "Picker maxWidth and imageQuality set"
+  - "Server-side resize and client limit"
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references: []
+requires:
+  - "fileUpload"
+audit:
+  mode: ai-assisted
+  discover:
+    - "\"**/*.{dart,kt,java,swift,ts,tsx,js}\""
+    - "Identifiers: ImagePicker, pickImage, imageQuality, maxWidth, PHPickerViewController, ActivityResultContracts.GetContent, compressFormat, input type=file, capture="
+  procedure:
+    - "Find the image picker or file input and the upload call that follows"
+    - "Check for max dimension, quality parameters or a resize step"
+    - "Check the handling of oversized uploads"
+    - "Report only when full-size originals are uploaded without any constraint or message"
+  validEquivalents:
+    - "Picker quality limit"
+    - "Server-side resize with client size check"
+  failSignals:
+    - "Profile photo picker uploads 12 MP originals of several megabytes with no maximum dimension"
+    - "Upload of a 50 MB file is attempted with no size check and fails after the full transfer"
+  passSignals:
+    - "Uploads are bounded in size and oversized files are handled clearly"

@@ -1,0 +1,69 @@
+id: SEC-INJ-001
+version: 1.0.0
+title: SQL queries parameterized
+category: security
+subcategory: injection
+status: active
+classification: conditional
+severity: critical
+fixRisk: high
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: static-validator
+applicability:
+  usesSqlDatabase: true
+intent: Concatenating user input into SQL enables data theft and modification.
+checks:
+  - Inspect query construction for string concatenation or interpolation with request data
+  - Check ORM raw query usage
+acceptanceCriteria:
+  - All dynamic values are bound parameters
+  - Dynamic identifiers use allowlists
+exceptions:
+  - Fully static queries
+falsePositiveIndicators:
+  - Interpolation of constants or allowlisted column names
+evidence:
+  required:
+    - fileLocation
+    - queryExpression
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-top10
+  - sourceId: owasp-cheatsheets
+  - sourceId: owasp-asvs
+requires:
+  - sqlDatabase
+audit:
+  mode: ai-assisted
+  discover:
+    - "Raw SQL: .query(, .execute(, .raw(, db.Exec, cursor.execute, createQuery, sql.Raw, text(, JdbcTemplate with string concatenation"
+    - "String building: template literals, f-strings, + concatenation, String.format, $-interpolation in SQL text"
+    - "ORM raw escape hatches: Prisma $queryRawUnsafe, Sequelize literal, SQLAlchemy text() with f-strings, ActiveRecord where with string"
+  procedure:
+    - Grep for SQL keywords (SELECT, INSERT, UPDATE, DELETE, WHERE) in source and list call sites
+    - For each, determine whether any part comes from request data, route params, headers, or cookies
+    - If dynamic values are interpolated instead of bound, report a finding, unless the value is a constant or allowlisted identifier
+    - Check ORM unsafe variants (queryRawUnsafe, unsafe raw) specifically
+  validEquivalents:
+    - Parameterized queries with ? or $1 placeholders and argument arrays
+    - ORM query builders that bind values
+    - Dynamic column or table names selected from a fixed allowlist map
+  failSignals:
+    - Request value concatenated into a SQL string
+    - f-string or template literal with request data in query text
+    - $queryRawUnsafe or equivalent called with a request-derived argument
+  passSignals:
+    - All request values passed as bound parameters
+    - Dynamic identifiers resolved through an allowlist

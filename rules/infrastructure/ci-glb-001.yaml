@@ -1,0 +1,61 @@
+id: CI-GLB-001
+version: 1.0.0
+title: GitLab variables protected and masked
+category: infrastructure
+subcategory: glb
+status: active
+classification: conditional
+severity: high
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ci
+technologies:
+  - gitlab-ci
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  usesGitlabCi: true
+intent: Unprotected variables are available to any branch pipeline, including attacker-controlled ones.
+checks:
+  - Check secret variables are masked and limited to protected branches and tags.
+acceptanceCriteria:
+  - Secrets are unavailable to unprotected pipelines.
+exceptions:
+  - Non-secret configuration values.
+falsePositiveIndicators:
+  - Secrets are fetched from an external vault by protected jobs.
+evidence:
+  required:
+    - fileLocation
+    - affectedWorkflowJob
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: gitlab-ci-docs
+requires:
+  - ciPipeline
+audit:
+  mode: ai-assisted
+  discover:
+    - ".gitlab-ci.yml and included templates; variables: blocks and rules: clauses referencing secrets"
+    - Variable settings in repo docs or Terraform gitlab_project_variable resources (protected, masked flags)
+  procedure:
+    - List variables the pipeline reads that are secrets (tokens, keys, passwords) and where they are defined.
+    - Check defined variables in code or docs are marked protected and masked, and that jobs using them are limited to protected branches or tags.
+    - Confirm the protected and masked flags in GitLab settings, which may need manual evidence, unless set in infrastructure code.
+  validEquivalents:
+    - Secrets fetched from an external vault by protected jobs only
+    - Non-secret configuration values in variables
+  failSignals:
+    - Secret variable with no protected or masked flag documented, used by a job that runs on every branch
+    - Secret echoed in a script step
+  passSignals:
+    - Secret variables are masked and protected and used only in protected pipelines

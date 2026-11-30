@@ -1,0 +1,32 @@
+topics:
+  - name: data-local-storage
+    summary: local storage in mobile and web projects against the linked QualityGuard rules
+    rules:
+      - STO-LOC-001
+      - STO-LOC-002
+      - STO-LOC-003
+      - STO-LOC-004
+      - STO-LOC-005
+      - STO-LOC-006
+      - STO-LOC-008
+      - STO-LOC-009
+      - STO-LOC-010
+      - UPD-MIG-001
+      - UPD-PST-001
+      - UPD-ENM-001
+  - name: data-integrity-checks
+    summary: data integrity checks in mobile and web projects against the linked QualityGuard rules
+    rules:
+      - DAT-INT-001
+      - DAT-INT-002
+      - DAT-INT-003
+      - DAT-INT-004
+      - DAT-INT-005
+      - DAT-INT-006
+      - DAT-INT-007
+      - DAT-INT-008
+      - DAT-INT-009
+      - DAT-INT-010
+      - DLC-SYN-001
+      - DLC-SYN-002
+      - DLC-BKP-001

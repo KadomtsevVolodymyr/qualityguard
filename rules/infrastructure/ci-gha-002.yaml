@@ -1,0 +1,64 @@
+id: CI-GHA-002
+version: 1.0.0
+title: Minimal GITHUB_TOKEN permissions
+category: infrastructure
+subcategory: gha
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ci
+technologies:
+  - github-actions
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: static-validator
+applicability:
+  usesGithubActions: true
+intent: Default token scopes may grant write access that jobs never need.
+checks:
+  - Check workflows declare permissions with least privilege at workflow or job level.
+acceptanceCriteria:
+  - Each job has only the scopes it uses.
+exceptions:
+  - Repositories with organisation default read-only tokens.
+falsePositiveIndicators:
+  - Release jobs needing write scopes are isolated.
+evidence:
+  required:
+    - fileLocation
+    - affectedWorkflowJob
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: github-actions-hardening
+requires:
+  - ciPipeline
+audit:
+  mode: ai-assisted
+  discover:
+    - "permissions: blocks at workflow top level and under jobs: in .github/workflows/*.yml"
+    - "Token use: GITHUB_TOKEN references, gh commands, actions that push tags, create releases, comment on PRs or write packages"
+  procedure:
+    - "Check for a top-level permissions: block; without one the token uses the repository default, which may be read-write."
+    - For each job, compare the scopes it needs (contents, pull-requests, packages, id-token) with the declared permissions.
+    - Check whether write scopes are isolated to release or deploy jobs and rule out an organization default that is read-only.
+  validEquivalents:
+    - "Top-level permissions: contents: read with job-level elevation only where needed"
+    - "Explicit permissions: {} with per-job grants"
+    - Repository or organization default set to read-only, verified in settings and noted in the workflow
+  failSignals:
+    - "No permissions: block in a workflow that does not need write access and the repository default is read-write"
+    - "permissions: write-all"
+    - "Job grants contents: write for a test-only job"
+  passSignals:
+    - Each job declares only the scopes it uses
+    - Write scopes appear only on release or deploy jobs

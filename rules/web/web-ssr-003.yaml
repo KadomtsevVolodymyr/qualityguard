@@ -1,0 +1,65 @@
+id: WEB-SSR-003
+version: 1.0.0
+title: Per-request state isolation
+category: web
+subcategory: ssr-routing
+status: active
+classification: conditional
+severity: critical
+fixRisk: high
+autofix: none
+owner: qualityguard-core
+platforms:
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  serverRendering: true
+intent: Prevent cross-user data leaks.
+checks:
+  - Check server-side stores are created per request, not module singletons.
+acceptanceCriteria:
+  - No user data shared across requests.
+exceptions:
+  - Static public data.
+falsePositiveIndicators:
+  - The behavior 'Per-request state isolation' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: react-hydrate
+  - sourceId: web-perf
+  - sourceId: mdn-csp
+requires:
+  - serverRendering
+audit:
+  mode: ai-assisted
+  discover:
+    - module-scope let or const holding mutable state in server-rendered code
+    - "singleton stores created at module scope: createStore, new Store, global caches"
+    - request handler or loader code that writes to module-scope variables
+    - per-request context providers and request-scoped containers
+  procedure:
+    - Find server-side modules that keep mutable state at module scope.
+    - Check whether that state can hold user-specific or request-specific data.
+    - Confirm per-request state is created inside the request handler, loader or request context.
+  validEquivalents:
+    - Module-scope constants or caches that hold only static public data
+    - Per-request context providers
+  failSignals:
+    - Module-scope store holds current user, session, cart or auth data and is written by request handlers
+  passSignals:
+    - User-specific state is created per request or stored in request-scoped context
+  runtimeCheck: Send two concurrent SSR requests authenticated as different users and confirm each response contains only its own user data.

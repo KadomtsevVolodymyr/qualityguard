@@ -1,0 +1,73 @@
+id: UI-LAY-005
+version: 1.0.0
+title: Keyboard does not cover focused input
+category: usability
+subcategory: layout
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - runtime
+implementationStatus: ai-instructed
+applicability:
+  screenHasEditableInput: true
+intent: Keep the focused field and action visible.
+checks:
+  - Test input near bottom
+  - Check inset handling
+acceptanceCriteria:
+  - Focused field remains visible
+  - Submit action reachable
+exceptions:
+  - Fields at top
+falsePositiveIndicators:
+  - Scaffold resizes
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+    - reproductionSteps
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-hig-layout
+  - sourceId: android-edge-to-edge
+requires:
+  - editableTextInput
+audit:
+  mode: runtime
+  discover:
+    - "Flutter: Scaffold resizeToAvoidBottomInset, MediaQuery.viewInsets, TextField in lib/**/*.dart"
+    - "SwiftUI: keyboard safe area, ScrollViewReader, .ignoresSafeArea(.keyboard) in **/*.swift"
+    - "Compose: imePadding, WindowInsets.ime, adjustResize in **/*.kt and AndroidManifest.xml"
+    - "Web: 100vh on forms, position:fixed submit buttons in **/*.css, **/*.tsx"
+  procedure:
+    - Find screens with editable inputs near the bottom (bottom sheets, chat composers, forms with a fixed bottom button).
+    - "Check whether the screen resizes or scrolls for the keyboard: resizeToAvoidBottomInset, imePadding, adjustResize, keyboard-aware scroll, or viewInsets padding."
+    - Rule out a shared scaffold or navigation container that already handles the keyboard before reporting.
+    - Confirm with the runtimeCheck on the flagged screens.
+  validEquivalents:
+    - Scaffold or screen root with resizeToAvoidBottomInset or equivalent keyboard handling
+    - Inputs placed at the top of the screen where the keyboard cannot cover them
+    - A keyboard-aware scroll view that scrolls the focused field into view
+  failSignals:
+    - Focused input or submit button is hidden behind the keyboard and cannot be scrolled into view
+    - Bottom action stays under the keyboard with no inset or scroll handling
+  passSignals:
+    - The focused field and the submit action stay visible while the keyboard is open
+    - Screen resizes or scrolls when the keyboard appears
+  runtimeCheck: On a phone, focus each text field placed in the bottom half of the screen and in each bottom sheet. Confirm the field and the submit or continue action remain visible above the keyboard. Repeat on web at a small viewport height where a virtual keyboard is open.

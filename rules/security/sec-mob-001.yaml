@@ -1,0 +1,72 @@
+id: SEC-MOB-001
+version: 1.0.0
+title: Deep link parameters treated as untrusted
+category: security
+subcategory: mobile-platform
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - ai-assisted
+implementationStatus: ai-instructed
+applicability:
+  handlesDeepLinks: true
+intent: Deep links can be triggered by any app or web page and must not perform sensitive actions blindly.
+checks:
+  - Review link handlers for authentication assumptions and parameter validation
+  - Check actions like payments or settings changes reachable by link
+acceptanceCriteria:
+  - Links route to screens requiring existing auth and confirm sensitive actions
+  - Parameters are validated
+exceptions:
+  - Marketing links to public screens
+falsePositiveIndicators:
+  - Handler passes through auth guard
+evidence:
+  required:
+    - fileLocation
+    - linkPattern
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-masvs
+  - sourceId: owasp-top10
+requires:
+  - deepLinks
+audit:
+  mode: ai-assisted
+  discover:
+    - Android intent-filter with android:autoVerify and android:scheme in AndroidManifest.xml
+    - iOS associated domains entitlement and onOpenURL, application(_:open:options:), continueUserActivity handlers
+    - Flutter uni_links, app_links, go_router deep link routes; React Native Linking.addEventListener; Navigation deep link config
+  procedure:
+    - List every deep link route and the screen or action it opens from manifest, entitlements, and router config
+    - For each route, read the destination handler and check whether it requires an authenticated session before showing private data
+    - Check whether parameters from the link (IDs, URLs, tokens, amounts) are validated or allowlisted before use
+    - Flag links that perform sensitive actions (payment, settings change, token exchange, account deletion) without a confirmation step
+  validEquivalents:
+    - Deep link that opens a public marketing or content screen with no private data
+    - Sensitive action that requires an in-app confirmation screen and existing auth
+  failSignals:
+    - Link opens a payment or account-change action directly from parameters
+    - Link parameter used as a URL or file path without validation
+    - Private screen reachable by link with no auth guard
+  passSignals:
+    - Auth guard on each private route
+    - Parameters validated against a schema or allowlist
+    - Sensitive actions require in-app confirmation
+agentConditions:
+  - App handles deep links that reach account or payment features

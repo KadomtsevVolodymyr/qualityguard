@@ -1,0 +1,71 @@
+id: UI-MED-005
+version: 1.0.0
+title: Animation does not block interaction
+category: usability
+subcategory: media-motion
+status: active
+classification: conditional
+severity: low
+fixRisk: low
+autofix: conditional
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - runtime
+implementationStatus: ai-instructed
+applicability:
+  appUsesAnimations: true
+intent: Keep taps responsive during transitions.
+checks:
+  - Check blocking animations
+  - Test taps
+acceptanceCriteria:
+  - Interaction remains possible during transitions
+  - No input is dropped
+exceptions:
+  - Short transitions
+falsePositiveIndicators:
+  - Platform default
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+    - reproductionSteps
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: apple-hig-motion
+  - sourceId: material-design
+requires: []
+audit:
+  mode: runtime
+  discover:
+    - "Transitions: PageRouteBuilder, Hero, AnimatedSwitcher, Navigator push transitions in lib/**/*.dart"
+    - "SwiftUI: withAnimation, matchedGeometryEffect, transitions in **/*.swift"
+    - "Android: AnimatorSet, ViewPropertyAnimator, ObjectAnimator with setListener, Compose AnimatedVisibility in **/*.kt"
+    - "Web: transitionend listeners, animation-fill-mode, pointer-events:none on animating containers in **/*.css, **/*.tsx"
+  procedure:
+    - List transitions and animations longer than about 300 ms, especially those that disable input or overlay the screen.
+    - Check for pointer-events:none, modal barriers or input locks held for the animation duration.
+    - Confirm the lock is released when the animation ends, is cancelled or fails.
+    - Verify taps during transitions before reporting (runtimeCheck).
+  validEquivalents:
+    - Short platform-default transitions that do not block input
+    - Input locks that are released on completion, cancellation and error
+    - Transitions shorter than about 300 ms
+  failSignals:
+    - Taps are ignored for the full length of a transition with no visible reason
+    - An input lock is not released when an animation is cancelled or errors
+  passSignals:
+    - Users can tap and interact during transitions, and no input is dropped
+  runtimeCheck: Trigger each long transition, tap a button in the destination and in the origin during the animation, and confirm the tap is handled. Also cancel a transition mid-way where possible and confirm input is released.

@@ -1,0 +1,67 @@
+id: OBS-LOG-004
+version: 1.0.0
+title: Request correlation identifiers in logs
+category: observability
+subcategory: log
+status: active
+classification: conditional
+severity: informational
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - ai-assisted
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  handlesRequests: true
+intent: Without correlation IDs it is impractical to follow a request across logs and services.
+checks:
+  - Check each request gets an ID that is logged, returned in a header and propagated downstream.
+acceptanceCriteria:
+  - A single ID links all log lines for a request.
+exceptions:
+  - Batch jobs using job IDs instead.
+falsePositiveIndicators:
+  - Trace ID from tracing middleware serves this purpose.
+evidence:
+  required:
+    - fileLocation
+    - affectedComponent
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: opentelemetry-docs
+  - sourceId: google-sre-book
+requires:
+  - httpServer
+audit:
+  mode: ai-assisted
+  discover:
+    - "request id middleware: request-id, X-Request-Id, X-Correlation-Id, requestId, correlationId"
+    - "context propagation: AsyncLocalStorage, contextvars, MDC, ThreadLocal, context.Context values, logger child or scope"
+    - trace identifiers from traceparent used as correlation IDs
+    - outbound client code that adds the ID header
+  procedure:
+    - Find request ID middleware and where the ID is stored in request context.
+    - Confirm each log line written during a request includes that ID.
+    - Confirm the ID is returned in a response header and forwarded on outbound calls.
+  validEquivalents:
+    - Trace ID from tracing middleware used as the correlation ID
+    - Batch jobs that use job IDs instead (per exceptions)
+    - Absence of correlation identifiers is OPTIONAL unless users must report errors by reference or the system spans several services
+  failSignals:
+    - Log lines for one request carry no shared identifier
+    - ID is generated but not returned in responses or forwarded downstream
+  passSignals:
+    - Each request has an ID that appears in every log line, the response header and outbound calls
+  runtimeCheck: Send one request, collect all log lines it produces, and confirm they share one ID that also appears in the response header.

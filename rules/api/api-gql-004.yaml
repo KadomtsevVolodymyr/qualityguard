@@ -1,0 +1,64 @@
+id: API-GQL-004
+version: 1.0.0
+title: Deliberate nullability and error handling in schema
+category: api
+subcategory: gql
+status: active
+classification: recommendation
+severity: low
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - graphql
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  exposesGraphql: true
+intent: Over-using non-null fields turns one failed field into a nulled parent and lost data.
+checks:
+  - Review non-null fields backed by fallible sources and error extension codes.
+acceptanceCriteria:
+  - Failures degrade gracefully to partial data with typed error codes.
+exceptions:
+  - Fields that are always computed locally.
+falsePositiveIndicators:
+  - Schema is internal and clients are updated together.
+evidence:
+  required:
+    - fileLocation
+    - affectedEndpoint
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: graphql-spec
+  - sourceId: graphql-best-practices
+requires:
+  - graphql
+audit:
+  mode: ai-assisted
+  discover:
+    - "Schema definitions: .graphql SDL files, typeDefs, type-graphql @Field(() => X) without nullable, Strawberry field types, graphql-java NonNull types, gqlgen schema.graphql"
+    - "Error handling: extensions code, GraphQLError, formatError, union result types for failures"
+  procedure:
+    - List non-null fields and check whether each is backed by a fallible source (network call, optional database row, external service).
+    - Check whether errors carry a typed extensions.code and whether a failing field nulls only itself or its parent.
+    - Check whether the schema is internal and clients ship with it, which can justify non-null.
+  validEquivalents:
+    - Non-null fields backed only by local computation or required data
+    - Result unions that carry typed errors for failable operations
+    - Internal schema with clients released together
+  failSignals:
+    - Non-null field resolved from an external service so one failure nulls the whole parent list item
+    - Failure surfaces only as a generic error string with no code
+  passSignals:
+    - Fallible fields are nullable or use union results
+    - Errors include a typed code in extensions

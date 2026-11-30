@@ -1,0 +1,64 @@
+id: NET-RTY-002
+version: 1.0.0
+title: Backoff includes jitter
+category: networking
+subcategory: retry-backoff
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  apiClient: true
+intent: Avoid synchronized retry storms across clients.
+checks:
+  - Check randomized jitter is applied to retry delays.
+acceptanceCriteria:
+  - Delays differ across clients and attempts.
+exceptions:
+  - Deterministic delays required by a test harness only.
+falsePositiveIndicators:
+  - The behavior 'Backoff includes jitter' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: rfc-http
+  - sourceId: idempotency-key
+  - sourceId: rfc-http-cache
+requires:
+  - httpClient
+audit:
+  mode: ai-assisted
+  discover:
+    - "Backoff calculation code (identifiers: jitter, random, Random(), Math.random, SecureRandom, Double.random, Int.random, full jitter, decorrelated)"
+  procedure:
+    - Find the function that computes the retry delay.
+    - Check that a random component is added or multiplied into the delay (full, equal or decorrelated jitter).
+    - Check that the random source is not seeded to a constant value in production code.
+  validEquivalents:
+    - Library policy with jitter enabled
+    - Deterministic delays in test code only, excluded from production paths
+  failSignals:
+    - Retry delay is exactly the same for every client and attempt
+    - Random value generated once and reused for all attempts
+  passSignals:
+    - Random component applied per attempt
+    - Jitter provided by a configured library option

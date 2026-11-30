@@ -1,0 +1,62 @@
+id: API-WHK-002
+version: 1.0.0
+title: Deduplicate webhook deliveries by event ID
+category: api
+subcategory: whk
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  receivesWebhooks: true
+intent: Providers retry deliveries, so the same event can arrive multiple times.
+checks:
+  - Check events are recorded by unique event ID before side effects run.
+acceptanceCriteria:
+  - Replayed events produce no second effect.
+exceptions:
+  - Handlers that only set state idempotently.
+falsePositiveIndicators:
+  - Business key uniqueness constraint already protects the effect.
+evidence:
+  required:
+    - fileLocation
+    - affectedEndpoint
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: standard-webhooks
+requires:
+  - httpServer
+  - webhookReceiver
+audit:
+  mode: ai-assisted
+  discover:
+    - "Event id fields: event.id, eventId, event_id, delivery id headers (X-GitHub-Delivery, Stripe event id, svix-id), processed_events or webhook_events tables"
+    - Unique constraints on event id columns and insert-then-process patterns
+  procedure:
+    - In each webhook handler, find the event identifier and whether it is stored before side effects run.
+    - Check the storage has a unique constraint or an existence check that rejects replays.
+    - Rule out a business-key uniqueness constraint that already blocks a duplicate effect, and handlers that only set state idempotently.
+  validEquivalents:
+    - Unique constraint on provider event id inserted in the same transaction as the effect
+    - Idempotent state set (status = paid) with no counters
+  failSignals:
+    - Payment or order created on every delivery with no event id check
+    - Event id read but never stored or compared
+  passSignals:
+    - Replayed events are detected by stored event id and produce no second effect

@@ -1,0 +1,79 @@
+topics:
+  - name: ui-layout-robustness
+    summary: "layout robustness: safe areas, overflow, dynamic type, orientation and responsive behavior"
+    rules:
+      - UI-LAY-001
+      - UI-LAY-002
+      - UI-LAY-003
+      - UI-LAY-004
+      - UI-LAY-005
+      - UI-LAY-006
+      - UI-LAY-007
+      - UI-LAY-008
+      - UI-LAY-009
+      - UI-LAY-010
+      - UX-TXT-004
+      - UX-TXT-006
+      - UX-TXT-009
+      - UX-TXT-010
+      - UX-TXT-011
+      - UI-TXT-002
+      - UI-TXT-003
+      - UX-INT-004
+      - UX-INT-007
+      - UX-INT-008
+  - name: ui-media-motion
+    summary: image failure states, loading placeholders, animation and reduced motion
+    rules:
+      - UI-MED-001
+      - UI-MED-002
+      - UI-MED-003
+      - UI-MED-004
+      - UI-MED-005
+      - UI-MED-006
+      - UI-MED-008
+      - UI-MED-009
+      - CST-IMG-001
+  - name: ui-overlays-feedback
+    summary: dialogs, bottom sheets, snackbars and transient feedback
+    rules:
+      - UI-OVL-001
+      - UI-OVL-002
+      - UI-OVL-003
+      - UI-OVL-004
+      - UI-OVL-005
+      - UI-OVL-006
+      - UI-OVL-007
+      - UI-OVL-008
+      - UI-OVL-009
+      - UI-TXT-001
+      - UX-INT-005
+      - MSG-CLR-002
+      - MSG-CLR-003
+  - name: ui-theming-localization
+    summary: dark mode, RTL and localization behavior in apps that support them
+    rules:
+      - UI-THM-001
+      - UI-THM-002
+      - UI-THM-003
+      - UI-THM-004
+      - UI-THM-005
+      - UI-THM-006
+      - UI-THM-007
+      - UI-THM-008
+      - UI-THM-009
+      - UX-TXT-012
+  - name: loc-internationalization
+    summary: localization and internationalization in mobile and web projects against the linked QualityGuard rules
+    rules:
+      - LOC-INT-002
+      - LOC-INT-004
+      - LOC-INT-007
+      - LOC-INT-008
+      - LOC-INT-009
+      - LOC-INT-010
+      - LOC-INT-011
+      - UX-TXT-008
+      - CNS-PRC-001
+      - CNS-DTE-001
+      - CNS-UNT-001

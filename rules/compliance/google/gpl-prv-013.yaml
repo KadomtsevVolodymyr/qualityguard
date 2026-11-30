@@ -1,0 +1,64 @@
+id: GPL-PRV-013
+version: 1.0.0
+title: EU, UK and Swiss personal data frameworks honored
+category: store-compliance
+subcategory: privacy
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - manual
+implementationStatus: manual-only
+applicability:
+  androidAppProcessesEuUkSwissPersonalData: true
+intent: Apps handling EU, UK or Swiss personal data must comply with applicable laws and transfer-mechanism protections.
+checks:
+  - Counsel review of legal bases and transfer mechanism; not verifiable from code.
+acceptanceCriteria:
+  - Recorded legal review.
+exceptions:
+  - None.
+falsePositiveIndicators:
+  - Apps with no such users.
+evidence:
+  required:
+    - legalReview
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: google-play-user-data-policy
+    section: EU-U.S., UK, and Swiss Data Privacy Frameworks
+    verifiedOn: 2026-11-30
+regions:
+  - EU
+  - UK
+  - CH
+requires:
+  - mobileApp
+agentConditions:
+  - App processes personal data of users in the EU, UK or Switzerland
+audit:
+  mode: manual
+  discover:
+    - none in source; analytics or backend region settings may indicate EU, UK or Swiss processing
+  procedure:
+    - Confirm whether the app has EU, UK or Swiss users or processes their personal data (human step).
+    - Obtain a legal review of the legal bases and transfer mechanisms for that processing (human step).
+    - Record the review, its date and the reviewer.
+  validEquivalents:
+    - Apps with no such users or processing
+  failSignals:
+    - EU, UK or Swiss personal data is processed with no recorded legal review
+  passSignals:
+    - A recorded legal review covers the processing and its transfer mechanism
+  manualEvidence: Developer's legal review record for EU, UK and Swiss personal data processing, including the transfer mechanism and the review date. The framework text was not read for this audit; the reviewer must check its current wording.

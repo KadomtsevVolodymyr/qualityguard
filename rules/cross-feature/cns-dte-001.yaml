@@ -1,0 +1,64 @@
+id: CNS-DTE-001
+version: 1.0.0
+title: "Same timestamp shows the same day and time on every screen"
+category: usability
+subcategory: cross-feature-consistency
+status: active
+classification: conditional
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - "universal"
+technologies:
+  - "universal"
+verificationMethods:
+  - "static"
+  - "manual"
+implementationStatus: ai-instructed
+applicability:
+  showsDateAndTime: true
+intent: "A date formatted in one timezone on one screen and in another on a different screen shifts the day or hour users see for the same event."
+checks:
+  - "Find where timestamps and date-only values are formatted: DateFormat, Intl.DateTimeFormat, DateFormatter, DateTimeFormatter, dayjs, moment"
+  - "For each event shown on several screens, check every screen uses the same timezone basis: device local, event timezone or UTC"
+  - "Check date-only values such as due dates or birthdays are not converted through UTC before display"
+acceptanceCriteria:
+  - "The same event shows the same calendar day and time on list, detail and notification surfaces, or a timezone label is shown when the basis differs"
+exceptions:
+  - "Screens that deliberately show the event in its own timezone with a visible label"
+falsePositiveIndicators:
+  - "One formatter helper used everywhere"
+  - "All values are rendered in the device timezone with no conversion path that differs"
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references: []
+requires: []
+agentConditions:
+  - "App shows dates or times that originate from stored timestamps or date-only values"
+audit:
+  mode: ai-assisted
+  discover:
+    - "\"**/*.{dart,ts,tsx,js,jsx,swift,kt,vue}\""
+    - "Identifiers: DateFormat, toIso8601String, toUtc, Intl.DateTimeFormat, timeZone:, DateFormatter, timeZone, DateTimeFormatter.ofPattern, dayjs.utc, moment.utc"
+  procedure:
+    - "List every screen that renders the same event or date value"
+    - "Compare the timezone basis and formatter used on each path"
+    - "Check date-only fields for a UTC conversion before formatting"
+    - "Report only when the same value renders as a different day or hour on two screens"
+  validEquivalents:
+    - "Shared formatter with a single timezone policy"
+    - "Event timezone shown explicitly next to the time"
+  failSignals:
+    - "Event list shows 23:30 on the 3rd while the detail screen shows 00:30 on the 4th because one path formats in UTC"
+    - "A date-only due date is parsed as UTC midnight, so it displays the previous day for users in timezones west of UTC"
+  passSignals:
+    - "Each timestamp shows one day and time across screens, or the timezone basis is labelled"

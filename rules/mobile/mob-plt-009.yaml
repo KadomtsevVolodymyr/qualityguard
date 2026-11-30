@@ -1,0 +1,66 @@
+id: MOB-PLT-009
+version: 1.0.0
+title: Foreground services declared with type
+category: mobile
+subcategory: platform-lifecycle
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  runtimePermissions: true
+intent: Meet Android 14 rules.
+checks:
+  - Check foreground services declare type and permission.
+acceptanceCriteria:
+  - Service starts without exception.
+exceptions:
+  - No foreground services.
+falsePositiveIndicators:
+  - The behavior 'Foreground services declared with type' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: android-permissions
+  - sourceId: android-saved-state
+  - sourceId: apple-perf
+requires:
+  - mobileApp
+agentConditions:
+  - The app starts a foreground service on Android
+audit:
+  mode: ai-assisted
+  discover:
+    - android/app/src/main/AndroidManifest.xml (service entries with android:foregroundServiceType, FOREGROUND_SERVICE and FOREGROUND_SERVICE_<TYPE> permissions)
+    - Service code (startForeground, ContextCompat.startForegroundService, setForeground, FOREGROUND_SERVICE_TYPE_)
+  procedure:
+    - List each Service that calls startForeground or is started as a foreground service.
+    - Check the manifest declares android:foregroundServiceType on the service and the matching FOREGROUND_SERVICE_<TYPE> permission (where the type requires one).
+    - Check startForeground is called promptly after the service starts.
+  validEquivalents:
+    - No foreground services in the app
+    - Plugin-provided service whose manifest entry declares the type
+  failSignals:
+    - Foreground service without android:foregroundServiceType
+    - Type declared without the matching permission
+    - startForeground called long after start
+  passSignals:
+    - Declared type matches the work and its permission is present
+    - startForeground called immediately

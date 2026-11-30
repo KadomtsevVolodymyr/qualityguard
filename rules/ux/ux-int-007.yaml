@@ -1,0 +1,72 @@
+id: UX-INT-007
+version: 1.0.0
+title: Late-loading content does not move controls under the pointer
+category: usability
+subcategory: interaction-quality
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appLoadsContentAfterPaint: true
+intent: Prevent content that arrives after first paint from moving a control just before the user taps it.
+checks:
+  - Find banners, images, ads or list items inserted above or among interactive controls after load
+  - Check whether media and images reserve their dimensions
+  - Check whether inserted content pushes a control the user is likely to tap
+acceptanceCriteria:
+  - Content that loads later does not move visible controls above it
+  - Images and embeds reserve space before they load
+exceptions:
+  - Content inserted in response to a user action
+falsePositiveIndicators:
+  - Inserted content is placed below the viewport or in a reserved slot
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+    - reproductionSteps
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: web-vitals
+  - sourceId: material-design
+requires: []
+agentConditions:
+  - The screen loads banners, images or lists after the first frame
+audit:
+  mode: ai-assisted
+  discover:
+    - "Flutter: conditional banner or widget inserted above a list after a Future completes; Image.network without width or height in lib/**/*.dart"
+    - "SwiftUI: content inserted above a Button after async load in **/*.swift"
+    - "Web: img without width and height attributes, injected banner or ad container without min-height in **/*.tsx, **/*.html"
+  procedure:
+    - List content inserted after first paint above or among controls
+    - Check whether images and embeds reserve their dimensions
+    - Check whether the insertion pushes a control the user can reach at once
+    - Rule out content inserted only after a user action
+  validEquivalents:
+    - Reserved slot or skeleton with the final dimensions
+    - Content inserted below the viewport
+  failSignals:
+    - A banner, image or list item inserted above a button after first paint moves the button so the next tap activates a different control
+    - Images or fonts without reserved dimensions shift text and buttons when they load
+  passSignals:
+    - Late content never moves a visible control the user is about to tap
+  runtimeCheck: Open the screen with an empty cache and a slow network. Watch the layout while content loads and confirm the control the user taps has not moved.

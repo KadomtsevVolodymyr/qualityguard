@@ -1,0 +1,68 @@
+id: UI-MED-008
+version: 1.0.0
+title: Video has captions where speech exists
+category: usability
+subcategory: media-motion
+status: active
+classification: conditional
+severity: medium
+fixRisk: high
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appPlaysSpeechVideo: true
+intent: Provide captions or transcript.
+checks:
+  - Check caption tracks
+  - Check toggle
+acceptanceCriteria:
+  - Captions available for speech
+  - Caption toggle is reachable
+exceptions:
+  - Muted videos
+falsePositiveIndicators:
+  - Platform controls expose captions
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: wcag22
+  - sourceId: apple-hig-accessibility
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - 'Web: <video> with <track kind="captions"> or kind="subtitles" in **/*.tsx, **/*.html, **/*.vue'
+    - "Flutter: video_player, chewie subtitle options in lib/**/*.dart"
+    - "iOS: AVPlayerViewController, AVMediaSelectionGroup legible tracks in **/*.swift"
+    - "Android: ExoPlayer text tracks, subtitle view, MediaController in **/*.kt"
+  procedure:
+    - "List every video the app plays and classify the source: bundled, remote, or user-supplied."
+    - For each video with speech, check for caption or subtitle tracks, or a transcript.
+    - Check that the caption toggle is reachable through the player controls or an explicit setting.
+    - Note that the audio content of a user-supplied video cannot be inspected from code; report those as NEEDS_MANUAL_REVIEW.
+  validEquivalents:
+    - Caption tracks delivered with the video and toggled by the player controls
+    - Visible transcript that covers the speech
+    - Muted videos with no speech, listed as an exception
+  failSignals:
+    - A video with speech has no caption track, subtitle file or transcript
+    - Captions exist but no control exposes them
+  passSignals:
+    - Each speech video has captions or a transcript and a reachable toggle

@@ -1,0 +1,68 @@
+id: NET-RTY-007
+version: 1.0.0
+title: Idempotency key per logical operation
+category: networking
+subcategory: retry-backoff
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  apiClient: true
+intent: Make retries of one user action safe.
+checks:
+  - Check mutation requests send a stable idempotency key reused across retries.
+acceptanceCriteria:
+  - Same key is reused for retries and new key for new actions.
+exceptions:
+  - Backends without idempotency support, with a documented alternative.
+falsePositiveIndicators:
+  - The behavior 'Idempotency key per logical operation' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: rfc-http
+  - sourceId: idempotency-key
+  - sourceId: rfc-http-cache
+requires:
+  - httpClient
+audit:
+  mode: ai-assisted
+  discover:
+    - "Mutation request builders (identifiers: Idempotency-Key, idempotencyKey, idempotency_key, uuid, UUID(), Uuid().v4, randomUUID, crypto.randomUUID, requestId, clientRequestId)"
+    - Retry wrappers around mutations
+  procedure:
+    - Find where the Idempotency-Key header (or equivalent) is set for mutation requests.
+    - "Check where the key is generated: it must be created once per logical user action, before the first attempt, and reused across retries."
+    - Check that a new user action creates a new key.
+    - Rule out a key stored and reused by a shared repository before reporting a per-attempt key.
+  validEquivalents:
+    - Key stored on the queued operation and reused on each replay
+    - Backend that does not support idempotency keys, with a documented alternative such as conditional requests
+  failSignals:
+    - Key or UUID generated inside the retry loop so each attempt differs
+    - Mutation sent with no idempotency key at all
+    - Same key reused across distinct user actions
+  passSignals:
+    - Key generated before the first attempt and passed into every retry
+    - New key per distinct action

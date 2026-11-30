@@ -1,0 +1,66 @@
+id: MOB-PLT-007
+version: 1.0.0
+title: Activity recreation on configuration change safe
+category: mobile
+subcategory: platform-lifecycle
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  runtimePermissions: true
+intent: Avoid lost state on rotation.
+checks:
+  - Check configuration changes do not reset forms or restart requests.
+acceptanceCriteria:
+  - Rotation preserves state.
+exceptions:
+  - Locked orientation screens.
+falsePositiveIndicators:
+  - The behavior 'Activity recreation on configuration change safe' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: android-permissions
+  - sourceId: android-saved-state
+  - sourceId: apple-perf
+requires:
+  - mobileApp
+audit:
+  mode: runtime
+  discover:
+    - AndroidManifest.xml android:configChanges attributes on Activity
+    - "Activity onCreate and fragment code that starts network calls or sets up form state (identifiers: onCreate, savedInstanceState, ViewModel, viewModels(), lifecycleScope.launch)"
+  procedure:
+    - "Check android:configChanges on each Activity: list suppressed changes such as orientation or screenSize and check the code handles them."
+    - Find network requests and form setup started in onCreate and check whether a ViewModel or saved state keeps them across recreation.
+    - Verify by rotating the device during form entry and during a request.
+  validEquivalents:
+    - Orientation locked for the screen (documented)
+    - configChanges handled by a documented callback with state kept in a ViewModel
+    - Compose screens that keep state through rememberSaveable
+  failSignals:
+    - Request started in onCreate with no ViewModel, restarted and results lost on rotation
+    - configChanges suppresses screenSize while state is held in views
+    - Form values cleared after rotation
+  passSignals:
+    - State survives rotation via ViewModel or saved state
+    - Requests owned by ViewModel scope
+  runtimeCheck: Rotate the device while a form has input and while a request is in progress. Expect the input and request result to remain.

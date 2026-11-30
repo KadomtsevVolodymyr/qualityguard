@@ -1,0 +1,69 @@
+id: UX-INP-007
+version: 1.0.0
+title: Autocorrect and capitalization suit field type
+category: usability
+subcategory: input
+status: active
+classification: conditional
+severity: low
+fixRisk: low
+autofix: conditional
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  screenHasEditableInput: true
+intent: Disable autocorrect for emails and codes.
+checks:
+  - Find fields for email, username, URL, code, password and identifiers
+  - Check autocorrect, autocapitalization and smart punctuation settings against the field type
+  - Check free-text fields are left with default behavior
+acceptanceCriteria:
+  - Email, username, URL, code and password fields disable autocorrect and auto-capitalization
+  - Free-text fields keep default correction and capitalization
+exceptions:
+  - Free-text fields such as notes and messages
+falsePositiveIndicators:
+  - Defaults already appropriate for a field that uses the platform text type (for example password fields disable correction by default)
+  - Settings applied in a shared field component keyed by content type
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: apple-hig-entering-data
+  - sourceId: mdn-autocomplete
+audit:
+  mode: ai-assisted
+  discover:
+    - "Dart: autocorrect: false, enableSuggestions: false, textCapitalization: TextCapitalization.none, obscureText"
+    - "Swift: .autocorrectionDisabled, .textInputAutocapitalization(.never), autocapitalizationType, spellCheckingType"
+    - "Kotlin/Android: android:inputType textEmailAddress or textNoSuggestions, autoCorrect flags, KeyboardOptions(capitalization)"
+    - "Web: autocapitalize, autocorrect, spellcheck attributes"
+  procedure:
+    - List fields for email, username, URL, code and password
+    - Read the correction, suggestion and capitalization settings applied to each
+    - Check free-text fields are not overridden unnecessarily
+    - Skip fields whose platform type already disables correction
+  validEquivalents:
+    - Email input type that the platform already treats as non-correcting
+    - Shared field that sets the settings from a content-type parameter
+  failSignals:
+    - Email or username field with autocorrect and auto-capitalization on
+    - Code or URL field with auto-capitalization that changes the entered value
+  passSignals:
+    - Identifier and code fields disable correction and capitalization
+    - Free-text fields keep defaults

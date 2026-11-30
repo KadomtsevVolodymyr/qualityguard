@@ -1,0 +1,69 @@
+id: NET-RTY-010
+version: 1.0.0
+title: Offline mutation queue is durable
+category: networking
+subcategory: retry-backoff
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  apiClient: true
+intent: Keep queued writes across app restarts.
+checks:
+  - Check queued offline mutations persist to storage and replay with idempotency keys.
+acceptanceCriteria:
+  - Queued actions survive restart and replay once.
+exceptions:
+  - Apps that explicitly disallow offline writes.
+falsePositiveIndicators:
+  - The behavior 'Offline mutation queue is durable' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: rfc-http
+  - sourceId: idempotency-key
+  - sourceId: rfc-http-cache
+requires:
+  - httpClient
+  - localPersistence
+dependsOn:
+  - NET-RTY-007
+audit:
+  mode: ai-assisted
+  discover:
+    - "Offline queue code (identifiers: offlineQueue, pendingWrites, outbox, syncQueue, queued, pendingMutations, WorkManager, BGTaskScheduler, background_sync)"
+    - Storage used for the queue (Hive, Isar, sqflite, Drift, Room, Core Data, SharedPreferences, AsyncStorage, IndexedDB, localStorage)
+  procedure:
+    - Find the structure that holds queued mutations and the storage it is written to.
+    - Check that enqueued operations are persisted before the app can be closed (written to disk, not only in memory).
+    - Check that replay after restart reuses each operation's idempotency key (NET-RTY-007) and removes an item only after success.
+  validEquivalents:
+    - Offline writes disabled by product decision, documented
+    - Queue held in a database with transactional enqueue and dequeue
+  failSignals:
+    - Queue lives only in a memory list
+    - Replay sends mutations with a new key each time
+    - Item removed from the queue before the server confirms it
+  passSignals:
+    - Queue written to durable storage on enqueue
+    - Replay keeps key and deletes item only on success

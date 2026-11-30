@@ -1,0 +1,65 @@
+id: PRV-LOG-005
+version: 1.0.0
+title: Push notification payloads avoid sensitive content
+category: privacy
+subcategory: pii-leakage
+status: active
+classification: recommendation
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - ai-assisted
+implementationStatus: ai-instructed
+applicability:
+  sendsPush: true
+intent: Payloads show on lock screens and traverse vendors.
+checks:
+  - Check notification text and data payload
+acceptanceCriteria:
+  - Sensitive details fetched after open
+exceptions:
+  - Non-sensitive alerts
+falsePositiveIndicators:
+  - User-chosen detail
+evidence:
+  required:
+    - payloadSample
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: gdpr
+requires:
+  - pushNotifications
+audit:
+  mode: ai-assisted
+  discover:
+    - "Push send code: sendEachForMulticast, messaging().send, FirebaseMessaging, APNs aps alert, OneSignal, notification body or title templates"
+    - "Client display handlers: onMessage, notification.body, UNMutableNotificationContent, flutter_local_notifications show"
+  procedure:
+    - Find push payload construction and the title and body templates
+    - Check whether bodies contain names, message content, amounts, health or account details
+    - Check whether the data payload carries values the app could fetch after opening instead
+    - Rule out payloads where the text is generic and details are fetched after the app opens
+  validEquivalents:
+    - Generic alert text with details fetched after app open
+    - Detailed previews that are governed by the user's OS preview setting
+  failSignals:
+    - Push body contains message text or an account balance
+    - Data payload includes personal fields not needed to route the notification
+  passSignals:
+    - Alert text is generic
+    - Sensitive content fetched through an authenticated API after the app opens
+  runtimeCheck: Send a test notification and inspect the APNs or FCM payload and the lock-screen text for personal details.

@@ -1,0 +1,69 @@
+id: APL-PRV-016
+version: 1.0.0
+title: App functions without enabling push, location or tracking
+category: store-compliance
+subcategory: privacy
+status: active
+classification: mandatory
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appRequestsSystemFeatures: true
+intent: 5.1.2(i) states apps may not require enabling system features such as push, location or tracking to access functionality.
+checks:
+  - Deny each system permission and verify non-dependent functionality remains reachable.
+acceptanceCriteria:
+  - Core functionality remains accessible after denial.
+exceptions:
+  - Features whose function is the system feature itself, e.g. location-based navigation.
+falsePositiveIndicators:
+  - A banner nudging but not blocking.
+evidence:
+  required:
+    - permissionName
+    - deniedFlowObservation
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-app-review-guidelines
+    section: 5.1.2(i)
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+  - runtimePermissions
+audit:
+  mode: ai-assisted
+  discover:
+    - "**/*.swift"
+    - "**/*.dart"
+    - "**/*.kt"
+    - "**/*permission*"
+    - "**/*push*"
+    - "**/*location*"
+    - "**/*tracking*"
+    - "**/*onboarding*"
+  procedure:
+    - Find onboarding or launch flows that request push, location or tracking permission.
+    - Check the core feature works when each permission is denied, by reading the code path for the denied state.
+    - Report flows that block the app or hide core features until a system permission is granted.
+  validEquivalents:
+    - Feature that needs location shows a request in context and remains usable without it, with a reason shown.
+  failSignals:
+    - Core screens unreachable until push, location or tracking is granted.
+  passSignals:
+    - Core functionality is available with each permission denied.
+  runtimeCheck: Deny push, location and tracking, then confirm the core features are still reachable.

@@ -1,0 +1,63 @@
+id: MSG-CLR-001
+version: 1.0.0
+title: "Empty states explain the situation and offer a next step"
+category: usability
+subcategory: text-readability
+status: active
+classification: recommendation
+severity: low
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - "ios"
+  - "android"
+  - "web"
+technologies:
+  - "universal"
+verificationMethods:
+  - "static"
+  - "manual"
+implementationStatus: ai-instructed
+applicability:
+  hasListOrEmptyStates: true
+intent: "A blank list with no explanation leaves users unsure whether the app is broken or whether they must act."
+checks:
+  - "Find empty-state rendering for lists, search results, history and dashboards"
+  - "Check each empty state has a human-readable sentence about why it is empty"
+  - "Check the empty state offers a next step when the user can create or change content"
+acceptanceCriteria:
+  - "Each empty collection shows an explanation and, where an action exists, a clearly labelled action"
+exceptions:
+  - "Screens where emptiness is the expected final state and no action applies, such as a fully read inbox"
+falsePositiveIndicators:
+  - "Shared empty-state component with message and action parameters"
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references: []
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "\"**/*.{dart,ts,tsx,js,jsx,swift,kt,vue,arb,json,strings,xml}\""
+    - "Identifiers: isEmpty, length == 0, emptyState, EmptyState, No results, ListView.builder with itemCount 0, ContentUnavailableView"
+  procedure:
+    - "Find list and search rendering that branches on empty data"
+    - "Read the text shown in that branch"
+    - "Check whether the text explains the situation and whether an action is offered when one exists"
+    - "Report only when the empty branch is absent, blank or uninformative for a screen where users can act"
+  validEquivalents:
+    - "Shared empty component with message and action"
+    - "Empty state intentionally blank for a terminal state"
+  failSignals:
+    - "Orders screen shows nothing at all when the user has no orders, with no text or button to browse products"
+    - "Search returns an empty list with no message, so the user cannot tell whether the query failed"
+  passSignals:
+    - "Empty lists and results show a plain explanation and a next step where relevant"

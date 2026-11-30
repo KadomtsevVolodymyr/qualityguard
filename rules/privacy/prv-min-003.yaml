@@ -1,0 +1,70 @@
+id: PRV-MIN-003
+version: 1.0.0
+title: API responses and analytics exclude unnecessary PII
+category: privacy
+subcategory: data-minimization
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - ai-assisted
+implementationStatus: ai-instructed
+applicability:
+  sendsDataToThirdParties: true
+intent: Sharing identifiers with processors beyond need expands exposure.
+checks:
+  - Review payloads to analytics, ads, and support tools for direct identifiers
+  - Check hashing or pseudonymization
+acceptanceCriteria:
+  - Only needed attributes are sent
+  - Direct identifiers are avoided in analytics
+exceptions:
+  - Processors contractually needed to receive it
+falsePositiveIndicators:
+  - Hashed IDs documented
+evidence:
+  required:
+    - payloadSample
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: gdpr
+  - sourceId: owasp-api-top10
+requires: []
+agentConditions:
+  - App or backend sends user data to analytics, advertising or support processors
+audit:
+  mode: ai-assisted
+  discover:
+    - "Analytics and ads calls: logEvent, track(, identify(, setUserProperties, fbq, gtag, Mixpanel.track, Amplitude.identify, posthog.capture"
+    - "Support tool identity calls: Intercom, Zendesk, Crisp, HubSpot identify or setUser"
+  procedure:
+    - List every third-party call that sends user attributes or events
+    - "Check each payload for direct identifiers: email, phone, full name, precise address, device identifiers"
+    - Check whether identifiers are hashed or replaced by pseudonymous IDs
+    - Rule out processors contractually required to receive a field, where that is documented
+  validEquivalents:
+    - Pseudonymous user ID sent instead of email
+    - Hashed identifier with a documented purpose
+  failSignals:
+    - Email or phone sent as analytics event properties
+    - Full user profile object posted to an ads or support SDK
+  passSignals:
+    - Only needed attributes are sent
+    - Direct identifiers replaced by pseudonymous IDs
+  runtimeCheck: Use a test account with a known email and phone, perform core actions, and inspect outgoing analytics and support requests for those values.

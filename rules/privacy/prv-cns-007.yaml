@@ -1,0 +1,69 @@
+id: PRV-CNS-007
+version: 1.0.0
+title: Marketing communications require opt in
+category: privacy
+subcategory: consent
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - ai-assisted
+implementationStatus: ai-instructed
+applicability:
+  sendsMarketing: true
+intent: Email and push marketing needs valid permission.
+checks:
+  - Check opt in flags and unsubscribe
+acceptanceCriteria:
+  - Default is opt out
+  - Unsubscribe works
+exceptions:
+  - Transactional messages
+falsePositiveIndicators:
+  - Existing customer exemption documented
+evidence:
+  required:
+    - flowLocation
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: gdpr
+requires: []
+agentConditions:
+  - App or backend sends marketing email or push messages
+audit:
+  mode: ai-assisted
+  discover:
+    - "Marketing send code: sendMarketing, newsletter, campaign, promo, marketingEmail, mailchimp, sendgrid, braze, onesignal tags"
+    - "Opt-in fields: marketingOptIn, subscribed, newsletter_consent, optIn defaults in schema or forms"
+    - "Unsubscribe routes: unsubscribe, optOut, preferences"
+  procedure:
+    - Find marketing message sends and the consent flag each one checks
+    - Check the default value of the opt-in field in the schema, forms and signup code
+    - Confirm the unsubscribe endpoint or link updates that flag and stops sends
+    - Rule out transactional sends that are not marketing before reporting
+  validEquivalents:
+    - Provider-managed preference centre with recorded opt-in
+    - Soft opt-in for existing customers, documented for the messages sent
+  failSignals:
+    - Marketing send path that does not check the opt-in flag
+    - Marketing opt-in defaults to true
+  passSignals:
+    - Sends gated on explicit opt-in
+    - Unsubscribe updates state and sends stop
+  runtimeCheck: Unsubscribe through the link, then run the marketing send job for that account; confirm no message is delivered.

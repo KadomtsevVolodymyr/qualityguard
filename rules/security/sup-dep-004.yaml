@@ -1,0 +1,68 @@
+id: SUP-DEP-004
+version: 1.0.0
+title: Dependency names verified against typosquatting and confusion
+category: security
+subcategory: dependencies
+status: active
+classification: recommendation
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  usesPackageManager: true
+intent: Look-alike and internal-name packages deliver malware.
+checks:
+  - Check scopes, registry config, and unfamiliar packages
+acceptanceCriteria:
+  - Internal packages use scoped namespaces
+  - New packages vetted
+exceptions:
+  - Established vendors
+falsePositiveIndicators:
+  - Registry proxies
+evidence:
+  required:
+    - manifest
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-top10
+  - sourceId: slsa
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "Registry configuration: .npmrc registry and scope settings, pip.conf or pip index-url and extra-index-url, .yarnrc.yml, Gemfile source blocks, Maven settings.xml repositories, go env GOPRIVATE, pubspec hosted URLs"
+    - Dependency names in manifests with company-internal prefixes or scopes (@company/, internal-*)
+    - Recently added or unfamiliar packages in manifest diffs with low download counts or no repository link
+  procedure:
+    - "Check registry config: private scopes should map to the private registry, and no internal package name should resolve from the public registry"
+    - "Check scoped packages and internal names: a name that exists in the internal namespace but is not scoped to the private registry is a confusion risk"
+    - Review newly added or unfamiliar dependency names against the package the team intended (misspellings of popular names, lookalike characters)
+    - Check registry proxies or allowlists are configured where the project uses them
+  validEquivalents:
+    - Scoped packages resolved only from the private registry
+    - Well-known package with exact name confirmed in the vendor docs
+  failSignals:
+    - Internal package name without a scope or registry pin, so the public registry can serve it
+    - Dependency name one character away from a popular package with no justification
+    - Extra-index-url used for pip with a public index that can override private packages
+  passSignals:
+    - Private scopes pinned to the private registry
+    - Each new dependency name matches the documented or intended package
+agentConditions: []

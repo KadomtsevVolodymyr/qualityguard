@@ -1,0 +1,66 @@
+id: LOC-INT-008
+version: 1.0.0
+title: Locale change applied at runtime or restart
+category: localization
+subcategory: internationalization
+status: active
+classification: recommendation
+severity: low
+fixRisk: trivial
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  multiLocale: true
+intent: Honor language settings.
+checks:
+  - Check system locale changes update UI or are handled.
+acceptanceCriteria:
+  - UI matches selected language.
+exceptions:
+  - Single language apps.
+falsePositiveIndicators:
+  - The behavior 'Locale change applied at runtime or restart' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: android-l10n
+  - sourceId: unicode-cldr
+requires: []
+audit:
+  mode: runtime
+  discover:
+    - "Flutter: Localizations, PlatformDispatcher.onLocaleChanged, didChangeLocales in lib/**/*.dart"
+    - "iOS: NSLocale.currentLocaleDidChangeNotification, Bundle language cache, locale-dependent view state in **/*.swift"
+    - "Android: ACTION_LOCALE_CHANGED, LocaleList, configuration change handling in AndroidManifest.xml and **/*.kt"
+  procedure:
+    - Find where the app reads the current locale and whether it listens for locale changes.
+    - If it does not listen, check whether the app is restarted on change or the platform recreates the UI (Android activity recreation on locale change).
+    - Check that strings loaded once at startup (cached bundles, static text) do not keep the old language after a change.
+    - Confirm on device (runtimeCheck). Single-language apps are excluded.
+  validEquivalents:
+    - Framework that rebuilds UI on locale change automatically
+    - App that restarts on locale change, with the platform's standard behavior
+    - Single-language apps listed as an exception
+  failSignals:
+    - After a locale change, UI text stays in the old language until a full cold start, with no restart message
+    - Strings cached at launch keep the previous language after the device language is changed
+  passSignals:
+    - UI matches the selected language after a locale change, by live update or a standard restart
+  runtimeCheck: With the app open, change the device or app language to another supported language. Confirm the UI either updates in place or follows the documented restart behavior, and that no text remains in the previous language.

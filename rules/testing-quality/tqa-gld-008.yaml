@@ -1,0 +1,65 @@
+id: TQA-GLD-008
+version: 1.0.0
+title: Baselines are recorded in the same environment that compares them
+category: testing
+subcategory: golden-snapshot
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+  - backend
+technologies:
+  - universal
+  - playwright
+verificationMethods:
+  - ai-assisted
+  - static
+implementationStatus: ai-instructed
+applicability:
+  hasAutomatedTests: true
+requires:
+  - automatedTests
+audit:
+  mode: ai-assisted
+  discover:
+    - Playwright snapshotPathTemplate with {platform}, golden directories with _macos, _linux or ci suffixes, Dockerfile or CI image used for recording, scripts that run record flows, Xcode and simulator versions pinned in CI
+  procedure:
+    - Find the commands and environments used to record baselines.
+    - Find the environment in which CI compares them.
+    - Check whether the OS, fonts and GPU renderer match, or whether the baseline key includes the platform.
+  validEquivalents:
+    - Recording done inside the CI container
+    - Per-platform baseline directories with clear keys
+  failSignals:
+    - Baselines recorded on a developer laptop and compared in a Linux CI container
+    - Same test has mismatched baselines across platforms with no platform key
+  passSignals:
+    - Recording and comparison in one pinned image
+    - Per-platform keys with sync checks
+intent: Baselines recorded on one OS or GPU and compared on another fail for reasons unrelated to the code, so teams stop trusting the suite.
+checks:
+  - Find where baselines are recorded and where they are compared.
+  - Check that the environment matches or that baselines are keyed per platform.
+acceptanceCriteria:
+  - Recording and comparison share a pinned environment, or baselines are keyed by platform and kept in sync.
+exceptions:
+  - Single-platform suite recorded and compared on the same CI image
+falsePositiveIndicators:
+  - Per-platform baseline folders with a documented naming scheme
+evidence:
+  required:
+    - fileLocation
+    - recordingEnvironment
+    - comparisonEnvironment
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references: []

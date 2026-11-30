@@ -1,0 +1,64 @@
+id: CI-PIP-001
+version: 1.0.0
+title: Tests and checks run before merge
+category: infrastructure
+subcategory: pip
+status: active
+classification: recommendation
+severity: low
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ci
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  hasCiPipeline: true
+intent: Merging unverified changes shifts failures to production.
+checks:
+  - Check pull requests trigger build, test and lint jobs and branch protection requires them.
+acceptanceCriteria:
+  - A failing check blocks merging.
+exceptions:
+  - Documentation-only repositories.
+falsePositiveIndicators:
+  - Checks run in an external required status system.
+evidence:
+  required:
+    - fileLocation
+    - affectedWorkflowJob
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: slsa
+requires:
+  - ciPipeline
+audit:
+  mode: ai-assisted
+  discover:
+    - CI workflow files (.github/workflows, .gitlab-ci.yml, Jenkinsfile, azure-pipelines.yml, bitrise.yml, codemagic.yaml) with triggers on pull_request, merge_request_event or pull request events
+    - Test, lint and build commands in those files (npm test, flutter test, pytest, go test, dart analyze, flutter analyze, xcodebuild test)
+  procedure:
+    - Check the CI definitions run build, test and lint on pull requests or merge requests, not only on the default branch.
+    - Check the repository's branch protection or ruleset (in repo settings-as-code, or marked for manual confirmation) requires those checks before merge.
+    - Rule out documentation-only repositories and checks run in an external required status system.
+    - Report only with evidence that the missing practice causes a concrete delivery or security problem in this repository
+  validEquivalents:
+    - Required status checks configured in branch protection
+    - Merge queue that runs the checks before merge
+    - External required status system (documented)
+  failSignals:
+    - Test job runs only on push to main, so PRs can merge without tests
+    - PR pipeline exists but no required status check is configured for the branch
+  passSignals:
+    - PR pipelines run build, test and lint and branch protection requires them
+  manualEvidence: Branch protection or ruleset screenshot or export showing the CI checks marked as required for the default branch.

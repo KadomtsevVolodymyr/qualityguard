@@ -1,0 +1,66 @@
+id: WEB-SSR-002
+version: 1.0.0
+title: Browser APIs guarded in SSR
+category: web
+subcategory: ssr-routing
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  serverRendering: true
+intent: Prevent server crashes.
+checks:
+  - Check window and document access is guarded or deferred.
+acceptanceCriteria:
+  - SSR does not throw.
+exceptions:
+  - Client-only modules.
+falsePositiveIndicators:
+  - The behavior 'Browser APIs guarded in SSR' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: react-hydrate
+  - sourceId: web-perf
+  - sourceId: mdn-csp
+requires:
+  - serverRendering
+audit:
+  mode: ai-assisted
+  discover:
+    - "**/*.{ts,tsx,js,jsx,vue,svelte,astro}"
+    - window., document., localStorage., sessionStorage., navigator., matchMedia usage
+    - typeof window and typeof document guards
+    - "dynamic import with ssr: false, client-only directives, use client module markers"
+  procedure:
+    - Find browser API usages in shared modules and in components that render on the server.
+    - Confirm each usage sits inside an effect or lifecycle hook, an event handler, a typeof guard, or a client-only module.
+    - Confirm module top-level code does not read browser globals.
+  validEquivalents:
+    - "Client-only modules loaded with ssr: false or client-only directives"
+    - Browser API calls inside event handlers, which only run in the browser
+  failSignals:
+    - Top-level module code reads window, document or localStorage and runs during server render
+    - Server render logs a ReferenceError for window or document
+  passSignals:
+    - Browser API calls run only in effects, event handlers or behind environment guards
+  runtimeCheck: Start the server build and request each SSR route; confirm 200 responses and no ReferenceError in server logs.

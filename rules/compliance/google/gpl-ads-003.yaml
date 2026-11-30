@@ -1,0 +1,63 @@
+id: GPL-ADS-003
+version: 1.0.0
+title: Ads shown only in the serving app and not on lock screen or exit flows
+category: store-compliance
+subcategory: ads
+status: active
+classification: mandatory
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+implementationStatus: ai-instructed
+applicability:
+  androidAppShowsAds: true
+intent: Ads must not display outside the app, impersonate system UI, be triggered by home or exit flows or monetize the lock screen.
+checks:
+  - Find overlay windows, system alert use and lockscreen activities.
+acceptanceCriteria:
+  - No out-of-app ad surfaces.
+exceptions:
+  - Apps whose exclusive purpose is a lockscreen.
+falsePositiveIndicators:
+  - None.
+evidence:
+  required:
+    - fileLocation
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: google-play-ads-policy
+    section: Disruptive Ads
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+agentConditions:
+  - App shows ads at all
+audit:
+  mode: ai-assisted
+  discover:
+    - SYSTEM_ALERT_WINDOW, TYPE_APPLICATION_OVERLAY, TYPE_SYSTEM_ALERT
+    - lockscreen, Keyguard, KeyguardManager, lock_screen
+    - onStop, onDestroy, onBackPressed and exit dialogs with ad calls
+    - notification and home-screen code that shows ads
+  procedure:
+    - Find every ad call and check whether it runs inside an overlay window, lock screen, notification, home screen or exit flow.
+    - Check the manifest and code for overlay or system-alert permissions used to show ads.
+    - Check ad triggers in shutdown, home or exit paths.
+  validEquivalents:
+    - App whose exclusive purpose is a lock screen (source exception)
+  failSignals:
+    - Ad shown in an overlay, lock screen, notification or on home or exit
+    - Ad impersonates a system dialog
+  passSignals:
+    - All ads render inside the app's own screens

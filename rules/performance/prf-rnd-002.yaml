@@ -1,0 +1,68 @@
+id: PRF-RND-002
+version: 1.0.0
+title: Synchronous disk or network IO on UI thread
+category: performance
+subcategory: rendering-main-thread
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  uiScreens: true
+intent: Prevent ANRs and frozen frames.
+checks:
+  - Check no blocking IO is performed in UI callbacks or build methods.
+acceptanceCriteria:
+  - UI callbacks perform no blocking IO.
+exceptions:
+  - Tiny reads of in-memory data.
+falsePositiveIndicators:
+  - The behavior 'Synchronous disk or network IO on UI thread' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: flutter-perf
+  - sourceId: android-perf
+  - sourceId: apple-perf
+requires: []
+audit:
+  mode: runtime
+  discover:
+    - "Blocking calls in UI code: File.readAsStringSync, readAllBytes, SharedPreferences getters used synchronously, Context.getSharedPreferences().getString in onCreate, NSData(contentsOf:), UserDefaults synchronize, sqlite synchronous queries on main thread, synchronous XMLHttpRequest, localStorage reads in render loops"
+    - UI callbacks and build or render methods that contain these calls
+  procedure:
+    - Find synchronous disk, database or network calls that run inside build, render, onCreate, onClick or lifecycle callbacks.
+    - Check whether the call is awaited on the main thread or moved to an async API or background thread.
+    - Exclude reads of data already held in memory.
+  validEquivalents:
+    - Tiny in-memory reads
+    - Async API used with await or a callback on a background dispatcher
+    - Read performed once at startup before the first frame by design and documented
+  failSignals:
+    - Synchronous file read inside a build method
+    - Synchronous XMLHttpRequest on the UI thread
+    - Database query on main thread in a click handler
+  passSignals:
+    - IO uses async APIs off the UI thread
+    - Reads cached in memory and loaded asynchronously before use
+  runtimeCheck: Trace the screen open and button taps with a main-thread profiler. Expect no synchronous file, database or network waits on the main thread.

@@ -1,0 +1,65 @@
+id: LOC-INT-002
+version: 1.0.0
+title: Plurals use plural rules
+category: localization
+subcategory: internationalization
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  multiLocale: true
+intent: Avoid grammatically wrong counts.
+checks:
+  - Check counts use ICU or platform plural resources, not if-else on one.
+acceptanceCriteria:
+  - Plural forms render correctly.
+exceptions:
+  - Languages with no plural.
+falsePositiveIndicators:
+  - The behavior 'Plurals use plural rules' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: android-l10n
+  - sourceId: unicode-cldr
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "Count-based text: if (count == 1), ternary on count, n == 1 ? in **/*.dart, **/*.swift, **/*.kt, **/*.ts, **/*.tsx"
+    - "Plural resources: <plurals> in res/values*/strings.xml, stringsdict, .xcstrings plural variations, ICU MessageFormat plural forms, Intl.PluralRules"
+    - "Helper functions: pluralize(, plural(, pluralForm( in shared utilities"
+  procedure:
+    - Find strings that include a count or quantity (items, messages, days, results).
+    - Check whether the count is rendered through a plural resource, ICU plural, Intl.PluralRules or the platform plural API.
+    - Flag strings where the singular or plural form is chosen by a simple one-or-not check, or where plural text is hard-coded.
+    - Rule out languages with no plural and counts that are never shown to users.
+  validEquivalents:
+    - Plural resource with zero, one, two, few, many and other forms as the locale requires
+    - ICU MessageFormat plural or Intl.PluralRules
+    - Counts that are never rendered to users (internal logic)
+  failSignals:
+    - A user-visible count uses a hard-coded if-else between one and other only, which gives wrong text in languages with more plural categories
+    - Plural text is built by appending an 's' to a noun
+  passSignals:
+    - Counts use plural resources, ICU plural rules or the platform plural API

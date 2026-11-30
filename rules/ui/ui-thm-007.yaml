@@ -1,0 +1,67 @@
+id: UI-THM-007
+version: 1.0.0
+title: Dates, numbers and currency follow locale
+category: usability
+subcategory: theming
+status: active
+classification: conditional
+severity: medium
+fixRisk: low
+autofix: conditional
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appSupportsMultipleLocales: true
+intent: Format values by user locale.
+checks:
+  - Find manual formatting
+  - Check locale formatters
+acceptanceCriteria:
+  - Values use locale formatters
+  - Pluralization is proper
+exceptions:
+  - Fixed-format technical data
+falsePositiveIndicators:
+  - Library formatting
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: apple-hig
+  - sourceId: material-design
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "Manual formatting: string concatenation or template strings with currency symbols, '/' or '-' date joins, toFixed, String.format with fixed patterns in **/*.dart, **/*.swift, **/*.kt, **/*.ts, **/*.tsx"
+    - "Locale formatters: DateFormat with locale, NumberFormat, NumberFormat.currency, Date.toLocaleDateString, Intl.NumberFormat, NSNumberFormatter, DateFormatter, java.text, NumberFormat.getCurrencyInstance"
+    - "Plurals: if (count == 1) or ternaries on counts, ICU plural or platform plurals resources"
+  procedure:
+    - Search for dates, numbers, currencies and percentages rendered by manual formatting or fixed patterns.
+    - For each, check whether a locale-aware formatter is used with the active locale.
+    - Check how counts are pluralized (ICU or platform plural resources versus if or ternary on one or zero).
+    - Rule out fixed-format technical data (IDs, machine-readable values) listed as an exception, and formatters already applied by a shared helper.
+  validEquivalents:
+    - Locale-aware formatter receiving the user's active locale
+    - Machine-readable values such as ISO dates in API payloads
+    - Shared formatting helper that applies locale internally
+  failSignals:
+    - Currency or date is rendered with a fixed pattern or a hard-coded symbol that ignores the user's locale
+    - Counts are pluralized by a single if-else that is wrong for some languages
+  passSignals:
+    - User-visible dates, numbers and currency use locale-aware formatters and counts use plural rules

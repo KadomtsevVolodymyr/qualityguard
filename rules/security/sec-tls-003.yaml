@@ -1,0 +1,73 @@
+id: SEC-TLS-003
+version: 1.0.0
+title: Certificate validation never disabled
+category: security
+subcategory: transport
+status: active
+classification: conditional
+severity: critical
+fixRisk: high
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: static-validator
+applicability:
+  makesNetworkRequests: true
+intent: Disabling certificate or hostname verification makes TLS worthless against active attackers.
+checks:
+  - Search for custom TrustManager, badCertificateCallback returning true, verify=False, and rejectUnauthorized false
+  - Check hostname verifier overrides
+acceptanceCriteria:
+  - No code accepts all certificates or hostnames
+  - Test-only bypasses are not in release builds
+exceptions:
+  - Test fixtures compiled out of production
+falsePositiveIndicators:
+  - Bypass guarded by debug-only flag and absent from release config
+evidence:
+  required:
+    - fileLocation
+    - bypassMechanism
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-top10
+  - sourceId: owasp-masvs
+  - sourceId: owasp-cheatsheets
+requires:
+  - httpClient
+audit:
+  mode: ai-assisted
+  discover:
+    - "Certificate override code: custom TrustManager, X509TrustManager with empty checkServerTrusted, HostnameVerifier returning true, ALLOW_ALL_HOSTNAME_VERIFIER"
+    - Python verify=False, ssl._create_unverified_context, urllib3 disable_warnings, rejectUnauthorized false, NODE_TLS_REJECT_UNAUTHORIZED=0
+    - iOS URLSession didReceive challenge that accepts any trust, Alamofire serverTrustManager disabling evaluation, Flutter badCertificateCallback returning true
+  procedure:
+    - Search for each override pattern in discover across app and server code
+    - For each hit, check whether it is gated by a debug-only flag and absent from release build config
+    - Check Dart, Kotlin, Swift, and JS environment config for NODE_TLS_REJECT_UNAUTHORIZED or equivalent in production
+    - Report any override that is reachable in release, or that applies to all hosts
+  validEquivalents:
+    - Certificate pinning implemented with proper validation after the custom check
+    - Override compiled out in release by build flag, with a test-only scope
+  failSignals:
+    - TrustManager that accepts every chain in release code
+    - verify=False on a production API call
+    - badCertificateCallback returns true for all hosts
+  passSignals:
+    - Default trust evaluation in release code
+    - Overrides absent from release config or limited to debug builds
+agentConditions: []

@@ -1,0 +1,62 @@
+id: INF-KUB-004
+version: 1.0.0
+title: Replicas and PodDisruptionBudget for availability
+category: infrastructure
+subcategory: kub
+status: active
+classification: recommendation
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - infrastructure
+technologies:
+  - kubernetes
+verificationMethods:
+  - static
+  - ai-assisted
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  deploysToKubernetes: true
+intent: A single replica or no disruption budget takes the service down during node maintenance.
+checks:
+  - Check production deployments run multiple replicas with a PDB and anti-affinity or spread constraints.
+acceptanceCriteria:
+  - Voluntary disruptions leave capacity available.
+exceptions:
+  - Singleton workloads such as leader-elected controllers with fast failover.
+falsePositiveIndicators:
+  - Autoscaler maintains minimum replicas.
+evidence:
+  required:
+    - fileLocation
+    - affectedResource
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: k8s-docs
+requires:
+  - kubernetes
+audit:
+  mode: ai-assisted
+  discover:
+    - "replicas: in Deployment and StatefulSet manifests and Helm values (values-production.yaml, replicaCount)"
+    - "PodDisruptionBudget objects (kind: PodDisruptionBudget), topologySpreadConstraints, podAntiAffinity, HorizontalPodAutoscaler minReplicas"
+  procedure:
+    - Check production workloads set replicas or an HPA minimum above one.
+    - Check a PodDisruptionBudget exists that selects the workload, and spread or anti-affinity rules are set.
+    - Rule out singleton workloads with leader election and fast failover, and autoscalers that maintain minimum replicas.
+  validEquivalents:
+    - HPA minReplicas of two or more with PDB
+    - Singleton leader-elected controller with documented failover
+  failSignals:
+    - "Production Deployment with replicas: 1 and no PodDisruptionBudget"
+    - Two replicas on a single node with no anti-affinity
+  passSignals:
+    - Production workloads run more than one replica with a PDB and spread constraints

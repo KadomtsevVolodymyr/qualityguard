@@ -1,0 +1,68 @@
+id: NTF-PRM-007
+version: 1.0.0
+title: Token removed on logout
+category: notifications
+subcategory: permission-token
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  pushNotifications: true
+intent: Prevent notifications for signed-out users.
+checks:
+  - Check logout unregisters the token or detaches it from the user server-side.
+acceptanceCriteria:
+  - Signed-out device receives no user-specific push.
+exceptions:
+  - Shared-device kiosk modes documented.
+falsePositiveIndicators:
+  - The behavior 'Token removed on logout' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: fcm-docs
+  - sourceId: apns-docs
+  - sourceId: android-notif-perm
+requires:
+  - pushNotifications
+  - userAuthentication
+audit:
+  mode: ai-assisted
+  discover:
+    - "Logout code: signOut, logout, logOut, clearSession, sign out button handlers in **/*.dart, **/*.swift, **/*.kt, **/*.ts, **/*.tsx"
+    - "Token removal: FirebaseMessaging.instance.deleteToken, messaging().deleteToken, unregister endpoints such as devices/unregister or push-tokens delete in client and backend code"
+    - "Backend detach: handlers that remove or detach a token from a user on logout"
+  procedure:
+    - Find every logout path (manual logout, token expiry, forced logout) and check each.
+    - Check that the device token is detached from the user on the server, or removed on the device, before or during logout.
+    - Check that a failed unregister request is retried or handled, so the token is not left attached silently.
+    - Rule out shared-device kiosk modes documented as an exception. If the backend is outside the repository, record the server detach as UNVERIFIED.
+  validEquivalents:
+    - Logout calls an unregister or detach endpoint for the current token
+    - Device token deleted on logout
+    - Kiosk or shared-device mode documented as an exception
+  failSignals:
+    - Logout clears the local session but leaves the token attached to the user on the server
+    - Another user signing in on the same device can receive the previous user's pushes
+  passSignals:
+    - Logout detaches or deletes the device token and signed-out devices receive no user-specific push

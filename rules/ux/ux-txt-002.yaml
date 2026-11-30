@@ -1,0 +1,74 @@
+id: UX-TXT-002
+version: 1.0.0
+title: Subscription terms stay fully visible
+category: usability
+subcategory: text-readability
+status: active
+classification: conditional
+severity: high
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appSellsSubscriptions: true
+intent: Keep the price per period, trial length, renewal and cancellation terms readable before the user subscribes.
+checks:
+  - Find plan-card and paywall text for price per period, trial, introductory offer, renewal and cancellation wording
+  - Check each such text for a line limit, text-overflow, fixed height or hidden overflow
+  - Check that the full terms are visible or reachable on the same screen before the purchase control
+acceptanceCriteria:
+  - Trial length, renewal period and the auto-renewal sentence are visible in full or reachable from the paywall
+  - The purchase control is not presented without its price and renewal terms being readable
+exceptions:
+  - Terms shown in a full-text section on the same paywall, with the card line acting only as a summary
+falsePositiveIndicators:
+  - A full terms section sits directly above or below the plan card and the truncated card line is a summary
+  - The subscription terms are rendered by a platform purchase sheet that the app does not control
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+    - reproductionSteps
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: storekit-docs
+  - sourceId: play-billing
+requires: []
+agentConditions:
+  - The app sells auto-renewing subscriptions or free trials
+audit:
+  mode: ai-assisted
+  discover:
+    - "Flutter: Text with maxLines in plan, paywall or PurchaseButton widgets in lib/**/*.dart; search for trial, renew, introductory, per month, per year"
+    - "SwiftUI: Text with lineLimit on subscription product cards in **/*.swift; StoreKit Product.subscription references"
+    - "Compose: Text with maxLines in paywall composables in **/*.kt; Google Play Billing product detail rendering"
+    - "Web/React: line-clamp or text-overflow on pricing cards and checkout summary components in **/*.tsx, **/*.css"
+  procedure:
+    - Locate the paywall and each plan card that shows price, trial, renewal or cancellation wording
+    - Check the text widgets for line limits, ellipsis or fixed heights
+    - Check whether a full terms section or link is on the same screen above the purchase control
+    - Rule out platform purchase sheets that show the terms themselves before reporting
+  validEquivalents:
+    - Plan card summary truncated while a full terms block is visible on the same screen
+    - Terms rendered in a wrapping text block with a height that grows with the content
+  failSignals:
+    - Trial length, renewal period or the auto-renewal sentence is cut off in a plan card and no full text exists on the paywall
+    - An introductory price or trial end date is hidden by overflow while the subscribe button stays enabled
+  passSignals:
+    - Every renewal and trial term is readable in full on the paywall at the largest text size
+  runtimeCheck: Open the paywall at the largest text size with a plan that has a trial and an introductory price. Confirm the trial length, price per period, renewal wording and cancellation note are all readable without leaving the screen.

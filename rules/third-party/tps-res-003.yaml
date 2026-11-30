@@ -1,0 +1,63 @@
+id: TPS-RES-003
+version: 1.0.0
+title: "AI model API failures fall back to a usable experience"
+category: backend
+subcategory: third-party-resilience
+status: active
+classification: conditional
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - "universal"
+technologies:
+  - "universal"
+verificationMethods:
+  - "static"
+  - "runtime"
+implementationStatus: ai-instructed
+applicability:
+  aiProvider: true
+intent: "An AI model request that times out, is rate limited or returns an error must not block the feature the user came to use."
+checks:
+  - "Find calls to AI model providers and their timeout, retry and error branches"
+  - "Check the feature has a non-AI fallback or a clear unavailable state with the rest of the screen still usable"
+  - "Check rate-limit responses are handled with a wait or a message, not an infinite spinner"
+acceptanceCriteria:
+  - "When the AI provider fails, the surrounding screen stays usable and the AI feature shows a clear unavailable or retry state"
+exceptions:
+  - "Features whose sole purpose is the AI output, documented with an explicit unavailable message"
+falsePositiveIndicators:
+  - "Fallback to cached or template output"
+  - "Timeout with explicit unavailable state"
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references: []
+requires:
+  - "aiProvider"
+audit:
+  mode: ai-assisted
+  discover:
+    - "\"**/*.{dart,ts,tsx,js,jsx,swift,kt,py,go}\""
+    - "Identifiers: openai, anthropic, messages.create, generateContent, gemini, ollama, bedrock, vertexai, 429, rate limit, timeout"
+  procedure:
+    - "Find each AI provider call and the code that consumes its result"
+    - "Check the failure branches and what the screen shows during and after a failure"
+    - "Check a rate-limit response leads to a bounded wait or a clear message"
+    - "Report only when an AI failure blocks unrelated content or leaves an indefinite loading state"
+  validEquivalents:
+    - "Template fallback clearly labelled"
+    - "AI section hidden with a message while the rest of the screen works"
+  failSignals:
+    - "Summary spinner runs forever when the model times out and the whole article screen stays blank"
+    - "A 429 response is retried immediately in a loop without backoff"
+  passSignals:
+    - "AI failures show a bounded, clear state and leave the rest of the feature usable"

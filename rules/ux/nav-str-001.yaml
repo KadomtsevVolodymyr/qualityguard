@@ -1,0 +1,70 @@
+id: NAV-STR-001
+version: 1.0.0
+title: No dead-end screens
+category: usability
+subcategory: structure
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - runtime
+implementationStatus: ai-instructed
+applicability:
+  appHasNavigation: true
+intent: Ensure every screen offers a way forward or out.
+checks:
+  - Walk the route graph from each entry point and list every screen with its exits (back, tabs, buttons, links)
+  - Flag screens whose only controls are inert or whose only exit is a control with no action
+  - Check empty, error and terminal screens offer a recovery or a way forward
+acceptanceCriteria:
+  - Each screen has at least one working exit or action
+  - Empty and error screens offer a recovery action
+exceptions:
+  - Terminal confirmation screens with a Done action that leaves the flow
+falsePositiveIndicators:
+  - Exit supplied by the platform navigation bar or system back
+  - Exit supplied by a shared shell or scaffold that wraps the screen (trace the shell)
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+    - reproductionSteps
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-hig
+  - sourceId: material-design
+audit:
+  mode: ai-assisted
+  discover:
+    - "Route tables: GoRouter routes, NavHost composable destinations, UIKit storyboards or NavigationStack destinations, Vue Router or React Router route lists, Next.js app or pages directories"
+    - "Exits: Navigator.pop, navigate or router.push calls, onPressed or onClick handlers, back buttons, close icons"
+    - "Inert controls: empty handlers, TODO handlers, disabled buttons with no reason"
+  procedure:
+    - Build the list of screens from the route definitions
+    - For each screen, list the navigation or action calls it makes and the controls that trigger them
+    - Flag screens with no working exit, or whose only action is inert
+    - Check shared shells or scaffolds before reporting a screen as having no exit
+  validEquivalents:
+    - Screen whose exit is the platform back gesture or navigation bar back item
+    - Terminal confirmation screen with a Done action that returns to the start of the flow
+  failSignals:
+    - Screen with no navigation call, no back control and no action other than an inert button
+    - Empty or error screen with no retry, back or other recovery
+  passSignals:
+    - Each screen reaches at least one working exit or action
+    - Empty and error screens offer a recovery action

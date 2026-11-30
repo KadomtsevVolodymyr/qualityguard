@@ -1,0 +1,70 @@
+id: FLW-CMP-006
+version: 1.0.0
+title: Permission denial recovery path
+category: usability
+subcategory: flow-completeness
+status: active
+classification: conditional
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appRequestsPermissions: true
+intent: Offer a route to settings after permanent denial.
+checks:
+  - Trace the denied and permanently denied branches of each permission request
+  - "Check a recovery path exists: a message with a link or button to app settings, or an alternative flow that works without the permission"
+  - Check the denied branch does not leave a blank or dead-end screen
+acceptanceCriteria:
+  - User can recover after permanent denial through a settings link or an alternative flow
+  - No dead-end screen after denial
+exceptions:
+  - Optional features that are hidden on denial, provided the rest of the app remains reachable
+falsePositiveIndicators:
+  - Permission library provides the settings deep link and the screen shows its result (verify the call is made)
+  - Denial handled by a shared permission gate that shows the settings route
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: apple-hig
+  - sourceId: android-accessibility
+requires:
+  - runtimePermissions
+audit:
+  mode: ai-assisted
+  discover:
+    - "Dart: PermissionStatus.denied, permanentlyDenied, openAppSettings(), Geolocator openAppSettings or openLocationSettings"
+    - "Swift: .denied and .restricted authorization status, UIApplication.openSettingsURLString"
+    - "Kotlin/Android: shouldShowRequestPermissionRationale false after denial, Intent with Settings.ACTION_APPLICATION_DETAILS_SETTINGS"
+    - "Web: Permission state denied, instructions to reset site permissions"
+  procedure:
+    - Find the handling of the denied result and the permanently denied result separately
+    - "Check each branch shows a message and a path forward: a settings button, an alternative flow, or a documented hidden feature"
+    - Check the path to settings uses the platform settings URL or intent
+    - Trace a permission library handler before reporting a missing branch
+  validEquivalents:
+    - Permanently denied state that shows Open settings with the reason
+    - Feature that falls back to manual entry when location is denied
+  failSignals:
+    - Denied branch shows an empty screen or a spinner with no message
+    - Permanently denied branch repeats the system prompt, which the OS will not show
+  passSignals:
+    - Denied and permanently denied branches each show a message and a route forward
+    - Settings link opens the app's settings page

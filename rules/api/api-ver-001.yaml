@@ -1,0 +1,64 @@
+id: API-VER-001
+version: 1.0.0
+title: Explicit API versioning strategy
+category: api
+subcategory: ver
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  exposesPublicApi: true
+intent: Consumers need a stable way to adopt changes without breakage.
+checks:
+  - Verify a versioning scheme (path, header or media type) is documented and applied consistently.
+acceptanceCriteria:
+  - A new incompatible version can coexist with the old one.
+exceptions:
+  - Private APIs consumed only by a lockstep-deployed client.
+falsePositiveIndicators:
+  - Versioning is handled at the gateway layer.
+evidence:
+  required:
+    - fileLocation
+    - affectedEndpoint
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: semver
+  - sourceId: openapi-spec
+requires:
+  - httpServer
+agentConditions:
+  - Project exposes an HTTP API to consumers outside the team that deploys it (public, partner or SDK-backed API)
+audit:
+  mode: ai-assisted
+  discover:
+    - "Route prefixes: /v1, /v2, /api/v1, version segments in route tables, router mounts with version prefixes"
+    - "Version headers and media types: Accept: application/vnd, X-API-Version, api-version query parameter, versioning options in framework config (NestJS enableVersioning, Spring version mappings)"
+  procedure:
+    - Find how routes are versioned (path, header or media type) and whether the scheme is documented in the README, docs or the contract.
+    - Check the scheme is applied to all public routes, not just some.
+    - Check that a new incompatible version can be deployed alongside the old one.
+  validEquivalents:
+    - Versioning applied by the gateway and documented in repo config
+    - Private API consumed only by a lockstep-deployed client
+  failSignals:
+    - Public routes with no version segment, header or media type, and no documented plan to add one
+    - Versioned and unversioned routes with contradictory behavior
+  passSignals:
+    - A documented versioning scheme is applied to every public route

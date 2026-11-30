@@ -1,0 +1,63 @@
+id: DB-TEN-003
+version: 1.0.0
+title: Firestore security rules enforce tenant boundaries
+category: database
+subcategory: ten
+status: active
+classification: conditional
+severity: critical
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - firestore
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  isMultiTenant: true
+intent: Client-reachable Firestore needs rules, since queries from clients bypass your server logic.
+checks:
+  - Check rules restrict reads and writes by authenticated tenant and rules are tested with the emulator.
+acceptanceCriteria:
+  - Cross-tenant access attempts are denied.
+exceptions:
+  - Server-only access with the Admin SDK and deny-all client rules.
+falsePositiveIndicators:
+  - Rules are generated from a tested template.
+evidence:
+  required:
+    - fileLocation
+    - affectedQueryOrSchema
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: postgres-docs
+requires:
+  - multiTenant
+  - nosqlDatabase
+audit:
+  mode: ai-assisted
+  discover:
+    - "Rules files: firestore.rules, firebase.json firestore rules path, rules_version lines, match /databases/{database}/documents paths with request.auth.uid or tenant claims"
+    - "Client access: Firestore calls from client code (Flutter cloud_firestore, web firebase/firestore, Swift Firestore, Android Firestore) on tenant collections"
+  procedure:
+    - Find the Firestore rules file and the match statements covering tenant collections.
+    - Check reads and writes are restricted by authenticated user or tenant claim and that the rules reject unauthenticated access.
+    - Check whether client code reads tenant collections directly (rules are then the only boundary), and whether emulator tests for rules exist.
+  validEquivalents:
+    - Server-only access via Admin SDK with deny-all client rules
+    - Rules generated from a tested template with emulator tests
+  failSignals:
+    - "allow read, write: if true on a tenant collection"
+    - Rules check only request.auth != null with no tenant match
+    - Client writes to tenant docs with no ownership check
+  passSignals:
+    - Client rules restrict every tenant collection by authenticated tenant and emulator tests deny cross-tenant access

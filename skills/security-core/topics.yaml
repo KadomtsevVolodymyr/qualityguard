@@ -1,0 +1,115 @@
+topics:
+  - name: security-secrets-exposure
+    summary: whether credentials, API keys, signing keys and tokens are exposed in source, git history, mobile binaries, web bundles or CI config
+    rules:
+      - SEC-SCR-001
+      - SEC-SCR-002
+      - SEC-SCR-003
+      - SEC-SCR-004
+      - SEC-SCR-005
+      - SEC-SCR-006
+      - SEC-SCR-007
+      - SEC-SCR-008
+      - SEC-SCR-009
+      - SEC-SCR-010
+  - name: security-injection-defense
+    summary: "injection classes: SQL, NoSQL, command, path traversal, template, deserialization, XXE, log injection, ReDoS and query-language injection"
+    rules:
+      - SEC-INJ-001
+      - SEC-INJ-002
+      - SEC-INJ-003
+      - SEC-INJ-004
+      - SEC-INJ-005
+      - SEC-INJ-006
+      - SEC-INJ-007
+      - SEC-INJ-008
+      - SEC-INJ-009
+      - SEC-INJ-010
+  - name: security-transport-tls
+    summary: "transport security: HTTPS everywhere, cleartext settings, certificate validation, pinning, TLS versions and HSTS"
+    rules:
+      - SEC-TLS-001
+      - SEC-TLS-002
+      - SEC-TLS-003
+      - SEC-TLS-004
+      - SEC-TLS-005
+      - SEC-TLS-006
+      - SEC-TLS-007
+  - name: security-web-browser-defenses
+    summary: "browser-facing defenses: XSS output encoding, sanitization, CSP, CSRF, CORS, clickjacking, security headers, redirects, postMessage, SRI and uploads"
+    rules:
+      - SEC-WEB-001
+      - SEC-WEB-002
+      - SEC-WEB-003
+      - SEC-WEB-004
+      - SEC-WEB-005
+      - SEC-WEB-006
+      - SEC-WEB-007
+      - SEC-WEB-008
+      - SEC-WEB-009
+      - SEC-WEB-010
+      - SEC-WEB-011
+      - SEC-WEB-012
+  - name: security-api-hardening
+    summary: "API hardening and outbound request safety: rate limiting, payload and page bounds, GraphQL limits, error leakage, inventory, upstream trust, idempotency and SSRF controls"
+    rules:
+      - SEC-API-001
+      - SEC-API-002
+      - SEC-API-003
+      - SEC-API-004
+      - SEC-API-005
+      - SEC-API-006
+      - SEC-API-007
+      - SEC-API-008
+      - SEC-SSR-001
+      - SEC-SSR-002
+      - SEC-SSR-003
+      - SEC-SSR-004
+      - SEC-SSR-005
+  - name: security-webhooks-integrity
+    summary: "incoming and outgoing webhook security: signature verification, replay protection, raw body handling, secret management and safe failure"
+    rules:
+      - SEC-WHK-001
+      - SEC-WHK-002
+      - SEC-WHK-003
+      - SEC-WHK-004
+      - SEC-WHK-005
+      - SEC-WHK-006
+  - name: security-baas-access-rules
+    summary: "backend-as-a-service access control: Firebase Firestore, Realtime Database and Storage rules, Supabase RLS and service keys, serverless function auth and public buckets"
+    rules:
+      - SEC-BAS-001
+      - SEC-BAS-002
+      - SEC-BAS-003
+      - SEC-BAS-004
+      - SEC-BAS-005
+      - SEC-BAS-006
+      - SEC-BAS-007
+      - SEC-BAS-008
+      - SEC-BAS-009
+  - name: supply-chain-dependencies
+    summary: "dependency and build supply chain: lockfiles, vulnerability scanning, pinning, typosquatting, install scripts, abandoned packages, CI action pinning, provenance, SBOM and registry tokens"
+    rules:
+      - SUP-DEP-001
+      - SUP-DEP-002
+      - SUP-DEP-003
+      - SUP-DEP-004
+      - SUP-DEP-005
+      - SUP-DEP-006
+      - SUP-DEP-007
+      - SUP-DEP-008
+      - SUP-DEP-009
+      - SUP-DEP-010
+  - name: tenant-isolation-and-cache-stores
+    summary: tenant scoping, row-level security, Firestore rules and Redis or Firestore usage hygiene
+    rules:
+      - DB-TEN-001
+      - DB-TEN-002
+      - DB-TEN-003
+      - DB-TEN-004
+      - DB-RED-001
+      - DB-RED-002
+      - DB-RED-003
+      - DB-RED-004
+      - DB-FST-001
+      - DB-FST-002

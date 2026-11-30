@@ -1,0 +1,61 @@
+id: TQA-COV-002
+version: 1.0.0
+title: Interrupted flows are tested
+category: testing
+subcategory: feature-coverage
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - ai-assisted
+  - static
+implementationStatus: ai-instructed
+applicability:
+  hasAutomatedTests: true
+requires:
+  - automatedTests
+audit:
+  mode: ai-assisted
+  discover:
+    - Upload and multipart code, checkout and onboarding flows, Flutter AppLifecycleState paused or detached handling, Android onStop and SavedStateHandle, iOS sceneDidEnterBackground, web beforeunload and visibilitychange handlers, Playwright page.close() in tests
+  procedure:
+    - List multi-step operations and their intermediate states.
+    - Find tests that interrupt them (background, kill, close, navigate away) and assert the resulting state.
+    - Record operations with no interruption test.
+  validEquivalents:
+    - Operation with no intermediate persisted state
+  failSignals:
+    - Upload has intermediate state and no test checks recovery after interruption
+    - Form draft is lost on background and no test covers it
+  passSignals:
+    - Interruption tests assert recoverable state
+intent: Users background the app, close the tab or lose the connection mid-operation, and the resulting half-done state is rarely tested.
+checks:
+  - List multi-step operations (uploads, checkouts, onboarding, form submits).
+  - Check for a test that interrupts each one and asserts a recoverable state.
+acceptanceCriteria:
+  - Each multi-step critical operation has a test that interrupts it midway and asserts a consistent, recoverable state.
+exceptions:
+  - Single-request operations with no intermediate state
+falsePositiveIndicators:
+  - Interruption covered by a generic persistence test that is referenced
+evidence:
+  required:
+    - fileLocation
+    - multiStepOperation
+    - interruptionTest
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references: []

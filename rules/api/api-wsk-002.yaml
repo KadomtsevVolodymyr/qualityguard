@@ -1,0 +1,62 @@
+id: API-WSK-002
+version: 1.0.0
+title: WebSocket heartbeat and dead connection cleanup
+category: api
+subcategory: wsk
+status: active
+classification: conditional
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - websocket
+verificationMethods:
+  - static
+  - ai-assisted
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  usesWebSockets: true
+intent: Half-open connections leak memory and file descriptors.
+checks:
+  - Check ping or pong intervals and idle timeouts close dead sockets and free subscriptions.
+acceptanceCriteria:
+  - Dead peers are detected within a bounded interval.
+exceptions:
+  - Protocol-level keepalive provided by the server framework.
+falsePositiveIndicators:
+  - Load balancer idle timeout plus app heartbeat are configured.
+evidence:
+  required:
+    - fileLocation
+    - affectedEndpoint
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: rfc-6455
+requires:
+  - websockets
+audit:
+  mode: ai-assisted
+  discover:
+    - "Heartbeat config: ping, pong, pingInterval, pingTimeout, heartbeat, setInterval with ping, socket.io pingInterval/pingTimeout, WebSocket ping frames, idle timeout settings"
+    - "Cleanup handlers: on close, on disconnect, subscriptions removed in close handlers, terminate() calls"
+  procedure:
+    - Find the heartbeat or ping/pong configuration on the server.
+    - Check dead sockets are terminated after a missed pong and that close handlers remove subscriptions and timers.
+    - Rule out protocol-level keepalive from the framework and load balancer idle timeouts configured in the repo.
+  validEquivalents:
+    - Framework default ping/pong (socket.io) with close handlers
+    - Load balancer idle timeout plus app-level heartbeat
+  failSignals:
+    - No ping or idle timeout and close handler missing so subscriptions remain
+    - Sockets stored in a map and never removed on disconnect
+  passSignals:
+    - Missed heartbeats terminate the socket within a bounded interval and subscriptions are freed

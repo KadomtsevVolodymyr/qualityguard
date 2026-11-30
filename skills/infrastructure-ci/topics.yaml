@@ -1,0 +1,57 @@
+topics:
+  - name: ci-pipeline-quality
+    summary: GitLab CI settings and general pipeline hygiene such as required checks, frozen installs and artifact promotion
+    rules:
+      - CI-GLB-001
+      - CI-GLB-002
+      - CI-GLB-003
+      - CI-PIP-001
+      - CI-PIP-002
+      - CI-PIP-003
+      - CI-PIP-004
+      - CI-PIP-005
+      - REL-TAG-001
+  - name: github-actions-security
+    summary: GitHub Actions workflows for pinned actions, token permissions, untrusted triggers, injection and secret exposure
+    rules:
+      - CI-GHA-001
+      - CI-GHA-002
+      - CI-GHA-003
+      - CI-GHA-004
+      - CI-GHA-005
+      - CI-GHA-006
+      - CI-GHA-007
+      - CI-GHA-008
+      - CI-PIP-005
+  - name: container-image-quality
+    summary: Dockerfiles for non-root users, pinned bases, minimal images, ignore files and secrets in layers
+    rules:
+      - INF-DOC-001
+      - INF-DOC-002
+      - INF-DOC-003
+      - INF-DOC-004
+      - INF-DOC-005
+      - INF-DOC-006
+  - name: kubernetes-workload-quality
+    summary: Kubernetes manifests for resources, probes, security contexts, disruption budgets and secrets
+    rules:
+      - INF-KUB-001
+      - INF-KUB-002
+      - INF-KUB-003
+      - INF-KUB-004
+      - INF-KUB-005
+      - INF-KUB-006
+      - INF-KUB-007
+      - INF-KUB-008
+      - INF-KUB-009
+      - OBS-HLT-001
+      - OBS-SHD-001
+  - name: cloud-iac-least-privilege
+    summary: infrastructure-as-code for remote state, wildcard IAM, public storage and environment separation
+    rules:
+      - INF-IAC-001
+      - INF-IAC-002
+      - INF-IAC-003
+      - INF-IAC-004
+      - PRD-ENV-002
+      - CI-GHA-006

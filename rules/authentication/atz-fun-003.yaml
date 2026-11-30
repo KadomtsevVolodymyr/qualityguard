@@ -1,0 +1,70 @@
+id: ATZ-FUN-003
+version: 1.0.0
+title: Client-side role checks are not the only protection
+category: authentication
+subcategory: function-authorization
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  hasClientRoleGating: true
+intent: Hidden buttons and routes are cosmetic; attackers call APIs directly.
+checks:
+  - Compare UI gating with backend enforcement for each gated feature
+  - Check feature flags that unlock paid or admin features
+acceptanceCriteria:
+  - Every gated feature has matching server enforcement
+  - Client flags do not carry entitlement truth
+exceptions:
+  - UX-only gating for non-sensitive features
+falsePositiveIndicators:
+  - Entitlement validated server-side
+evidence:
+  required:
+    - clientCheck
+    - serverCheck
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-masvs
+  - sourceId: owasp-top10
+requires: []
+agentConditions:
+  - App shows or enables features based on a client-side role, plan or feature flag
+audit:
+  mode: ai-assisted
+  discover:
+    - "Client gates: isAdmin, hasRole, canEdit, role ==, isPremium, featureFlag, flags.enabled, showIf admin"
+    - "Server endpoints for the same features: API routes or RPC handlers named after the gated feature"
+  procedure:
+    - List each UI element or route gated by a role, plan or flag on the client
+    - Find the server endpoint that performs the same action
+    - Check that the server endpoint enforces the same role or entitlement check
+    - Rule out UX-only gating of features that are not sensitive
+  validEquivalents:
+    - Client gate that mirrors a server check on the endpoint
+    - Rollout feature flag with no authorisation meaning
+  failSignals:
+    - Admin button hidden in the UI while the API endpoint accepts any authenticated user
+    - Premium flag read from client storage to unlock server data
+  passSignals:
+    - Every gated feature has a matching server check
+    - Client flags carry no entitlement truth
+  runtimeCheck: Call the API for a gated feature directly with a low-privilege token; expect rejection.

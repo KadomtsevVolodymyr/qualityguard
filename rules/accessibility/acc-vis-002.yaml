@@ -1,0 +1,68 @@
+id: ACC-VIS-002
+version: 1.0.0
+title: Non-text contrast for controls
+category: accessibility
+subcategory: visual
+status: active
+classification: conditional
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - runtime
+implementationStatus: ai-instructed
+applicability:
+  appHasControls: true
+intent: Make control boundaries and icons visible.
+checks:
+  - Measure icon and border contrast
+  - Check focus indicators
+acceptanceCriteria:
+  - Meaningful graphics and control boundaries reach 3:1
+exceptions:
+  - Disabled controls
+falsePositiveIndicators:
+  - Tokens audited
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+    - reproductionSteps
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: wcag22
+  - sourceId: material-a11y
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "Icons: Icon color, ImageIcon tint, svg fill or stroke, Image asset colours in **/*.dart, **/*.swift, **/*.kt, **/*.tsx, **/*.css"
+    - "Control boundaries: OutlineInputBorder, border, BorderSide, stroke colours on inputs, checkboxes, toggles and buttons"
+    - "Focus indicators: focus ring colours (see ACC-FOC-002)"
+  procedure:
+    - List icons that carry meaning, input borders and control boundaries that identify a control, and toggle or checkbox outlines.
+    - Read the colour of each against the adjacent background (the colour immediately around the element).
+    - Compute the contrast ratio and compare with 3:1.
+    - Exclude disabled controls, which the rule lists as an exception, and text (covered by ACC-VIS-001).
+  validEquivalents:
+    - Input or control boundary at 3:1 or higher against its adjacent colour
+    - Control identified by its filled shape or text label, so the boundary is not the only cue
+    - Disabled controls listed as an exception
+  failSignals:
+    - A meaningful icon or input border is below 3:1 against its adjacent background, and the control is not identifiable by any other cue
+    - A checkbox or toggle outline is too faint to see in one theme
+  passSignals:
+    - Meaningful icons and control boundaries reach 3:1 against adjacent colours in each theme

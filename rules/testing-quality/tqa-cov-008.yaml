@@ -1,0 +1,62 @@
+id: TQA-COV-008
+version: 1.0.0
+title: Denied-access scenarios are tested for each role and tenant
+category: testing
+subcategory: feature-coverage
+status: active
+classification: recommendation
+severity: high
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - ai-assisted
+  - static
+implementationStatus: ai-instructed
+applicability:
+  hasAutomatedTests: true
+requires:
+  - automatedTests
+audit:
+  mode: ai-assisted
+  discover:
+    - tenant_id, tenantId, organization_id, workspace_id filters, RLS policy tests, Firebase security rules tests, Supabase policy tests, role checks in route handlers, Rails scoped queries, Django get_queryset filters
+  procedure:
+    - List resources that filter by tenant, owner or role.
+    - Find tests that run as another tenant or a lower role and assert the denied response or empty result.
+    - Record resources with only owner-role tests.
+  validEquivalents:
+    - Row-level security with its own cross-tenant tests
+  failSignals:
+    - Invoice endpoint filters by tenant in code and no test calls it as another tenant
+    - Admin-only export has no lower-role test
+  passSignals:
+    - Cross-tenant and lower-role denial tests present
+intent: Multi-tenant and role-based apps leak data when a user from another tenant or a lower role reaches a resource, and tests run only as the owner.
+checks:
+  - List resources scoped by owner, role or tenant.
+  - Check for tests run as a user without access that assert denial and no data leak.
+acceptanceCriteria:
+  - Each tenant-scoped or role-scoped resource has a test from another tenant or lower role that asserts denial and an empty or 404 result.
+exceptions:
+  - Public resources with no scoping
+falsePositiveIndicators:
+  - Scoping enforced by database row-level security with its own tests
+evidence:
+  required:
+    - fileLocation
+    - scopedResource
+    - deniedAccessTest
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references: []

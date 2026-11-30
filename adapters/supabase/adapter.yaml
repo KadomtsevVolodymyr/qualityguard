@@ -1,0 +1,33 @@
+name: supabase
+title: Supabase (Postgres, RLS, Auth, Storage, Edge Functions)
+kind: service
+status: guidance
+detects:
+  files:
+    - supabase/config.toml
+    - "supabase/migrations/**/*.sql"
+    - "supabase/functions/**"
+  dependencies:
+    - "@supabase/supabase-js"
+    - "@supabase/ssr"
+    - supabase
+    - supabase-py
+    - supabase_flutter
+  content:
+    - "createClient("
+    - "ENABLE ROW LEVEL SECURITY"
+    - "Deno.serve("
+capabilities:
+  detection: true
+  aiGuidance: true
+  staticValidators: []
+  runtime: false
+limitations:
+  - "Covers Supabase-managed Postgres usage, Auth, Storage and Edge Functions; Postgres internals are in the postgresql adapter."
+  - "No registered validator applies to this adapter; findings come from AI-assisted reading only (documentation-only adapter)."
+  - "Does not inspect the live project dashboard settings."
+versionNotes:
+  - "The anon (publishable) key is public; the service_role (secret) key bypasses RLS and must stay server-side."
+  - "Newer projects use publishable and secret API keys; legacy anon and service_role JWT keys may still appear."
+  - "Edge Functions run on Deno; verify the supabase CLI version for function config."
+guidance: guidance.md

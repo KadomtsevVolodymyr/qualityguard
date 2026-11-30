@@ -1,0 +1,41 @@
+name: rest-api
+title: REST APIs (HTTP)
+kind: protocol
+status: guidance
+detects:
+  files:
+    - "openapi.yaml"
+    - "openapi.json"
+    - "swagger.yaml"
+    - "swagger.json"
+  dependencies: []
+  content:
+    - "openapi:"
+    - "/api/v1/"
+    - "@app.get("
+capabilities:
+  detection: true
+  aiGuidance: true
+  staticValidators:
+    - AUT-MFA-003
+    - AUT-PWD-001
+    - BE-ERR-003
+    - BE-TMO-001
+    - OBS-LOG-002
+    - PRD-DBG-001
+    - SEC-API-004
+    - SEC-INJ-001
+    - SEC-INJ-006
+    - SEC-WEB-005
+    - SES-LIF-001
+    - SES-LIF-004
+    - SES-LIF-007
+  runtime: false
+limitations:
+  - "Protocol-level guidance; framework specifics live in the framework adapters."
+  - "Executable validators: AUT-MFA-003, AUT-PWD-001, BE-ERR-003, BE-TMO-001, OBS-LOG-002, PRD-DBG-001, SEC-API-004, SEC-INJ-001, SEC-INJ-006, SEC-WEB-005, SES-LIF-001, SES-LIF-004, SES-LIF-007. JavaScript, TypeScript, JSX and TSX are parsed with the TypeScript compiler AST for part of these checks; HTML, Vue and Svelte templates and other languages are matched by patterns. Everything else is review-only."
+  - "Does not call live endpoints."
+versionNotes:
+  - "OpenAPI 3.1 aligns with JSON Schema 2020-12; many tools still target 3.0."
+  - "RFC 9110 defines HTTP semantics; 401 means unauthenticated and 403 means unauthorized."
+guidance: guidance.md

@@ -1,0 +1,65 @@
+id: AUT-MLK-001
+version: 1.0.0
+title: Magic links and email verification tokens are single-use
+category: authentication
+subcategory: magic-links
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - ai-assisted
+implementationStatus: ai-instructed
+applicability:
+  usesMagicLinks: true
+intent: Reusable login links in email can be replayed from mail logs.
+checks:
+  - Check expiry, single use, and binding to requesting device
+acceptanceCriteria:
+  - Links expire and are consumed on use
+exceptions:
+  - Provider handled
+falsePositiveIndicators:
+  - Links protected with device check
+evidence:
+  required:
+    - fileLocation
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-cheatsheets
+requires:
+  - userAuthentication
+agentConditions:
+  - Project sends magic links or email verification links
+audit:
+  mode: ai-assisted
+  discover:
+    - "Link token creation: magicLink, magic_link, signInLink, verifyEmailToken, emailVerification, createVerificationToken, sendEmailLink"
+    - "Token redemption: verifyToken, consume, used_at, usedAt, expiresAt, device or user-agent binding"
+  procedure:
+    - Find link generation and the stored token record
+    - Check the expiry and whether the token is marked used on first successful redemption
+    - Check whether redemption is bound to the requesting device or session
+    - Rule out provider-managed link flows where the provider enforces these properties
+  validEquivalents:
+    - Provider-managed passwordless flow with single-use links
+    - Redemption bound to a device or session check
+  failSignals:
+    - Token can be redeemed more than once
+    - Token has no expiry
+  passSignals:
+    - Token expires and is consumed on first use
+    - Device or session binding present
+  runtimeCheck: Request a magic link, redeem it once, then redeem it again; expect the second redemption to fail.

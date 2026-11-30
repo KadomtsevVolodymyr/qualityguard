@@ -1,0 +1,68 @@
+id: MOB-REL-009
+version: 1.0.0
+title: Target SDK meets store requirements
+category: mobile
+subcategory: release-config
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: static-validator
+applicability:
+  mobileRelease: true
+intent: Stay publishable.
+checks:
+  - Check targetSdk and minimum Xcode meet current store requirements.
+acceptanceCriteria:
+  - Build meets store thresholds.
+exceptions:
+  - Enterprise sideloaded builds.
+falsePositiveIndicators:
+  - The behavior 'Target SDK meets store requirements' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: android-manifest
+  - sourceId: app-store-review
+  - sourceId: owasp-masvs
+requires:
+  - mobileApp
+agentConditions:
+  - The app is distributed through Google Play or the Apple App Store (not enterprise, sideload or internal-only distribution)
+audit:
+  mode: ai-assisted
+  discover:
+    - "Android: compileSdk, targetSdk, minSdk in build.gradle(.kts) and gradle.properties"
+    - "iOS: IPHONE_DEPLOYMENT_TARGET, MinimumOSVersion and Xcode version in project.pbxproj, CI config (codemagic.yaml, bitrise.yml, .github/workflows, Fastfile)"
+  procedure:
+    - Read the targetSdk and Xcode or iOS SDK versions the release build uses.
+    - Compare them with the store requirement the team provides for the current review cycle; do not assume a version number that is not in the repository or in that requirement.
+    - Report the observed versions and the requirement source in the finding.
+  validEquivalents:
+    - Pre-release or internal test build not submitted to a store
+    - Version set through a shared Gradle or Xcode configuration file that the build reads
+  failSignals:
+    - targetSdk below the minimum in the current store requirement
+    - Build uses an Xcode version the store no longer accepts
+  passSignals:
+    - targetSdk and Xcode version meet the requirement supplied by the team
+    - Version set in CI and matched to the release build
+  manualEvidence: Current minimum target API level and Xcode version from the Google Play Console or App Store Connect requirements shown to the team at review time.

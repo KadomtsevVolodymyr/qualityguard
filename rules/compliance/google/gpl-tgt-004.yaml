@@ -1,0 +1,66 @@
+id: GPL-TGT-004
+version: 1.0.0
+title: Existing apps keep availability by targeting API level 35
+category: store-compliance
+subcategory: target-api
+status: active
+classification: mandatory
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  androidAppAlreadyPublished: true
+intent: Existing apps below API 35 remain available only to devices on Android versions at or below their target.
+checks:
+  - Read targetSdk.
+  - Current availability to new users is a Play Console fact and is manual.
+acceptanceCriteria:
+  - Existing app targets 35 or higher, or the reduced availability is an accepted decision.
+exceptions:
+  - Private apps; apps with extension; per-platform thresholds listed in the source (Wear OS 34, TV 33, XR 34, Automotive 32).
+falsePositiveIndicators:
+  - Intentional legacy build for older devices.
+evidence:
+  required:
+    - targetSdkValue
+    - consoleAvailabilityNote
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: google-play-target-api-help
+    section: App Availability Requirements
+    verifiedOn: 2026-11-30
+effectiveFrom: 2026-08-31
+requires:
+  - mobileApp
+agentConditions:
+  - App was already published before the current target level requirement
+audit:
+  mode: ai-assisted
+  discover:
+    - build.gradle targetSdk for the currently published release
+    - release notes or changelog for the published version
+  procedure:
+    - Read the targetSdk of the release currently published to Google Play.
+    - If it is below 35, check in Play Console whether the app is still available to new users and on which devices (human step).
+    - If reduced availability is accepted, record the decision with its reason.
+  validEquivalents:
+    - Intentional legacy build for older devices (source false-positive indicator)
+    - Private apps and apps with a granted extension (source exceptions)
+  failSignals:
+    - Published targetSdk below 35 with no recorded decision on reduced availability
+  passSignals:
+    - Published targetSdk is 35 or higher, or the reduced availability is a recorded decision
+  manualEvidence: "Play Console: current availability and device eligibility for the published release (verify menu path). Supply the availability status and, if the app stays below 35, the recorded decision."

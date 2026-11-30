@@ -1,0 +1,64 @@
+id: API-WSK-001
+version: 1.0.0
+title: WebSocket handshake authentication and origin checks
+category: api
+subcategory: wsk
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - websocket
+verificationMethods:
+  - static
+  - ai-assisted
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  usesWebSockets: true
+intent: Authenticating only after connection or ignoring Origin enables hijacking and unauthorised subscriptions.
+checks:
+  - Verify the upgrade request is authenticated, Origin is checked for browsers, and authorization is rechecked per channel.
+acceptanceCriteria:
+  - Unauthenticated or cross-origin upgrades are refused.
+exceptions:
+  - Public read-only broadcast feeds.
+falsePositiveIndicators:
+  - Authentication is enforced by a gateway terminating the upgrade.
+evidence:
+  required:
+    - fileLocation
+    - affectedEndpoint
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: rfc-6455
+requires:
+  - websockets
+audit:
+  mode: ai-assisted
+  discover:
+    - "WebSocket server setup: ws, socket.io, Socket.IO allowRequest and origins options, Django Channels AuthMiddlewareStack, FastAPI websocket endpoints, Gorilla upgrader CheckOrigin, Spring WebSocketHandler registration, ASP.NET WebSocket accept"
+    - "Auth on upgrade: token in query string or headers read in connection or handshake handler, verifyClient callbacks"
+  procedure:
+    - Locate the WebSocket upgrade or connection handler and any verifyClient or origin callback.
+    - Check that the token is validated during the handshake before the connection is accepted.
+    - Check Origin is validated for browser clients and that each channel or room subscription re-checks authorization.
+  validEquivalents:
+    - Gateway that terminates the upgrade and authenticates
+    - Public read-only broadcast feed with no per-user data
+  failSignals:
+    - Connection accepted before a token is checked, with auth only on the first message
+    - No Origin check when cookies authenticate the socket
+    - Subscribe to a channel by id with no authorization check
+  passSignals:
+    - Unauthenticated or cross-origin upgrades are refused at handshake
+    - Channel subscriptions check authorization

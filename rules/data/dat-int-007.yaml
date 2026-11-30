@@ -1,0 +1,65 @@
+id: DAT-INT-007
+version: 1.0.0
+title: Draft input preserved across interruptions
+category: data
+subcategory: data-integrity
+status: active
+classification: recommendation
+severity: low
+fixRisk: trivial
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  persistedUserData: true
+intent: Avoid losing user input.
+checks:
+  - Check long forms persist drafts across backgrounding and process death.
+acceptanceCriteria:
+  - Input survives interruption.
+exceptions:
+  - Short single-field inputs.
+falsePositiveIndicators:
+  - The behavior 'Draft input preserved across interruptions' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-masvs
+  - sourceId: rfc-http
+requires:
+  - editableTextInput
+audit:
+  mode: ai-assisted
+  discover:
+    - "Long form screens (identifiers: TextEditingController, TextField, EditText, TextField(value:, UITextView, textarea, contentEditable, onChange, Form, useForm)"
+    - Lifecycle hooks that save drafts (didChangeAppLifecycleState, onPause, onStop, willResignActive, sceneDidEnterBackground, beforeunload, visibilitychange, saveDraft, draft)
+  procedure:
+    - Find forms with more than a few fields or a large text body.
+    - Check input is written to durable storage on change (debounced) or when the app is backgrounded, and is read back when the screen is opened again.
+    - Check the draft is cleared after a successful submit.
+  validEquivalents:
+    - Short single-field inputs
+    - Draft held in the framework's restoration state that survives process death
+  failSignals:
+    - Long form cleared when the app is backgrounded or killed
+    - Draft saved in memory only
+    - Draft never cleared after a successful submit
+  passSignals:
+    - Draft persisted and restored on reopen
+    - Draft cleared on submit

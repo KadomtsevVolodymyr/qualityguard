@@ -1,0 +1,66 @@
+id: PAY-PUR-005
+version: 1.0.0
+title: Failed purchase errors surfaced
+category: payments
+subcategory: purchases
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  inAppPurchases: true
+intent: Let users recover.
+checks:
+  - Check purchase failures show a retry or support path.
+acceptanceCriteria:
+  - User sees actionable message.
+exceptions:
+  - Errors handled by a hosted paywall SDK.
+falsePositiveIndicators:
+  - The behavior 'Failed purchase errors surfaced' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: storekit-docs
+  - sourceId: play-billing
+  - sourceId: app-store-review
+requires:
+  - purchases
+audit:
+  mode: ai-assisted
+  discover:
+    - "**/*.{dart,kt,java,swift,ts,tsx,js}"
+    - PurchaseResult.error, SKError, BillingResponseCode non-OK, PurchasesErrorCode, purchase error callbacks
+    - try/catch or .catch blocks around purchase and restore calls
+    - snackbar, toast, alert or dialog calls inside those blocks
+  procedure:
+    - List all purchase and restore call sites and their error handling.
+    - For each failure branch, confirm a user-facing message is shown (not only a log line).
+    - Confirm the message offers a retry action or a support or contact path.
+    - Confirm the message is localized and does not expose raw exception text or store error codes alone.
+  validEquivalents:
+    - Hosted paywall SDK UI that shows its own error with retry
+    - Central error handler that wraps purchase calls and renders a retry dialog
+  failSignals:
+    - A catch block only logs the error and returns
+    - Failure shows only a raw exception or numeric error code with no retry or support path
+  passSignals:
+    - Failure branch shows an actionable localized message with a retry or support option

@@ -1,0 +1,37 @@
+name: graphql
+title: GraphQL
+kind: protocol
+status: guidance
+detects:
+  files:
+    - "**/*.graphql"
+    - "**/*.gql"
+    - "schema.graphql"
+  dependencies:
+    - graphql
+    - graphql-yoga
+    - apollo-server
+    - "@apollo/server"
+    - mercurius
+    - strawberry-graphql
+    - graphene
+    - "github.com/99designs/gqlgen"
+    - graphql-ruby
+    - HotChocolate
+  content:
+    - "type Query"
+    - "type Mutation"
+    - "ApolloServer("
+capabilities:
+  detection: true
+  aiGuidance: true
+  staticValidators: []
+  runtime: false
+limitations:
+  - "Protocol-level guidance; framework specifics live in the framework adapters."
+  - "No registered validator applies to this adapter; findings come from AI-assisted reading only (documentation-only adapter)."
+  - "Does not run introspection or query the live endpoint."
+versionNotes:
+  - "Apollo Server 4 and 5 changed plugin and context APIs; verify the target major."
+  - "Introspection is enabled by default in many servers; disabling it in production is a hardening choice, not a fix for authorization."
+guidance: guidance.md

@@ -1,0 +1,73 @@
+id: UX-TXT-010
+version: 1.0.0
+title: Fixed text heights do not clip content
+category: usability
+subcategory: text-readability
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appHasFixedSizeCards: true
+intent: Let text containers grow with their content so default-size and translated text is not cut off.
+checks:
+  - Find text containers with a hardcoded height, max-height or fixed frame
+  - Compare the height with the typical wrapped height at default text size and in the longest translation
+  - Check whether the overflow is hidden with no scroll or expansion
+acceptanceCriteria:
+  - No text container cuts a line of default-size or translated text with no scroll or expansion
+  - A fixed height is used only where the content is known to fit in every supported locale
+exceptions:
+  - Fixed heights on containers that hold a single icon or no text, and on scrollable areas
+falsePositiveIndicators:
+  - Measured content in the design system is tested for the longest locale and the height is intentional
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+    - reproductionSteps
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: material-design
+  - sourceId: apple-hig-layout
+requires: []
+agentConditions:
+  - The app uses cards, tiles or banners with text in a fixed-size container
+audit:
+  mode: ai-assisted
+  discover:
+    - "Flutter: SizedBox(height:), Container(height:) or ConstrainedBox around Text in cards, tiles and banners in lib/**/*.dart"
+    - "SwiftUI: frame(height:) on containers with Text in **/*.swift"
+    - "Compose: Modifier.height on Surface, Card or Box that contains Text in **/*.kt"
+    - "Web: height: px on p, div or li with overflow: hidden in **/*.css, **/*.tsx"
+  procedure:
+    - List text containers that set a fixed height or max-height
+    - Estimate the wrapped height of their text at default size and in the longest translation
+    - Check whether the overflow is hidden or the container can scroll
+    - Rule out fixed heights on containers that hold no text or live inside a scroll view
+  validEquivalents:
+    - Fixed height on a decorative container that contains no text
+    - Fixed height measured to fit the longest supported translation, with a test covering it
+  failSignals:
+    - A text container uses a fixed height smaller than its typical wrapped content at default text size, and the overflow is hidden with no scroll
+    - A translated string that needs one more line than the fixed height cuts the last line or the action beneath it
+  passSignals:
+    - Text containers grow with their content or scroll, and no line is cut at default size or in translation
+  runtimeCheck: Switch to the longest supported locale at default text size and open each card, tile and banner with multi-line text. Confirm no line is cut and nothing overlaps.

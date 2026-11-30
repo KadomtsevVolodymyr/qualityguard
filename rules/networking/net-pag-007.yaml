@@ -1,0 +1,68 @@
+id: NET-PAG-007
+version: 1.0.0
+title: WebSocket reconnect with backoff
+category: networking
+subcategory: pagination-realtime-cache
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  remoteData: true
+intent: Recover realtime connections without storms.
+checks:
+  - Check socket reconnect uses exponential backoff with jitter and a cap.
+acceptanceCriteria:
+  - Reconnect attempts spread over time.
+exceptions:
+  - Short-lived sockets not meant to reconnect.
+falsePositiveIndicators:
+  - The behavior 'WebSocket reconnect with backoff' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: rfc-http-cache
+  - sourceId: rfc6455
+  - sourceId: rfc-http
+requires:
+  - websockets
+audit:
+  mode: runtime
+  discover:
+    - "Socket client code (identifiers: WebSocket, socket.io, io(, web_socket_channel, WebSocketChannel, URLSessionWebSocketTask, OkHttp WebSocket, EventSource, onClose, onDone, onError, reconnect)"
+  procedure:
+    - Find the handlers that run on socket close or error and the code they call to reconnect.
+    - Check that the reconnect delay grows exponentially, includes random jitter, and is capped.
+    - Check that an intentional close (logout, dispose, screen exit) does not start a reconnect.
+    - Rule out reconnect logic inside a socket library (socket.io reconnection options) before reporting a missing backoff.
+  validEquivalents:
+    - Library reconnection with exponential backoff, jitter and maximum delay configured
+    - Short-lived socket that is not meant to reconnect
+  failSignals:
+    - Reconnect fires immediately or on a fixed short interval in a loop
+    - No maximum delay or attempt limit
+    - Intentional close triggers reconnect
+  passSignals:
+    - Exponential delay with jitter and cap
+    - Reconnect stops on logout or dispose
+  runtimeCheck: Stop the socket server repeatedly and log reconnect timestamps. Intervals should grow with jitter up to a cap. After logout or screen dispose, no reconnect should occur.

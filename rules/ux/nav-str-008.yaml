@@ -1,0 +1,68 @@
+id: NAV-STR-008
+version: 1.0.0
+title: Web links are real links
+category: usability
+subcategory: structure
+status: active
+classification: conditional
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  webApp: true
+intent: Use anchors with URLs for navigation so open-in-new-tab and history work.
+checks:
+  - Search for click handlers on div, span, li or button elements that change the location (window.location assignments, router.push in onClick, history.pushState)
+  - Check navigation targets are anchors with an href that is a real URL
+  - Check buttons are used only for actions with side effects
+acceptanceCriteria:
+  - Navigation targets are anchors with a real href, so open-in-new-tab, copy link and history work
+  - Buttons are used only for actions, not for moving between pages
+exceptions:
+  - Actions with side effects that also navigate, such as a logout button that clears state before redirecting
+falsePositiveIndicators:
+  - Framework link component (Link, RouterLink, NuxtLink) renders an anchor with href
+  - Click handler on a button that calls preventDefault and only triggers a request
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: wcag22
+  - sourceId: wai-aria-apg
+requires:
+  - webUi
+audit:
+  mode: ai-assisted
+  discover:
+    - "Handlers: onClick with window.location.href, location.assign, router.push or navigate called from a non-anchor element, div or span with onClick and a route change"
+    - "Components: button elements with navigate or history.push calls, cards wrapped in a clickable div that routes"
+    - "Anchors: a elements with href, Link components from routers"
+  procedure:
+    - Find click handlers on non-anchor elements that change the URL or route
+    - For each, check whether an anchor with a real href would work instead
+    - Check the element is reachable and activatable by keyboard if it is kept as a button
+    - Exclude actions with side effects named in the exceptions
+  validEquivalents:
+    - Router Link component that renders an anchor with href
+    - Button that submits a form or performs an action and does not change the URL by itself
+  failSignals:
+    - Card is a div with an onClick that routes to a detail page, with no anchor or href
+    - Navigation button used to move to a page while the link cannot be opened in a new tab
+  passSignals:
+    - Navigation targets are anchors with href
+    - Buttons perform actions only

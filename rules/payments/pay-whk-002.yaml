@@ -1,0 +1,67 @@
+id: PAY-WHK-002
+version: 1.0.0
+title: Webhook handler idempotent
+category: payments
+subcategory: webhooks-server
+status: active
+classification: conditional
+severity: critical
+fixRisk: high
+autofix: none
+owner: qualityguard-core
+platforms:
+  - web
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  paymentWebhooks: true
+intent: Safely handle redelivery.
+checks:
+  - Check event IDs are recorded and duplicates skipped.
+acceptanceCriteria:
+  - Redelivered event has no repeated effect.
+exceptions:
+  - Handlers whose effects are naturally idempotent writes.
+falsePositiveIndicators:
+  - The behavior 'Webhook handler idempotent' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: stripe-webhooks
+  - sourceId: stripe-idempotency
+  - sourceId: owasp-masvs
+requires:
+  - webhookReceiver
+audit:
+  mode: ai-assisted
+  discover:
+    - "**/*.{ts,js,py,go,rb,php,java,kt,cs,sql}"
+    - event.id, evt_, event_id, processed_events, webhook_events, idempotency
+    - unique index or constraint on event id, ON CONFLICT DO NOTHING, upsert on event id
+    - "side effects inside handlers: emails, credits, entitlement grants, counters"
+  procedure:
+    - Locate the handler's write path and list every side effect it performs.
+    - Confirm the event id is persisted under a unique constraint, or checked before the side effects run.
+    - Confirm a duplicate delivery returns success without repeating side effects.
+  validEquivalents:
+    - Writes that are naturally idempotent, such as setting a status keyed on the provider object id
+    - Handlers that re-fetch the object from the provider and write the same final state
+  failSignals:
+    - Handler increments a balance, sends an email or creates a record on every delivery with no stored event id
+    - No unique key or existence check on the event id
+  passSignals:
+    - Event id is recorded under a unique constraint and a duplicate short-circuits before side effects
+  runtimeCheck: Deliver the same signed event twice; confirm exactly one state change and one side effect occur.

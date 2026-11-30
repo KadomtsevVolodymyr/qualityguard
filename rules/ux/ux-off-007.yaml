@@ -1,0 +1,72 @@
+id: UX-OFF-007
+version: 1.0.0
+title: Distinguish server errors from connectivity errors
+category: usability
+subcategory: offline
+status: active
+classification: conditional
+severity: low
+fixRisk: low
+autofix: conditional
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appUsesNetwork: true
+intent: Give accurate guidance when the server rather than the device is the problem.
+checks:
+  - Inspect error mapping from HTTP status codes, timeouts and socket or network exceptions into user messages
+  - Verify messages differ for offline, timeout, and server (5xx) failures
+  - Check raw exception text, status codes and stack traces are not shown to the user
+acceptanceCriteria:
+  - Distinct messages exist for at least offline and server failures
+  - Timeouts and 5xx responses use wording that does not blame the device
+  - Technical details are not shown raw to the user
+exceptions:
+  - Apps with a single backend error taxonomy that is intentionally hidden by design, where the single message is accurate for every failure
+falsePositiveIndicators:
+  - Mapping centralized in the network layer that returns distinct typed errors the UI maps
+  - Single generic message that is accurate for every failure path
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: apple-hig
+  - sourceId: material-design
+requires:
+  - httpClient
+audit:
+  mode: ai-assisted
+  discover:
+    - "Dart: DioExceptionType (connectionTimeout, receiveTimeout, badResponse), SocketException, TimeoutException, Failure or Result types"
+    - "Swift: URLError codes (timedOut, notConnectedToInternet, cannotFindHost), HTTPURLResponse statusCode mapping"
+    - "Kotlin/Android: SocketTimeoutException, HttpException code(), sealed Result or Error classes"
+    - "Web/React: fetch response.status checks, AbortError, axios error.response, error boundary messages"
+  procedure:
+    - Find the function or class that converts network exceptions and status codes into user-facing messages
+    - Check the mapping branches separately for connectivity, timeout and server status ranges
+    - Check the strings shown for each branch differ and do not expose the raw exception, status code or stack trace
+    - Check whether the mapping is centralized before reporting duplicate or missing branches
+  validEquivalents:
+    - Typed error enum with offline, timeout and server cases each mapped to its own localized message
+    - Generic message that is shown only for failures the app cannot categorize
+  failSignals:
+    - Every network failure shows the same message, including offline and 500 responses
+    - Raw exception text or HTTP status is displayed to the user
+  passSignals:
+    - Offline, timeout and 5xx failures show distinct, plain-language messages
+    - No raw exception text reaches the UI

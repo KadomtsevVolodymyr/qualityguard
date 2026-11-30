@@ -1,0 +1,65 @@
+id: WEB-SEC-001
+version: 1.0.0
+title: CSP defined
+category: web
+subcategory: csp-pwa-seo
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  webApp: true
+intent: Mitigate XSS.
+checks:
+  - Check a Content-Security-Policy header or meta is present.
+acceptanceCriteria:
+  - CSP exists.
+exceptions:
+  - Static sites without scripts.
+falsePositiveIndicators:
+  - The behavior 'CSP defined' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: mdn-csp
+  - sourceId: web-pwa
+  - sourceId: google-seo
+requires:
+  - webUi
+audit:
+  mode: ai-assisted
+  discover:
+    - "**/*.{ts,js,mjs,cjs,py,go,rb,php,java,cs,conf,toml,json,yaml,yml}"
+    - Content-Security-Policy header names in middleware, helmet(), next.config headers(), vercel.json or netlify.toml header blocks, nginx add_header
+    - http-equiv Content-Security-Policy meta tags in HTML templates or index.html
+    - hosting or CDN response header rules
+  procedure:
+    - Search the repository for Content-Security-Policy in server middleware, framework config, hosting config and HTML templates.
+    - Confirm the policy applies to HTML document responses (header or meta tag on the served page).
+    - Before reporting a missing policy, check whether the CDN or hosting platform config in the repository sets it.
+  validEquivalents:
+    - CSP set by the CDN or hosting platform configuration checked into the project
+    - Static site with no script and no inline content (per exceptions)
+  failSignals:
+    - No CSP header, middleware, framework header config or meta tag exists for HTML pages
+  passSignals:
+    - A Content-Security-Policy header or meta tag is applied to HTML responses
+  runtimeCheck: Request the main HTML URL with curl -sI and confirm a Content-Security-Policy header is returned, or confirm a CSP meta tag is present in the served HTML.

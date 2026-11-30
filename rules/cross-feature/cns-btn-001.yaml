@@ -1,0 +1,63 @@
+id: CNS-BTN-001
+version: 1.0.0
+title: "Same kind of dialog places its primary and cancel actions consistently"
+category: usability
+subcategory: cross-feature-consistency
+status: active
+classification: recommendation
+severity: low
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - "ios"
+  - "android"
+  - "web"
+technologies:
+  - "universal"
+verificationMethods:
+  - "static"
+  - "manual"
+implementationStatus: ai-instructed
+applicability:
+  hasDialogsOrSheets: true
+intent: "Confirm and cancel buttons that swap position or wording between similar dialogs make users tap the wrong one."
+checks:
+  - "Group dialogs, bottom sheets and confirmation prompts by the decision they ask for"
+  - "Compare position, order, color role and label of the primary and cancel actions within each group"
+  - "Flag a group where the same decision places the affirmative action on different sides or uses different cancel wording"
+acceptanceCriteria:
+  - "Similar decisions present the primary and cancel actions in the same order, position and wording throughout the app"
+exceptions:
+  - "Platform-mandated ordering that differs between iOS and Android when each platform's convention is followed"
+falsePositiveIndicators:
+  - "Shared dialog component used by all decision prompts"
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references: []
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "\"**/*.{dart,ts,tsx,js,jsx,swift,kt,vue}\""
+    - "Identifiers: AlertDialog, showDialog, CupertinoAlertDialog, UIAlertController, AlertDialog.Builder, Modal, BottomSheet, confirm(, ConfirmDialog"
+  procedure:
+    - "Locate confirmation dialogs and sheets and their action lists"
+    - "Group them by the decision they request"
+    - "Compare the action order, label and emphasis inside each group"
+    - "Report only when a same-decision group differs in a way that can make a user pick the wrong action"
+  validEquivalents:
+    - "Shared confirm dialog component"
+    - "Platform-native button order in each platform build"
+  failSignals:
+    - "Save-changes prompt puts Discard on the right in one flow and on the left in another, with the affirmative action switching sides"
+    - "One prompt uses Cancel and another uses Not now for the same decision to stay in the editor"
+  passSignals:
+    - "Similar dialogs keep the same action order, position and cancel wording across the app"

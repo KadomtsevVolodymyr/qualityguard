@@ -1,0 +1,65 @@
+id: GPL-ACD-002
+version: 1.0.0
+title: Web link for deletion requests
+category: store-compliance
+subcategory: account-deletion
+status: active
+classification: mandatory
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - manual
+implementationStatus: manual-only
+applicability:
+  androidAppSupportsAccountCreation: true
+intent: Apps must also provide a web link where users can request deletion without reinstalling the app.
+checks:
+  - Open the URL; confirm it loads, names the app or developer as on Google Play and features the deletion path. Console entry is manual.
+acceptanceCriteria:
+  - URL works and is entered in Play Console.
+exceptions:
+  - Exempt app types listed in the source.
+falsePositiveIndicators:
+  - None.
+evidence:
+  required:
+    - deletionUrl
+    - consoleScreenshot
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: google-play-account-deletion
+    section: Frequently asked questions
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+  - userAuthentication
+agentConditions:
+  - App offers account creation or sign-up
+  - A deletion web page exists or is planned
+audit:
+  mode: manual
+  discover:
+    - strings.xml, Info.plist, README and privacy policy files for a deletion URL
+    - Play Console account deletion web link field
+  procedure:
+    - Search the repository for a candidate deletion URL (strings resources, config files, privacy policy, README) and record it.
+    - Open the URL in a logged-out browser (human action) and confirm it loads, names the app or developer as listed on Google Play, and leads to the deletion path.
+    - Confirm the same URL is entered in the Play Console account deletion web link field (human action; see manualEvidence).
+  validEquivalents:
+    - Deletion URL that is a sub-page of the developer site and reachable without login
+  failSignals:
+    - No deletion URL exists in the repository or the Play Console entry
+    - URL returns an error, requires login, or does not mention the app or developer
+  passSignals:
+    - URL loads logged out, names the app or developer, and offers deletion; the Play Console field holds the same URL
+  manualEvidence: "Play Console: the account deletion web link entered for the app (locate the account deletion setting under App content; record the exact menu path as seen). Supply the URL string, a screenshot of the saved field, and the date the URL was opened logged out."

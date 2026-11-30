@@ -1,0 +1,67 @@
+id: INT-TZN-001
+version: 1.0.0
+title: "Time zone change while the app runs updates displayed and scheduled times"
+category: usability
+subcategory: interruptions
+status: active
+classification: conditional
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - "ios"
+  - "android"
+  - "web"
+technologies:
+  - "universal"
+verificationMethods:
+  - "static"
+  - "manual"
+  - "runtime"
+implementationStatus: ai-instructed
+applicability:
+  hasTimeBasedFeatures: true
+intent: "Travel or a manual timezone change while the app runs leaves cached local times, 'today' boundaries and local reminders on the old zone."
+checks:
+  - "Find code that caches formatted local times, computes today or day boundaries once at startup, or schedules local reminders"
+  - "Check the app reacts to timezone or significant time change where it matters: NSSystemTimeZoneDidChange, ACTION_TIMEZONE_CHANGED, or re-evaluating the zone on focus in web apps"
+  - "Check day-based views and reminders recompute or reschedule after the change"
+acceptanceCriteria:
+  - "After a timezone change, day sections and displayed times update without restart, and local reminders keep firing at the intended local time"
+exceptions:
+  - "Apps whose time-based content is always in a fixed server timezone and labelled as such"
+falsePositiveIndicators:
+  - "Day boundaries computed on each render from the current zone"
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references: []
+requires: []
+agentConditions:
+  - "App shows day-based content or schedules local reminders"
+audit:
+  mode: ai-assisted
+  discover:
+    - "\"**/*.{dart,ts,tsx,js,jsx,swift,kt}\""
+    - "Identifiers: zonedSchedule, scheduleNotification, DateTime.now, Calendar.current, TimeZone.current, Intl.DateTimeFormat().resolvedOptions().timeZone, AlarmManager, UNCalendarNotificationTrigger"
+  procedure:
+    - "Find day-based computations and local reminder scheduling"
+    - "Check whether they are evaluated once and cached, or on each use"
+    - "Check whether the timezone change triggers a reschedule or refresh"
+    - "Report only when a visible day or reminder time becomes wrong after a zone change"
+  validEquivalents:
+    - "Reminders scheduled with the zone identifier and recreated on change"
+    - "Fixed-zone content clearly labelled"
+  failSignals:
+    - "Today's schedule stays on the previous day until restart after the user travels to another zone"
+    - "A daily reminder is stored as a fixed UTC offset and fires an hour early or late after a daylight-saving change"
+  passSignals:
+    - "Day boundaries and reminders derive from the current zone or are recreated when the zone changes"
+  runtimeCheck: "Change the device timezone by several hours while the app is open, then check the today view and a scheduled reminder time without restarting."

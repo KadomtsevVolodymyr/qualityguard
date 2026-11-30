@@ -1,0 +1,65 @@
+id: TST-SMK-001
+version: 1.0.0
+title: Post-deploy smoke test
+category: testing
+subcategory: smk
+status: active
+classification: recommendation
+severity: low
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - web
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: manual-only
+applicability:
+  deploysToProduction: true
+intent: A deployment can succeed technically while the application is broken.
+checks:
+  - Check a minimal automated smoke test verifies critical endpoints after each deploy.
+acceptanceCriteria:
+  - Failed smoke tests flag or roll back the release.
+exceptions:
+  - Libraries with no deployment.
+falsePositiveIndicators:
+  - Synthetic monitoring provides equivalent checks.
+evidence:
+  required:
+    - fileLocation
+    - affectedTestOrFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: martin-fowler-testing
+requires: []
+audit:
+  mode: manual
+  discover:
+    - deploy workflows in .github/workflows and deploy scripts
+    - "post-deploy steps: curl health checks, smoke, verify, post-deploy job names"
+    - "health endpoints: /health, /healthz, /ready, /status routes"
+    - rollback steps triggered on failure
+  procedure:
+    - Find the deploy workflow and any post-deploy step.
+    - Confirm the step requests critical endpoints (health and at least one core user path) after rollout.
+    - Confirm a failed check halts the release or triggers a rollback.
+  validEquivalents:
+    - Synthetic monitoring that runs equivalent checks right after deploy
+    - Libraries with no deployment (per exceptions)
+  failSignals:
+    - Deploy job reports success after rollout with no post-deploy verification
+    - Smoke step exists but its failure does not stop or roll back the release
+  passSignals:
+    - Post-deploy step checks health and a core path, and a failure halts or rolls back the release
+  runtimeCheck: Deploy to a staging environment with a deliberately broken endpoint and confirm the workflow fails and the release is halted or rolled back.
+  manualEvidence: Provide the post-deploy smoke or verification step (script, pipeline stage or checklist) if one exists outside this repository.

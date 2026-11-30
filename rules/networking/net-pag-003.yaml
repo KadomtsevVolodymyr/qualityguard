@@ -1,0 +1,65 @@
+id: NET-PAG-003
+version: 1.0.0
+title: Pagination end state handled
+category: networking
+subcategory: pagination-realtime-cache
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  remoteData: true
+intent: Stop requesting after the last page.
+checks:
+  - Check the client detects the last page and stops fetching.
+acceptanceCriteria:
+  - No request occurs after end-of-list.
+exceptions:
+  - APIs without total markers, using empty page detection.
+falsePositiveIndicators:
+  - The behavior 'Pagination end state handled' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: rfc-http-cache
+  - sourceId: rfc6455
+  - sourceId: rfc-http
+requires:
+  - httpClient
+audit:
+  mode: ai-assisted
+  discover:
+    - "Pagination controllers and repositories (identifiers: hasMore, hasNext, nextCursor, next_cursor, next_page, total, totalPages, last_page, isLastPage, endOfList, isLoading)"
+  procedure:
+    - Find the code that decides whether to request another page and the flag it reads.
+    - Check that a request for the next page is gated on hasMore, a null or empty next cursor, or the reached total.
+    - Check that an empty page or a repeated cursor stops the loop instead of retrying forever.
+  validEquivalents:
+    - API without total markers where an empty page ends the list and the client stops after one empty response
+    - Gating in a shared paginator that the call site uses
+  failSignals:
+    - Next page requested after hasMore is false or cursor is null
+    - Fetch continues after empty page with no stop condition
+    - Same cursor requested repeatedly
+  passSignals:
+    - Next page request gated on end-of-list state
+    - Stop after empty page or repeated cursor

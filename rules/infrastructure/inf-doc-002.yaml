@@ -1,0 +1,62 @@
+id: INF-DOC-002
+version: 1.0.0
+title: Pinned base images
+category: infrastructure
+subcategory: doc
+status: active
+classification: conditional
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - infrastructure
+technologies:
+  - docker
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: static-validator
+applicability:
+  buildsContainerImages: true
+intent: Floating latest tags make builds unreproducible.
+checks:
+  - Check FROM lines use specific version tags or digests.
+acceptanceCriteria:
+  - Rebuilding on another day yields the same base.
+exceptions:
+  - Local development images.
+falsePositiveIndicators:
+  - A renovation tool bumps pinned versions.
+evidence:
+  required:
+    - fileLocation
+    - affectedResource
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: docker-best-practices
+requires:
+  - containers
+audit:
+  mode: ai-assisted
+  discover:
+    - FROM lines in Dockerfile* files and FROM references in multi-stage builds
+    - "Image references in compose files (image: keys) and in CI service containers"
+  procedure:
+    - "List each FROM and image: reference."
+    - Check each uses a version tag (for example node:20.11-alpine) or a digest, and not latest or an untagged name.
+    - Rule out local development images and a renovation tool (for example Renovate or Dependabot config) that bumps pinned versions.
+  validEquivalents:
+    - FROM with specific version tag
+    - FROM with digest
+    - Build-arg based version pin with a documented default
+  failSignals:
+    - FROM node:latest or FROM ubuntu with no tag
+    - FROM python (untagged)
+  passSignals:
+    - Every base image is pinned to a version tag or digest

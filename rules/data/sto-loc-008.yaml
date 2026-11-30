@@ -1,0 +1,67 @@
+id: STO-LOC-008
+version: 1.0.0
+title: Sign-out clears user-scoped local data
+category: data
+subcategory: local-storage
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  localPersistence: true
+intent: Prevent data leaking between accounts.
+checks:
+  - Check logout clears caches, databases, files and secure storage for the user.
+acceptanceCriteria:
+  - No prior user data after switching accounts.
+exceptions:
+  - Data intended to persist per device.
+falsePositiveIndicators:
+  - The behavior 'Sign-out clears user-scoped local data' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-masvs
+  - sourceId: android-data
+  - sourceId: apple-perf
+requires:
+  - localPersistence
+  - userAuthentication
+audit:
+  mode: ai-assisted
+  discover:
+    - "Sign-out functions (identifiers: signOut, logout, logOut, clearSession, resetApp, deleteAccount, onSignOut, clear(), removeAll, deleteDatabase, box.clear, AsyncStorage.clear, localStorage.clear)"
+    - User-scoped storage (database file names with user id, per-user cache directories, prefs keys containing user id or email)
+  procedure:
+    - "Find the sign-out path and list what it clears: tokens, databases, files, preferences, in-memory caches, image caches."
+    - Compare with the list of user-scoped stores the app writes (search for user id or account keys in storage writes).
+    - Check user-scoped data is deleted or keyed by user id so the next account cannot read it.
+  validEquivalents:
+    - Per-device settings intentionally kept after sign-out
+    - Data keyed by account id so that the next account opens an empty store
+  failSignals:
+    - Sign-out clears the token but leaves cached user records readable
+    - Database or cache for the previous user is reused by the next account
+  passSignals:
+    - Sign-out removes user-scoped stores, caches and tokens
+    - User-scoped stores keyed by account id

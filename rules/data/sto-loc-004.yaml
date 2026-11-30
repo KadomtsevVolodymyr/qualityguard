@@ -1,0 +1,66 @@
+id: STO-LOC-004
+version: 1.0.0
+title: Destructive migration fallback not silent
+category: data
+subcategory: local-storage
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  localPersistence: true
+intent: Avoid silently wiping user data.
+checks:
+  - Check fallbackToDestructiveMigration and equivalents are absent or limited to cache data.
+acceptanceCriteria:
+  - User data is never dropped silently.
+exceptions:
+  - Rebuildable cache databases.
+falsePositiveIndicators:
+  - The behavior 'Destructive migration fallback not silent' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-masvs
+  - sourceId: android-data
+  - sourceId: apple-perf
+requires:
+  - localPersistence
+audit:
+  mode: ai-assisted
+  discover:
+    - fallbackToDestructiveMigration, fallbackToDestructiveMigrationOnDowngrade, deleteRealmIfMigrationNeeded, DROP TABLE in onUpgrade, deleteDatabase, removeItem on upgrade, catch blocks that delete the database file and recreate it
+  procedure:
+    - Find every path that deletes or recreates local storage during upgrade or after an error.
+    - Check whether that path can run on a database that holds user-created data.
+    - Check the path is limited to rebuildable caches, or preceded by a backup or an export of user data.
+  validEquivalents:
+    - Destructive fallback on a cache-only database that is rebuilt from the server
+    - Explicit user-consented reset with a warning
+  failSignals:
+    - fallbackToDestructiveMigration on a database storing user records
+    - Upgrade drops tables that hold user data without copy
+    - Error handler deletes the database file silently
+  passSignals:
+    - Destructive path restricted to cache databases
+    - User data copied before any destructive step

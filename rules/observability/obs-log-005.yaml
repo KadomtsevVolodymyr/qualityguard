@@ -1,0 +1,66 @@
+id: OBS-LOG-005
+version: 1.0.0
+title: Log volume guarded against error loops
+category: observability
+subcategory: log
+status: active
+classification: recommendation
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - ai-assisted
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  emitsLogs: true
+intent: A tight failure loop can produce gigabytes of identical log lines and cost money.
+checks:
+  - Check retry loops and polling code rate-limit or sample repeated error logs.
+acceptanceCriteria:
+  - Repeated identical errors are aggregated or sampled.
+exceptions:
+  - Low-throughput services.
+falsePositiveIndicators:
+  - Logging pipeline deduplicates.
+evidence:
+  required:
+    - fileLocation
+    - affectedComponent
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: opentelemetry-docs
+  - sourceId: google-sre-book
+requires:
+  - structuredLogging
+audit:
+  mode: ai-assisted
+  discover:
+    - "retry and polling loops: while loops with sleep, setInterval, retry helpers, reconnect loops"
+    - logging inside catch blocks in those loops
+    - rate limit, sampling or dedup helpers around logging
+    - backoff settings in retry configuration
+  procedure:
+    - Find retry, polling and reconnection loops that log errors.
+    - Confirm repeated identical errors are throttled, backed off or aggregated.
+    - Check whether the logging pipeline deduplicates or samples, before reporting.
+  validEquivalents:
+    - Low-throughput service where repeated logs do not add meaningful cost (per exceptions)
+    - Logging pipeline that deduplicates or samples repeated lines
+  failSignals:
+    - Retry loop logs the same error on every iteration with no backoff
+    - Polling loop logs an error on each tick while a dependency stays down
+  passSignals:
+    - Repeated errors are throttled, backed off or logged once with a count
+  runtimeCheck: Make a dependency fail permanently in a test environment, count log lines per minute, and confirm the output stays bounded.

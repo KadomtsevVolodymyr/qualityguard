@@ -1,0 +1,61 @@
+id: GPL-DSF-001
+version: 1.0.0
+title: Data safety form completed for every released track
+category: store-compliance
+subcategory: data-safety
+status: active
+classification: mandatory
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - manual
+implementationStatus: manual-only
+applicability:
+  androidAppPublishedToGooglePlay: true
+intent: All developers with apps on closed, open or production tracks must complete the Data safety form, even apps that collect no data.
+checks:
+  - Confirm the form is completed and published in Play Console App content. Console state is not in source.
+acceptanceCriteria:
+  - Form is complete for each non-internal track.
+exceptions:
+  - Internal-testing-only apps, system services and private apps.
+falsePositiveIndicators:
+  - None.
+evidence:
+  required:
+    - consoleScreenshot
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: google-play-data-safety
+    section: Which developers need to complete the Data safety form in Play Console?
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+agentConditions:
+  - App is published to a non-internal track
+audit:
+  mode: manual
+  discover:
+    - none in source; Play Console release tracks are not in the repository
+  procedure:
+    - Confirm which tracks the app is on (closed, open or production) in Play Console (human step).
+    - Confirm the Data safety form is complete and published for each non-internal track.
+    - Record apps that are internal-testing only, which are exempt according to the rule.
+  validEquivalents:
+    - Internal-testing-only app
+    - System service or private app
+  failSignals:
+    - Form missing or incomplete for a closed, open or production track
+  passSignals:
+    - Form is complete and published for every non-internal track
+  manualEvidence: "Play Console: App content, Data safety (verify menu path). Supply the release tracks in use, the form status for each, the last saved date, and a screenshot of the completed form."

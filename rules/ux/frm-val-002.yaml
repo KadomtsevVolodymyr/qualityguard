@@ -1,0 +1,71 @@
+id: FRM-VAL-002
+version: 1.0.0
+title: Validation is not premature
+category: usability
+subcategory: validation
+status: active
+classification: conditional
+severity: low
+fixRisk: low
+autofix: conditional
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  screenHasValidatedForm: true
+intent: Avoid red errors before the user has finished typing.
+checks:
+  - Check when validation first runs (on change, on blur, on submit, or on field touched)
+  - Check pristine fields do not show errors on first render
+  - Check a correction clears its error promptly once the value is valid
+acceptanceCriteria:
+  - Errors do not appear on the first keystroke or on untouched fields
+  - Corrections clear the error promptly
+exceptions:
+  - Fields with constraints that need live feedback, such as password strength meters and username availability checks
+falsePositiveIndicators:
+  - Validation mode set globally by the form library (for example onTouched or onBlur) that the screen uses
+  - Live validation whose message only appears after blur
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: material-text-fields
+  - sourceId: apple-hig-entering-data
+requires:
+  - validatedForm
+audit:
+  mode: ai-assisted
+  discover:
+    - "Dart: autovalidateMode: AutovalidateMode.always versus onUserInteraction, validator on change"
+    - "Swift: validation on onChange of every keystroke, error state set before user input"
+    - "Kotlin/Compose: validation in onValueChange producing isError immediately, validation on focus loss"
+    - "Web/React: mode: onChange or all in react-hook-form, Formik validateOnChange, errors shown before touched"
+  procedure:
+    - Find the validation trigger for each field (change, blur, submit, touched)
+    - Check a pristine field does not display an error on the first render
+    - Check the error on a field the user is still typing into is not shown before they leave the field, unless the field is a live-feedback exception
+    - Check the error clears as soon as the value becomes valid
+  validEquivalents:
+    - Validation on blur or on submit with the error cleared on the next valid change
+    - Live password strength meter, which is the documented exception
+  failSignals:
+    - Email field shows Invalid email on the first keystroke before the user finishes
+    - Error stays visible after the value is corrected
+  passSignals:
+    - Validation runs on blur or submit for normal fields and errors clear once valid
+    - Pristine fields show no error

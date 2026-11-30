@@ -1,0 +1,63 @@
+id: GPL-ADS-005
+version: 1.0.0
+title: Ads suit the app content rating
+category: store-compliance
+subcategory: ads
+status: active
+classification: mandatory
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  androidAppShowsAds: true
+intent: Ads and promoted offers are part of the app and must match its content rating.
+checks:
+  - Review ad network category settings and rating.
+acceptanceCriteria:
+  - Ad filters suit the rating.
+exceptions:
+  - None.
+falsePositiveIndicators:
+  - None.
+evidence:
+  required:
+    - adNetworkSettings
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: google-play-ads-policy
+    section: Inappropriate Ads
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+agentConditions:
+  - App shows ads from third-party ad networks
+audit:
+  mode: ai-assisted
+  discover:
+    - setMaxAdContentRating, MaxAdContentRating, RequestConfiguration
+    - tagForChildDirectedTreatment, content filter settings in ad SDK init
+    - ad network configuration files
+  procedure:
+    - Read the ad content filter and maximum content rating settings in code and configuration.
+    - Compare them with the app's content rating shown in Play Console (human step; see manualEvidence).
+    - Flag ad categories that the filter allows above the app's rating.
+  validEquivalents:
+    - Ad filter setting at or below the app's content rating
+  failSignals:
+    - Ad filter allows content above the app's rating
+    - No content filter configured while the app is rated for a restricted audience
+  passSignals:
+    - Filter settings are consistent with the app's content rating
+  manualEvidence: "Play Console: the content rating assigned to the app (App content, Content rating; verify menu path). Ad network content category settings are in each network's own console, not the repository; the developer supplies a screenshot of those settings."

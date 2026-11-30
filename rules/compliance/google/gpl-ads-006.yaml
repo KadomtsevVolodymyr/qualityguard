@@ -1,0 +1,64 @@
+id: GPL-ADS-006
+version: 1.0.0
+title: Contains ads declaration is accurate
+category: store-compliance
+subcategory: ads
+status: active
+classification: mandatory
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  androidAppPublishedToGooglePlay: true
+intent: Developers must declare whether the app contains ads, including from SDKs and house ads.
+checks:
+  - Compare declaration with ad SDK presence.
+acceptanceCriteria:
+  - Declaration matches.
+exceptions:
+  - Cross-promotion in a More Apps section answers No.
+falsePositiveIndicators:
+  - None.
+evidence:
+  required:
+    - declaration
+    - sdkList
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: google-play-program-policy-center
+    section: Ads
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+agentConditions:
+  - App contains ads including SDK-served and house ads
+audit:
+  mode: ai-assisted
+  discover:
+    - ad SDK dependencies in build.gradle, pubspec.yaml, Podfile
+    - ad view classes and banner or interstitial usage
+    - in-app promotion or house-ad views
+  procedure:
+    - List ad SDK dependencies and any in-app house-ad or promotion views in code.
+    - Decide whether the app displays ads, including SDK-served and house ads.
+    - Compare the result with the Contains ads answer saved in Play Console (human step; see manualEvidence).
+  validEquivalents:
+    - Cross-promotion in a More Apps section (source exception, as stated in the rule)
+  failSignals:
+    - App displays ads and the declaration says no
+    - Ad SDK is present in a shipped build and the declaration says no
+  passSignals:
+    - Declaration matches the presence of ads in shipped builds
+  manualEvidence: "Play Console: the Contains ads answer as saved (App content section; verify menu path). Supply the saved answer and the date it was last saved."

@@ -1,0 +1,59 @@
+id: APL-BLD-003
+version: 1.0.0
+title: Age rating questions answered for the updated rating system
+category: store-compliance
+subcategory: build
+status: active
+classification: mandatory
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+technologies:
+  - universal
+verificationMethods:
+  - manual
+implementationStatus: manual-only
+applicability:
+  appSubmittedToAppStore: true
+intent: Upcoming Requirements (January 31, 2026) says developers were to answer the updated age rating questions to avoid submission interruption.
+checks:
+  - Confirm the answers in App Store Connect.
+acceptanceCriteria:
+  - Questions answered for the app.
+exceptions:
+  - None.
+falsePositiveIndicators:
+  - Apps no longer on sale.
+evidence:
+  required:
+    - ascScreenshot
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-upcoming-requirements
+    section: "January 31, 2026: Age Rating Updates"
+    verifiedOn: 2026-11-30
+effectiveFrom: 2026-01-31
+requires:
+  - mobileApp
+audit:
+  mode: manual
+  discover:
+    - No source evidence; the answers live in App Store Connect.
+  procedure:
+    - A human opens the Age Rating questionnaire for the app in App Store Connect (on the app's age rating section, not automated).
+    - Compare each answer with the app's real content, including user-generated content and web content features visible in source.
+    - Record the rating that App Store Connect displays and the date the questionnaire was answered.
+  validEquivalents:
+    - Questionnaire answered in the updated rating system for the current version.
+  failSignals:
+    - Questionnaire still on the pre-update answers, or answers contradict features found in the code.
+  passSignals:
+    - Questionnaire answered in the updated system and consistent with code features.
+  manualEvidence: "App Store Connect, the app's Age Rating questionnaire: screenshot of the completed answers and the resulting rating, plus the answering person and date. Never automate App Store Connect; a human completes this by hand."

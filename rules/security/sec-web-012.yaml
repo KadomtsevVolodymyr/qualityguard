@@ -1,0 +1,66 @@
+id: SEC-WEB-012
+version: 1.0.0
+title: Target blank links set rel noopener
+category: security
+subcategory: web
+status: active
+classification: optional
+severity: informational
+fixRisk: trivial
+autofix: none
+owner: qualityguard-core
+platforms:
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  rendersExternalLinks: true
+intent: Prevent reverse tabnabbing from external links.
+checks:
+  - Check external links using target blank for rel noopener noreferrer
+  - Review dynamically created anchors
+acceptanceCriteria:
+  - External links with target blank include noopener
+exceptions:
+  - Links to same-origin trusted pages
+falsePositiveIndicators:
+  - Modern browsers imply noopener but explicit is preferred
+evidence:
+  required:
+    - fileLocation
+    - linkSnippet
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-cheatsheets
+requires:
+  - webUi
+audit:
+  mode: ai-assisted
+  discover:
+    - Anchor tags with target="_blank" in JSX, templates, and Markdown renderers
+    - Dynamic anchors created in JS with target set to _blank
+    - External link components and markdown link rendering options
+  procedure:
+    - Find static and dynamically created links with target _blank
+    - Check the rel attribute includes noopener and noreferrer, or that the app targets browsers where noopener is implied and documents that choice
+    - Check markdown and user-content link renderers that add target _blank
+    - Report only external links without noopener
+  validEquivalents:
+    - Modern browser implied noopener when the project documents that it targets those browsers
+    - Internal links that do not use target _blank
+  failSignals:
+    - <a target="_blank" href="https://external"> with no rel attribute
+    - Markdown renderer adds target _blank without rel
+  passSignals:
+    - rel="noopener noreferrer" on external target _blank links
+    - Link component adds rel automatically
+agentConditions: []

@@ -1,0 +1,66 @@
+id: TQA-MUT-008
+version: 1.0.0
+title: Tests detect swallowed or altered error handling
+category: testing
+subcategory: mutation-robustness
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - runtime
+  - ai-assisted
+implementationStatus: ai-instructed
+applicability:
+  hasAutomatedTests: true
+requires:
+  - automatedTests
+audit:
+  mode: runtime
+  discover:
+    - "catch blocks: catch (e) {}, except Exception: pass, rescue => e, Flutter onError returning a default, .catch(() =>, Swift do/try/catch with empty catch, Kotlin runCatching, Go if err != nil { return nil }, Retrofit onFailure without UI state"
+  procedure:
+    - List catch, rescue, onError and error-return branches in the unit under test.
+    - For each, find a test that forces the error (throw, reject, 500 response, timeout) and asserts the visible result.
+    - Run the mutation that replaces each handler body with a silent return (see runtimeCheck).
+    - Rule out errors handled by a shared handler with its own tests.
+  validEquivalents:
+    - Shared error boundary with its own tests
+    - Documented best-effort cleanup
+  failSignals:
+    - Mutant that removes the error state transition survives
+    - Error mapped to a success state with no test
+  passSignals:
+    - Forced-error tests assert visible results
+    - Handler mutants killed
+  runtimeCheck: Run `qualityguard tests mutate <path> --cmd "<test command>" --allow-execute` on the module and record surviving mutants inside error handlers.
+intent: An error handler that quietly returns a default makes failures look like success, and no test notices when the handler's visible result disappears.
+checks:
+  - List error handlers in the unit under test.
+  - Check that a test forces each error and asserts the handler's visible result.
+acceptanceCriteria:
+  - Each error handler has a test that forces the error and asserts a visible result (message, retry state, rethrow or logged state), and replacing the handler body is detected.
+exceptions:
+  - Errors handled by a shared handler that has its own tests
+falsePositiveIndicators:
+  - Intentionally ignored errors documented with a reason, such as best-effort cleanup
+evidence:
+  required:
+    - fileLocation
+    - errorHandler
+    - mutationResultOrHypothesis
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references: []

@@ -1,0 +1,68 @@
+id: PAY-WHK-007
+version: 1.0.0
+title: Amount calculated server-side
+category: payments
+subcategory: webhooks-server
+status: active
+classification: conditional
+severity: critical
+fixRisk: high
+autofix: none
+owner: qualityguard-core
+platforms:
+  - web
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  paymentWebhooks: true
+intent: Prevent price tampering.
+checks:
+  - Check charge amounts derive from server catalog, not client-supplied values.
+acceptanceCriteria:
+  - Client cannot set price.
+exceptions:
+  - Donation flows with user-chosen amounts validated by limits.
+falsePositiveIndicators:
+  - The behavior 'Amount calculated server-side' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: stripe-webhooks
+  - sourceId: stripe-idempotency
+  - sourceId: owasp-masvs
+requires:
+  - paymentProvider
+audit:
+  mode: ai-assisted
+  discover:
+    - "**/*.{ts,js,py,go,rb,php,java,kt,cs,dart,swift}"
+    - amount, unit_amount, amount_cents, total, price_id, priceId, line_items
+    - req.body.amount, request.json amount, request.query amount, params amount
+    - checkout.sessions.create, paymentIntents.create, charges.create calls
+  procedure:
+    - Find each code path that creates a charge or checkout session.
+    - Trace the amount or price source back to its origin.
+    - Confirm the amount comes from the server catalog or database by product id, or that a client-supplied amount is validated against server-side limits.
+    - Flag any amount read directly from the request body, query string or client state.
+  validEquivalents:
+    - Donation flow where the user picks an amount that the server validates against min and max limits
+    - Client sends a product id and the server resolves the price
+  failSignals:
+    - Charge amount is read from the request body and passed to the provider
+    - Client-supplied price id is used without a check against the server catalog
+  passSignals:
+    - Server resolves the price from its catalog by product id and ignores or validates any client amount
+  runtimeCheck: Submit a checkout request with a modified amount or price id; confirm the created session uses the catalog price or the request is rejected.

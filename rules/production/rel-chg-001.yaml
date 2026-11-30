@@ -1,0 +1,63 @@
+id: REL-CHG-001
+version: 1.0.0
+title: Changelog or release notes maintained
+category: production
+subcategory: chg
+status: active
+classification: optional
+severity: low
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - universal
+technologies:
+  - universal
+verificationMethods:
+  - manual
+  - ai-assisted
+implementationStatus: ai-instructed
+applicability:
+  shipsToProduction: true
+intent: Users and operators need to know what changed.
+checks:
+  - Check each release has notes describing changes and migrations.
+acceptanceCriteria:
+  - Release notes accompany each version.
+exceptions:
+  - Internal continuous deployments with commit history.
+falsePositiveIndicators:
+  - Notes are generated from conventional commits.
+evidence:
+  required:
+    - fileLocation
+    - affectedConfiguration
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: google-sre-book
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - CHANGELOG.md, CHANGELOG, RELEASE_NOTES.md, release notes directories
+    - "release automation: release-please config, semantic-release config, .github/release.yml"
+    - "store release notes sources: Fastlane release_notes, whatsnew directories"
+    - migration notes in changelog or docs
+  procedure:
+    - Find the changelog, release notes files or generated notes configuration.
+    - Confirm the latest release version has an entry describing changes.
+    - Confirm the entry mentions migrations or breaking changes when the release includes them.
+    - For store builds, check that the release-notes source used by the release lane is populated.
+  validEquivalents:
+    - Release notes generated from conventional commits or release tooling
+    - Internal continuous deployments with commit history (per exceptions)
+  failSignals:
+    - Latest release version has no changelog or notes entry
+    - Notes omit migrations or breaking changes for a release that includes them
+  passSignals:
+    - Each release version has a notes entry or generated notes that list changes and migrations
+  manualEvidence: Release notes for the last production release as published in the store or release page, if they are kept outside the repository.

@@ -1,0 +1,67 @@
+id: NTF-PRM-003
+version: 1.0.0
+title: Denied permission has recovery path
+category: notifications
+subcategory: permission-token
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  pushNotifications: true
+intent: Avoid dead ends after denial.
+checks:
+  - Check the app explains and links to system settings after permanent denial.
+acceptanceCriteria:
+  - User can reach settings to enable notifications.
+exceptions:
+  - Apps with no notification-dependent feature.
+falsePositiveIndicators:
+  - The behavior 'Denied permission has recovery path' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: fcm-docs
+  - sourceId: apns-docs
+  - sourceId: android-notif-perm
+requires:
+  - pushNotifications
+  - runtimePermissions
+audit:
+  mode: ai-assisted
+  discover:
+    - "Android: shouldShowRequestPermissionRationale, permanently denied state, Settings intent ACTION_APP_NOTIFICATION_SETTINGS in **/*.kt"
+    - "iOS: getNotificationSettings, authorizationStatus .denied, UIApplication.openSettingsURLString or openNotificationSettingsURLString in **/*.swift"
+    - "Flutter: openAppSettings, permission_handler denied or permanentlyDenied checks in lib/**/*.dart"
+  procedure:
+    - Find the handling for a denied notification permission (the result of the request or the current status).
+    - Check whether the app explains the consequence and links to system settings after a permanent denial.
+    - Check whether the app offers a non-blocking recovery path (for example a settings link in notification preferences).
+    - Rule out apps with no notification-dependent feature, which the rule lists as an exception.
+  validEquivalents:
+    - Settings deep link shown with an explanation after a denial
+    - Recovery path in an in-app notification settings screen that opens system settings
+    - Apps without notification-dependent features, listed as an exception
+  failSignals:
+    - After a permanent denial, the app shows nothing that lets the user enable notifications again
+    - A denied status is treated as an error loop that prompts repeatedly
+  passSignals:
+    - A denied permission shows an explanation and a settings link

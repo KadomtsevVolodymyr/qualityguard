@@ -1,0 +1,73 @@
+id: UI-TXT-002
+version: 1.0.0
+title: Price and action rows do not collide on narrow screens
+category: usability
+subcategory: text-layout
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appHasTextAndActionRows: true
+intent: Keep a price or label and its action button from overlapping on the smallest supported widths.
+checks:
+  - Find rows that place a price, label or status next to a button or icon action
+  - Check whether the row uses flexible or wrapping slots for the text and fixed slots for the action
+  - Check the behaviour at about 320 px or 360 dp width with the largest text size
+acceptanceCriteria:
+  - The text and action in a row never overlap and the action stays tappable
+  - On narrow widths the row wraps or stacks rather than pushing the action out
+exceptions:
+  - Rows that are only shown on tablet or desktop widths
+falsePositiveIndicators:
+  - A wrapping layout (Wrap, flex-wrap) is applied to the row
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+    - reproductionSteps
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: apple-hig-layout
+  - sourceId: material-design
+requires: []
+agentConditions:
+  - The app shows prices or labels beside action buttons in list rows, cards or carts
+audit:
+  mode: ai-assisted
+  discover:
+    - "Flutter: Row with Text and ElevatedButton or IconButton without Expanded, Flexible or Wrap in lib/**/*.dart"
+    - "SwiftUI: HStack with Text and Button without layoutPriority in **/*.swift"
+    - "Compose: Row with Text and Button without Modifier.weight in **/*.kt"
+    - "Web: flex row with fixed widths on text and button in **/*.css, **/*.tsx"
+  procedure:
+    - List rows that place text or a price next to an action control
+    - Check whether the text slot is flexible and the action slot is fixed
+    - Estimate the row width at the smallest supported width with the largest text size
+    - Check whether the action can overlap or leave the screen
+  validEquivalents:
+    - Row where the text is Expanded and the action keeps its intrinsic width
+    - Row that wraps or stacks below a width breakpoint
+  failSignals:
+    - On a 320 px or 360 dp width, a price or label and an action button in one Row overlap, wrap into the button or push the button off the row
+    - A row uses fixed widths that add up to more than the screen, so the trailing button is cut
+  passSignals:
+    - At the smallest supported width and largest text size, text and actions do not overlap and each action stays tappable
+  runtimeCheck: Set the device to 320 pt width with the largest text size and open cart rows, product cards and list rows that show a price with an action. Confirm no overlap and that the action remains tappable.

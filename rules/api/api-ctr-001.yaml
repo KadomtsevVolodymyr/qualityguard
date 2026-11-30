@@ -1,0 +1,66 @@
+id: API-CTR-001
+version: 1.0.0
+title: Published contract matches implementation
+category: api
+subcategory: ctr
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  publishesApiContract: true
+intent: Drift between OpenAPI or proto files and real behavior misleads clients and generated SDKs.
+checks:
+  - Compare declared routes, required fields and response codes to handler behavior.
+acceptanceCriteria:
+  - Contract and code agree, ideally verified automatically in CI.
+exceptions:
+  - Contracts explicitly marked as draft.
+falsePositiveIndicators:
+  - Spec is generated from code at build time.
+evidence:
+  required:
+    - fileLocation
+    - affectedEndpoint
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: openapi-spec
+requires:
+  - httpServer
+agentConditions:
+  - Project publishes an API contract (OpenAPI, AsyncAPI, protobuf or GraphQL schema) that external or separate clients rely on
+audit:
+  mode: ai-assisted
+  discover:
+    - "Contract files: openapi.yaml, openapi.json, swagger.*, *.proto, schema.graphql, asyncapi.yaml, docs/api/**"
+    - "Generation hooks: swagger-jsdoc, @nestjs/swagger, FastAPI auto docs, springdoc, Swashbuckle, oapi-codegen, buf generate"
+  procedure:
+    - Locate the published contract and the handler or controller it describes.
+    - Compare declared paths, methods, required fields, response codes and types against the handler code.
+    - Check whether the contract is generated from code at build time (then the drift check is that generation runs in CI) or verified by a test or CI job.
+  validEquivalents:
+    - Spec generated from code annotations or decorators during build
+    - Contract tests that validate responses against the spec in CI
+    - Contract explicitly marked draft or experimental
+  failSignals:
+    - Declared route missing from the implementation or implemented route missing from the spec
+    - Spec marks a field required that the handler never returns, or the reverse
+    - Spec lists 200 only while the handler returns 201 or 204 for the same operation
+  passSignals:
+    - Each declared route, method, required field and status code matches the handler
+    - CI or build step regenerates or validates the contract

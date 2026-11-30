@@ -1,0 +1,62 @@
+id: API-WSK-004
+version: 1.0.0
+title: Client reconnect with resume semantics
+category: api
+subcategory: wsk
+status: active
+classification: recommendation
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - websocket
+verificationMethods:
+  - static
+  - ai-assisted
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  usesWebSockets: true
+intent: Clients that reconnect without backoff or resume miss events and stampede the server.
+checks:
+  - Check reconnection uses jittered backoff and a cursor or last-event ID to recover missed messages.
+acceptanceCriteria:
+  - Reconnects do not duplicate or lose events beyond documented limits.
+exceptions:
+  - Ephemeral presence indicators.
+falsePositiveIndicators:
+  - Server-sent snapshots on reconnect replace missed history.
+evidence:
+  required:
+    - fileLocation
+    - affectedEndpoint
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: rfc-6455
+requires:
+  - websockets
+audit:
+  mode: ai-assisted
+  discover:
+    - "Client reconnect code: reconnect, retry, onclose handlers, setTimeout reconnect loops, socket.io reconnectionDelay, reconnectionDelayMax, backoff options, web_socket_channel reconnect logic"
+    - "Resume fields: lastEventId, last_event_id, cursor, since, sequence numbers on messages, snapshot-on-connect endpoints"
+  procedure:
+    - Find client reconnect logic and check it uses increasing delays with random jitter rather than a fixed or immediate retry.
+    - Check the client sends a last-event id or cursor on reconnect and the server replays missed messages or sends a snapshot.
+    - Check that duplicate or missing events are handled within the documented limits.
+  validEquivalents:
+    - Server-sent snapshot on reconnect that replaces missed history
+    - Ephemeral presence indicators where missed updates are acceptable
+  failSignals:
+    - Client reconnects in a tight loop with no delay
+    - Reconnect re-subscribes without a cursor so events during the gap are lost silently
+  passSignals:
+    - Reconnect uses jittered backoff and a cursor or snapshot recovers missed messages

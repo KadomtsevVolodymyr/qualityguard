@@ -1,0 +1,45 @@
+topics:
+  - name: pay-purchase-flow
+    summary: in-app purchase flow in mobile and web projects against the linked QualityGuard rules
+    rules:
+      - PAY-PUR-001
+      - PAY-PUR-002
+      - PAY-PUR-003
+      - PAY-PUR-004
+      - PAY-PUR-005
+      - PAY-PUR-006
+      - PAY-PUR-007
+      - PAY-PUR-008
+      - PAY-PUR-009
+      - PAY-PUR-010
+      - UX-TXT-001
+      - TPS-RES-002
+  - name: pay-webhooks-server-verification
+    summary: payment webhooks and server verification in mobile and web projects against the linked QualityGuard rules
+    rules:
+      - PAY-WHK-001
+      - PAY-WHK-002
+      - PAY-WHK-003
+      - PAY-WHK-004
+      - PAY-WHK-005
+      - PAY-WHK-006
+      - PAY-WHK-007
+      - PAY-WHK-008
+      - PAY-WHK-009
+      - PAY-WHK-010
+  - name: sub-entitlements-disclosure
+    summary: subscription entitlements and disclosure in mobile and web projects against the linked QualityGuard rules
+    rules:
+      - SUB-ENT-001
+      - SUB-ENT-002
+      - SUB-ENT-003
+      - SUB-ENT-004
+      - SUB-ENT-005
+      - SUB-ENT-006
+      - SUB-ENT-007
+      - SUB-ENT-008
+      - SUB-ENT-009
+      - SUB-ENT-010
+      - SUB-ENT-011
+      - UX-TXT-002
+      - UX-TXT-003

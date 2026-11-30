@@ -1,0 +1,71 @@
+id: UX-GST-001
+version: 1.0.0
+title: Gestures have visible alternatives
+category: usability
+subcategory: gestures
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appUsesGestures: true
+intent: Make gestures discoverable and replaceable.
+checks:
+  - Find swipe, pinch, rotate, long-press, drag and edge-swipe gesture handlers
+  - For each gesture-only action, find a visible control, menu item or accessibility custom action that performs the same action
+  - Flag any action reachable only by gesture
+acceptanceCriteria:
+  - Each gesture-driven action has a visible control, menu entry or accessibility action
+  - Gesture alternatives are reachable by keyboard or assistive technology where those are supported
+exceptions:
+  - Platform-standard gestures such as scroll, back swipe and pull-to-refresh
+  - Drawing, map and canvas surfaces where the gesture is the primary interface and key actions still have visible controls
+falsePositiveIndicators:
+  - The visible button exists elsewhere on the same screen (confirm it performs the same action)
+  - The gesture handler is a library default whose action the app also exposes as a control
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-hig-gestures
+  - sourceId: wcag22
+audit:
+  mode: ai-assisted
+  discover:
+    - "Dart: GestureDetector, Dismissible, onHorizontalDragEnd, onVerticalDragUpdate, onScaleUpdate, Slidable"
+    - "Swift: .gesture, DragGesture, .swipeActions, UISwipeGestureRecognizer, UIPinchGestureRecognizer"
+    - "Kotlin/Compose: pointerInput, detectDragGestures, draggable, SwipeToDismissBox; Android Views: GestureDetector, ScaleGestureDetector, OnTouchListener"
+    - "Web/React: onTouchStart, onPointerDown with swipe logic, Hammer.js, react-swipeable, Pointer Events handlers"
+  procedure:
+    - List every gesture handler and the action it triggers
+    - For each action, search the same screen and its menus for a visible control or menu item that performs it
+    - Check the accessibility tree offers a custom action or button for the same action where the gesture is the only path
+    - Before reporting, confirm the gesture is not a platform default handled by the framework or OS (see exceptions)
+  validEquivalents:
+    - Visible delete, reorder or archive button alongside the swipe action
+    - Accessibility custom actions (Semantics customSemanticsActions, accessibilityActions) that mirror the gesture
+    - Gesture used only for scroll, back navigation or pull-to-refresh that the platform already provides
+  failSignals:
+    - Delete, archive or reorder is only reachable by swipe or drag with no button, menu or accessibility action
+    - Pinch or rotate is the only way to change a value with no control
+  passSignals:
+    - Each gesture action has a visible button, menu item or accessibility action performing the same behavior
+    - Gesture handlers only implement platform-standard scroll, navigation or refresh

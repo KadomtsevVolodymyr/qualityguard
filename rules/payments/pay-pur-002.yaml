@@ -1,0 +1,71 @@
+id: PAY-PUR-002
+version: 1.0.0
+title: Entitlement verified server-side
+category: payments
+subcategory: purchases
+status: active
+classification: conditional
+severity: critical
+fixRisk: high
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  inAppPurchases: true
+intent: Prevent client-side fraud.
+checks:
+  - Check receipts or purchase tokens are verified on a server before granting paid access.
+acceptanceCriteria:
+  - Entitlement derives from server verification.
+exceptions:
+  - Offline-only low-risk cosmetics documented.
+falsePositiveIndicators:
+  - The behavior 'Entitlement verified server-side' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: storekit-docs
+  - sourceId: play-billing
+  - sourceId: app-store-review
+requires:
+  - purchases
+audit:
+  mode: ai-assisted
+  discover:
+    - "**/*.{dart,kt,java,swift,ts,tsx,js,py,go,rb,php}"
+    - purchaseToken, purchase_token, transactionId, signedTransactionInfo, jws, receipt data sent to an API
+    - androidpublisher, purchases.products.get, purchases.subscriptionsv2, App Store Server API, Transaction.verify
+    - server route or handler that receives a purchase and writes entitlement or plan fields
+  procedure:
+    - Find where the client sends purchaseToken, transaction id or signed transaction data to the backend.
+    - Open the backend handler and confirm it calls the Google Play Developer API or the App Store Server API (or verifies the Apple JWS signature) before writing any entitlement record.
+    - Grep the client for assignments that set premium, plan or entitlement flags directly after a purchase callback without a backend round trip.
+    - Treat client-only StoreKit 2 Transaction.verify or Play local checks as insufficient for paid features unless the backend independently records the entitlement.
+    - First confirm a backend or server-gated content exists; if none exists, on-device entitlement is accepted and no finding is reported
+  validEquivalents:
+    - Entitlement provider (RevenueCat or similar) whose server validates receipts and is queried as the source of truth
+    - Server-to-server notifications that re-verify entitlement before access is granted
+    - On-device entitlement derived from the store purchase stream when the app has no backend and no server-gated content
+  failSignals:
+    - Paid feature unlocks from the purchase callback alone with no request carrying the purchase token to a backend
+    - Backend writes an entitlement from a client-supplied flag, price or product id without calling Google or Apple
+  passSignals:
+    - Backend validates the purchase token or signed transaction with the store API before writing entitlement
+    - Client reads entitlement state from the backend response, not from local purchase data
+  runtimeCheck: Send a forged or replayed purchase token and an altered signed transaction to the verification endpoint; confirm each is rejected and no entitlement row is created or changed.

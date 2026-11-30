@@ -1,0 +1,61 @@
+id: APL-MET-002
+version: 1.0.0
+title: Reviewer has demo account and live backend
+category: store-compliance
+subcategory: metadata
+status: active
+classification: mandatory
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+technologies:
+  - universal
+verificationMethods:
+  - manual
+implementationStatus: manual-only
+applicability:
+  appRequiresLogin: true
+intent: 2.1(a) requires demo account info and a running back end for review.
+checks:
+  - Confirm review notes contain working credentials and the production-like backend is up during review.
+acceptanceCriteria:
+  - Reviewer can sign in and exercise all features.
+exceptions:
+  - Built-in demo mode with prior Apple approval.
+falsePositiveIndicators:
+  - Social login only with a provided test account.
+evidence:
+  required:
+    - reviewNotes
+    - backendStatus
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-app-review-guidelines
+    section: 2.1(a)
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+  - userAuthentication
+audit:
+  mode: manual
+  discover:
+    - "No source evidence for reviewer credentials; triage only: login screens in lib/**, **/*Login*.swift, auth config in the backend."
+  procedure:
+    - Confirm the app requires login (triage from auth screens and the auth provider).
+    - A human creates or confirms a demo reviewer account on the production backend that works in the submitted build.
+    - A human enters the demo credentials in the App Store Connect review information fields and confirms the backend answers during review.
+    - Record the account owner, expiry and the test scenario.
+  validEquivalents:
+    - Sign in with Apple or another provider where review access is granted by a reviewer-only flow documented in the review notes.
+  failSignals:
+    - Review credentials missing, expired, or not working against the live backend.
+  passSignals:
+    - Working demo credentials on the live backend are entered in the review information.
+  manualEvidence: "App Store Connect review information for the version: the demo login fields filled in, plus a dated check from a clean device that the demo login works on the live backend. Performed by a human; do not automate App Store Connect."

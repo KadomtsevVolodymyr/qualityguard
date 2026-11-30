@@ -1,0 +1,63 @@
+id: BE-ERR-003
+version: 1.0.0
+title: No silently swallowed errors
+category: backend
+subcategory: err
+status: active
+classification: conditional
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: static-validator
+applicability:
+  hasErrorHandling: true
+intent: Empty catch blocks and ignored return errors hide failures until data is already wrong.
+checks:
+  - Search for empty catch blocks, discarded error returns and fire-and-forget promises without a handler.
+acceptanceCriteria:
+  - Every caught error is logged, rethrown, or converted into an explicit result with a comment explaining intent.
+exceptions:
+  - Best-effort cleanup such as closing an already closed handle.
+falsePositiveIndicators:
+  - The catch block increments a metric or records the error elsewhere.
+evidence:
+  required:
+    - fileLocation
+    - affectedHandler
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: google-sre-book
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "Empty catch blocks: catch {}, catch (e) {}, except: pass, except Exception: pass, if err != nil { } blocks, rescue => nil"
+    - "Ignored results: discarded error returns (Go _ = f(), unawaited promises, .catch(() => {}), ignored Result or Either values, fire-and-forget async calls"
+  procedure:
+    - Grep for empty or comment-only catch and except blocks and for assignments that discard an error return.
+    - For each hit, check whether the failure is logged, rethrown, converted into an explicit result, or recorded in a metric.
+    - Confirm the intent is documented next to the code before accepting an ignore.
+  validEquivalents:
+    - Best-effort cleanup such as closing an already closed handle, with a comment stating intent
+    - catch block that increments a metric or logs at warn with the error attached
+    - Intentional ignore of an error with a documented reason
+  failSignals:
+    - catch or except block that is empty or only pass, with no log and no rethrow
+    - Promise created without await or .catch in request-handling code
+    - Error return assigned to _ in code that writes data
+  passSignals:
+    - Each caught error is logged, rethrown or converted into an explicit result
+    - Ignored errors carry a comment explaining why ignoring is safe

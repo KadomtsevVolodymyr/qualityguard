@@ -1,0 +1,67 @@
+id: SUB-ENT-011
+version: 1.0.0
+title: Offline entitlement grace bounded
+category: subscriptions
+subcategory: entitlements-disclosure
+status: active
+classification: recommendation
+severity: low
+fixRisk: trivial
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  subscriptions: true
+intent: Allow offline use without perpetual access.
+checks:
+  - Check cached entitlement has bounded validity offline.
+acceptanceCriteria:
+  - Offline access expires after bound.
+exceptions:
+  - Fully free apps.
+falsePositiveIndicators:
+  - The behavior 'Offline entitlement grace bounded' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: storekit-docs
+  - sourceId: play-billing
+  - sourceId: app-store-review
+agentConditions:
+  - App sells auto-renewing subscriptions or time-limited access plans
+audit:
+  mode: ai-assisted
+  discover:
+    - "**/*.{dart,kt,java,swift,ts,tsx,js}"
+    - "local entitlement cache: SharedPreferences, UserDefaults, Keychain, EncryptedSharedPreferences, localStorage, Hive, Room"
+    - "cache fields: lastVerifiedAt, verifiedAt, cachedUntil, offlineExpiry, cache_expiry"
+    - offline or connectivity checks in the access path
+  procedure:
+    - Find where entitlement state is cached on the device.
+    - Confirm the cache stores a verification time or expiry.
+    - Confirm the access check rejects a cache older than the defined bound while offline.
+  validEquivalents:
+    - Fully free apps with no paid content
+    - Apps that require online verification for all paid access
+  failSignals:
+    - Cached paid flag has no timestamp or expiry and is trusted indefinitely
+    - Offline access depends only on the cached flag with no bound
+  passSignals:
+    - Cache has a bounded validity that the access check enforces on each use
+  runtimeCheck: Verify a subscription while online, enable airplane mode, advance the device clock past the defined bound, relaunch, and confirm paid content locks.

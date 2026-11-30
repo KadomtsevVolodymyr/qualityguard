@@ -1,0 +1,70 @@
+id: SEC-MOB-004
+version: 1.0.0
+title: JavaScript bridges expose minimal API
+category: security
+subcategory: mobile-platform
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - ai-assisted
+implementationStatus: ai-instructed
+applicability:
+  usesJavascriptBridge: true
+intent: Exposed native methods are callable by any script in the WebView.
+checks:
+  - Review addJavascriptInterface and message handlers
+  - Check origin checks before executing bridge actions
+acceptanceCriteria:
+  - Bridge exposes narrow methods and validates origin
+  - No generic native method execution
+exceptions:
+  - Bridges for first-party bundled pages
+falsePositiveIndicators:
+  - Origin verification in handler
+evidence:
+  required:
+    - fileLocation
+    - bridgeMethods
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-masvs
+requires:
+  - webViewContent
+audit:
+  mode: ai-assisted
+  discover:
+    - "Android: addJavascriptInterface, @JavascriptInterface annotated methods, WebMessageListener"
+    - "iOS: WKScriptMessageHandler add(_:name:), userContentController didReceive message"
+    - "Flutter: addJavaScriptHandler, javascriptChannels; React Native: onMessage, injectedJavaScript"
+  procedure:
+    - List every bridge object and message handler name exposed to the WebView
+    - "Check the exposed methods: a narrow set of named actions or a generic method that runs arbitrary code, opens paths, or reads storage"
+    - Check that the handler verifies the message origin, for example via the frame origin or the WebViewCompat allowed origin list
+    - Confirm bridges are only attached to WebViews that load first-party content
+  validEquivalents:
+    - Bridge exposing one narrow method that takes a validated enum
+    - Origin-checked handler serving only first-party pages
+  failSignals:
+    - addJavascriptInterface on a WebView that loads remote or user-supplied URLs
+    - Generic bridge method that executes commands, reads files, or returns tokens
+    - Handler with no origin verification
+  passSignals:
+    - Bridge methods are narrow named actions with typed arguments
+    - Origin verified before every handled message
+agentConditions:
+  - WebView loads remote pages that can reach the bridge

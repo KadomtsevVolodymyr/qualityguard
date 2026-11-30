@@ -1,0 +1,24 @@
+name: vue
+title: Vue (with Nuxt notes)
+kind: framework
+status: guidance
+detects:
+  files: ["**/*.vue", "vite.config.{ts,js,mjs}", "nuxt.config.{ts,js}"]
+  dependencies: ["vue", "nuxt", "vue-router", "pinia"]
+  content: ["defineComponent", "<script setup", "createApp(", "useRoute(", "useFetch(", "useAsyncData(", "defineNuxtConfig"]
+capabilities:
+  detection: true
+  aiGuidance: true
+  staticValidators:
+    - SEC-STO-006
+    - SEC-WEB-001
+  runtime: false
+limitations:
+  - "Executable validators: SEC-STO-006, SEC-WEB-001. JavaScript, TypeScript, JSX and TSX are parsed with the TypeScript compiler AST for part of these checks; HTML, Vue and Svelte templates and other languages are matched by patterns. Everything else is review-only."
+  - "Covers Vue 3 SPAs (Vite) and Nuxt 3 notes in the same file. Nuxt-specific sections apply only when nuxt is a dependency."
+  - "Vue 2 (Options API, Vue Router 3) is not covered beyond the basics."
+versionNotes:
+  - "Vue 3 is the current major. Composition API with <script setup> is the idiomatic style; Options API is valid."
+  - "Nuxt 3 and later use the same Vue 3 runtime. Nuxt 4 changed the default app directory to app/. Verify against current docs."
+  - "Vue Router 4 API: createRouter, createWebHistory, onBeforeRouteLeave, router.onError. Verify names against current docs."
+guidance: guidance.md

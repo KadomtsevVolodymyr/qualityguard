@@ -1,0 +1,66 @@
+id: WEB-SSR-001
+version: 1.0.0
+title: Hydration mismatches avoided
+category: web
+subcategory: ssr-routing
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  serverRendering: true
+intent: Prevent broken interactivity.
+checks:
+  - Check server and client render the same markup without nondeterministic values.
+acceptanceCriteria:
+  - No hydration warnings.
+exceptions:
+  - Intentionally client-only components.
+falsePositiveIndicators:
+  - The behavior 'Hydration mismatches avoided' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: react-hydrate
+  - sourceId: web-perf
+  - sourceId: mdn-csp
+requires:
+  - serverRendering
+audit:
+  mode: runtime
+  discover:
+    - "**/*.{tsx,jsx,vue,svelte,astro}"
+    - Date.now(), new Date(), Math.random(), crypto.randomUUID() inside render code
+    - typeof window checks in render paths, localStorage or navigator reads during render
+    - suppressHydrationWarning, useId, dangerouslySetInnerHTML
+  procedure:
+    - Find components rendered on the server that read browser-only or nondeterministic values during render.
+    - Confirm such values are deferred to effects, guarded, or stable across server and client.
+    - Run each server-rendered route in a development build and capture hydration warnings from the console.
+  validEquivalents:
+    - Components marked client-only that are not part of server markup
+    - suppressHydrationWarning on a single deliberate element (for example, a timestamp)
+  failSignals:
+    - Server-rendered markup reads Date.now, Math.random or a browser value directly during render
+    - Hydration mismatch warning appears in the development console
+  passSignals:
+    - Server and client render identical markup and no hydration warning appears
+  runtimeCheck: Load every server-rendered route in a development build, capture console messages, and confirm no hydration mismatch warnings.

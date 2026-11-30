@@ -1,0 +1,68 @@
+id: ACC-SRD-003
+version: 1.0.0
+title: Images and icons are labeled or hidden
+category: accessibility
+subcategory: screen-reader
+status: active
+classification: conditional
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: static-validator
+applicability:
+  appShowsImages: true
+intent: Avoid noise from decoration and gaps from meaningful graphics.
+checks:
+  - Check semantic exclusion for decoration
+  - Check labels for meaningful graphics
+acceptanceCriteria:
+  - Decorative items are skipped
+  - Meaningful ones have concise labels
+exceptions:
+  - Text rendered in images where alt is separate
+falsePositiveIndicators:
+  - CMS text
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: wcag22
+  - sourceId: android-accessibility
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "Flutter: Image, Image.asset, Image.network, Icon with semanticLabel, ExcludeSemantics, Semantics(image:) in lib/**/*.dart"
+    - "SwiftUI: Image(decorative:), .accessibilityLabel, .accessibilityHidden in **/*.swift"
+    - "Compose: Image contentDescription = null or text, Icon contentDescription, Modifier.semantics in **/*.kt"
+    - "Web: img alt attributes, aria-hidden on decorative svg, role=img with aria-label in **/*.tsx, **/*.html"
+  procedure:
+    - List images and icons on each screen and classify each as decorative (no meaning) or informative (carries meaning or a function).
+    - "Check decorative ones are excluded from semantics (aria-hidden, alt empty, decorative: true, contentDescription null, ExcludeSemantics)."
+    - Check informative ones have a concise label that conveys the meaning, not the file name.
+    - Rule out CMS-provided alt text or image text fields that the app passes through, after reading the data source.
+  validEquivalents:
+    - Decorative image with an empty alt, aria-hidden or excludeFromSemantics
+    - Informative image with an alt or semantic label that describes its meaning
+    - Text rendered in an image where separate alt text carries the same text (the rule excludes these)
+  failSignals:
+    - A decorative image is announced with its file name or a generic label such as 'image'
+    - An informative icon or image has no label, so its meaning is not available
+  passSignals:
+    - Decorative images are skipped and informative images have a concise, meaningful label

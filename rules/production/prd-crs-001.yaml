@@ -1,0 +1,66 @@
+id: PRD-CRS-001
+version: 1.0.0
+title: Crash reporting active in release builds
+category: production
+subcategory: crs
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - universal
+technologies:
+  - mobile
+  - web
+  - backend
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  shipsToProduction: true
+intent: Release crashes without reporting are invisible until users complain.
+checks:
+  - Check release builds initialise crash reporting with symbol upload and privacy-safe context.
+acceptanceCriteria:
+  - A test crash in a release candidate appears in the tracker with readable frames.
+exceptions:
+  - Internal builds with other telemetry.
+falsePositiveIndicators:
+  - Platform vendor crash reports are used.
+evidence:
+  required:
+    - fileLocation
+    - affectedConfiguration
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: twelve-factor
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "**/*.{dart,kt,java,swift,m,ts,tsx,js,py,go,rb,php,cs}"
+    - "crash SDK init: Sentry.init, sentry_flutter, SentryFlutter.init, FirebaseCrashlytics, Crashlytics, Bugsnag, Datadog RUM init"
+    - "release pipeline steps: sentry-cli upload, dSYM upload, mapping.txt upload, source map upload, crashlytics upload-symbols"
+    - "crash reporter option callbacks: beforeSend, scrubbing or PII filter settings"
+  procedure:
+    - Find where the crash reporter is initialized in each app entry point, and confirm the init is not gated to debug or development builds.
+    - Find symbol, dSYM, mapping or source map upload in the release pipeline or build scripts.
+    - Check the reporter's data callback (beforeSend or equivalent) for removal of tokens, email addresses and other personal data.
+    - Before reporting, check whether the platform vendor crash channel is documented as the reporting path.
+  validEquivalents:
+    - Platform vendor crash reports (Play Console vitals, App Store crash reports) used as the reporting channel
+    - Other telemetry that captures crashes in internal builds (per exceptions)
+  failSignals:
+    - Crash reporter is initialized only in debug or development builds
+    - Release pipeline has no symbol, dSYM, mapping or source map upload step
+  passSignals:
+    - Reporter initializes in release builds, symbol upload runs in the release pipeline, and personal data is filtered before sending
+  runtimeCheck: In a release candidate, trigger a test crash and confirm it appears in the crash tracker with symbolicated frames.

@@ -1,0 +1,66 @@
+id: OBS-SHD-001
+version: 1.0.0
+title: Graceful shutdown on SIGTERM
+category: observability
+subcategory: shd
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - ai-assisted
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  runsLongLivedProcess: true
+intent: Abrupt termination drops in-flight requests and corrupts jobs.
+checks:
+  - Check the process handles SIGTERM by stopping new work and finishing in-flight work within a deadline.
+acceptanceCriteria:
+  - Rolling deploys complete without client errors.
+exceptions:
+  - Stateless idempotent batch jobs.
+falsePositiveIndicators:
+  - The framework handles shutdown by default.
+evidence:
+  required:
+    - fileLocation
+    - affectedComponent
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: opentelemetry-docs
+  - sourceId: google-sre-book
+requires: []
+agentConditions:
+  - "Process is long-lived: HTTP server, worker, consumer or daemon"
+audit:
+  mode: ai-assisted
+  discover:
+    - "signal handlers: SIGTERM, SIGINT, process.on('SIGTERM'), signal.signal, signal handling in Go signal.Notify, Runtime shutdown hooks"
+    - "shutdown calls: server.close, app.close, stop consumer, graceful shutdown functions"
+    - terminationGracePeriodSeconds and stop timeout settings in Kubernetes or container config
+  procedure:
+    - Find signal handlers in the process entry points.
+    - Confirm SIGTERM stops accepting new work (server close, consumer stop) and waits for in-flight requests or jobs up to a deadline.
+    - Confirm the deadline is shorter than the platform kill timeout.
+  validEquivalents:
+    - Framework that handles SIGTERM drain by default and is configured to do so
+    - Stateless idempotent batch jobs (per exceptions)
+  failSignals:
+    - No SIGTERM handling, so the process exits immediately with requests in flight
+    - Shutdown handler exits without waiting for in-flight work
+  passSignals:
+    - SIGTERM stops new work, drains in-flight work within a deadline, and exits before the platform kill timeout
+  runtimeCheck: Start a slow request, send SIGTERM to the process, and confirm the request completes with 200 before the process exits.

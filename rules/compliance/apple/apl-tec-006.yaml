@@ -1,0 +1,64 @@
+id: APL-TEC-006
+version: 1.0.0
+title: Display ads limited to the main binary
+category: store-compliance
+subcategory: technical
+status: active
+classification: mandatory
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+technologies:
+  - universal
+verificationMethods:
+  - static
+implementationStatus: ai-instructed
+applicability:
+  appShowsAds: true
+intent: 2.5.18 puts display ads in the main binary only, not extensions, widgets or notifications.
+checks:
+  - Check extension targets for ad SDK linkage.
+acceptanceCriteria:
+  - Extensions contain no ads.
+exceptions:
+  - None.
+falsePositiveIndicators:
+  - Ad SDK linked but not initialised in extension.
+evidence:
+  required:
+    - targetList
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-app-review-guidelines
+    section: 2.5.18
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+  - adsSdk
+audit:
+  mode: ai-assisted
+  discover:
+    - pubspec.yaml
+    - ios/Podfile
+    - ios/Podfile.lock
+    - Package.resolved
+    - "**/*ad*"
+    - "**/*banner*"
+    - "**/*interstitial*"
+  procedure:
+    - Find ad SDK integration and ad placement code.
+    - Check whether ad code is loaded from a dynamically downloaded framework or bundle outside the main binary.
+    - Check ads are rendered by SDK code linked into the main app binary.
+  validEquivalents:
+    - Ad SDK linked statically into the app binary.
+  failSignals:
+    - Ad SDK or ad creative loaded from a downloaded framework or remote bundle.
+  passSignals:
+    - Ad code linked into the main binary, with no downloaded ad code.

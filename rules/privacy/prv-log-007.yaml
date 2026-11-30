@@ -1,0 +1,65 @@
+id: PRV-LOG-007
+version: 1.0.0
+title: Support and admin tools mask personal data
+category: privacy
+subcategory: pii-leakage
+status: active
+classification: recommendation
+severity: low
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - ai-assisted
+implementationStatus: ai-instructed
+applicability:
+  hasAdminTools: true
+intent: Least exposure for staff.
+checks:
+  - Check masking and access logging
+acceptanceCriteria:
+  - PII masked by default
+  - Access audited
+exceptions:
+  - Roles needing full
+falsePositiveIndicators:
+  - Break-glass
+evidence:
+  required:
+    - uiLocation
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: gdpr
+requires: []
+agentConditions:
+  - Project has staff-facing admin or support tooling
+audit:
+  mode: ai-assisted
+  discover:
+    - "Admin or support routes: /admin, /support, /internal, /backoffice, impersonate, staff"
+    - "Admin UI rendering user records: UserDetail, CustomerView, user search results, admin tables"
+  procedure:
+    - Find admin and support screens or routes that display user records
+    - Check whether personal fields (email, phone, address, payment data) are masked by default
+    - Check whether reveal actions are restricted by role and written to an audit log
+    - Rule out documented break-glass access that is restricted and audited
+  validEquivalents:
+    - Masked values with an explicit reveal that writes an access audit entry
+    - Full view limited to documented support roles with audit logging
+  failSignals:
+    - Support screen shows full email and phone with no masking and no access record
+    - Reveal action has no audit logging
+  passSignals:
+    - Default masking present and reveal is audited
+    - Access events recorded with actor and target user
+  runtimeCheck: Log in as a support role, open a user record, reveal a masked field, and confirm an audit entry is written.

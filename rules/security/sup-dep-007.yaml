@@ -1,0 +1,66 @@
+id: SUP-DEP-007
+version: 1.0.0
+title: GitHub Actions and CI steps pinned
+category: security
+subcategory: dependencies
+status: active
+classification: recommendation
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  usesGithubActions: true
+intent: Mutable action tags can be hijacked.
+checks:
+  - Check pinning by commit SHA and permissions
+acceptanceCriteria:
+  - Third-party actions pinned
+  - Token permissions minimal
+exceptions:
+  - First-party actions
+falsePositiveIndicators:
+  - Org policy
+evidence:
+  required:
+    - workflowFile
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: slsa
+requires:
+  - ciPipeline
+audit:
+  mode: ai-assisted
+  discover:
+    - ".github/workflows/*.yml uses: lines referencing actions"
+    - Action references with tags such as @v4 or @main versus full 40-character commit SHAs
+    - Workflow permissions blocks, GITHUB_TOKEN permissions, and pull_request_target usage
+  procedure:
+    - "List every uses: reference in each workflow file"
+    - Flag references pinned to a mutable tag or branch (@main, @master, @v1 without SHA) from third parties
+    - "Check the top-level permissions block sets least privilege (contents: read by default)"
+    - Check pull_request_target workflows do not check out and run untrusted PR code
+  validEquivalents:
+    - Actions pinned by full commit SHA with a version comment
+    - First-party actions from the same organization pinned by tag if the org policy allows it
+  failSignals:
+    - "uses: third-party/action@main"
+    - No permissions block and default write token on a workflow that runs on pull requests
+    - pull_request_target checking out PR head and running scripts
+  passSignals:
+    - Third-party actions pinned to a commit SHA
+    - Workflows declare least-privilege permissions
+agentConditions:
+  - Organization policy on action pinning is known

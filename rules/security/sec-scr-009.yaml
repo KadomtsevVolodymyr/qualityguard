@@ -1,0 +1,68 @@
+id: SEC-SCR-009
+version: 1.0.0
+title: Third-party API keys restricted by origin or app
+category: security
+subcategory: secrets
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: manual-only
+applicability:
+  usesRestrictableApiKey: true
+intent: Client-embedded keys such as maps keys should be restricted so stolen copies are useless elsewhere.
+checks:
+  - Check key restrictions by HTTP referrer, bundle ID, package name, or API scope
+  - Verify unrestricted keys are not used from clients
+acceptanceCriteria:
+  - Client-side keys have origin or app restrictions and API scopes
+  - Quota alerts exist for exposed keys
+exceptions:
+  - Vendors that do not support restrictions
+falsePositiveIndicators:
+  - Restriction configured in a cloud console not visible in the repo
+evidence:
+  required:
+    - keyName
+    - restrictionEvidence
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-masvs
+  - sourceId: owasp-cheatsheets
+requires: []
+audit:
+  mode: manual
+  discover:
+    - "Client-embedded API keys: Google Maps key in AndroidManifest.xml or AppDelegate, Firebase API key, map or payment publishable keys, analytics write keys"
+    - "Config where client keys are defined: strings.xml, Info.plist, .env, GoogleService-Info.plist"
+    - Restriction settings only visible in vendor consoles
+  procedure:
+    - List client-embedded keys from config files and source
+    - For each key, confirm the vendor supports restrictions and identify the restriction type (HTTP referrer, bundle ID, package name, API scope)
+    - Check the vendor console for restrictions applied to each key and for quota alerts
+    - Report keys with no restriction, or keys used from clients that the vendor documents as requiring restriction
+  validEquivalents:
+    - Publishable key the vendor documents as safe to ship and that has API scope restrictions
+    - Key restricted to bundle ID and API scope
+  failSignals:
+    - Maps or cloud API key used from the client with no application restriction in the console
+    - Unrestricted key with full API scope in client code
+  passSignals:
+    - Application restriction and API scope limits on each client key
+    - Quota alerts configured
+  manualEvidence: Vendor console export showing application restrictions and API scopes for each client-embedded key, and the quota alert configuration.

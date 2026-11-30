@@ -1,0 +1,71 @@
+id: UX-UNS-001
+version: 1.0.0
+title: Unsaved-changes prompt on leaving edited form
+category: usability
+subcategory: unsaved-changes
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  screenHasMultiFieldEditForm: true
+intent: Stop users from losing a long entry by accident.
+checks:
+  - Find edit and compose screens with multiple fields
+  - Check back, close, cancel and swipe-dismiss handlers compare the current values with the originals before leaving
+  - Check a dirty form asks to save or discard, and a clean form leaves without a prompt
+acceptanceCriteria:
+  - Leaving a dirty form asks the user to save or discard
+  - Clean forms leave without a prompt
+exceptions:
+  - Single-field quick edits where a prompt would cost more than the edit
+falsePositiveIndicators:
+  - Guard provided by a navigation wrapper or PopScope or beforeunload handler that the screen registers (trace it)
+  - Form library dirty state that the screen's back handler consults
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-hig-alerts
+  - sourceId: material-dialogs
+requires:
+  - editableTextInput
+audit:
+  mode: ai-assisted
+  discover:
+    - "Dart: PopScope or WillPopScope with canPop, Form with onPopInvoked, controllers compared with initial values"
+    - "Swift: .interactiveDismissDisabled, dismiss confirmation on sheets, UINavigationController delegates"
+    - "Kotlin/Compose: BackHandler with dirty state, OnBackPressedCallback, navigation guards in ViewModel"
+    - "Web/React: beforeunload, unsaved-changes guards in router (useBlocker, Prompt), dirty state from react-hook-form isDirty"
+  procedure:
+    - List edit and compose screens with more than one editable field
+    - "Find each leave path: back button, close, cancel, swipe dismiss, route change"
+    - Check each leave path reads dirty state before leaving, using the navigation guard or the handler
+    - Check the prompt offers save and discard and that cancel keeps the user on the form
+  validEquivalents:
+    - PopScope or equivalent guard with a confirmation dialog when dirty
+    - Router blocker that prompts on navigation when the form is dirty
+  failSignals:
+    - Back or close on a dirty form leaves the screen without any prompt
+    - Prompt exists on the back button but not on close or swipe
+  passSignals:
+    - Every leave path on a dirty form shows save or discard
+    - A clean form leaves without a prompt

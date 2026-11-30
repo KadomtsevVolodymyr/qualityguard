@@ -1,0 +1,67 @@
+id: MOB-REL-003
+version: 1.0.0
+title: Backup flag intentional
+category: mobile
+subcategory: release-config
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: static-validator
+applicability:
+  mobileRelease: true
+intent: Avoid leaking data via backup.
+checks:
+  - Check allowBackup and data extraction rules are set deliberately.
+  - Check backup rules exclude tokens and device-specific data, and that restored installs do not reuse device-bound secrets or stale state.
+acceptanceCriteria:
+  - Sensitive data excluded from backup.
+  - Restored installs do not reuse invalid secrets.
+exceptions:
+  - Apps with no sensitive local data.
+falsePositiveIndicators:
+  - The behavior 'Backup flag intentional' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: android-manifest
+  - sourceId: app-store-review
+  - sourceId: owasp-masvs
+requires:
+  - mobileApp
+audit:
+  mode: ai-assisted
+  discover:
+    - AndroidManifest.xml android:allowBackup, android:fullBackupContent, android:dataExtractionRules and the referenced XML rule files
+    - iOS file storage code (isExcludedFromBackup, applicationSupportDirectory, Documents folder writes), Flutter path_provider usage and sensitive stores (token, secure, database files)
+  procedure:
+    - Check android:allowBackup and the backup rules; note that the default is true when the attribute is absent.
+    - Identify sensitive local data (tokens, personal records, database files) and check it is excluded from backup or stored in a non-backed-up location.
+    - On iOS, check sensitive files are marked excluded from backup where they should not be restored.
+  validEquivalents:
+    - allowBackup false for an app with no sensitive local data
+    - Backup rules that exclude every sensitive path
+    - Sensitive data kept in the Keychain or Keystore, which is not in plain backup
+  failSignals:
+    - allowBackup left at default true with tokens or personal data in shared preferences or databases
+    - Sensitive files written to backed-up directories without exclusion
+  passSignals:
+    - Backup disabled or rules exclude sensitive paths
+    - Secrets only in Keychain or Keystore

@@ -1,0 +1,58 @@
+id: APL-MET-005
+version: 1.0.0
+title: Screenshots show the app in use
+category: store-compliance
+subcategory: metadata
+status: active
+classification: mandatory
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+technologies:
+  - universal
+verificationMethods:
+  - manual
+implementationStatus: manual-only
+applicability:
+  appSubmittedToAppStore: true
+intent: 2.3.3 requires screenshots to show the app in use, not merely title art, login page or splash screen.
+checks:
+  - Review each screenshot set.
+acceptanceCriteria:
+  - Screenshots depict actual app functionality.
+exceptions:
+  - None.
+falsePositiveIndicators:
+  - A login screen included among others.
+evidence:
+  required:
+    - screenshotSet
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-app-review-guidelines
+    section: 2.3.3
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+audit:
+  mode: manual
+  discover:
+    - "No source evidence; screenshots are uploaded in App Store Connect. Triage: fastlane/screenshots, screenshot tests, integration_test goldens."
+  procedure:
+    - List the screenshots uploaded for each device size in App Store Connect.
+    - A human checks each screenshot shows the real app in use with real UI, not only artwork or a blank screen.
+    - Confirm the screenshots match the version being submitted.
+  validEquivalents:
+    - Screenshots captured from the app with marketing frames added around them.
+  failSignals:
+    - Screenshots that do not show the app UI or do not match the current version.
+  passSignals:
+    - Every uploaded screenshot shows the current app UI.
+  manualEvidence: "App Store Connect screenshot set for each required device size: a list of the uploaded images and a human's check that each shows the current app UI."

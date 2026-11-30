@@ -1,0 +1,74 @@
+id: LCY-RST-001
+version: 1.0.0
+title: Form input survives backgrounding
+category: usability
+subcategory: state-restoration
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - runtime
+implementationStatus: ai-instructed
+applicability:
+  appHasEditableForms: true
+intent: Keep typed data when the app is backgrounded or killed.
+checks:
+  - Inspect how form controllers and field values are stored (state restoration, saved state, persisted drafts)
+  - Test that typed values survive backgrounding and process death, then relaunch
+  - Check restored values are shown in the matching fields
+acceptanceCriteria:
+  - Entries persist across backgrounding and process restoration
+  - Restored values display in the correct fields
+exceptions:
+  - Sensitive fields such as passwords, card numbers and one-time codes that policy requires to be cleared
+falsePositiveIndicators:
+  - State held by framework restoration (RestorationMixin, rememberSaveable, SceneStorage, SavedStateHandle) that the form uses (verify the field is registered)
+  - Draft persisted by a form library or a repository
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+    - reproductionSteps
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: android-saving-state
+  - sourceId: apple-state-restoration
+requires:
+  - editableTextInput
+audit:
+  mode: runtime
+  discover:
+    - "Dart: RestorationMixin, RestorableTextEditingController, TextEditingController without restoration, drafts in local storage"
+    - "Swift: @SceneStorage, @AppStorage for form fields, @State without restoration on a fresh process"
+    - "Kotlin/Compose: rememberSaveable for text state, SavedStateHandle in ViewModel, remember without saving"
+    - "Android Views: onSaveInstanceState for EditText values, android:saveEnabled"
+  procedure:
+    - Find how each multi-field form stores its values and whether that storage survives process death
+    - Run the runtime check on a multi-field form
+    - Report only if the runtime check shows the values are lost and no framework restoration covers them
+    - Exclude sensitive fields that the exceptions list names
+  validEquivalents:
+    - Controllers with restoration IDs that restore their text
+    - Draft saved to storage on change and restored on open
+  failSignals:
+    - After the process is killed and relaunched, every typed value in the form is empty
+    - Values are restored into the wrong fields after relaunch
+  passSignals:
+    - Typed values return after background and process death
+    - Restored values appear in the correct fields
+  runtimeCheck: Type values into a multi-field form, press home to background the app, terminate the app from the task switcher or with the process kill option, relaunch and reopen the form. Pass when the entered non-sensitive values are restored into their fields.

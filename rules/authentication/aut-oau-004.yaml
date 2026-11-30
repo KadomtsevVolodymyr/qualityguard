@@ -1,0 +1,66 @@
+id: AUT-OAU-004
+version: 1.0.0
+title: ID tokens from social login verified server-side
+category: authentication
+subcategory: oauth
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - ai-assisted
+implementationStatus: ai-instructed
+applicability:
+  usesSocialLogin: true
+intent: Trusting client-asserted identity enables account impersonation.
+checks:
+  - Check backend verifies Google, Apple ID token signature, aud, and expiry before creating sessions
+acceptanceCriteria:
+  - Backend validates provider tokens
+  - Email is only trusted when verified
+exceptions:
+  - Provider SDK used server-side
+falsePositiveIndicators:
+  - Managed auth backends doing verification
+evidence:
+  required:
+    - fileLocation
+    - verificationCall
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-top10
+  - sourceId: rfc-7519
+requires:
+  - socialLogin
+audit:
+  mode: ai-assisted
+  discover:
+    - "Server-side token checks: verifyIdToken, google-auth-library, OAuth2Client.verifyIdToken, Apple JWKS, appleid, jwks-rsa, PyJWT with jwks, jwt.decode with verification"
+    - "Social login endpoints that receive client tokens: /auth/google, /auth/apple, /login/social, signInWithIdToken"
+  procedure:
+    - Find endpoints that accept an identity token or authorisation code from the client for Google, Apple or other social providers
+    - Check the backend verifies the signature against the provider's keys, the aud (client ID) and exp
+    - Check that email is trusted only when email_verified is true
+    - Rule out managed auth services that verify tokens and whose verification is evidenced in code
+  validEquivalents:
+    - Provider SDK verifying ID tokens server-side
+    - Managed auth backend that exchanges tokens after verification
+  failSignals:
+    - Backend decodes the ID token without signature verification
+    - Backend creates a session from an email in the client payload with no token check
+  passSignals:
+    - Signature, aud, iss and exp verified before a session is created
+    - Email used only when email_verified is true
+  runtimeCheck: Send a social login request with a modified or expired ID token; expect rejection and no session.

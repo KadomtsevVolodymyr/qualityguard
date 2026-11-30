@@ -1,0 +1,68 @@
+id: APL-TEC-004
+version: 1.0.0
+title: Fully functional on IPv6-only networks
+category: store-compliance
+subcategory: technical
+status: active
+classification: mandatory
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appUsesNetworking: true
+intent: 2.5.5 requires IPv6-only network compatibility.
+checks:
+  - Search for hardcoded IPv4 literals and AF_INET-only sockets; test on an IPv6 NAT64 network.
+acceptanceCriteria:
+  - No IPv4-literal dependencies.
+exceptions:
+  - None.
+falsePositiveIndicators:
+  - IPv4 literals in comments or tests.
+evidence:
+  required:
+    - fileLocation
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-app-review-guidelines
+    section: 2.5.5
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+audit:
+  mode: ai-assisted
+  discover:
+    - "**/*.swift"
+    - "**/*.dart"
+    - "**/*.kt"
+    - "**/*.plist"
+    - "**/*socket*"
+    - "**/*http*"
+    - "**/*api*"
+  procedure:
+    - Search for IPv4 literals and hard-coded IP addresses in network configuration and code.
+    - Check that endpoints use hostnames and that networking goes through URLSession, NWConnection or the Dart HTTP stack without IPv4-only sockets.
+    - Check ATS exceptions in Info.plist that could block IPv6-only networking.
+  validEquivalents:
+    - Hostnames resolved by the system resolver.
+    - Loopback addresses used only in debug tests.
+  failSignals:
+    - Hard-coded IPv4 endpoint with no hostname.
+    - Raw IPv4 socket use.
+  passSignals:
+    - All networking uses hostnames and system networking APIs.
+  runtimeCheck: Test the main flows on an IPv6-only network with NAT64 and confirm they succeed.

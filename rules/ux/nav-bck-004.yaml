@@ -1,0 +1,70 @@
+id: NAV-BCK-004
+version: 1.0.0
+title: Browser back and forward work in single-page apps
+category: usability
+subcategory: back-navigation
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - runtime
+implementationStatus: ai-instructed
+applicability:
+  webSpa: true
+intent: Keep URL and history in sync with visible views.
+checks:
+  - Check route changes use the History API (pushState, replaceState) or the router library, not only internal state
+  - Test browser back and forward after a navigation within the app
+  - Check the URL matches the visible view after each navigation
+acceptanceCriteria:
+  - Browser back returns to the previous view
+  - Browser forward restores the view
+exceptions:
+  - Wizards or flows that intentionally replace history entries, documented in the code
+falsePositiveIndicators:
+  - Router library (React Router, Vue Router, Angular Router, Next.js) manages history
+  - Single-view app whose only navigation is a document-level reload with a documented reason
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+    - reproductionSteps
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: wcag22
+  - sourceId: android-navigation
+requires:
+  - webUi
+audit:
+  mode: ai-assisted
+  discover:
+    - "History API: history.pushState, history.replaceState, popstate listeners, window.location.href assignments"
+    - "Routers: react-router Link and navigate, Vue Router push, Angular Router navigate, Next.js router.push, SvelteKit goto"
+    - "Anti-patterns: state-only view switches with no URL change, onClick handlers that swap components without a route"
+  procedure:
+    - Find navigation code paths and check whether each changes the URL through the router or History API
+    - Check views switched in component state without any URL change
+    - Confirm the back and forward behavior by reading the popstate or router integration
+    - Trace the router library before reporting a missing history entry
+  validEquivalents:
+    - Route change through a router link that pushes a history entry
+    - Replace-history navigation for a wizard step documented as intentional
+  failSignals:
+    - A detail view opens by component state with no URL change, so back leaves the app
+    - Navigation replaces the history entry on every step when the user expects back to work
+  passSignals:
+    - Each view has its own URL and browser back returns to the previous one
+    - Forward restores the same view

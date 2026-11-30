@@ -1,0 +1,64 @@
+id: TPS-RES-006
+version: 1.0.0
+title: "CDN or remote asset failure falls back for critical UI assets"
+category: web
+subcategory: third-party-resilience
+status: active
+classification: conditional
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - "web"
+technologies:
+  - "web"
+verificationMethods:
+  - "static"
+  - "runtime"
+implementationStatus: ai-instructed
+applicability:
+  webUi: true
+intent: "A CDN-hosted script or font that fails to load must not leave the page unusable or hide content indefinitely."
+checks:
+  - "Find scripts, stylesheets and fonts loaded from third-party CDNs in the HTML head and component imports"
+  - "Check the page renders content without them and does not depend on a CDN-only global at render time"
+  - "Check fonts use a fallback font stack and a display strategy that shows text while loading"
+acceptanceCriteria:
+  - "With the CDN blocked, the page shows its content and remains operable with fallback fonts"
+exceptions:
+  - "Pages where the CDN asset is the content itself and a documented fallback exists"
+falsePositiveIndicators:
+  - "Assets self-hosted"
+  - "Global access guarded with a check"
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references: []
+requires:
+  - "webUi"
+audit:
+  mode: ai-assisted
+  discover:
+    - "\"**/*.{html,tsx,jsx,vue,svelte,astro,css,js,ts}\""
+    - "Identifiers: <script src=\"https://, <link rel=\"stylesheet\", @font-face, font-display, window.Stripe, window.google, cdn."
+  procedure:
+    - "List third-party script and stylesheet loads on the page"
+    - "For each, check whether render or interaction depends on it at load"
+    - "Check font-display and fallback font stack"
+    - "Report only when blocking the CDN leaves the page blank or a control unusable"
+  validEquivalents:
+    - "Self-hosted assets"
+    - "Deferred third-party script with a guard"
+  failSignals:
+    - "Page script calls a CDN global during render, so a blocked CDN leaves a white screen"
+    - "Font is declared with font-display block and no fallback, so text stays invisible while the CDN is slow"
+  passSignals:
+    - "Pages render and stay usable when third-party assets fail, with fallback fonts"
+  runtimeCheck: "Block the CDN host in browser devtools and reload the page, then check content visibility and a primary control."

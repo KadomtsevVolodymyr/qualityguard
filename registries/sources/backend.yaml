@@ -1,0 +1,30 @@
+- {id: rfc-9110, title: "RFC 9110 HTTP Semantics", provider: ietf, url: "https://www.rfc-editor.org/rfc/rfc9110", category: api-design}
+- {id: rfc-9457, title: "RFC 9457 Problem Details for HTTP APIs", provider: ietf, url: "https://www.rfc-editor.org/rfc/rfc9457", category: api-design}
+- {id: ietf-idempotency-key, title: The Idempotency-Key HTTP Header Field (Internet-Draft), provider: ietf, url: "https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/", category: api-design}
+- {id: stripe-idempotent-requests, title: Stripe API Idempotent requests, provider: stripe, url: "https://docs.stripe.com/api/idempotent_requests", category: api-design}
+- {id: openapi-spec, title: OpenAPI Specification, provider: openapi-initiative, url: "https://spec.openapis.org/oas/latest.html", category: api-design}
+- {id: graphql-spec, title: GraphQL Specification, provider: graphql-foundation, url: "https://spec.graphql.org/", category: api-design}
+- {id: graphql-best-practices, title: GraphQL Best Practices, provider: graphql-foundation, url: "https://graphql.org/learn/best-practices/", category: api-design}
+- {id: grpc-docs, title: gRPC Documentation, provider: grpc, url: "https://grpc.io/docs/", category: api-design}
+- {id: protobuf-docs, title: Protocol Buffers Documentation, provider: google, url: "https://protobuf.dev/", category: api-design}
+- {id: rfc-6455, title: "RFC 6455 The WebSocket Protocol", provider: ietf, url: "https://www.rfc-editor.org/rfc/rfc6455", category: api-design}
+- {id: standard-webhooks, title: Standard Webhooks, provider: standard-webhooks, url: "https://www.standardwebhooks.com/", category: api-design}
+- {id: semver, title: Semantic Versioning 2.0.0, provider: semver, url: "https://semver.org/", category: release}
+- {id: twelve-factor, title: The Twelve-Factor App, provider: heroku, url: "https://12factor.net/", category: backend}
+- {id: google-sre-book, title: Site Reliability Engineering book, provider: google, url: "https://sre.google/sre-book/table-of-contents/", category: reliability}
+- {id: postgres-docs, title: PostgreSQL Documentation, provider: postgresql, url: "https://www.postgresql.org/docs/current/", category: database}
+- {id: mysql-docs, title: MySQL Reference Manual, provider: oracle, url: "https://dev.mysql.com/doc/refman/8.4/en/", category: database}
+- {id: sqlite-docs, title: SQLite Documentation, provider: sqlite, url: "https://www.sqlite.org/docs.html", category: database}
+- {id: mongodb-docs, title: MongoDB Manual, provider: mongodb, url: "https://www.mongodb.com/docs/manual/", category: database}
+- {id: redis-docs, title: Redis Documentation, provider: redis, url: "https://redis.io/docs/latest/", category: database}
+- {id: firestore-docs, title: Cloud Firestore Documentation, provider: google, url: "https://firebase.google.com/docs/firestore", category: database}
+- {id: docker-best-practices, title: Docker Build Best Practices, provider: docker, url: "https://docs.docker.com/build/building/best-practices/", category: infrastructure}
+- {id: k8s-docs, title: Kubernetes Documentation, provider: cncf, url: "https://kubernetes.io/docs/concepts/", category: infrastructure}
+- {id: terraform-docs, title: Terraform Documentation, provider: hashicorp, url: "https://developer.hashicorp.com/terraform/docs", category: infrastructure}
+- {id: github-actions-hardening, title: GitHub Actions security hardening, provider: github, url: "https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions", category: ci}
+- {id: gitlab-ci-docs, title: GitLab CI/CD Documentation, provider: gitlab, url: "https://docs.gitlab.com/ee/ci/", category: ci}
+- {id: spdx, title: SPDX Specification, provider: linux-foundation, url: "https://spdx.dev/", category: supply-chain}
+- {id: opentelemetry-docs, title: OpenTelemetry Documentation, provider: cncf, url: "https://opentelemetry.io/docs/", category: observability}
+- {id: w3c-trace-context, title: W3C Trace Context, provider: w3c, url: "https://www.w3.org/TR/trace-context/", category: observability}
+- {id: martin-fowler-testing, title: Martin Fowler Software Testing guide, provider: martinfowler, url: "https://martinfowler.com/testing/", category: testing}
+- {id: expand-contract-fowler, title: Parallel Change (expand and contract), provider: martinfowler, url: "https://martinfowler.com/bliki/ParallelChange.html", category: database}

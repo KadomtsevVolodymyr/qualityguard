@@ -1,0 +1,63 @@
+id: HYG-DED-001
+version: 1.0.0
+title: "Registered routes and screens are reachable from the product"
+category: usability
+subcategory: project-hygiene
+status: active
+classification: recommendation
+severity: low
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - "ios"
+  - "android"
+  - "web"
+technologies:
+  - "universal"
+verificationMethods:
+  - "static"
+  - "manual"
+implementationStatus: ai-instructed
+applicability:
+  hasRoutes: true
+intent: "Routes or screens left registered after their entry points were removed ship as dead code and can be opened through deep links to stale UI."
+checks:
+  - "List route definitions and named screen registrations in the router, navigation graph or page directory"
+  - "Search for push, navigate or link references to each route"
+  - "Check routes without any reference are removed or documented as deep-link only"
+acceptanceCriteria:
+  - "Every registered route has a product entry point or a documented deep-link purpose"
+exceptions:
+  - "Routes used by push notifications, deep links or web URLs that are referenced outside the code"
+falsePositiveIndicators:
+  - "Route referenced from a deep link configuration"
+  - "Route referenced via a string key in server config"
+evidence:
+  required:
+    - fileLocation
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references: []
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "\"**/*{route,router,routes,navigation,app_router,pages}*.{dart,ts,tsx,js,jsx,swift,kt,vue}\""
+    - "Identifiers: GoRoute, MaterialPageRoute, Navigator.pushNamed, NavigationStack, NavHost, composable(, createBrowserRouter, Route path="
+  procedure:
+    - "Collect each route name or path from the router definition"
+    - "Search for navigation calls, links and deep link mappings that reference it"
+    - "Check deep link and notification mappings before concluding a route is unused"
+    - "Report only routes with no reference in code or in known external entry points"
+  validEquivalents:
+    - "Route kept for deep links"
+    - "Route used by a server-driven screen key"
+  failSignals:
+    - "A legacy onboarding route remains registered with no call site and renders an outdated screen if typed in a URL"
+    - "Settings sub-route for a removed feature still compiles into the bundle and is reachable by URL"
+  passSignals:
+    - "Each route has a live entry point or a documented external reason"

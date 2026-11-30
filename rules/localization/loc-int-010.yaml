@@ -1,0 +1,65 @@
+id: LOC-INT-010
+version: 1.0.0
+title: Localized text not baked into images
+category: localization
+subcategory: internationalization
+status: active
+classification: recommendation
+severity: low
+fixRisk: trivial
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  multiLocale: true
+intent: Ease translation.
+checks:
+  - Check text is not embedded in raster assets.
+acceptanceCriteria:
+  - Text assets translate independently.
+exceptions:
+  - Logos.
+falsePositiveIndicators:
+  - The behavior 'Localized text not baked into images' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: android-l10n
+  - sourceId: unicode-cldr
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "Image assets: assets/**/*.png, *.jpg, *.webp, Assets.xcassets imagesets, res/drawable* used as banners or buttons with text in the image"
+    - "Image references: Image.asset, Image(named:), ImageView, drawable resources with text-like names (banner, cta, promo, title, label) in code"
+    - "Asset naming: language suffixes or per-language image folders"
+  procedure:
+    - List image assets used on user-visible screens and identify those that contain words (banners, buttons, titles, onboarding slides).
+    - For each, check whether the text is rendered by the app (Text widget over the image) or baked into the raster.
+    - Check for per-language image variants that exist only because text is baked in.
+    - Rule out logos and brand marks, which the rule lists as an exception.
+  validEquivalents:
+    - Text rendered by the app over a text-free background image
+    - Logos and brand marks listed as an exception
+    - Per-language assets where the text is part of a documented brand asset
+  failSignals:
+    - A user-visible call-to-action or heading is part of a raster image, so it cannot be translated without a new asset
+    - A language-specific image variant exists only to carry translated words
+  passSignals:
+    - User-visible text is rendered by the app or is limited to exempt brand marks

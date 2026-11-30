@@ -1,0 +1,76 @@
+id: UX-INP-001
+version: 1.0.0
+title: Keyboard dismissal on outside interaction
+category: usability
+subcategory: keyboard
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: conditional
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: static-validator
+requires:
+  - editableTextInput
+applicability:
+  requiresEditableTextInput: true
+intent: Allow users to dismiss the keyboard without losing entered data.
+checks:
+  - Verify an appropriate keyboard dismissal mechanism exists for screens with editable text inputs.
+acceptanceCriteria:
+  - Tapping outside a focused input dismisses the keyboard.
+  - Entered text is preserved after dismissal.
+  - The form is not submitted by dismissal.
+  - Existing taps, scrolling and gestures keep working.
+exceptions:
+  - Chat composers and other intentionally persistent inputs.
+falsePositiveIndicators:
+  - Dismissal is handled by a shared base screen, a global tap-away wrapper or the framework default for the scroll view.
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: apple-hig
+  - sourceId: material-design
+audit:
+  mode: ai-assisted
+  discover:
+    - "Dart: TextField, TextFormField, TextEditor with a Scaffold body; onTapOutside, FocusScope.of(context).unfocus, FocusManager, keyboardDismissBehavior on ScrollView"
+    - "Swift/SwiftUI: TextField, TextEditor, @FocusState, scrollDismissesKeyboard, resignFirstResponder, tap gesture on the root view"
+    - "Kotlin/Compose: OutlinedTextField, BasicTextField, LocalFocusManager.clearFocus, pointerInput tap handler on the root; Android Views: EditText, hideSoftInputFromWindow"
+    - "Web/React: input and textarea, blur() on outside click, document-level pointerdown listeners, onBlur handlers"
+    - "React Native: TextInput, Keyboard.dismiss, TouchableWithoutFeedback, keyboardShouldPersistTaps on ScrollView"
+  procedure:
+    - List screens that contain editable text inputs (the editableTextInput capability)
+    - "For each screen, look for a dismissal mechanism: an outside-tap handler that releases focus, a scroll view keyboard dismiss mode, or the platform default for the scroll view"
+    - Before reporting absence, trace the screen root, its base class, the app scaffold and any navigator or app-level wrapper for a tap-away handler
+    - Check the dismissal path neither submits the form nor clears the controller text
+    - Check the tap-away handler does not swallow taps on buttons, links or scroll gestures
+  validEquivalents:
+    - keyboardDismissBehavior onDrag or scrollDismissesKeyboard interactively on the scroll view that contains the field
+    - Tap-outside handler in a shared scaffold or base screen that unfocuses the active field
+    - Visible Done or Close control in a keyboard accessory view that dismisses the keyboard
+  failSignals:
+    - Screen with a text input has no outside-tap focus release and no keyboard dismiss mode on its scroll view, and no shared wrapper provides one
+    - Tap-away handler calls submit or clears the input text
+    - Opaque tap-away overlay or GestureDetector blocks taps on buttons or scrolling
+  passSignals:
+    - Outside tap releases focus through a handler on the screen, its scaffold or the scroll view dismiss mode
+    - Entered text is unchanged after dismissal and the dismissal handler contains no submit call
+  runtimeCheck: "Open the screen, focus a text field, tap an empty area outside the field: the keyboard closes and the typed text remains. Then tap a button and scroll the content; both still respond."

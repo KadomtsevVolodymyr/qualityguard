@@ -1,0 +1,65 @@
+id: UPD-ENM-001
+version: 1.0.0
+title: "Persisted enum and status values stay readable after renames"
+category: production
+subcategory: app-update
+status: active
+classification: conditional
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - "ios"
+  - "android"
+  - "web"
+technologies:
+  - "universal"
+verificationMethods:
+  - "static"
+  - "manual"
+implementationStatus: ai-instructed
+applicability:
+  persistsEnumValues: true
+intent: "Enum names or status strings written by an older build are parsed by the new build, and renamed or removed values must not crash or silently change meaning."
+checks:
+  - "Find enums serialized to disk, local database columns, cache payloads or preferences: name, rawValue, toString, ordinal, index"
+  - "Check parsing of stored values handles unknown and legacy strings through a mapper with a defined fallback"
+  - "Check persisted values are not stored by ordinal or index, which shifts meaning when a value is inserted"
+acceptanceCriteria:
+  - "Previously stored values map to the current equivalent or to a safe default without throwing, and no persisted value depends on ordinal position"
+exceptions:
+  - "Enums that are never persisted or sent to a server"
+falsePositiveIndicators:
+  - "Version-aware converter reads legacy values"
+  - "Stored values use explicit string keys that are never renamed"
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references: []
+requires:
+  - "localPersistence"
+audit:
+  mode: ai-assisted
+  discover:
+    - "\"**/*.{dart,kt,java,swift,ts,tsx}\""
+    - "Identifiers: .index, .ordinal, values.byName, valueOf(, RawRepresentable, Codable enum, @TypeConverter, enum.fromString, Enum.parse"
+  procedure:
+    - "Find enums whose values are written to storage or a cache"
+    - "Check the write form (name, index, raw string) and whether it is stable across releases"
+    - "Check the read path for unknown or removed values and what the user sees"
+    - "Report only when the stored form is unstable or the read path fails for an existing value"
+  validEquivalents:
+    - "Explicit stable string codes with a tolerant mapper"
+    - "Enum persisted by name and read with a default for unknown names"
+  failSignals:
+    - "An enum stored by ordinal has a value inserted in the middle, so users see another status than the one saved"
+    - "A removed status string is parsed with a throwing lookup, so the list screen fails for users with older cached data"
+  passSignals:
+    - "Stored values use stable codes, and old or unknown values resolve through a tolerant mapper"

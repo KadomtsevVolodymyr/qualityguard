@@ -1,0 +1,68 @@
+id: SEC-STO-007
+version: 1.0.0
+title: Clipboard and keyboard cache avoid sensitive fields
+category: security
+subcategory: secure-storage
+status: active
+classification: recommendation
+severity: low
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - ai-assisted
+implementationStatus: ai-instructed
+applicability:
+  hasSensitiveInputFields: true
+intent: Password and secret fields should not leak through clipboard history, autocorrect caches, or suggestions.
+checks:
+  - Check sensitive inputs for obscureText, secure entry, and autocorrect disabling
+  - Review programmatic clipboard writes of secrets
+acceptanceCriteria:
+  - Secret fields disable suggestions and autocorrect
+  - Secrets are not copied to the clipboard without user action
+exceptions:
+  - Password reveal flows initiated by user
+falsePositiveIndicators:
+  - Fields whose content is non-sensitive
+evidence:
+  required:
+    - fileLocation
+    - fieldName
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-masvs
+requires:
+  - mobileApp
+audit:
+  mode: ai-assisted
+  discover:
+    - "Secure text fields: obscureText true in Flutter, isSecureTextEntry in iOS, inputType textPassword in Android, SecureTextField in SwiftUI"
+    - "Autocorrect and suggestion flags: autocorrectionType, autocorrect false, spellCheck, inputType with TYPE_TEXT_FLAG_NO_SUGGESTIONS"
+    - "Clipboard writes: UIPasteboard, ClipboardManager.setPrimaryClip, Clipboard.setData with secret values"
+  procedure:
+    - Find input fields for passwords, PINs, card numbers, and secret codes
+    - Check each has secure entry and disables autocorrect and suggestions where the platform allows
+    - Find programmatic clipboard writes and check whether they copy secrets without a user action
+    - Exclude fields with non-sensitive content
+  validEquivalents:
+    - Platform password field type that already disables suggestions
+    - Clipboard write of a non-sensitive value such as a reference code the user asked to copy
+  failSignals:
+    - Password field with no secure entry flag and autocorrect enabled
+    - Access token copied to the clipboard automatically
+  passSignals:
+    - Secret fields use secure entry and disable autocorrect
+    - Clipboard writes of secrets only from explicit user action
+agentConditions: []

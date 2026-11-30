@@ -1,0 +1,70 @@
+id: FLW-CMP-004
+version: 1.0.0
+title: Onboarding can be skipped or completed once
+category: usability
+subcategory: flow-completeness
+status: active
+classification: conditional
+severity: low
+fixRisk: low
+autofix: conditional
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - runtime
+implementationStatus: ai-instructed
+applicability:
+  appHasOnboarding: true
+intent: Do not force repeated or unskippable onboarding.
+checks:
+  - Locate the onboarding state flag and where it is written and read
+  - "Test first launch: onboarding shows once, can be skipped where not required by policy, and completion persists"
+  - "Test relaunch after completion: onboarding does not reappear"
+acceptanceCriteria:
+  - Onboarding shows once and is skippable where not required
+  - Completion persists across launches
+exceptions:
+  - Required consent or legal acceptance steps that must be completed before use
+falsePositiveIndicators:
+  - Flag stored server-side and read at launch (confirm the read path)
+  - Onboarding that is a per-account step recorded in the user profile
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+    - reproductionSteps
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: apple-hig
+  - sourceId: material-design
+audit:
+  mode: runtime
+  discover:
+    - "Storage keys: onboarding, hasSeenOnboarding, isFirstLaunch, onboardingCompleted in SharedPreferences, UserDefaults, DataStore, localStorage, server profile fields"
+    - "Routes: onboarding, intro, welcome, tutorial route guards in the router, initialRoute decisions"
+  procedure:
+    - Find the onboarding flag, where it is written on completion, and where it is read on launch
+    - Check the skip action exists on each onboarding step unless the exception applies
+    - "Run the runtime check: complete onboarding, relaunch, and confirm it is not shown again"
+    - Run a fresh install with skip and confirm the main screen is reached
+  validEquivalents:
+    - Onboarding shown on first launch only with a skip control
+    - Onboarding flag stored on the server and checked on login
+  failSignals:
+    - Onboarding reappears on every launch after completion
+    - Onboarding has no skip control and is not a required consent step
+  passSignals:
+    - Onboarding shows once, can be skipped, and completion persists
+    - Required consent steps are documented as the exception
+  runtimeCheck: "Fresh install: open the app, skip onboarding, confirm the main screen appears. Then complete onboarding on a second fresh install, kill and relaunch the app, and confirm onboarding does not reappear."

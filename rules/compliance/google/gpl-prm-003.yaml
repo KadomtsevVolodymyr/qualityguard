@@ -1,0 +1,63 @@
+id: GPL-PRM-003
+version: 1.0.0
+title: Location requested at minimum scope
+category: store-compliance
+subcategory: permissions
+status: active
+classification: mandatory
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+implementationStatus: ai-instructed
+applicability:
+  androidAppUsesLocation: true
+intent: Request coarse over fine and foreground over background; never request location solely for ads or analytics.
+checks:
+  - Check requested location permissions and their callers.
+acceptanceCriteria:
+  - Scope is the minimum needed.
+exceptions:
+  - Features needing precise location.
+falsePositiveIndicators:
+  - Fine permission paired with required coarse per platform rules.
+evidence:
+  required:
+    - manifestEntry
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: google-play-permissions-policy
+    section: Location Permissions
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+agentConditions:
+  - App requests location
+audit:
+  mode: ai-assisted
+  discover:
+    - ACCESS_FINE_LOCATION, ACCESS_COARSE_LOCATION in manifests
+    - requestPermissions and permission request code for location
+    - Geolocator, FusedLocationProviderClient, CLLocationManager, requestLocationUpdates
+    - location calls made from ad or analytics code
+  procedure:
+    - List location permissions declared and requested at runtime.
+    - For each feature, check coarse location is used where it meets the need, and foreground location is used where background is not needed.
+    - Check no location is requested solely for advertising or analytics.
+  validEquivalents:
+    - Features that need precise location
+  failSignals:
+    - Fine location requested where coarse meets the need
+    - Location requested only for ads or analytics
+  passSignals:
+    - Location scope is the minimum each feature needs

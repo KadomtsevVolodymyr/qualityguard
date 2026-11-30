@@ -1,0 +1,71 @@
+id: SEC-WEB-001
+version: 1.0.0
+title: Output encoding for untrusted data in HTML
+category: security
+subcategory: web
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: static-validator
+applicability:
+  rendersUserContent: true
+intent: Contextual output encoding prevents reflected, stored, and DOM XSS.
+checks:
+  - Check templates and render paths for unescaped interpolation of user data
+  - Review innerHTML, document.write, and v-html style sinks
+acceptanceCriteria:
+  - User data is encoded for its context
+  - Raw HTML sinks are avoided
+exceptions:
+  - Trusted static HTML
+falsePositiveIndicators:
+  - Framework autoescape active on the path
+evidence:
+  required:
+    - fileLocation
+    - sink
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-top10
+  - sourceId: owasp-cheatsheets
+  - sourceId: owasp-asvs
+requires:
+  - webUi
+audit:
+  mode: ai-assisted
+  discover:
+    - "Templates with raw output: Jinja2 |safe, Django mark_safe, Rails raw and html_safe, Handlebars triple-stache, Go template.HTML, Thymeleaf th:utext"
+    - "Frontend sinks: innerHTML, outerHTML, document.write, insertAdjacentHTML, v-html, dangerouslySetInnerHTML, [innerHTML] binding, bypassSecurityTrust"
+    - "Server-side reflected output: query params echoed into HTML, error pages rendering input"
+  procedure:
+    - Find raw HTML sinks and templates with unescaped output
+    - Trace each sink input to its source; user data, URL params, stored content, and postMessage data count
+    - Check whether the framework autoescape is active on that path and whether the value is encoded for its context (HTML, attribute, JS, URL)
+    - Confirm that a shared escaping helper is not already applied before reporting
+  validEquivalents:
+    - Framework interpolation with autoescape on
+    - textContent or createTextNode assignments
+    - Constant HTML strings with no user data
+  failSignals:
+    - innerHTML assigned a value from an API response or URL parameter with no sanitizer
+    - Template uses |safe or html_safe on user-supplied text
+    - v-html bound to user content
+  passSignals:
+    - User data rendered through autoescaped interpolation or textContent
+    - Raw HTML sinks receive only sanitized or constant input
+agentConditions: []

@@ -1,0 +1,37 @@
+name: firebase
+title: Firebase (Auth, Firestore rules, Storage rules, Cloud Functions, FCM)
+kind: service
+status: guidance
+detects:
+  files:
+    - firebase.json
+    - firestore.rules
+    - storage.rules
+    - .firebaserc
+    - "functions/package.json"
+  dependencies:
+    - firebase
+    - firebase-admin
+    - firebase-functions
+    - "@angular/fire"
+    - cloud_firestore
+    - firebase_auth
+    - firebase_messaging
+  content:
+    - "initializeApp("
+    - "rules_version"
+    - "onCall("
+capabilities:
+  detection: true
+  aiGuidance: true
+  staticValidators: []
+  runtime: false
+limitations:
+  - "Covers Firebase rules, Admin SDK and client SDK usage; does not evaluate the live Firebase project configuration."
+  - "No registered validator applies to this adapter; findings come from AI-assisted reading only (documentation-only adapter)."
+  - "Mobile client specifics beyond Firebase APIs belong to the mobile adapters."
+versionNotes:
+  - "Firestore and Storage rules use rules_version '2'; Realtime Database rules are a different language."
+  - "Cloud Functions 2nd gen (v2 API) is built on Cloud Run; check runtime and region settings."
+  - "Admin SDK custom claims take effect on the next token refresh."
+guidance: guidance.md

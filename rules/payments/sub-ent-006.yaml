@@ -1,0 +1,66 @@
+id: SUB-ENT-006
+version: 1.0.0
+title: Paywall dismissible
+category: subscriptions
+subcategory: entitlements-disclosure
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  subscriptions: true
+intent: Avoid trapping users.
+checks:
+  - Check paywalls offer a visible close or skip where store rules and product allow.
+acceptanceCriteria:
+  - User can exit without purchasing.
+exceptions:
+  - Hard paywall apps by product design.
+falsePositiveIndicators:
+  - The behavior 'Paywall dismissible' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: storekit-docs
+  - sourceId: play-billing
+  - sourceId: app-store-review
+agentConditions:
+  - App sells auto-renewing subscriptions or time-limited access plans
+audit:
+  mode: ai-assisted
+  discover:
+    - "**/*.{dart,kt,java,swift,ts,tsx,js,vue,html}"
+    - "paywall presentation: showPaywall, presentPaywall, paywall route or modal"
+    - "dismissal blockers: isModalInPresentation, interactiveDismissDisabled, PopScope canPop false, barrierDismissible false, onBackPressed overrides"
+    - "close or skip controls: close, dismiss, skip, Icons.close, xmark"
+  procedure:
+    - Find each code path that presents the paywall.
+    - Check for dismissal blockers and whether a visible close or skip control exists.
+    - Confirm dismissal is allowed unless the product is documented as a hard paywall.
+  validEquivalents:
+    - Hard paywall that the product design documents (per exceptions)
+    - Paywall skipped by an alternative visible path such as restore or sign-in
+  failSignals:
+    - Paywall cannot be dismissed on either platform and no back or skip path exists
+    - Close control is hidden or off-screen with no alternative exit
+  passSignals:
+    - A visible close or skip control dismisses the paywall without purchase

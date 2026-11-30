@@ -1,0 +1,64 @@
+id: NET-PAG-002
+version: 1.0.0
+title: Cursor tokens preferred for mutable feeds
+category: networking
+subcategory: pagination-realtime-cache
+status: active
+classification: recommendation
+severity: low
+fixRisk: trivial
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  remoteData: true
+intent: Avoid duplicates and gaps when data changes during paging.
+checks:
+  - Check feeds that change frequently use cursor or keyset pagination.
+acceptanceCriteria:
+  - Inserts during paging cause no duplicates or skips.
+exceptions:
+  - Static datasets.
+falsePositiveIndicators:
+  - The behavior 'Cursor tokens preferred for mutable feeds' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: rfc-http-cache
+  - sourceId: rfc6455
+  - sourceId: rfc-http
+requires:
+  - httpClient
+audit:
+  mode: ai-assisted
+  discover:
+    - "Feed and timeline repositories (identifiers: feed, timeline, activity, messages, notifications, posts, offset, page=, cursor, after, next_token, keyset)"
+  procedure:
+    - Identify paginated feed requests and the parameter used (page number, offset, cursor, after, next token).
+    - Judge whether the feed is ordered by a mutable value (created or updated time, score) that new items can change while the user pages.
+    - Check whether the API offers a cursor option that the client ignores before reporting offset paging as wrong.
+  validEquivalents:
+    - Static catalogs or archives that do not change while paging
+    - Server exposes only offset paging for the feed
+  failSignals:
+    - Mutable feed paged with page number or offset while the API offers cursor or next token
+    - Client builds offsets itself from item count on a live feed
+  passSignals:
+    - Feed paged with server cursor, next token or keyset parameter
+    - Offset paging used only on static data

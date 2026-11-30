@@ -1,0 +1,68 @@
+id: APL-TEC-003
+version: 1.0.0
+title: Background modes match intended purposes
+category: store-compliance
+subcategory: technical
+status: active
+classification: mandatory
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+technologies:
+  - universal
+verificationMethods:
+  - static
+implementationStatus: ai-instructed
+applicability:
+  appDeclaresBackgroundModes: true
+intent: 2.5.4 limits background services to intended purposes like audio, location, VoIP and task completion.
+checks:
+  - Compare declared UIBackgroundModes with actual use.
+acceptanceCriteria:
+  - Each declared mode is used for its purpose.
+exceptions:
+  - None.
+falsePositiveIndicators:
+  - Mode used by an SDK for a documented feature.
+evidence:
+  required:
+    - infoPlistKey
+    - fileLocation
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-app-review-guidelines
+    section: 2.5.4
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+audit:
+  mode: ai-assisted
+  discover:
+    - ios/Runner/Info.plist
+    - "**/*.swift"
+    - "**/*.m"
+    - "**/*.dart"
+    - "**/*background*"
+    - "**/*audio*"
+    - "**/*location*"
+    - "**/*bluetooth*"
+  procedure:
+    - Read UIBackgroundModes from Info.plist.
+    - For each declared mode, find the code that uses it (location updates, audio playback, VoIP, background fetch, remote notifications, processing, Bluetooth central or peripheral).
+    - Report declared modes with no matching code, and background work with no declared mode.
+    - Check the mode serves the user-visible feature.
+  validEquivalents:
+    - Audio mode for playback the user started.
+    - Location mode for a navigation feature.
+  failSignals:
+    - Background mode declared with no code path using it.
+    - Background mode used to keep the app running for a purpose the user does not see.
+  passSignals:
+    - Every declared background mode is used by a visible feature.

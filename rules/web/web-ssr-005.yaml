@@ -1,0 +1,65 @@
+id: WEB-SSR-005
+version: 1.0.0
+title: History and scroll restoration correct
+category: web
+subcategory: ssr-routing
+status: active
+classification: recommendation
+severity: low
+fixRisk: trivial
+autofix: none
+owner: qualityguard-core
+platforms:
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  serverRendering: true
+intent: Preserve navigation behavior.
+checks:
+  - Check back and forward restore scroll and state.
+acceptanceCriteria:
+  - Back returns to prior position.
+exceptions:
+  - Modal-only apps.
+falsePositiveIndicators:
+  - The behavior 'History and scroll restoration correct' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: react-hydrate
+  - sourceId: web-perf
+  - sourceId: mdn-csp
+requires:
+  - webUi
+audit:
+  mode: ai-assisted
+  discover:
+    - scrollRestoration, ScrollRestoration, scroll-restoration settings
+    - window.scrollTo calls in route change code
+    - "router scroll options (scroll: false), history.pushState and popstate handlers"
+    - routing library configuration files
+  procedure:
+    - Find scroll and history configuration for route changes.
+    - Confirm back and forward navigation restore the previous scroll position where the framework supports it.
+    - Confirm forward navigation to a new page starts at the top.
+  validEquivalents:
+    - Modal-only apps (per exceptions)
+    - Framework default scroll restoration left enabled
+  failSignals:
+    - Back navigation always lands at the top of a long page
+    - Forward navigation keeps the previous scroll offset on a new page
+  passSignals:
+    - Back restores the saved scroll position and forward navigation resets to the top
+  runtimeCheck: Scroll a long list page, open a detail page, press back, and confirm the list position is restored; then navigate forward and confirm the new page starts at the top.

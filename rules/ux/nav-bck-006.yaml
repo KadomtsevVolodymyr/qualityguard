@@ -1,0 +1,73 @@
+id: NAV-BCK-006
+version: 1.0.0
+title: Back after login or logout is safe
+category: usability
+subcategory: back-navigation
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - runtime
+implementationStatus: ai-instructed
+applicability:
+  appHasAuthentication: true
+intent: Prevent returning to authenticated screens after logout or to login after sign-in.
+checks:
+  - Trace the navigation stack on sign-in success (is the login screen removed from the stack)
+  - Trace the stack on logout (are protected screens removed so back cannot reach them)
+  - Test back after sign-in and after logout
+acceptanceCriteria:
+  - Back after logout does not reveal protected screens
+  - Back after sign-in does not return to the login screen
+exceptions:
+  - Apps without accounts
+falsePositiveIndicators:
+  - Route guards redirect protected routes after logout and replace the stack
+  - Auth state observed at the root navigator clears the stack on change
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+    - reproductionSteps
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: android-navigation
+  - sourceId: apple-hig
+requires:
+  - userAuthentication
+audit:
+  mode: ai-assisted
+  discover:
+    - "Flutter: context.go or pushAndRemoveUntil on sign-in and sign-out, GoRouter redirect with auth state, FirebaseAuth authStateChanges listeners"
+    - "Swift: root view swap on auth state, NavigationPath reset on sign-out"
+    - "Kotlin/Compose: popUpTo inclusive on sign-in and sign-out, root NavHost auth redirect"
+    - "Web: router.replace after login and logout, auth guards on protected routes, Supabase onAuthStateChange redirect"
+  procedure:
+    - Find the sign-in success handler and the navigation call it makes
+    - Find the sign-out handler and the navigation call it makes
+    - Check the login route is removed from the stack after sign-in and the protected routes are removed after sign-out
+    - Check route guards cover the protected screens after sign-out
+  validEquivalents:
+    - Root auth switch that replaces the whole navigation stack
+    - Router guard that redirects protected routes to login with replace semantics
+  failSignals:
+    - After sign-out, the back button returns to a protected profile screen
+    - After sign-in, the back button returns to the login form
+  passSignals:
+    - Back after sign-out cannot reach protected screens
+    - Back after sign-in does not return to login

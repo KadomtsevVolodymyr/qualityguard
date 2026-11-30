@@ -1,0 +1,52 @@
+topics:
+  - name: ux-gestures-touch
+    summary: gesture alternatives, conflicts and touch feedback
+    rules:
+      - UX-GST-001
+      - UX-GST-002
+      - UX-GST-003
+      - UX-GST-004
+      - UX-GST-005
+      - UX-GST-006
+      - UX-GST-007
+      - UX-GST-008
+      - UX-INT-001
+      - UX-INT-013
+      - UX-INT-015
+  - name: nav-back-navigation
+    summary: back behavior across Android back and predictive back, iOS swipe-back and browser history
+    rules:
+      - NAV-BCK-001
+      - NAV-BCK-002
+      - NAV-BCK-003
+      - NAV-BCK-004
+      - NAV-BCK-005
+      - NAV-BCK-006
+      - NAV-BCK-007
+      - NAV-BCK-008
+      - NAV-BCK-009
+  - name: nav-structure
+    summary: navigation structure, deep links, tab behavior and dead-end prevention
+    rules:
+      - NAV-STR-001
+      - NAV-STR-002
+      - NAV-STR-003
+      - NAV-STR-004
+      - NAV-STR-005
+      - NAV-STR-006
+      - NAV-STR-007
+      - NAV-STR-008
+      - NAV-STR-009
+  - name: dlk-deep-link-handling
+    summary: deep link handling in mobile and web projects against the linked QualityGuard rules
+    rules:
+      - DLK-LNK-001
+      - DLK-LNK-002
+      - DLK-LNK-003
+      - DLK-LNK-004
+      - DLK-LNK-005
+      - DLK-LNK-006
+      - DLK-LNK-007
+      - DLK-LNK-008
+      - DLK-LNK-009
+      - DLK-LNK-010

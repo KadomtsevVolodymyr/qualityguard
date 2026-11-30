@@ -1,0 +1,68 @@
+id: SEC-STO-002
+version: 1.0.0
+title: Keychain accessibility class is appropriately restrictive
+category: security
+subcategory: secure-storage
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - ai-assisted
+implementationStatus: ai-instructed
+applicability:
+  usesKeychain: true
+intent: Choose a Keychain accessibility level that prevents access while the device is locked unless background access is required.
+checks:
+  - Review kSecAttrAccessible values for stored credentials
+  - Flag Always variants and unneeded AfterFirstUnlock on highly sensitive items
+acceptanceCriteria:
+  - Sensitive items use WhenUnlocked or ThisDeviceOnly variants where feasible
+  - Background-needed items are justified
+exceptions:
+  - Items required by background fetch or push handlers
+falsePositiveIndicators:
+  - Library default documented as sufficient for the data
+evidence:
+  required:
+    - fileLocation
+    - accessibilityClass
+    - justification
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-masvs
+requires:
+  - mobileApp
+audit:
+  mode: ai-assisted
+  discover:
+    - "kSecAttrAccessible values in Keychain code: kSecAttrAccessibleAlways, AfterFirstUnlock, WhenUnlocked, and ThisDeviceOnly variants"
+    - "Keychain wrappers and their default accessibility: KeychainSwift, SwiftKeychainWrapper, flutter_secure_storage iOS options, react-native-keychain options"
+    - Background access code paths that read Keychain while the device is locked
+  procedure:
+    - List every Keychain write and the accessibility constant used for each item
+    - Classify each item as credential or session data (sensitive) or background-needed data
+    - Flag Always variants and AfterFirstUnlock on sensitive credentials when WhenUnlocked is feasible
+    - Accept a wrapper default only if the documented default is appropriate for the data
+  validEquivalents:
+    - WhenUnlocked or WhenUnlockedThisDeviceOnly for user credentials
+    - AfterFirstUnlock for an item read by background tasks, with justification
+  failSignals:
+    - kSecAttrAccessibleAlways on a token or password
+    - AfterFirstUnlock on a session credential with no background reason
+  passSignals:
+    - Sensitive items use WhenUnlocked or ThisDeviceOnly
+    - Background-needed items are documented
+agentConditions: []

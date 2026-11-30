@@ -1,0 +1,71 @@
+id: UX-INT-005
+version: 1.0.0
+title: Consecutive snackbars do not hide important messages
+category: usability
+subcategory: interaction-quality
+status: active
+classification: conditional
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appShowsTransientMessages: true
+intent: Stop a later success or info message from replacing an earlier error before the user has read it.
+checks:
+  - Find code paths that show several snackbars or toasts in quick succession
+  - Check whether a new message replaces the previous one (hideCurrentSnackBar, toast reset)
+  - Check whether an error message has a persistent copy
+acceptanceCriteria:
+  - An error message is still readable after a following success message
+  - An error message that the user needs to act on persists until dismissed or is shown inline
+exceptions:
+  - Messages that are repeats of the same outcome
+falsePositiveIndicators:
+  - The queue keeps every message in order and each stays visible long enough
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+    - reproductionSteps
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: material-snackbar
+requires: []
+agentConditions:
+  - The app shows snackbars or toasts for user actions
+audit:
+  mode: ai-assisted
+  discover:
+    - "Flutter: ScaffoldMessenger.showSnackBar called twice in a row, hideCurrentSnackBar before show, SnackBar duration: in lib/**/*.dart"
+    - "Android: Snackbar.make called in succession, SnackbarHostState.showSnackbar from coroutines in **/*.kt"
+    - "Web: toast libraries called in succession with autoClose or duration options in **/*.tsx"
+  procedure:
+    - Find action paths that show a success or info message after an error
+    - Check whether the new message replaces the previous one
+    - Check the duration of the error message
+    - Check whether the error has a persistent inline copy
+  validEquivalents:
+    - Queue that keeps error messages in order and shows each long enough
+    - Persistent inline error that stays until dismissed or fixed
+  failSignals:
+    - A success snackbar shown right after a failed action replaces the error before the user reads it, and the error has no persistent copy
+    - Several snackbars are shown with short durations so an error from an earlier step cannot be read
+  passSignals:
+    - Error messages remain readable after later messages and are kept until acted on or dismissed
+  runtimeCheck: Trigger a failed action, then a successful action within two seconds. Confirm the error text is still readable or persisted after the success message appears.

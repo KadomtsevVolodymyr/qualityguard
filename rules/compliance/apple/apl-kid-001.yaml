@@ -1,0 +1,74 @@
+id: APL-KID-001
+version: 1.0.0
+title: Kids Category apps gate links, purchases and third-party data
+category: store-compliance
+subcategory: kids
+status: active
+classification: conditional
+severity: critical
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appInKidsCategory: true
+intent: Guideline 1.3 requires parental gates for outbound links and purchases and prohibits sending identifiable data to third parties.
+checks:
+  - Locate external links and purchase entry points and confirm a parental gate.
+  - Detect third-party analytics or ad SDKs; category enrollment is an App Store Connect setting.
+acceptanceCriteria:
+  - Links and purchases are gated and no third-party analytics or ads are present beyond permitted exceptions.
+exceptions:
+  - Limited exceptions listed in 1.3, such as contextual ads with human review.
+falsePositiveIndicators:
+  - Gate is implemented in a shared wrapper.
+evidence:
+  required:
+    - fileLocation
+    - sdkList
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-app-review-guidelines
+    section: "1.3"
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+agentConditions:
+  - App is in the Kids Category in App Store Connect
+audit:
+  mode: ai-assisted
+  discover:
+    - pubspec.yaml
+    - ios/Podfile.lock
+    - Package.resolved
+    - "**/*.swift"
+    - "**/*.dart"
+    - "**/*analytics*"
+    - "**/*ads*"
+    - "**/*webview*"
+    - "**/*purchase*"
+  procedure:
+    - Confirm from the release plan whether the app is in the Kids Category; if not, the rule does not apply.
+    - Check the dependency lists for analytics, advertising, and social SDKs, and for web views or link launchers.
+    - "Check purchase features in the app: purchases in a Kids app need a parental gate."
+    - Check external link launchers for any link that leaves the app without a parental gate.
+  validEquivalents:
+    - Analytics SDK configured to collect no personal data, documented and approved for children.
+    - Links gated behind a parental gate.
+  failSignals:
+    - Third-party advertising or behavioral tracking SDK in a Kids app.
+    - External link or purchase with no parental gate.
+  passSignals:
+    - No ads or tracking SDKs, and links and purchases gated.
+  manualEvidence: "App Store Connect Kids Category selection and the age-band answers for the app record: screenshot of the category setting. A human checks this; automation of Apple sites is not allowed."

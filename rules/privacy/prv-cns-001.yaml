@@ -1,0 +1,70 @@
+id: PRV-CNS-001
+version: 1.0.0
+title: Analytics and ads SDKs wait for consent where required
+category: privacy
+subcategory: consent
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - ai-assisted
+implementationStatus: ai-instructed
+applicability:
+  usesTrackingSdks: true
+intent: Initialising trackers before consent breaks regional law.
+checks:
+  - Check SDK initialisation order versus consent state
+  - Look for default-on collection
+acceptanceCriteria:
+  - Non-essential SDKs start after consent in covered regions
+  - Defaults are off
+exceptions:
+  - Regions or purposes where consent not required and documented
+falsePositiveIndicators:
+  - Consent mode in use
+evidence:
+  required:
+    - fileLocation
+    - consentFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: gdpr
+requires: []
+agentConditions:
+  - App or backend integrates analytics, crash or advertising SDKs that collect user data
+audit:
+  mode: ai-assisted
+  discover:
+    - "SDK initialisation: firebase_analytics, FirebaseAnalytics, Mixpanel, Amplitude, AppsFlyer, Adjust, google_mobile_ads, MobileAds, gtag, fbq, posthog, segment"
+    - "Consent state: consent, CMP, Usercentrics, OneTrust, consent_mode, ConsentMode, setConsent"
+  procedure:
+    - Locate tracking and ads SDK initialisation (app entry point, Application or AppDelegate, main.dart, index.html, root layout)
+    - Determine whether that call is gated on a consent value read before it runs
+    - Check the default consent state for non-essential SDKs; defaults must be denied
+    - Rule out a consent manager or Google Consent Mode wrapper that blocks SDK calls globally before reporting
+  validEquivalents:
+    - Consent Mode configured with denied defaults and SDKs honouring it
+    - SDKs initialised only after a CMP reports consent granted
+    - Only strictly necessary SDKs running, e.g. crash reporting without user identifiers
+  failSignals:
+    - Tracking or ads SDK initialised unconditionally before any consent state is read
+    - Consent default set to granted for non-essential purposes
+  passSignals:
+    - Non-essential SDK initialisation is deferred until consent is granted
+    - Consent defaults to denied and the default is visible in code
+  runtimeCheck: "Fresh install in a covered region: observe network traffic to tracker hosts before any consent interaction; expect none."

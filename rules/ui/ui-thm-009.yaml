@@ -1,0 +1,69 @@
+id: UI-THM-009
+version: 1.0.0
+title: Platform status bar adapts to theme
+category: usability
+subcategory: theming
+status: active
+classification: conditional
+severity: low
+fixRisk: low
+autofix: conditional
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - runtime
+implementationStatus: ai-instructed
+applicability:
+  appSupportsDarkMode: true
+intent: Match status bar icons to background.
+checks:
+  - Check system bar styles
+  - Test themes
+acceptanceCriteria:
+  - Icons contrast with background
+  - Updates on theme change
+exceptions:
+  - Full-bleed media
+falsePositiveIndicators:
+  - Handled by scaffold
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+    - reproductionSteps
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: apple-hig-dark-mode
+  - sourceId: android-edge-to-edge
+requires:
+  - mobileApp
+audit:
+  mode: ai-assisted
+  discover:
+    - "Flutter: SystemUiOverlayStyle, AnnotatedRegion<SystemUiOverlayStyle>, statusBarBrightness in lib/**/*.dart"
+    - "iOS: UIStatusBarStyle, preferredStatusBarStyle, UIViewControllerBasedStatusBarAppearance in Info.plist and **/*.swift"
+    - "Android: WindowInsetsControllerCompat isAppearanceLightStatusBars, statusBarColor, enableEdgeToEdge in **/*.kt, themes.xml, styles.xml"
+  procedure:
+    - Find where the status bar style is set (overlay style, preferred status bar style, window insets controller).
+    - Check whether the style follows the current theme and updates on theme change.
+    - Compare the status bar icon brightness to the background behind it for each main screen.
+    - Rule out full-bleed media screens listed as an exception and a scaffold that already sets the style.
+  validEquivalents:
+    - Status bar style derived from the active theme and updated on change
+    - Scaffold or AppBar that sets the overlay style automatically
+    - Full-bleed media screens listed as an exception
+  failSignals:
+    - Dark status bar icons appear on a dark background (or light icons on a light background)
+    - The status bar style is fixed and does not change when the theme changes
+  passSignals:
+    - Status bar icons contrast with the background and update when the theme changes

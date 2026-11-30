@@ -1,0 +1,67 @@
+id: TQA-GLD-002
+version: 1.0.0
+title: Golden and screenshot tests pin viewport size and pixel ratio
+category: testing
+subcategory: golden-snapshot
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+  - flutter
+  - playwright
+verificationMethods:
+  - ai-assisted
+  - static
+implementationStatus: ai-instructed
+applicability:
+  hasAutomatedTests: true
+requires:
+  - automatedTests
+audit:
+  mode: ai-assisted
+  discover:
+    - "Flutter: tester.binding.setSurfaceSize, tester.view.physicalSize, devicePixelRatioTestValue, physicalSizeTestValue, tester.view.devicePixelRatio"
+    - "Web: viewport and deviceScaleFactor in playwright.config or test.use, Storybook viewport addon, window.innerWidth overrides"
+    - "Native snapshot: swift-snapshot-testing precision and traits, Compose screenshot DeviceConfig"
+  procedure:
+    - Find golden or screenshot tests and their viewport configuration.
+    - Check whether the surface size and pixel ratio are set in the test or inherited from a shared config.
+    - Compare with the breakpoints or device classes defined in the app's layout code.
+  validEquivalents:
+    - Shared helper sets viewport for all goldens
+    - Component goldens at intrinsic size with a documented reason
+  failSignals:
+    - Golden tests use the framework default surface with no explicit size
+    - Same baseline compared across pixel ratios that render differently
+  passSignals:
+    - Size and ratio explicit per test or in shared config
+    - Each layout breakpoint has a golden
+intent: Unpinned viewport or device pixel ratio makes layout regressions invisible or makes every run look different.
+checks:
+  - Check each golden test sets a surface size and pixel ratio, directly or via shared config.
+  - Check that breakpoints the design defines are covered.
+acceptanceCriteria:
+  - Every golden test has an explicit viewport and pixel ratio, and at least one golden per supported breakpoint where layout changes.
+exceptions:
+  - Components rendered at intrinsic size on purpose, documented in the test
+falsePositiveIndicators:
+  - Viewport set in a shared golden helper that every test uses
+evidence:
+  required:
+    - fileLocation
+    - viewportSetting
+    - pixelRatioSetting
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references: []

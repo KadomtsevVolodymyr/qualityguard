@@ -1,0 +1,64 @@
+id: NET-PAG-005
+version: 1.0.0
+title: Duplicate page items de-duplicated
+category: networking
+subcategory: pagination-realtime-cache
+status: active
+classification: recommendation
+severity: low
+fixRisk: trivial
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  remoteData: true
+intent: Prevent repeated rows when pages overlap.
+checks:
+  - Check merging pages de-duplicates by stable identifier.
+acceptanceCriteria:
+  - No duplicate IDs appear in a list.
+exceptions:
+  - Lists where duplicates are meaningful.
+falsePositiveIndicators:
+  - The behavior 'Duplicate page items de-duplicated' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: rfc-http-cache
+  - sourceId: rfc6455
+  - sourceId: rfc-http
+requires:
+  - httpClient
+audit:
+  mode: ai-assisted
+  discover:
+    - "Code that merges page results into list state (identifiers: addAll, append, concat, push(...), spread into array, insertAll, merge, distinct, Set, Map by id)"
+  procedure:
+    - Find where each page result is merged into the existing list.
+    - Check whether items are de-duplicated by a stable identifier (id, uuid, server key) during the merge.
+    - Check whether the list is keyed by id so that overlapping offset pages do not render duplicate rows.
+  validEquivalents:
+    - Server guarantees non-overlapping pages with keyset cursors
+    - Merge keyed by stable id in a store or database upsert
+  failSignals:
+    - New page appended with no id check while pages can overlap
+    - Duplicate ids present in list state after two pages load
+  passSignals:
+    - Merge keyed by id or uses an upsert
+    - Duplicates removed before render

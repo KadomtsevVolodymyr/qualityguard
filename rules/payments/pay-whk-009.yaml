@@ -1,0 +1,65 @@
+id: PAY-WHK-009
+version: 1.0.0
+title: Webhook event logging without card data
+category: payments
+subcategory: webhooks-server
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - web
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  paymentWebhooks: true
+intent: Keep audit trail without PII exposure.
+checks:
+  - Check logs omit PAN, CVC and full payloads.
+acceptanceCriteria:
+  - Logs contain IDs only.
+exceptions:
+  - Encrypted audit stores with restricted access.
+falsePositiveIndicators:
+  - The behavior 'Webhook event logging without card data' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: stripe-webhooks
+  - sourceId: stripe-idempotency
+  - sourceId: owasp-masvs
+requires:
+  - webhookReceiver
+audit:
+  mode: ai-assisted
+  discover:
+    - "**/*.{ts,js,py,go,rb,php,java,kt,cs,dart,swift}"
+    - console.log(event, logger.info(body, print(payload, log.* with req.body or event
+    - JSON.stringify(event), json.dumps(payload), toJSON on webhook objects
+    - card, last4, cvc, cvv, pan, payment_method_details, card_number
+  procedure:
+    - Find log calls inside webhook handlers and payment modules.
+    - Check whether the logged value is the whole event, the raw body or an object containing payment method details.
+    - Confirm logs contain only identifiers and outcome fields such as event id, event type, object id and status.
+  validEquivalents:
+    - Structured log lines with event id, type and processing status only
+    - Encrypted audit store with restricted access, as documented in exceptions
+  failSignals:
+    - Full webhook payload or raw request body is logged in production code
+    - Log output includes card number, CVC or payment method card details
+  passSignals:
+    - Logs record event id, event type and processing outcome, with no card or full payload fields

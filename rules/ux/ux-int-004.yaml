@@ -1,0 +1,72 @@
+id: UX-INT-004
+version: 1.0.0
+title: Scroll position holds during data refresh
+category: usability
+subcategory: interaction-quality
+status: active
+classification: conditional
+severity: low
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appHasRefreshingLists: true
+intent: Keep a long list's position when a background refresh or unrelated state change rebuilds it.
+checks:
+  - Find scroll controllers and list widgets rebuilt in response to unrelated state
+  - Check whether the controller is created inside build()
+  - Check whether keys or list identity change on each rebuild
+acceptanceCriteria:
+  - A background refresh that keeps the same data keeps the scroll offset
+  - A reset to the top happens only after a user-initiated change such as a new filter
+exceptions:
+  - A filter or sort change that deliberately returns to the top
+falsePositiveIndicators:
+  - The list is recreated only on navigation
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+    - reproductionSteps
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: android-saved-state
+  - sourceId: flutter-perf
+requires: []
+agentConditions:
+  - The app refreshes or updates a long list while the user is scrolled
+audit:
+  mode: ai-assisted
+  discover:
+    - "Flutter: ScrollController() created inside build, ListView with key: UniqueKey() or a new PageStorageKey on rebuild in lib/**/*.dart"
+    - "SwiftUI: List with .id() changed on every state update in **/*.swift"
+    - "Compose: LazyColumn with rememberLazyListState inside a conditional or keyed to changing data in **/*.kt"
+    - "React: list key from Date.now() or Math.random(), component remount on parent state in **/*.tsx"
+  procedure:
+    - List scrollable lists that refresh in the background
+    - Check where the scroll controller is created and whether it survives rebuilds
+    - Check item keys for stability across refresh
+    - Rule out resets triggered by a user filter or sort change
+  validEquivalents:
+    - Scroll controller held in state and list items keyed by id
+    - Reset to top on a user-initiated filter change
+  failSignals:
+    - A list scrolls back to the top when a background refresh or state update rebuilds it with new keys or a new controller
+  passSignals:
+    - Background refreshes leave the scroll offset unchanged
+  runtimeCheck: On a long list, scroll to the middle and trigger a background refresh or an unrelated state change on the screen. Confirm the scroll position is kept when the data set is unchanged.

@@ -1,0 +1,69 @@
+id: SES-LIF-007
+version: 1.0.0
+title: JWTs fully validated
+category: authentication
+subcategory: session-lifecycle
+status: active
+classification: conditional
+severity: critical
+fixRisk: high
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: static-validator
+applicability:
+  verifiesJwt: true
+intent: Skipping signature, algorithm, issuer, audience, or expiry checks permits forged tokens.
+checks:
+  - Check signature verification with pinned algorithms
+  - Verify iss, aud, exp, nbf checks and rejection of none
+acceptanceCriteria:
+  - Verification enforces algorithm allowlist and all key claims
+  - Keys come from trusted JWKS
+exceptions:
+  - Tokens verified by a gateway whose config is evidenced
+falsePositiveIndicators:
+  - Library defaults confirmed to validate claims
+evidence:
+  required:
+    - fileLocation
+    - verificationCall
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: rfc-7519
+  - sourceId: rfc-8725
+  - sourceId: owasp-top10
+requires: []
+agentConditions:
+  - Code verifies JWT signatures itself rather than through a gateway or managed provider
+audit:
+  mode: ai-assisted
+  discover:
+    - "Verification calls: jwt.verify, jwt.decode, jwtVerify, jwtDecode, PyJWT decode, express-jwt, passport-jwt, JWTVerifier, Nimbus JWT, JWTDecoder"
+    - "Algorithm and key configuration: algorithms:, alg, none, HS256, RS256, jwks, JWKS URI, issuer:, audience:"
+  procedure:
+    - Find every JWT verification call and its options
+    - Check that the algorithm is pinned to an explicit allowlist and that 'none' is rejected
+    - Check that iss, aud and exp (and nbf where used) are validated
+    - Check that verification keys come from configured trusted keys or a JWKS source; accept library defaults only when the version and behaviour are confirmed
+  validEquivalents:
+    - Verification with pinned algorithms and all key claims checked by a maintained library
+    - Gateway validation evidenced in configuration
+  failSignals:
+    - jwt.decode used for an authentication decision without signature verification
+    - Algorithm read from the token header and accepted without an allowlist
+  passSignals:
+    - Algorithm allowlist plus issuer, audience and expiry checks enabled
+    - Keys fetched from a trusted JWKS or a configured secret
+  runtimeCheck: Send a token with alg set to none, a token signed with the wrong key, and an expired token; expect rejection for all three.

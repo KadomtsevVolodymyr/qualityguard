@@ -1,0 +1,64 @@
+id: BE-ERR-001
+version: 1.0.0
+title: No internal details in client error responses
+category: backend
+subcategory: err
+status: active
+classification: conditional
+severity: high
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  returnsErrorsToClients: true
+intent: Stack traces, SQL text and file paths in responses leak internals and aid attackers.
+checks:
+  - Verify the global error handler maps exceptions to generic client messages and logs details server side.
+acceptanceCriteria:
+  - Production error bodies contain a stable code and message but no stack trace or query text.
+exceptions:
+  - Development-only configurations.
+falsePositiveIndicators:
+  - Detail fields appear only when a debug flag defaults to off in production.
+evidence:
+  required:
+    - fileLocation
+    - affectedHandler
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: owasp-api-top10
+requires:
+  - httpServer
+audit:
+  mode: ai-assisted
+  discover:
+    - "Error middleware and handlers: app.use((err, req, res, next)), @ExceptionFilter, @ControllerAdvice, exception_handler, ErrorHandler, error_middleware, rescue_from"
+    - "Response writers that include error fields: res.status(500).json(, JsonResponse, res.json({ error, Response.error, stack, traceback, message: err.message"
+  procedure:
+    - Locate the global error handler and every route-level catch that writes an error body.
+    - Check whether the response body includes stack traces, SQL text, file paths, ORM error objects or raw exception messages in production mode.
+    - Confirm the full error is logged server side and the client receives a stable code and generic message; check how the debug flag defaults.
+  validEquivalents:
+    - Generic message with error code and request id while details go to the logger
+    - Detail fields gated by a debug setting that is off by default in production
+    - Validation errors that list field names and constraint types but no internal values
+  failSignals:
+    - "res.status(500).json({ error: err.message, stack: err.stack }) reachable in production"
+    - Database driver error (SQL text, constraint names, table names) returned to the client
+    - Absolute file paths or environment values included in the response body
+  passSignals:
+    - Error body has a stable code and generic message in production
+    - Stack traces appear only in server logs

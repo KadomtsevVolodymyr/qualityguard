@@ -1,0 +1,64 @@
+id: PRF-WEB-003
+version: 1.0.0
+title: Interaction latency controlled
+category: performance
+subcategory: web-vitals-bundle
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  webApp: true
+intent: Keep Interaction to Next Paint good.
+checks:
+  - Check long tasks on input handlers are split, deferred or moved to workers.
+acceptanceCriteria:
+  - Input handlers finish quickly.
+exceptions:
+  - Heavy work behind explicit progress UI.
+falsePositiveIndicators:
+  - The behavior 'Interaction latency controlled' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: web-vitals
+  - sourceId: web-perf
+requires:
+  - webUi
+audit:
+  mode: runtime
+  discover:
+    - Input and click handlers (onInput, onChange, onClick, onKeyDown, addEventListener('input'|'click'|'keydown'|'pointerdown'), v-on, (click)=)
+    - Heavy work inside them (large loops, sort, JSON.parse of big strings, synchronous localStorage, DOM reads and writes in loops, layout reads after writes)
+    - Mitigations (startTransition, useDeferredValue, scheduler.yield, requestIdleCallback, setTimeout chunking, Web Worker, postMessage)
+  procedure:
+    - Find input and click handlers and the work they start synchronously.
+    - Flag handlers that process large data or perform heavy DOM work before returning.
+    - "Check mitigation: work split with yielding, deferred with startTransition or useDeferredValue, or moved to a Web Worker."
+  validEquivalents:
+    - Heavy work placed behind an explicit progress indicator
+    - Handler that only updates state and lets the framework batch rendering
+  failSignals:
+    - Keystroke handler filters or sorts a large dataset synchronously on every input
+    - Click handler parses a large JSON payload before returning
+  passSignals:
+    - Handlers return quickly; heavy work deferred or in a worker
+    - Interaction latency measured under 200 ms
+  runtimeCheck: Interact with the control (type, click) while recording with DevTools or the web-vitals library. Expect INP at or below 200 ms on a mid-range device profile.

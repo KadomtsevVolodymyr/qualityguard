@@ -1,0 +1,3 @@
+Store Release is a launch planner for small teams.
+The free version shows ads on the home screen. Premium removes them and unlocks sync, export and themes.
+Data deletion is available in the app under Account.

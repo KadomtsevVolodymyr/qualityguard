@@ -1,0 +1,73 @@
+id: UI-MED-003
+version: 1.0.0
+title: Reduced motion is respected
+category: usability
+subcategory: media-motion
+status: active
+classification: conditional
+severity: medium
+fixRisk: low
+autofix: conditional
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - runtime
+implementationStatus: ai-instructed
+applicability:
+  appUsesAnimations: true
+intent: Honor system reduce-motion setting.
+checks:
+  - Check reduce-motion checks
+  - Enable setting
+acceptanceCriteria:
+  - Large movement is replaced by fades or none
+  - Essential feedback remains
+exceptions:
+  - Minimal animation apps
+falsePositiveIndicators:
+  - Framework respects setting
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+    - reproductionSteps
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: apple-hig-motion
+  - sourceId: mdn-reduced-motion
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "iOS: UIAccessibility.isReduceMotionEnabled, accessibilityReduceMotion environment in **/*.swift"
+    - "Android: Settings.Global ANIMATOR_DURATION_SCALE, AccessibilityManager, removeAnimations in **/*.kt, **/*.java"
+    - "Flutter: MediaQuery.disableAnimationsOf, disableAnimations in lib/**/*.dart"
+    - "Web: prefers-reduced-motion in **/*.css, matchMedia('(prefers-reduced-motion') in **/*.ts, **/*.tsx"
+    - "Animation code: AnimationController, Animation, withAnimation, transition, animate(, @keyframes"
+  procedure:
+    - "List large or looping animations: slides, zooms, parallax, auto-scrolling carousels, background motion."
+    - Check each for a reduce-motion check that replaces or removes the movement.
+    - Check whether the framework already respects the system setting for this animation type (for example platform default transitions).
+    - Rule out a shared animation helper that performs the check before reporting.
+  validEquivalents:
+    - Reduce-motion check that replaces movement with a fade or no animation
+    - Platform default transitions that already respect the system setting
+    - Minimal animation apps listed as an exception, when no large motion is present
+  failSignals:
+    - Large movement or looping motion has no reduce-motion branch and no framework handling
+    - Reduce-motion is checked but the essential feedback is also removed
+  passSignals:
+    - Large motion is disabled or replaced when the system setting is on
+    - Essential state feedback remains visible with reduce-motion on
+  runtimeCheck: Enable Reduce Motion (iOS) or remove animations (Android) or prefers-reduced-motion (web), then open each screen with large motion and confirm the movement is replaced or removed while state changes stay visible.

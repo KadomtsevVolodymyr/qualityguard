@@ -1,0 +1,66 @@
+id: APL-IAP-002
+version: 1.0.0
+title: No license keys, QR codes or crypto to unlock content
+category: store-compliance
+subcategory: payments
+status: active
+classification: mandatory
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+technologies:
+  - universal
+verificationMethods:
+  - static
+implementationStatus: ai-instructed
+applicability:
+  appUnlocksDigitalFeatures: true
+intent: 3.1.1 bars license keys, AR markers, QR codes, cryptocurrencies and wallets as unlock mechanisms.
+checks:
+  - Search entitlement code for key redemption, QR-scan unlock and crypto-payment unlock.
+acceptanceCriteria:
+  - Unlocks come only from IAP or allowed mechanisms.
+exceptions:
+  - Keys that only associate an existing IAP or enterprise entitlement with an account.
+falsePositiveIndicators:
+  - Redemption of Apple offer codes.
+evidence:
+  required:
+    - fileLocation
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-app-review-guidelines
+    section: 3.1.1
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+audit:
+  mode: ai-assisted
+  discover:
+    - "**/*.swift"
+    - "**/*.dart"
+    - "**/*.kt"
+    - "**/*.ts"
+    - "**/*licen*"
+    - "**/*redeem*"
+    - "**/*promo*"
+    - "**/*qr*"
+  procedure:
+    - Search for license key entry, activation codes, redeem or promo code screens, and QR code scanning in unlock flows.
+    - Check whether any such input grants digital features inside the app.
+    - Rule out license checks for physical goods, enterprise device management or web-only accounts that the app does not unlock digitally.
+  validEquivalents:
+    - Promo code redemption handled by the App Store (offer codes) rather than the app.
+    - QR code used for pairing a physical device.
+  failSignals:
+    - In-app license key or QR code that unlocks digital features.
+    - Crypto or token based unlock path.
+  passSignals:
+    - No non-IAP unlock path is found.

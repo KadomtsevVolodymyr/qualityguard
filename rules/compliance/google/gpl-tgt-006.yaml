@@ -1,0 +1,60 @@
+id: GPL-TGT-006
+version: 1.0.0
+title: Dependencies and SDKs support the targeted API level
+category: store-compliance
+subcategory: target-api
+status: active
+classification: recommendation
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  androidAppPublishedToGooglePlay: true
+intent: The developer.android.com guidance advises checking that third-party SDK dependencies support the newly targeted level.
+checks:
+  - List dependencies and flag ones whose release notes do not mention the new level or that are far out of date.
+acceptanceCriteria:
+  - Dependencies are current for the targeted level.
+exceptions:
+  - None.
+falsePositiveIndicators:
+  - SDK requires no behaviour changes.
+evidence:
+  required:
+    - dependencyList
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: google-play-target-sdk
+    section: Check and update your SDKs and libraries
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+agentConditions:
+  - App ships third-party SDKs or libraries
+audit:
+  mode: ai-assisted
+  discover:
+    - dependencies in build.gradle, build.gradle.kts, libs.versions.toml, pubspec.yaml, Podfile.lock
+  procedure:
+    - List direct dependencies and SDKs with their pinned versions.
+    - For each dependency that is far behind its current release, check its release notes for support of the targeted API level (vendor documentation).
+    - Record the update decision for each flagged dependency.
+  validEquivalents:
+    - SDK that requires no behavior changes for the targeted level (source false-positive indicator)
+  failSignals:
+    - Outdated dependency whose release notes do not cover the targeted level and no update decision exists
+  passSignals:
+    - Dependencies are current for the targeted level or have a recorded update decision

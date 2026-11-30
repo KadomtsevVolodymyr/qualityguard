@@ -1,0 +1,63 @@
+id: DB-MIG-004
+version: 1.0.0
+title: Lock-safe ALTER statements on large tables
+category: database
+subcategory: mig
+status: active
+classification: conditional
+severity: high
+fixRisk: high
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - postgresql
+  - mysql
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  usesSchemaMigrations: true
+intent: Table-rewriting ALTERs hold locks that stall production traffic.
+checks:
+  - Check large-table migrations avoid full rewrites, set lock timeouts and add constraints as NOT VALID then validate.
+acceptanceCriteria:
+  - Migration does not hold a blocking lock for longer than a short bounded time.
+exceptions:
+  - Small tables.
+falsePositiveIndicators:
+  - Online schema change tooling is used.
+evidence:
+  required:
+    - fileLocation
+    - affectedQueryOrSchema
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: expand-contract-fowler
+requires:
+  - schemaMigrations
+audit:
+  mode: ai-assisted
+  discover:
+    - "ALTER statements in migrations: ALTER TABLE ... ADD COLUMN ... DEFAULT, ALTER COLUMN ... TYPE, ADD CONSTRAINT, SET NOT NULL, ADD FOREIGN KEY, CHANGE COLUMN (MySQL), addColumn, changeColumn, add_foreign_key"
+    - "Lock settings: lock_timeout, SET lock_timeout, statement_timeout, NOT VALID, VALIDATE CONSTRAINT, pt-online-schema-change, gh-ost"
+  procedure:
+    - List ALTER statements in migrations and the table each targets.
+    - For large tables, check for operations that rewrite the table or take an exclusive lock (type change, NOT NULL on existing data without a default, non-NOT VALID constraints).
+    - Check for lock_timeout settings, NOT VALID plus separate VALIDATE steps, or an online schema tool.
+  validEquivalents:
+    - ADD CONSTRAINT ... NOT VALID followed by VALIDATE CONSTRAINT
+    - Online schema change tool used for the migration
+    - Migration on a small or empty table
+  failSignals:
+    - ALTER COLUMN TYPE on a large table with no lock timeout
+    - Adding a foreign key or NOT NULL constraint on a large table without NOT VALID
+  passSignals:
+    - Large-table migrations set lock timeouts and avoid rewrites and blocking validations

@@ -1,0 +1,72 @@
+id: UX-TXT-008
+version: 1.0.0
+title: Dates, times and quantities do not break mid-value
+category: usability
+subcategory: text-readability
+status: active
+classification: conditional
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appShowsDatesOrQuantities: true
+intent: Keep dates, times and counts intact so they are never misread.
+checks:
+  - Find widgets that render formatted dates, times or quantities inside narrow or fixed-width slots
+  - Check whether the formatted value can wrap or be cut inside the value
+  - Check whether a shortened date keeps the year and the day so it cannot be confused with another date
+acceptanceCriteria:
+  - A date, time or quantity is never split or cut inside its value
+  - Abbreviated dates keep enough parts to be unambiguous or show the full date on detail
+exceptions:
+  - Relative dates such as Today or 2 hours ago where the absolute date is shown on detail
+falsePositiveIndicators:
+  - The formatter uses non-breaking spaces and the column is wide enough for the longest locale output
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+    - reproductionSteps
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: unicode-cldr
+requires: []
+agentConditions:
+  - The app shows dates, times or counts in narrow layouts such as table columns or chips
+audit:
+  mode: ai-assisted
+  discover:
+    - "Flutter: DateFormat or NumberFormat output in Text inside SizedBox(width:), Chip or table cells in lib/**/*.dart"
+    - "SwiftUI: Text(date, style:) or formatted strings with lineLimit or fixed frame in **/*.swift"
+    - "Compose: DateTimeFormatter or NumberFormat output in Text with maxLines in **/*.kt"
+    - "Web: toLocaleDateString, Intl.DateTimeFormat or Intl.NumberFormat output in span or td with fixed width or text-overflow in **/*.tsx, **/*.css"
+  procedure:
+    - List formatted date, time and quantity widgets in narrow layouts
+    - Check the width and line limit against the longest locale output
+    - Check whether the value can break between parts or be cut
+    - Check for a full-value path where the value is abbreviated
+  validEquivalents:
+    - Date formatted with non-breaking spaces in a column wide enough for the longest locale
+    - Abbreviated date with the full date and time available on the detail view
+  failSignals:
+    - A date, time or quantity wraps or is cut inside its value so the displayed text is wrong or incomplete
+    - A narrow date column breaks the date between day and month so it reads as another date
+  passSignals:
+    - Dates, times and quantities render as complete values in every tested locale and width
+  runtimeCheck: Open a table or list of dated records at the smallest supported width in the longest date locale. Confirm each date and quantity reads as one complete value.

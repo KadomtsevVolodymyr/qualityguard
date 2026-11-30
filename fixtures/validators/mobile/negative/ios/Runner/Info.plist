@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0">
+<dict>
+	<key>NSAllowsArbitraryLoads</key>
+	<false/>
+	<key>NSCameraUsageDescription</key>
+	<string>Used to scan receipts.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Used to attach photos to a receipt.</string>
+	<key>CFBundleName</key>
+	<string>clean</string>
+</dict>
+</plist>

@@ -1,0 +1,61 @@
+id: GPL-DEC-008
+version: 1.0.0
+title: Content rating questionnaire completed
+category: store-compliance
+subcategory: deception
+status: active
+classification: mandatory
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - manual
+implementationStatus: manual-only
+applicability:
+  androidAppPublishedToGooglePlay: true
+intent: Complete the rating questionnaire for each app; unrated apps may be removed.
+checks:
+  - Confirm the rating exists.
+acceptanceCriteria:
+  - Rated.
+exceptions:
+  - None.
+falsePositiveIndicators:
+  - None.
+evidence:
+  required:
+    - consoleScreenshot
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: google-play-program-policy-center
+    section: Content ratings
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+agentConditions:
+  - App is published on Google Play
+audit:
+  mode: manual
+  discover:
+    - "app content features that affect the rating: user-generated content, chat, ads, purchases, violence or gambling terms in content"
+  procedure:
+    - Confirm the Play Console content rating questionnaire is complete for the current release (human step).
+    - "Compare the answers with features found in code: user-generated content, chat, ads, purchases."
+    - Flag the rating for update if features changed since the questionnaire was answered.
+  validEquivalents:
+    - Rating completed for the app and applied to the current release
+  failSignals:
+    - No content rating assigned
+    - Features added since the questionnaire that its answers do not cover
+  passSignals:
+    - Content rating assigned and its answers match current features
+  manualEvidence: "Play Console: the content rating questionnaire result for the app (App content, Content rating; verify menu path). Supply the assigned rating, the completion date, and the answers on user-generated content, ads and purchases."

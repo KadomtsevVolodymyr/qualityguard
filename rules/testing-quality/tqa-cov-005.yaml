@@ -1,0 +1,62 @@
+id: TQA-COV-005
+version: 1.0.0
+title: List screens are tested with empty, single and last-page data
+category: testing
+subcategory: feature-coverage
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - ai-assisted
+  - static
+implementationStatus: ai-instructed
+applicability:
+  hasAutomatedTests: true
+requires:
+  - automatedTests
+audit:
+  mode: ai-assisted
+  discover:
+    - ListView.builder, LazyColumn, FlatList, UITableView or List in SwiftUI, Compose LazyColumn itemsIndexed, pagination cursor or offset logic, limit and offset SQL, next_cursor fields, hasMore flags
+  procedure:
+    - List collection views and paginated queries in scope.
+    - Find tests that supply zero items, one item and a final page with fewer items than the page size.
+    - Record missing cases, and check for an empty-state branch in the code that no test renders.
+  validEquivalents:
+    - Fixed-length list such as a static menu
+  failSignals:
+    - Pagination logic has no test for the last partial page
+    - Empty-state widget has no test
+  passSignals:
+    - Empty, single and last-page cases asserted
+intent: Empty lists, a single item and the last page of pagination produce different layouts and cursor logic that tests with a typical page never exercise.
+checks:
+  - List collection views and paginated queries.
+  - Check for tests with zero items, one item and a final partial page.
+acceptanceCriteria:
+  - Each list screen and paginated query has tests for empty, single and final-partial-page results.
+exceptions:
+  - Lists that are always fixed length
+falsePositiveIndicators:
+  - Shared list component with its own empty and last-page tests
+evidence:
+  required:
+    - fileLocation
+    - listOrQuery
+    - boundaryTests
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references: []

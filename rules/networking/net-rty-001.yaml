@@ -1,0 +1,70 @@
+id: NET-RTY-001
+version: 1.0.0
+title: Retries use exponential backoff
+category: networking
+subcategory: retry-backoff
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  apiClient: true
+intent: Avoid hammering recovering servers.
+checks:
+  - Verify retry loops grow delay exponentially instead of fixed or zero delay.
+acceptanceCriteria:
+  - Delay increases between attempts up to a cap.
+exceptions:
+  - Single deliberate immediate retry on connection reset.
+falsePositiveIndicators:
+  - The behavior 'Retries use exponential backoff' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: rfc-http
+  - sourceId: idempotency-key
+  - sourceId: rfc-http-cache
+requires:
+  - httpClient
+audit:
+  mode: ai-assisted
+  discover:
+    - "Retry loops and policies (identifiers: retry, retries, maxRetries, attempt, backoff, delay, sleep, Future.delayed, Task.sleep, setTimeout in retry, RetryInterceptor, retryOnConnectionFailure, Retry-After)"
+    - HTTP client retry configuration (Dio RetryInterceptor, OkHttp interceptors, Alamofire RetryPolicy, axios-retry, ky, retry-policy options)
+  procedure:
+    - Find every retry loop or retry policy that applies to HTTP calls.
+    - Read how the wait between attempts is computed and check it grows with the attempt number (base times 2 to the power of attempt, or an equivalent curve).
+    - Reject fixed or zero delays unless they are documented as a single deliberate immediate retry.
+    - Rule out a library policy (Alamofire RetryPolicy, axios-retry exponentialDelay, Dio retry) before reporting a fixed delay in the call site.
+  validEquivalents:
+    - Library policy with exponential delay configured
+    - Single immediate retry on connection reset, documented as deliberate
+    - Linear backoff with a documented small attempt count
+  failSignals:
+    - Delay between attempts is a constant value
+    - Retry loop calls the request again with no sleep
+    - Delay computed but not applied to the next attempt
+  passSignals:
+    - Delay doubles or grows per attempt with a cap
+    - Library exponential policy is set for the request
+  runtimeCheck: Point the client at a server that returns 503 for every request. Record timestamps of each attempt. Intervals should grow exponentially up to the configured cap.

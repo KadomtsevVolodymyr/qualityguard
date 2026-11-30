@@ -1,0 +1,71 @@
+id: APL-TEC-016
+version: 1.0.0
+title: User-generated content has filter, report, block and contact
+category: store-compliance
+subcategory: technical
+status: active
+classification: mandatory
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appHasUserGeneratedContent: true
+intent: 1.2 requires a filtering method, reporting with timely response, blocking abusive users and published contact information.
+checks:
+  - Find each mechanism in the UI. Moderation response times are operational facts and are manual.
+acceptanceCriteria:
+  - All four mechanisms exist.
+exceptions:
+  - None.
+falsePositiveIndicators:
+  - Server-side filters not visible from the client.
+evidence:
+  required:
+    - fileLocation
+    - moderationProcess
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-app-review-guidelines
+    section: "1.2"
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+  - userGeneratedContent
+audit:
+  mode: ai-assisted
+  discover:
+    - "**/*.swift"
+    - "**/*.dart"
+    - "**/*.kt"
+    - "**/*report*"
+    - "**/*block*"
+    - "**/*filter*"
+    - "**/*moderat*"
+    - "**/*ugc*"
+    - "**/*comment*"
+    - "**/*post*"
+  procedure:
+    - "Find UGC surfaces: posts, comments, messages, uploads, profiles."
+    - "For each surface, check four controls exist: filter (content filtering or moderation), report, block user, and a contact method."
+    - Check the report and block actions are reachable from the content, not only from a hidden menu.
+  validEquivalents:
+    - Moderation handled by a backend service with a reachable report action in the app.
+  failSignals:
+    - UGC surface with no report or no block control.
+    - No contact method for users to reach the developer about content.
+  passSignals:
+    - Each UGC surface has filter, report, block and contact controls.
+  runtimeCheck: On a UGC item from another user, confirm report and block are reachable and that a blocked user's content is hidden.

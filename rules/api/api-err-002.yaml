@@ -1,0 +1,66 @@
+id: API-ERR-002
+version: 1.0.0
+title: Correct HTTP status code semantics
+category: api
+subcategory: err
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  exposesHttpApi: true
+intent: Wrong status codes break caching, retries and client logic.
+checks:
+  - Check 400 versus 422 for validation, 401 versus 403, 404 versus 409 and 5xx only for server faults.
+acceptanceCriteria:
+  - Status codes follow HTTP semantics throughout the API.
+exceptions:
+  - Documented compatibility behavior for existing clients.
+falsePositiveIndicators:
+  - Gateway rewrites codes consistently.
+evidence:
+  required:
+    - fileLocation
+    - affectedEndpoint
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: rfc-9457
+  - sourceId: rfc-9110
+requires:
+  - httpServer
+audit:
+  mode: ai-assisted
+  discover:
+    - "Status assignments: res.status(, status_code=, HttpStatus., ResponseEntity.status, return Response(status=, c.JSON(http.Status, StatusCode fields in error mappers"
+    - "Error mapping code: catch blocks and exception filters that map domain errors to HTTP codes (NotFound, Unauthorized, Conflict, Validation)"
+  procedure:
+    - Map each domain error class to the status code returned for it.
+    - Check validation failures use 400 or 422 consistently, missing or invalid credentials use 401, authenticated but not allowed uses 403, unknown resources use 404, state conflicts use 409.
+    - Check that 5xx is returned only for server faults and that client faults never return 500.
+  validEquivalents:
+    - 422 for semantic validation and 400 for malformed syntax, used consistently
+    - Documented compatibility mapping kept for existing clients
+    - 404 instead of 403 for resources deliberately hidden from callers
+  failSignals:
+    - Unauthenticated request returns 403 instead of 401
+    - Validation failure returns 500
+    - Duplicate create returns 400 instead of 409
+    - Unknown resource returns 200 with null body
+  passSignals:
+    - Each error class maps to a single documented status code
+    - 5xx occurs only for unexpected server faults

@@ -1,0 +1,70 @@
+id: STO-LOC-001
+version: 1.0.0
+title: Secrets stored in secure storage
+category: data
+subcategory: local-storage
+status: active
+classification: conditional
+severity: critical
+fixRisk: high
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: static-validator
+applicability:
+  localPersistence: true
+intent: Keep tokens off plain-text storage.
+checks:
+  - Check tokens and credentials use Keychain, Keystore or equivalent, not shared preferences or localStorage.
+acceptanceCriteria:
+  - No secret appears in plain preferences or files.
+exceptions:
+  - Public non-sensitive identifiers.
+falsePositiveIndicators:
+  - The behavior 'Secrets stored in secure storage' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-masvs
+  - sourceId: android-data
+  - sourceId: apple-perf
+requires:
+  - localPersistence
+audit:
+  mode: ai-assisted
+  discover:
+    - "Writes of tokens and credentials (identifiers: accessToken, refreshToken, password, apiKey, secret, session, setString, setItem, UserDefaults.set, localStorage.setItem, sessionStorage, Hive put, MMKV encode, writeAsString, shared_preferences, flutter_secure_storage, Keychain, EncryptedSharedPreferences, expo-secure-store, SecureStore)"
+    - Hardcoded secrets in client code (apiKey, client_secret, private key literals in bundles or Dart/Swift/Kotlin files)
+  procedure:
+    - Find every write of a token, password, session identifier or API secret.
+    - Check the destination is a platform secure store (Keychain, Android Keystore-backed storage such as EncryptedSharedPreferences or flutter_secure_storage, expo-secure-store).
+    - Check no secret is hardcoded in client source or bundled config, and no client-side secret is used where a server-side secret belongs.
+    - Rule out a secure-storage wrapper used by the call site before reporting.
+  validEquivalents:
+    - Public, non-sensitive identifiers in plain storage
+    - Web sessions held in httpOnly cookies (covered by STO-LOC-010)
+    - Secure store wrapper called by the repository
+  failSignals:
+    - Access or refresh token written to shared_preferences, UserDefaults, AsyncStorage or localStorage
+    - Plain file containing a credential in the app documents directory
+    - Client bundle includes a private API secret
+  passSignals:
+    - Tokens written only through a secure store
+    - Client contains only public keys and publishable identifiers
+  runtimeCheck: "After signing in, search the app data directory for the token value (Android: adb shell run-as <package> with grep over shared_prefs and files; iOS: simulator app container). Expect no plaintext match outside the secure store."

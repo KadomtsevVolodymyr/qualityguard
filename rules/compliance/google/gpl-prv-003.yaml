@@ -1,0 +1,60 @@
+id: GPL-PRV-003
+version: 1.0.0
+title: Privacy policy covers required content
+category: store-compliance
+subcategory: privacy
+status: active
+classification: mandatory
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  androidAppPublishedToGooglePlay: true
+intent: The policy must include developer contact, data types, uses, sharing recipients, secure handling, retention and deletion.
+checks:
+  - Check the policy text for each required element.
+acceptanceCriteria:
+  - All elements present.
+exceptions:
+  - None.
+falsePositiveIndicators:
+  - Elements in linked sub-pages.
+evidence:
+  required:
+    - policyExcerpt
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: google-play-user-data-policy
+    section: Privacy Policy
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+agentConditions:
+  - App publishes a privacy policy
+audit:
+  mode: ai-assisted
+  discover:
+    - privacy policy text in repository docs, legal folders or the linked URL
+  procedure:
+    - Read the privacy policy text in full, including linked sub-pages only if they are part of the policy.
+    - "Check each required element is stated: developer contact, data types collected, uses, sharing recipients, secure handling, retention and deletion."
+    - List every missing element.
+  validEquivalents:
+    - Elements stated in a linked sub-page of the policy
+  failSignals:
+    - Any required element is missing from the policy
+  passSignals:
+    - All required elements are stated

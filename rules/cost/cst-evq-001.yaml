@@ -1,0 +1,65 @@
+id: CST-EVQ-001
+version: 1.0.0
+title: "Analytics and log event queues have a size bound and drop policy"
+category: observability
+subcategory: resource-cost
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - "ios"
+  - "android"
+  - "web"
+technologies:
+  - "universal"
+verificationMethods:
+  - "static"
+  - "manual"
+implementationStatus: ai-instructed
+applicability:
+  usesAnalytics: true
+intent: "An offline analytics or log buffer without a bound grows until it exhausts storage or floods the upload on reconnect."
+checks:
+  - "Find local event or log queues that are persisted or kept in memory before upload"
+  - "Check each has a maximum count or size and a defined drop policy"
+  - "Check upload on reconnect is batched and does not send the entire backlog at once"
+acceptanceCriteria:
+  - "Local event buffers stay within a documented bound and drop the oldest or least important items with a policy"
+exceptions:
+  - "Apps where the analytics SDK manages its own bounded queue and the app adds no buffer"
+falsePositiveIndicators:
+  - "SDK queue limits configured"
+  - "Bounded ring buffer"
+evidence:
+  required:
+    - fileLocation
+    - affectedConfiguration
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references: []
+requires:
+  - "analyticsSdk"
+audit:
+  mode: ai-assisted
+  discover:
+    - "\"**/*.{dart,kt,java,swift,ts,tsx,js}\""
+    - "Identifiers: eventQueue, pendingEvents, logBuffer, track(, logEvent, Queue<, ArrayList<Event>, Analytics.buffer, maxQueueSize"
+  procedure:
+    - "Find local queues for analytics events or logs"
+    - "Check for a max count, size or age and a drop rule"
+    - "Check how the backlog is uploaded after reconnect"
+    - "Report only when the queue has no bound or uploads the whole backlog in one request"
+  validEquivalents:
+    - "SDK-managed bounded queue"
+    - "Ring buffer with oldest-drop policy"
+  failSignals:
+    - "Event array is appended to in memory with no limit and never flushed when the network is down"
+    - "On reconnect, a week of queued events is sent in one request that exceeds the server limit"
+  passSignals:
+    - "Queues are bounded and upload is batched with a drop policy"

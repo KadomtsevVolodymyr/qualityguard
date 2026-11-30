@@ -1,0 +1,63 @@
+id: PRD-ENV-003
+version: 1.0.0
+title: Feature flags have owners and expiry
+category: production
+subcategory: env
+status: active
+classification: optional
+severity: low
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - universal
+technologies:
+  - universal
+verificationMethods:
+  - manual
+  - ai-assisted
+implementationStatus: ai-instructed
+applicability:
+  usesFeatureFlags: true
+intent: Stale flags multiply code paths and bugs.
+checks:
+  - Check flags have an owner and removal criteria and long-lived flags are reviewed.
+acceptanceCriteria:
+  - Retired flags are removed from code.
+exceptions:
+  - Permanent operational kill switches.
+falsePositiveIndicators:
+  - Flag service tracks age automatically.
+evidence:
+  required:
+    - fileLocation
+    - affectedConfiguration
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: twelve-factor
+requires: []
+agentConditions:
+  - Project uses feature flags or remote config toggles
+audit:
+  mode: ai-assisted
+  discover:
+    - "flag definitions: LaunchDarkly, Unleash, Flagsmith, Firebase Remote Config, feature flag config files"
+    - "flag checks: isEnabled, featureFlag(, flags.get, useFlag, FeatureFlag. calls"
+    - owner or expiry metadata in flag config, flag comments or flag service records
+  procedure:
+    - List flag definitions and every call site that reads them.
+    - Check each flag for an owner and removal criteria, in config, code comments or flag service metadata.
+    - Flag code that still checks a flag that is fully rolled out or no longer defined.
+  validEquivalents:
+    - Permanent operational kill switches documented as permanent (per exceptions)
+    - Flag service that records owner and age automatically
+  failSignals:
+    - Flags have no owner or removal criteria and have been at full rollout for a long time
+    - Dead code remains guarded by a flag that no longer exists
+  passSignals:
+    - Every flag has an owner and removal criteria, or is documented as a permanent kill switch
+  manualEvidence: Export from the flag service showing owner and creation date for each flag, when flags are managed outside the repository.

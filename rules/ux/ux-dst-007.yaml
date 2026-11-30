@@ -1,0 +1,68 @@
+id: UX-DST-007
+version: 1.0.0
+title: Bulk destructive actions state the count
+category: usability
+subcategory: destructive
+status: active
+classification: conditional
+severity: low
+fixRisk: low
+autofix: conditional
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appSupportsBulkActions: true
+intent: Make bulk deletion consequences visible.
+checks:
+  - Find multi-select flows that end in delete, remove, archive or clear
+  - Check the confirmation shows the number of selected items
+  - Check select-all applies to every item in the collection, not only to items already loaded or visible, or its label says which
+acceptanceCriteria:
+  - Bulk destructive confirmation states the item count
+  - Select-all label and behavior agree; a partially loaded list does not silently select a subset
+exceptions:
+  - Single-item flows
+  - Bulk actions that are fully reversible through undo
+falsePositiveIndicators:
+  - Count shown in a shared selection bar that is visible when the destructive action is chosen
+  - Bulk action runs on a server-side query whose count is returned and shown before confirmation
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: apple-hig-alerts
+  - sourceId: material-dialogs
+audit:
+  mode: ai-assisted
+  discover:
+    - "Identifiers: selectedItems, selection, isSelected, selectAll, multiSelect, SelectionMode, bulk, batch, checkbox list state"
+    - "Dart: Checkbox in ListTile with selection state, bulk delete handlers; Swift: EditButton, List selection, selection-based toolbar; Compose: selectedItems state; Web: checkbox table selection, bulk action bars"
+  procedure:
+    - Find bulk-action entry points (selection toolbar, batch delete) and the handler they call
+    - Read the confirmation dialog text and check it includes the selected count
+    - "Check the select-all action: what set it selects (all items or only loaded or visible ones) and whether its label matches"
+    - Check the count is computed from the same selection state the handler deletes
+  validEquivalents:
+    - Selection bar that displays the count and stays visible while the destructive action is confirmed
+    - Select-all implemented server-side with the total count shown before the action runs
+  failSignals:
+    - Bulk delete confirmation says Delete items or similar with no count
+    - Select-all selects only the loaded page while its label or confirmation implies all items
+  passSignals:
+    - Bulk confirmation shows the exact count from the selection that will be deleted
+    - Select-all label and the set it affects match

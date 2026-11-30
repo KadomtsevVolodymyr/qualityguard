@@ -1,0 +1,97 @@
+topics:
+  - name: assertion-quality
+    summary: Strength of assertions
+    rules:
+      - TQA-ASR-001
+      - TQA-ASR-002
+      - TQA-ASR-003
+      - TQA-ASR-004
+      - TQA-ASR-005
+      - TQA-ASR-006
+  - name: feature-coverage
+    summary: Feature-to-test coverage of critical behavior
+    rules:
+      - TQA-COV-001
+      - TQA-COV-002
+      - TQA-COV-003
+      - TQA-COV-004
+      - TQA-COV-005
+      - TQA-COV-006
+      - TQA-COV-007
+      - TQA-COV-008
+  - name: golden-snapshot-quality
+    summary: Meaningful, deterministic goldens and snapshots
+    rules:
+      - TQA-GLD-001
+      - TQA-GLD-002
+      - TQA-GLD-003
+      - TQA-GLD-004
+      - TQA-GLD-005
+      - TQA-GLD-006
+      - TQA-GLD-007
+      - TQA-GLD-008
+  - name: test-integrity
+    summary: Deleted, skipped or weakened tests and regenerated baselines
+    rules:
+      - TQA-INT-001
+      - TQA-INT-002
+      - TQA-INT-003
+      - TQA-INT-004
+      - TQA-INT-005
+      - TQA-INT-006
+      - TQA-INT-007
+      - TQA-INT-008
+      - TQA-INT-009
+  - name: mock-quality
+    summary: Mock fidelity and excess
+    rules:
+      - TQA-MCK-001
+      - TQA-MCK-002
+      - TQA-MCK-003
+      - TQA-MCK-004
+      - TQA-MCK-005
+      - TQA-MCK-006
+  - name: maintainability
+    summary: Brittleness, coupling and flakiness
+    rules:
+      - TQA-MNT-001
+      - TQA-MNT-002
+      - TQA-MNT-003
+      - TQA-MNT-004
+      - TQA-MNT-005
+      - TQA-MNT-006
+      - TQA-MNT-007
+  - name: mutation-robustness
+    summary: Whether tests would detect realistic regressions
+    rules:
+      - TQA-MUT-001
+      - TQA-MUT-002
+      - TQA-MUT-003
+      - TQA-MUT-004
+      - TQA-MUT-005
+      - TQA-MUT-006
+      - TQA-MUT-007
+      - TQA-MUT-008
+      - TQA-MUT-009
+  - name: existing-testing-rules
+    summary: General testing and regression-prevention rules
+    rules:
+      - TST-AST-001
+      - TST-CTR-001
+      - TST-FLK-001
+      - TST-FLK-002
+      - TST-INT-001
+      - TST-ISO-001
+      - TST-ISO-002
+      - TST-ISO-003
+      - TST-MCK-001
+      - TST-MIG-001
+      - TST-NEG-001
+      - TST-REG-001
+      - TST-REG-002
+      - TST-REG-003
+      - TST-SKP-001
+      - TST-SMK-001
+      - REG-XFT-001
+      - REG-XFT-002
+      - REG-XFT-003

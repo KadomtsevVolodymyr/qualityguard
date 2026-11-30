@@ -1,0 +1,65 @@
+id: DB-POOL-002
+version: 1.0.0
+title: Connections always released
+category: database
+subcategory: pool
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - postgresql
+  - mysql
+  - sqlite
+verificationMethods:
+  - static
+  - ai-assisted
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  usesConnectionPool: true
+intent: Leaked connections exhaust the pool and hang the service.
+checks:
+  - Check acquire paths release in finally blocks or use managed scopes.
+acceptanceCriteria:
+  - Pool usage returns to baseline after load and error paths.
+exceptions:
+  - Frameworks that manage connection scope per request.
+falsePositiveIndicators:
+  - Connection is closed by a context manager.
+evidence:
+  required:
+    - fileLocation
+    - affectedQueryOrSchema
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: postgres-docs
+requires:
+  - sqlDatabase
+audit:
+  mode: ai-assisted
+  discover:
+    - "Manual acquire calls: pool.connect(, getConnection(, acquire(, session = Session(, engine.connect(, conn = await, cursor opened outside with blocks"
+    - "Release patterns: finally blocks with release() or close(), with statements, using, try-with-resources, defer conn.Close(), context managers, Depends(get_db) generators"
+  procedure:
+    - Find every place a connection or session is acquired manually rather than through a framework scope.
+    - Check each acquire is released in a finally block, with-statement, using or defer, including error paths.
+    - Rule out frameworks that scope connections per request and context managers.
+  validEquivalents:
+    - Connection acquired and released by a context manager or with block
+    - Framework dependency that closes the session per request
+    - Pool that is used only through query helpers that release automatically
+  failSignals:
+    - client = await pool.connect() with no release in a finally block
+    - Early return or throw between acquire and release
+  passSignals:
+    - Every acquired connection is released on success and error paths

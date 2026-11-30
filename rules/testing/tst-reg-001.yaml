@@ -1,0 +1,64 @@
+id: TST-REG-001
+version: 1.0.0
+title: Bug fixes ship with a regression test
+category: testing
+subcategory: reg
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  fixesDefects: true
+intent: A fix without a test lets the same defect return silently.
+checks:
+  - Check each bug-fix change adds or updates a test that fails without the fix.
+acceptanceCriteria:
+  - The new test fails on the previous code and passes on the fix.
+exceptions:
+  - Fixes to configuration or infrastructure with no testable code path.
+falsePositiveIndicators:
+  - Existing test already covers the failing case and was strengthened.
+evidence:
+  required:
+    - fileLocation
+    - affectedTestOrFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: martin-fowler-testing
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "bug-fix commits: commit messages containing fix, bugfix, hotfix or a defect issue reference"
+    - pull request or change descriptions that reference a defect issue
+    - test files changed in the same commit or pull request as the fix
+  procedure:
+    - List recent bug-fix commits or pull requests.
+    - Check each changes at least one test file or adds a test that covers the defect.
+    - For a fix in code with a testable path, confirm the new test fails on the previous code.
+  validEquivalents:
+    - Fixes to configuration or infrastructure with no testable code path (per exceptions)
+    - Existing test strengthened to cover the failing case
+  failSignals:
+    - A fix commit changes production code and adds or updates no test
+  passSignals:
+    - Each bug-fix change adds or updates a test that fails without the fix
+  runtimeCheck: Revert the fix locally, run the new test and confirm it fails; restore the fix and confirm it passes.

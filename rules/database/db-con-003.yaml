@@ -1,0 +1,63 @@
+id: DB-CON-003
+version: 1.0.0
+title: CHECK constraints or enums for closed value sets
+category: database
+subcategory: con
+status: active
+classification: recommendation
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - postgresql
+  - mysql
+  - sqlite
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  definesRelationalSchema: true
+intent: Status and type columns without constraints accept typos and invalid states.
+checks:
+  - Check columns with closed value sets use enum types or CHECK constraints.
+acceptanceCriteria:
+  - Invalid values are rejected by the database.
+exceptions:
+  - Values managed by a lookup table with foreign key.
+falsePositiveIndicators:
+  - Application enum is exhaustive and migrations keep it in sync.
+evidence:
+  required:
+    - fileLocation
+    - affectedQueryOrSchema
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: postgres-docs
+requires:
+  - sqlDatabase
+audit:
+  mode: ai-assisted
+  discover:
+    - "Status or type columns: status, state, type, kind, role, currency, plan, *_status in migrations and models"
+    - "Constraint syntax: CHECK (, CREATE TYPE ... AS ENUM, enum() in MySQL, ENUM columns, lookup table references"
+  procedure:
+    - List columns that hold a closed set of values (status, type, role) from models and DDL.
+    - Check each has a CHECK constraint, a database enum type, or a foreign key to a lookup table.
+    - If the set is defined only in application code, check that the enum is exhaustive and the migrations keep it in sync.
+  validEquivalents:
+    - PostgreSQL enum type or MySQL ENUM
+    - CHECK constraint listing allowed values
+    - Lookup table with foreign key
+  failSignals:
+    - status VARCHAR column with no CHECK or enum and free values written by application code
+  passSignals:
+    - Closed value sets are enforced by enum types, CHECK constraints or lookup foreign keys

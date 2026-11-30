@@ -1,0 +1,66 @@
+id: SEC-API-008
+version: 1.0.0
+title: Idempotency and replay protection for sensitive operations
+category: security
+subcategory: api
+status: active
+classification: recommendation
+severity: low
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  exposesHttpApi: true
+intent: Duplicate or replayed requests can cause double charges or repeated actions.
+checks:
+  - Check idempotency keys or nonce on payment-like operations
+  - Review retry behaviour
+acceptanceCriteria:
+  - Sensitive create operations accept idempotency keys
+  - Replays return the original result
+exceptions:
+  - Naturally idempotent operations
+falsePositiveIndicators:
+  - Provider-level idempotency
+evidence:
+  required:
+    - endpointList
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-api-top10
+requires:
+  - httpServer
+audit:
+  mode: ai-assisted
+  discover:
+    - "Payment, order, transfer, or create endpoints: /payments, /charges, /orders, /transfers, /withdrawals, /credits"
+    - "Idempotency handling: Idempotency-Key header, idempotency_key column, unique constraints on request IDs, Stripe-style key storage"
+    - Retry logic in clients and webhooks that re-send the same action
+  procedure:
+    - Identify state-changing operations with financial or quota impact from routes and service code
+    - Check whether the handler reads an Idempotency-Key or client request ID and stores the first response
+    - Check the unique constraint or lock that prevents two concurrent requests from both executing
+    - Check whether the provider or database already guarantees idempotency for that call
+    - If API-IDM-001 already covers the same endpoint and mechanism, do not report this rule separately
+  validEquivalents:
+    - Provider-side idempotency keys passed on every call
+    - Naturally idempotent operations such as PUT to a fixed resource
+  failSignals:
+    - Payment or order create has no key and no unique constraint on a client reference
+    - Stored key returns a new result on replay instead of the original response
+  passSignals:
+    - Idempotency key stored with the response and returned on replay
+    - Unique index enforces one operation per key

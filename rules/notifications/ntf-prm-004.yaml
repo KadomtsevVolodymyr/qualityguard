@@ -1,0 +1,65 @@
+id: NTF-PRM-004
+version: 1.0.0
+title: Notification channels defined
+category: notifications
+subcategory: permission-token
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  pushNotifications: true
+intent: Give users granular control on Android.
+checks:
+  - Check channels are created with meaningful names and importance.
+acceptanceCriteria:
+  - Each notification type uses an appropriate channel.
+exceptions:
+  - Pre-Android-8 only targets.
+falsePositiveIndicators:
+  - The behavior 'Notification channels defined' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: fcm-docs
+  - sourceId: apns-docs
+  - sourceId: android-notif-perm
+requires:
+  - pushNotifications
+audit:
+  mode: ai-assisted
+  discover:
+    - "Android: NotificationChannel, createNotificationChannel, NotificationChannelGroup, importance settings in **/*.kt, **/*.java"
+    - "Flutter: AndroidNotificationChannel, createNotificationChannel, channelId in lib/**/*.dart and flutter_local_notifications setup"
+    - "Push payloads: channel_id or android.notification.channel_id in backend and client code"
+  procedure:
+    - Find the channel creation code and the channel IDs used when posting notifications.
+    - Check each channel has a meaningful user-visible name and description and an importance that matches its content.
+    - Check each notification type posts to an appropriate channel (and not all to the default channel).
+    - Rule out Android versions below 8 only apps (exception) and iOS, where channels do not apply.
+  validEquivalents:
+    - One channel per notification category with names and importance levels
+    - Apps targeting Android versions below 8 only, listed as an exception
+  failSignals:
+    - All notifications post to a single default channel with no user-visible category control
+    - Channels are created with empty or generic names and an importance that does not match the content
+  passSignals:
+    - Each notification category uses a named channel with an importance matching its content

@@ -1,0 +1,64 @@
+id: API-CAC-001
+version: 1.0.0
+title: HTTP caching headers on cacheable responses
+category: api
+subcategory: cac
+status: active
+classification: recommendation
+severity: low
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  exposesHttpApi: true
+intent: ETag and Cache-Control reduce load and support conditional requests.
+checks:
+  - Check cacheable GET responses set validators and appropriate Cache-Control, and private data is not publicly cacheable.
+acceptanceCriteria:
+  - Conditional requests return 304 and personalised data is marked private or no-store.
+exceptions:
+  - Fully dynamic real-time endpoints.
+falsePositiveIndicators:
+  - CDN configuration sets headers.
+evidence:
+  required:
+    - fileLocation
+    - affectedEndpoint
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: rfc-9110
+requires:
+  - httpServer
+audit:
+  mode: ai-assisted
+  discover:
+    - "Response header setters: Cache-Control, ETag, Last-Modified, Vary, res.set, response.headers, setHeader, SetHeader, ResponseEntity headers, Response(headers=)"
+    - "Conditional request handling: If-None-Match, If-Modified-Since, 304 Not Modified, ETag middleware"
+  procedure:
+    - List GET routes that return reference or list data (not per-user or real-time data).
+    - Check each cacheable route sets a validator (ETag or Last-Modified) and a Cache-Control value.
+    - Check that per-user or authorized responses use private or no-store, and rule out headers set by a CDN or proxy config in the repo.
+  validEquivalents:
+    - Framework ETag middleware that sets validators and handles 304
+    - CDN or reverse proxy config in the repo that sets Cache-Control for the route
+    - Real-time or fully dynamic endpoints with no-store
+  failSignals:
+    - Public reference data GET response with no ETag, Last-Modified or Cache-Control
+    - Per-user JSON returned with public, max-age caching
+    - Conditional request headers ignored and full body returned every time
+  passSignals:
+    - Cacheable GETs set ETag or Last-Modified and Cache-Control
+    - Personalised responses set private or no-store

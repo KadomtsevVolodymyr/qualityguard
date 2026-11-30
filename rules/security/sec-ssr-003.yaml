@@ -1,0 +1,69 @@
+id: SEC-SSR-003
+version: 1.0.0
+title: Webhook and callback URLs registered by users are validated
+category: security
+subcategory: ssrf
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  allowsUserRegisteredCallbacks: true
+intent: Customer-defined callbacks are SSRF vectors if unrestricted.
+checks:
+  - Check URL validation on registration and on each delivery
+  - Verify HTTPS-only and blocked internal ranges
+acceptanceCriteria:
+  - Callback URLs undergo the same destination controls as other fetches
+  - Response bodies are not returned to the user
+exceptions:
+  - Callbacks limited to pre-approved partners
+falsePositiveIndicators:
+  - Dedicated egress proxy
+evidence:
+  required:
+    - fileLocation
+    - validationRule
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-api-top10
+requires:
+  - httpClient
+audit:
+  mode: ai-assisted
+  discover:
+    - "Webhook or callback URL fields in settings, subscription, or integration models: callback_url, webhook_url, endpoint, notify_url"
+    - Registration and update handlers for those fields and their validators
+    - Delivery workers that POST to stored callback URLs
+  procedure:
+    - Find where customer-defined callback URLs are stored and validated on registration and update
+    - Check the validator requires HTTPS and rejects internal, loopback, and metadata destinations
+    - Check the delivery worker applies the same destination controls at send time, since DNS can change after registration
+    - Check that delivery responses are not echoed back to the customer
+  validEquivalents:
+    - Delivery through an egress proxy that filters internal destinations
+    - Callback URLs restricted to a verified domain the customer proves ownership of
+  failSignals:
+    - Callback URL accepted without scheme or host check
+    - Validation only at registration with no check at delivery time
+    - Response body of the callback returned to the customer API
+  passSignals:
+    - HTTPS-only and internal ranges blocked at registration and delivery
+    - Delivery responses discarded or summarized
+agentConditions:
+  - Product allows customer-defined callback URLs

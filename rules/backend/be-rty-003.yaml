@@ -1,0 +1,63 @@
+id: BE-RTY-003
+version: 1.0.0
+title: Circuit breaker or bulkhead for unreliable dependencies
+category: backend
+subcategory: rty
+status: active
+classification: recommendation
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  callsExternalServices: true
+intent: Isolating a failing dependency keeps the rest of the service responsive.
+checks:
+  - Check that high-volume calls to flaky third parties use a circuit breaker, bulkhead or concurrency cap.
+acceptanceCriteria:
+  - Dependency failure degrades only the dependent feature and recovers automatically.
+exceptions:
+  - Low-volume dependencies with no latency-sensitive callers.
+falsePositiveIndicators:
+  - Service mesh enforces circuit breaking outside the application code.
+evidence:
+  required:
+    - fileLocation
+    - affectedHandler
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: google-sre-book
+requires:
+  - httpClient
+audit:
+  mode: ai-assisted
+  discover:
+    - "Circuit breaker and bulkhead libraries: opossum, resilience4j, Polly, pybreaker, gobreaker, sony/gobreaker, Hystrix, semaphore or pool limits around clients"
+    - "Concurrency caps on client calls: p-limit, Semaphore, asyncio.Semaphore, worker pool sizes, max connections on HTTP agents"
+  procedure:
+    - List third-party clients that are called frequently or from latency-sensitive paths.
+    - Check each for a circuit breaker, bulkhead or concurrency cap in code or in a shared client factory.
+    - Rule out circuit breaking performed by a service mesh or API gateway configured in the repo.
+  validEquivalents:
+    - Circuit breaker in a shared client factory
+    - Concurrency limit or semaphore on a client with low volume
+    - Service mesh outlier detection configured in infrastructure code
+  failSignals:
+    - High-volume call to a flaky third-party API with no breaker, cap or timeout-based isolation
+    - A slow dependency can exhaust the shared thread or connection pool for unrelated endpoints
+  passSignals:
+    - Dependency has a breaker or concurrency cap that fails fast when open
+    - Failure degrades only the dependent feature and recovers automatically

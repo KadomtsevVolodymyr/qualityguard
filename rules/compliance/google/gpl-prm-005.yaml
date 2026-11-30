@@ -1,0 +1,68 @@
+id: GPL-PRM-005
+version: 1.0.0
+title: QUERY_ALL_PACKAGES restricted to app-interoperability apps
+category: store-compliance
+subcategory: permissions
+status: active
+classification: mandatory
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  androidAppDeclaresQueryAllPackages: true
+intent: The permission is allowed only when core purpose is launching, searching or interoperating with other apps and no targeted visibility works.
+checks:
+  - Find the permission and replace candidates via queries elements.
+acceptanceCriteria:
+  - Targeted visibility is used or the core purpose qualifies with a declaration.
+exceptions:
+  - Launchers, security and device-management apps.
+falsePositiveIndicators:
+  - None.
+evidence:
+  required:
+    - manifestEntry
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: google-play-permissions-policy
+    section: Package (App) Visibility Permission
+    verifiedOn: 2026-11-30
+  - sourceId: google-play-query-all-packages-help
+    section: When should you request the QUERY_ALL_PACKAGES permission?
+    verifiedOn: 2026-11-30
+  - sourceId: google-play-permissions-declaration
+    section: Declare permissions for your app
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+agentConditions:
+  - App declares QUERY_ALL_PACKAGES
+audit:
+  mode: ai-assisted
+  discover:
+    - QUERY_ALL_PACKAGES in manifests
+    - <queries> elements in AndroidManifest.xml
+    - getInstalledPackages, getInstalledApplications, queryIntentActivities calls
+  procedure:
+    - Check the manifest for QUERY_ALL_PACKAGES and for a <queries> element.
+    - Find what installed-app data the code actually uses.
+    - Check whether targeted <queries> entries or intent-based visibility would meet the need.
+  validEquivalents:
+    - Launcher, security or device-management app with core purpose that needs all packages (source exceptions)
+  failSignals:
+    - QUERY_ALL_PACKAGES declared while targeted <queries> would meet the need
+  passSignals:
+    - Targeted queries are used, or core purpose is launching, searching or interoperating with apps and a declaration exists

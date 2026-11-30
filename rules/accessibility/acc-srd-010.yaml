@@ -1,0 +1,66 @@
+id: ACC-SRD-010
+version: 1.0.0
+title: Page title and language are declared
+category: accessibility
+subcategory: screen-reader
+status: active
+classification: conditional
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - runtime
+implementationStatus: ai-instructed
+applicability:
+  webApp: true
+intent: Give pages a meaningful title and language attribute.
+checks:
+  - Check title and lang
+  - Test route changes
+acceptanceCriteria:
+  - Each view has a unique title
+  - Language attribute matches content
+exceptions:
+  - No documented exceptions beyond platform-standard behavior
+falsePositiveIndicators:
+  - Framework sets
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+    - reproductionSteps
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: wcag22
+requires:
+  - webUi
+audit:
+  mode: ai-assisted
+  discover:
+    - "Document title: <title> in **/*.html, document.title, next/head Head title, metadata export title in **/*.tsx, **/*.ts, helmet or vue-meta in **/*.vue"
+    - 'Language: <html lang="...">, lang attribute in layout files, html lang via i18n configuration'
+    - "Route titles: per-route title handling in routers and page components"
+  procedure:
+    - Find the document title source and check it is set for each route, not only the home page.
+    - Check that the title is unique and descriptive (for example 'Settings - App name').
+    - Check the html lang attribute is set and matches the language of the content (including after locale switching).
+    - Rule out a framework or server layer that sets the title and lang per route, after reading the configuration.
+  validEquivalents:
+    - Title set per route by the framework metadata API
+    - lang attribute set from the active locale configuration
+  failSignals:
+    - Every view shares the same generic title, or the title is missing
+    - The html element has no lang attribute, or the attribute does not match the content language
+  passSignals:
+    - Each route has a unique, descriptive title and the lang attribute matches the content

@@ -1,0 +1,63 @@
+id: API-GRP-001
+version: 1.0.0
+title: Deadlines on gRPC calls
+category: api
+subcategory: grp
+status: active
+classification: conditional
+severity: high
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - grpc
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  usesGrpc: true
+intent: Calls without deadlines can hang indefinitely and pile up.
+checks:
+  - Verify clients set deadlines and servers honor cancellation.
+acceptanceCriteria:
+  - Every call has a bounded deadline propagated downstream.
+exceptions:
+  - Long-lived streaming RPCs with explicit keepalive.
+falsePositiveIndicators:
+  - Default deadline set in a shared channel interceptor.
+evidence:
+  required:
+    - fileLocation
+    - affectedEndpoint
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: grpc-docs
+  - sourceId: protobuf-docs
+requires:
+  - grpc
+audit:
+  mode: ai-assisted
+  discover:
+    - "Client calls: stub.method(, client.Method(, WithTimeout, context.WithDeadline, grpc.CallOptions deadline, CallOptions.withDeadlineAfter, deadline= in Python, Channel interceptors"
+    - "Server handlers: context cancellation checks (ctx.Done, ServerContext.isCancelled, context.is_active)"
+  procedure:
+    - List every gRPC client call site and the context or options it passes.
+    - Check each call sets a deadline directly or inherits one from a shared channel interceptor or wrapper.
+    - Check server handlers honor cancellation and deadline propagation to downstream calls.
+  validEquivalents:
+    - Default deadline applied by a channel interceptor
+    - Streaming RPC with explicit keepalive and documented lifetime
+  failSignals:
+    - Client stub call with no deadline or timeout and no interceptor default
+    - Server handler ignores context cancellation in a long loop
+  passSignals:
+    - Every call has a bounded deadline propagated downstream
+    - Server checks cancellation during long work

@@ -1,0 +1,67 @@
+id: APL-PRV-010
+version: 1.0.0
+title: App usable without login when no significant account features exist
+category: store-compliance
+subcategory: privacy
+status: active
+classification: mandatory
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+technologies:
+  - universal
+verificationMethods:
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appRequiresLogin: true
+intent: 5.1.1(v) says users should be able to use the app without login where there are no significant account features.
+checks:
+  - Review the login gate and determine whether content or functionality exists that is account-independent.
+acceptanceCriteria:
+  - Login is demanded only for features that depend on an account.
+exceptions:
+  - Apps whose core value is account-based, e.g. messaging or banking.
+falsePositiveIndicators:
+  - Gate is justified by legal or safety requirements.
+evidence:
+  required:
+    - loginGateLocation
+    - featureAnalysis
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-app-review-guidelines
+    section: 5.1.1(v)
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+  - userAuthentication
+audit:
+  mode: ai-assisted
+  discover:
+    - lib/**/*.dart
+    - "**/*.swift"
+    - "**/*.kt"
+    - "**/*auth*"
+    - "**/*login*"
+    - "**/*onboarding*"
+    - "**/*router*"
+  procedure:
+    - Find the route guard or login gate that blocks navigation before sign-in.
+    - List which features need an account and which are useful without one (browsing, reading, demo mode).
+    - Judge whether the app has significant account features that justify the gate. The rule applies when the app offers no significant account features.
+  validEquivalents:
+    - Login required because the core feature is per-user data (messaging, saved orders, bookings).
+    - Guest mode or demo content available before login.
+  failSignals:
+    - Login required to see static or generic content with no account-specific feature.
+  passSignals:
+    - Content usable without login, or the login gate protects account-specific data.

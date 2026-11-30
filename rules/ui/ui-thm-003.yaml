@@ -1,0 +1,69 @@
+id: UI-THM-003
+version: 1.0.0
+title: Images and icons adapt to theme
+category: usability
+subcategory: theming
+status: active
+classification: conditional
+severity: low
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appSupportsDarkMode: true
+intent: Prevent invisible or glaring assets.
+checks:
+  - Inspect assets on dark
+  - Check tinting
+acceptanceCriteria:
+  - Icons and illustrations remain visible
+  - Transparent PNGs have contrast
+exceptions:
+  - Photos
+falsePositiveIndicators:
+  - Assets provided in variants
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-hig-dark-mode
+  - sourceId: material-design
+requires:
+  - darkModeSupport
+audit:
+  mode: runtime
+  discover:
+    - "Asset folders with dark variants: assets/**/dark/, *-dark.png, Assets.xcassets appearance variants, drawable-night in res/"
+    - "Icon and tint code: Image.asset color:, Icon color:, ImageIcon, tintColor, ImageView app:tint in **/*.dart, **/*.swift, **/*.kt, **/*.xml"
+    - "Web: SVG fill colours, img with transparent PNG, filter: invert in **/*.css, **/*.svg"
+  procedure:
+    - List icons, logos and illustrations used on screens that support dark mode.
+    - Check whether each has a dark variant, uses a tint from the theme, or is a single-colour glyph that adapts.
+    - Look for transparent PNG or SVG assets with dark strokes or fills that would vanish on a dark background.
+    - Confirm in the dark-mode walkthrough (runtimeCheck) before reporting.
+  validEquivalents:
+    - Dark asset variant or appearance-specific asset
+    - Template-rendered single-colour icon tinted by the theme
+    - Photos, which the rule excludes
+  failSignals:
+    - A dark-stroke icon or transparent PNG is invisible on a dark background
+    - A bright, unshaded illustration is glaring on dark with no variant
+  passSignals:
+    - Icons and illustrations stay visible in dark mode through variants or theme tinting
+  runtimeCheck: With dark mode on, open each screen that uses icons, logos or illustrations and confirm each is visible with adequate contrast against its background.

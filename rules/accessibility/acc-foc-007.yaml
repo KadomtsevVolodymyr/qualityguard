@@ -1,0 +1,69 @@
+id: ACC-FOC-007
+version: 1.0.0
+title: Error focus after validation
+category: accessibility
+subcategory: focus
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - runtime
+implementationStatus: ai-instructed
+applicability:
+  appHasForms: true
+intent: Move focus to the first error or summary.
+checks:
+  - Submit invalid form
+acceptanceCriteria:
+  - Focus or announcement targets error
+exceptions:
+  - Inline live errors
+falsePositiveIndicators:
+  - Library
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+    - reproductionSteps
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: wcag22
+  - sourceId: android-accessibility
+requires:
+  - validatedForm
+audit:
+  mode: ai-assisted
+  discover:
+    - "Flutter: Form, validator:, FormState.validate, TextFormField errorText, requestFocus in lib/**/*.dart"
+    - "SwiftUI: validation state, @FocusState, error text in **/*.swift"
+    - "Compose: isError, supportingText, focusRequester in **/*.kt"
+    - "Web: react-hook-form setFocus, formik errors, aria-invalid, aria-describedby error ids, role=alert in **/*.tsx"
+  procedure:
+    - Find submit handlers that validate input and show errors.
+    - Check whether focus moves to the first invalid field or an error summary after a failed submit.
+    - Check whether the error is announced (live region, alert role, accessibility announcement).
+    - Rule out inline live error patterns listed as an exception, where the error is announced when the field is blurred.
+  validEquivalents:
+    - Focus moved to the first invalid field or to an error summary that receives focus
+    - Inline errors announced with a live region when they appear
+    - Framework validation that focuses the first invalid field by default
+  failSignals:
+    - After a failed submit, focus stays on the submit button and the error is not announced
+    - Error text is shown visually but no focus change or announcement reaches assistive technology
+  passSignals:
+    - After a failed submit, focus or an announcement targets the first error or summary

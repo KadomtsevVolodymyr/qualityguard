@@ -1,0 +1,65 @@
+id: DB-MIG-007
+version: 1.0.0
+title: Applied migrations are immutable
+category: database
+subcategory: mig
+status: active
+classification: conditional
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - postgresql
+  - mysql
+  - sqlite
+  - mongodb
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  usesSchemaMigrations: true
+intent: Editing a migration after it ran elsewhere produces diverging schemas and checksum failures.
+checks:
+  - Check history for modified already-released migration files.
+acceptanceCriteria:
+  - Fixes arrive as new migrations.
+exceptions:
+  - Unmerged feature-branch migrations.
+falsePositiveIndicators:
+  - File changed only in whitespace or comments.
+evidence:
+  required:
+    - fileLocation
+    - affectedQueryOrSchema
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: expand-contract-fowler
+requires:
+  - schemaMigrations
+audit:
+  mode: ai-assisted
+  discover:
+    - "Migration history: git log -- migrations/ or the equivalent folder, git diff between release tags for migration files"
+    - "Checksum or tool state: schema_migrations table references, Flyway checksums, Alembic revision IDs, Prisma migration_lock.toml"
+  procedure:
+    - List migration files that changed after their first commit on the main branch or after a release tag.
+    - For each change, check whether the file was already applied in a released environment (appears in a release tag or its name predates the release).
+    - Ignore whitespace or comment-only changes and unmerged feature-branch migrations.
+  validEquivalents:
+    - Unmerged feature-branch migration still being edited
+    - Whitespace or comment-only edit with the diff showing no SQL change
+    - Fix added as a new migration file
+  failSignals:
+    - Existing released migration file edited to change its SQL
+    - Migration renamed or reordered after it has run
+  passSignals:
+    - Released migrations are unchanged and fixes arrive as new migration files

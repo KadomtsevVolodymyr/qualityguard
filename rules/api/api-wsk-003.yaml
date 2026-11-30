@@ -1,0 +1,62 @@
+id: API-WSK-003
+version: 1.0.0
+title: WebSocket message size and send-buffer limits
+category: api
+subcategory: wsk
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - websocket
+verificationMethods:
+  - static
+  - ai-assisted
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  usesWebSockets: true
+intent: A slow consumer or oversized frame can exhaust server memory.
+checks:
+  - Verify max payload size is set and slow clients are dropped or throttled when buffers grow.
+acceptanceCriteria:
+  - Per-connection buffered bytes are bounded.
+exceptions:
+  - Trusted internal sockets with small fixed messages.
+falsePositiveIndicators:
+  - Library enforces limits by default.
+evidence:
+  required:
+    - fileLocation
+    - affectedEndpoint
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: rfc-6455
+requires:
+  - websockets
+audit:
+  mode: ai-assisted
+  discover:
+    - "Limits: maxPayload, max_size, maxMessageSize, MaxTextMessageSize, maxHttpBufferSize, read buffer limits"
+    - "Send paths: ws.send in broadcast loops, bufferedAmount checks, socket.emit to many clients, write queues per connection"
+  procedure:
+    - Check the server sets a maximum inbound message size.
+    - Find broadcast or send loops and check for buffered-amount checks or dropping of slow clients.
+    - Rule out library defaults that already enforce these limits and state them in config.
+  validEquivalents:
+    - Library default max payload documented in config
+    - Trusted internal sockets with small fixed messages
+  failSignals:
+    - No max payload set and default unlimited inbound size
+    - Broadcast loop queues data for slow clients with no bufferedAmount check
+  passSignals:
+    - Max inbound size is set and slow consumers are dropped or throttled when buffers grow

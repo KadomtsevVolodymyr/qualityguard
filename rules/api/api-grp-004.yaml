@@ -1,0 +1,63 @@
+id: API-GRP-004
+version: 1.0.0
+title: gRPC message size and streaming backpressure
+category: api
+subcategory: grp
+status: active
+classification: recommendation
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - grpc
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  usesGrpc: true
+intent: Default message limits and unbounded streams cause failures or memory growth.
+checks:
+  - Check max message sizes are intentional and streaming handlers respect flow control.
+acceptanceCriteria:
+  - Large payloads are chunked or streamed with bounded buffers.
+exceptions:
+  - Small fixed-size messages.
+falsePositiveIndicators:
+  - Large data transfers use object storage references.
+evidence:
+  required:
+    - fileLocation
+    - affectedEndpoint
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: grpc-docs
+  - sourceId: protobuf-docs
+requires:
+  - grpc
+audit:
+  mode: ai-assisted
+  discover:
+    - "Server and channel options: max_receive_message_length, max_send_message_length, grpc.max_receive_message_length, MaxInboundMessageSize, MaxRecvMsgSize, flow control settings"
+    - "Streaming handlers: stream loops, server-streaming and bidi handlers that accumulate messages into lists before sending"
+  procedure:
+    - Check the configured max message sizes on the server and clients and whether the values are set deliberately.
+    - Find streaming handlers and check whether they send in bounded chunks and respect flow control (onReady, isReady, writable).
+    - Check whether large payloads travel by reference (object storage) instead.
+  validEquivalents:
+    - Large data transferred by storage URL reference
+    - Small fixed-size messages with defaults
+  failSignals:
+    - Streaming handler accumulates all items in memory before one message
+    - Message payload can exceed the default 4 MB limit with no chunking or streaming
+  passSignals:
+    - Max message sizes are explicit and fit the largest legitimate payload
+    - Large transfers are chunked or streamed with bounded buffers

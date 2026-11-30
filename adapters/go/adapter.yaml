@@ -1,0 +1,29 @@
+name: go
+title: Go
+kind: language
+status: guidance
+detects:
+  files:
+    - go.mod
+    - go.sum
+  dependencies:
+    - github.com/go-chi/chi/v5
+    - github.com/gin-gonic/gin
+    - github.com/labstack/echo/v4
+    - github.com/gofiber/fiber/v2
+  content:
+    - "http.ListenAndServe("
+    - "http.Server{"
+capabilities:
+  detection: true
+  aiGuidance: true
+  staticValidators: []
+  runtime: false
+limitations:
+  - "Covers the standard library and common routers (chi, gin, echo, fiber) at a general level."
+  - "No registered validator applies to this adapter; findings come from AI-assisted reading only (documentation-only adapter)."
+versionNotes:
+  - "log/slog is in the standard library since Go 1.21."
+  - "math/rand/v2 is available since Go 1.22; use crypto/rand for secrets in all versions."
+  - "golang-jwt/jwt v5 is current; v4 and older require different option handling."
+guidance: guidance.md

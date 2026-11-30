@@ -1,0 +1,74 @@
+id: UX-TXT-012
+version: 1.0.0
+title: Translated labels stay distinct when truncated
+category: usability
+subcategory: text-readability
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appLocalizesUi: true
+intent: Keep translated tab, segment, menu and chip labels whole so related options stay distinguishable in longer languages.
+checks:
+  - Find tabs, segmented controls, navigation bar items, menu items and chips with fixed widths or line limits
+  - Check their labels in the longest supported translation
+  - Check whether two options can end up with the same visible truncated text
+acceptanceCriteria:
+  - Each tab, segment or menu label reads in full or wraps or scrolls
+  - No two options render with the same truncated text
+exceptions:
+  - Icon-only items where the label is shown in a tooltip or semantics label
+falsePositiveIndicators:
+  - The control scrolls horizontally with each label whole
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+    - reproductionSteps
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: material-design
+  - sourceId: apple-hig-layout
+requires:
+  - localization
+agentConditions:
+  - The app ships translations longer than the source language
+audit:
+  mode: ai-assisted
+  discover:
+    - "Flutter: TabBar with isScrollable false and Text maxLines, NavigationBar labels, SegmentedButton labels in lib/**/*.dart"
+    - "SwiftUI: Picker with .segmented style, TabView labels with lineLimit in **/*.swift"
+    - "Compose: TabRow or NavigationBar Text with maxLines in **/*.kt"
+    - "Web: nav link, tab or segmented control with fixed width and text-overflow in **/*.css, **/*.tsx"
+  procedure:
+    - List tabs, segmented controls, nav bar items and menu chips
+    - Check their width and line limit against the longest translation
+    - Compare the visible text of the options for ambiguity
+    - Check for wrapping, scrolling or a tooltip that shows the full label
+  validEquivalents:
+    - Tabs that scroll horizontally with each label whole
+    - Labels that wrap onto two lines within the control
+  failSignals:
+    - A tab, segmented control, menu item or chip label truncates in a longer language so two options read the same
+    - A translated navigation label is cut to an ambiguous stem next to another option with the same stem
+  passSignals:
+    - Every option label is whole or wraps, and no two options look the same
+  runtimeCheck: Switch to the longest supported locale and open each screen with tabs, segmented controls and nav bars. Confirm each label reads in full or wraps, and no two items show the same truncated text.

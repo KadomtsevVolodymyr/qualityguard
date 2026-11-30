@@ -1,0 +1,64 @@
+id: GPL-DEC-004
+version: 1.0.0
+title: No download and execution of feature-adding code
+category: store-compliance
+subcategory: deception
+status: active
+classification: mandatory
+severity: critical
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+implementationStatus: ai-instructed
+applicability:
+  androidAppPublishedToGooglePlay: true
+intent: Apps may not dynamically download and execute code that adds features absent during review.
+checks:
+  - Search DexClassLoader, remote scripting and code push; flag for human review.
+acceptanceCriteria:
+  - No such code.
+exceptions:
+  - Sandboxed JS in webviews for content.
+falsePositiveIndicators:
+  - Config toggles of existing features.
+evidence:
+  required:
+    - fileLocation
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: google-play-deceptive-behavior
+    section: 5. Behavior Transparency
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+agentConditions:
+  - App loads code or scripts at runtime
+audit:
+  mode: ai-assisted
+  discover:
+    - DexClassLoader, PathClassLoader, InMemoryDexClassLoader, System.load, dlopen
+    - downloaded JAR, DEX or native library handling
+    - evaluateJavascript and remote script loading in WebViews
+    - remote config fields that carry code
+  procedure:
+    - Search for dynamic class, DEX, native or script loading that uses data downloaded at runtime.
+    - For each hit, determine whether the loaded code adds new functionality or only configures existing features.
+    - Flag unresolved hits for human review rather than deciding alone.
+  validEquivalents:
+    - Sandboxed JavaScript in a WebView that renders content (source exception)
+    - Config values that toggle features already present in the reviewed build
+  failSignals:
+    - Downloaded DEX, JAR or native code adds features
+    - Remote script adds new functions to the app
+  passSignals:
+    - No dynamic code loading, or loading is limited to content data

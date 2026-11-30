@@ -1,0 +1,64 @@
+id: DB-IDX-001
+version: 1.0.0
+title: Indexes on foreign keys and frequent filters
+category: database
+subcategory: idx
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - postgresql
+  - mysql
+  - sqlite
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  queriesRelationalTables: true
+intent: Unindexed lookup columns cause full table scans that grow with data.
+checks:
+  - Compare WHERE, JOIN and ORDER BY columns of hot queries with existing indexes.
+acceptanceCriteria:
+  - Hot queries use an index in the query plan.
+exceptions:
+  - Tiny tables that always fit in memory.
+falsePositiveIndicators:
+  - A composite index already covers the leading columns.
+evidence:
+  required:
+    - fileLocation
+    - affectedQueryOrSchema
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: postgres-docs
+requires:
+  - sqlDatabase
+audit:
+  mode: ai-assisted
+  discover:
+    - "Index DDL: CREATE INDEX, CREATE UNIQUE INDEX, index: true, @Index, indexes: [ in models, Prisma @@index, Django db_index, Rails add_index"
+    - "Query sites: WHERE, JOIN ... ON, ORDER BY clauses in raw SQL and query builder calls (where(, orderBy(, filter( in repositories)"
+  procedure:
+    - List foreign key columns and columns used in WHERE, JOIN and ORDER BY of hot query paths (list endpoints, lookups by user id or status).
+    - Compare with indexes in migrations; a composite index whose leading columns match counts as coverage.
+    - Check whether the table is small enough that scans are acceptable before reporting.
+  validEquivalents:
+    - Composite index with the filter column as leading column
+    - Unique constraint that creates an index
+    - Table that is documented as small and bounded
+  failSignals:
+    - Foreign key column (order_id) used in a JOIN with no index
+    - Hot list query filtering by status and user_id with no index covering those columns
+  passSignals:
+    - Foreign keys and hot filter, join and sort columns have covering indexes

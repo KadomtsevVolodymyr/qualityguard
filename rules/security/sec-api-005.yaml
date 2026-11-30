@@ -1,0 +1,67 @@
+id: SEC-API-005
+version: 1.0.0
+title: API inventory and deprecated versions managed
+category: security
+subcategory: api
+status: active
+classification: recommendation
+severity: low
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  exposesHttpApi: true
+intent: Forgotten old versions and debug endpoints are common breach paths.
+checks:
+  - Compare routes in code to documented inventory
+  - Look for exposed debug and test endpoints
+acceptanceCriteria:
+  - Every public route is documented or removed
+  - Old versions have a retirement plan
+exceptions:
+  - Small services with a single reviewed router
+falsePositiveIndicators:
+  - Generated OpenAPI spec reviewed in CI
+evidence:
+  required:
+    - routeList
+    - specLocation
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-api-top10
+requires:
+  - httpServer
+audit:
+  mode: ai-assisted
+  discover:
+    - "Route registration: app.get/post, router.use with version prefixes, @Get/@Controller, urls.py, routes.rb, OpenAPI or Swagger spec files (openapi.yaml, swagger.json)"
+    - "Debug and test routes: /debug, /test, /internal, /admin/dev, /__dev, actuator endpoints, pprof, graphiql paths"
+    - API docs or changelog files that list versions and deprecations
+  procedure:
+    - Enumerate registered routes and their version prefixes from router setup
+    - Compare the route list with the OpenAPI spec or documented inventory in the repo
+    - Search for debug, test, or internal routes and confirm each is removed or gated in production
+    - Check that deprecated versions have a documented retirement date
+  validEquivalents:
+    - OpenAPI spec generated from code and verified in CI
+    - Internal routes mounted only on a private listener
+  failSignals:
+    - Public route exists in code but not in the spec or docs
+    - Debug or test endpoint reachable in production config
+    - Old API version still mounted with no deprecation note
+  passSignals:
+    - Route list matches the spec, verified by a CI check or generator
+    - Debug routes are guarded by environment checks

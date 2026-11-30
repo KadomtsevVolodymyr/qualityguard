@@ -1,0 +1,68 @@
+id: MEM-LCY-002
+version: 1.0.0
+title: Stream subscriptions cancelled
+category: performance
+subcategory: memory-lifecycle
+status: active
+classification: conditional
+severity: high
+fixRisk: low
+autofix: conditional
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: static-validator
+applicability:
+  lifecycleObjects: true
+intent: Prevent callbacks on dead owners and leaks.
+checks:
+  - Check stream and observer subscriptions are cancelled on teardown.
+acceptanceCriteria:
+  - No subscription outlives its owner.
+exceptions:
+  - App-lifetime singletons.
+falsePositiveIndicators:
+  - The behavior 'Stream subscriptions cancelled' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: flutter-dispose
+  - sourceId: android-perf
+  - sourceId: apple-perf
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "Flutter: StreamSubscription fields from .listen(, cancel() in dispose"
+    - "Android: Flow collection without lifecycle scope, Disposable and CompositeDisposable, LiveData observers in Fragment"
+    - "iOS: AnyCancellable, sink, NotificationCenter.addObserver(forName:), KVO observe tokens"
+    - "Web: subscribe( and unsubscribe, addEventListener paired with cleanup, WebSocket or observable subscriptions in components"
+  procedure:
+    - Find each subscription or observer created in a component and where it is stored.
+    - Check that each one is cancelled or unsubscribed in the owner's teardown.
+    - Exclude subscriptions tied to app-lifetime singletons where the owner never ends, after confirming the owner.
+  validEquivalents:
+    - Subscription tied to a lifecycle-aware scope that cancels automatically (lifecycleScope, viewModelScope, takeUntil, DisposeBag)
+    - Subscription on an app-lifetime singleton
+  failSignals:
+    - .listen() result not stored or not cancelled in dispose
+    - Observer registered in onStart with no removal in onStop
+    - Subscription created in a component with no cleanup return value
+  passSignals:
+    - Subscription cancelled in dispose or cleanup
+    - Lifecycle-scoped collection that cancels with the owner

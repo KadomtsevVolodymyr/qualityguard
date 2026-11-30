@@ -1,0 +1,65 @@
+id: SEC-SCR-010
+version: 1.0.0
+title: Secrets not passed via URL or command-line arguments
+category: security
+subcategory: secrets
+status: active
+classification: recommendation
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  passesSecretsToProcesses: true
+intent: Keep secrets out of places where process listings, proxies, and logs record them.
+checks:
+  - Look for secrets in query strings or CLI arguments of spawned processes
+  - Check shell scripts that expand tokens into command lines
+acceptanceCriteria:
+  - Secrets are passed through headers, stdin, files with strict permissions, or environment
+  - No secret appears in URLs or visible argv
+exceptions:
+  - Single-use short-lived tokens designed for URLs, such as signed download links
+falsePositiveIndicators:
+  - Values that are references or IDs rather than secrets
+evidence:
+  required:
+    - fileLocation
+    - callSite
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-cheatsheets
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "URL construction with credentials: query params named token, key, api_key, secret, password, access_token, signature in URLs"
+    - "Process spawn with credentials in argv: exec, spawn, subprocess, system with --password, -p, --token, or interpolated secret values"
+    - Shell scripts that expand tokens into command lines
+  procedure:
+    - Search for secret-named query parameters and URL templates in source and configs
+    - Search process spawn calls and shell scripts for secret values in argument lists
+    - Check whether the secret is a short-lived, single-use token designed for URLs (signed download links) before reporting
+    - Report only when a long-lived credential is placed in a URL or visible argv
+  validEquivalents:
+    - Signed short-lived download URL
+    - Secret passed through stdin, a header, a file with strict permissions, or the environment
+  failSignals:
+    - API key in a query string sent to a third-party API
+    - Password passed as a CLI argument to a spawned process
+  passSignals:
+    - Credentials sent in headers or request bodies
+    - Secrets passed via environment or stdin
+agentConditions: []

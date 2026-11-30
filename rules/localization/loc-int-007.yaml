@@ -1,0 +1,65 @@
+id: LOC-INT-007
+version: 1.0.0
+title: Fallback locale defined
+category: localization
+subcategory: internationalization
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  multiLocale: true
+intent: Avoid empty strings.
+checks:
+  - Check missing translations fall back to a default language.
+acceptanceCriteria:
+  - Missing keys show default text.
+exceptions:
+  - Single language apps.
+falsePositiveIndicators:
+  - The behavior 'Fallback locale defined' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: android-l10n
+  - sourceId: unicode-cldr
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "Flutter: supportedLocales, localizationsDelegates, fallback to first locale in lib/**/*.dart, l10n.yaml with template-arb-file"
+    - "iOS: developmentRegion, Base.lproj, Localizable.xcstrings source language, Info.plist CFBundleDevelopmentRegion"
+    - "Android: values/strings.xml default resources vs values-xx variants, resConfigs, localeFilters in build.gradle"
+    - "Web: fallbackLng, defaultLocale, i18next config, next-intl defaultLocale in **/*.ts, **/*.json"
+  procedure:
+    - Find the base or default language resource (base strings, template ARB, developmentRegion, default values file).
+    - Check that a missing translation key falls back to the default language rather than showing an empty string or the raw key.
+    - Check the fallback is set in the framework configuration.
+    - Rule out single-language apps listed as an exception.
+  validEquivalents:
+    - Default resource set (values/strings.xml, Base.lproj, template ARB, fallbackLng) that the framework falls back to
+    - Single-language app listed as an exception
+  failSignals:
+    - No default language resource exists, so a missing translation shows an empty or raw key
+    - The fallback language is not set and an unsupported locale shows blank text
+  passSignals:
+    - A default language resource exists and missing keys fall back to it

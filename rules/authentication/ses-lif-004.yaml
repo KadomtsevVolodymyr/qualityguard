@@ -1,0 +1,66 @@
+id: SES-LIF-004
+version: 1.0.0
+title: Access tokens are short-lived
+category: authentication
+subcategory: session-lifecycle
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: static-validator
+applicability:
+  issuesAccessTokens: true
+intent: Short lifetimes limit abuse of leaked bearer tokens.
+checks:
+  - Check access token TTL configuration
+  - Review exp claims
+acceptanceCriteria:
+  - Access tokens expire within minutes to an hour
+  - Longer-lived access requires documented justification
+exceptions:
+  - Machine-to-machine tokens with strong binding
+falsePositiveIndicators:
+  - Sender-constrained tokens
+evidence:
+  required:
+    - tokenConfig
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: rfc-9700
+  - sourceId: owasp-cheatsheets
+requires:
+  - tokenSession
+audit:
+  mode: ai-assisted
+  discover:
+    - "Lifetime configuration: expiresIn, accessTokenTtl, ACCESS_TOKEN_TTL, JWT_EXPIRES, access_token_lifetime, lifetime: '1d'"
+    - "Issuance: jwt.sign, sign(, createToken, issueAccessToken, SignJWT setExpirationTime"
+  procedure:
+    - Find where access tokens are issued and read their lifetime setting
+    - Check the exp claim produced at issuance
+    - Check whether lifetimes longer than an hour exist for user sessions and whether a justification is documented
+    - Rule out machine-to-machine tokens with strong sender binding, as the rule's exception describes
+  validEquivalents:
+    - Access token lifetime of minutes to one hour
+    - Sender-constrained tokens with a documented longer lifetime
+  failSignals:
+    - Access token with no exp claim
+    - User access token lifetime of days with no justification
+  passSignals:
+    - Access token exp within minutes to one hour
+    - Any longer lifetime documented with justification
+  runtimeCheck: Issue an access token and compare its exp minus iat with the configured lifetime.

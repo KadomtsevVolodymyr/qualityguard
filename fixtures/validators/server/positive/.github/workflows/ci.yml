@@ -1,0 +1,14 @@
+name: ci
+on:
+  pull_request_target:
+    types: [opened]
+permissions: write-all
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: some-org/deploy-action@v2
+      - run: echo "token ${{ secrets.DEPLOY_TOKEN }}"

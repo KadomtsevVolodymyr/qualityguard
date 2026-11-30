@@ -1,0 +1,67 @@
+id: SUB-ENT-007
+version: 1.0.0
+title: Terms and privacy linked on paywall
+category: subscriptions
+subcategory: entitlements-disclosure
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  subscriptions: true
+intent: Meet store requirements.
+checks:
+  - Check paywall links to terms of use and privacy policy.
+acceptanceCriteria:
+  - Links are present and working.
+exceptions:
+  - Links provided in a mandatory adjacent screen.
+falsePositiveIndicators:
+  - The behavior 'Terms and privacy linked on paywall' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: storekit-docs
+  - sourceId: play-billing
+  - sourceId: app-store-review
+agentConditions:
+  - App sells auto-renewing subscriptions or time-limited access plans
+audit:
+  mode: ai-assisted
+  discover:
+    - "**/*.{dart,kt,java,swift,ts,tsx,js,vue,html}"
+    - "legal links: terms, privacy, Terms of Use, EULA, Privacy Policy, termsUrl, privacyUrl"
+    - "link widgets and open calls: Link(, launchUrl, openURL, SFSafariViewController, Linking.openURL"
+    - paywall screen files
+  procedure:
+    - Locate the paywall screen and its footer or legal section.
+    - Confirm links to terms of use (or EULA) and the privacy policy are present.
+    - Confirm the link targets are real project URLs and not placeholder or empty values.
+  validEquivalents:
+    - Legal links on an adjacent screen that the user must see before purchase
+    - Hosted paywall that includes its own legal links
+  failSignals:
+    - Paywall has no terms or privacy link
+    - Link target is empty, a placeholder or a dead URL in configuration
+  passSignals:
+    - Paywall includes working terms and privacy links
+  runtimeCheck: Tap each legal link on the paywall in a release build and confirm it opens the correct document.

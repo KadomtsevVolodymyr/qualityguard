@@ -1,0 +1,68 @@
+id: APL-TEC-007
+version: 1.0.0
+title: No hidden, dormant or undocumented features
+category: store-compliance
+subcategory: technical
+status: active
+classification: mandatory
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+technologies:
+  - universal
+verificationMethods:
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appBuiltForAppStore: true
+intent: 2.5.19 forbids hidden or undocumented features and obfuscating them.
+checks:
+  - Search for server-flag-gated features not described to reviewers and review-detection logic.
+acceptanceCriteria:
+  - All shipped features are documented.
+exceptions:
+  - None.
+falsePositiveIndicators:
+  - Staged rollouts described in notes.
+evidence:
+  required:
+    - featureFlagList
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-app-review-guidelines
+    section: 2.5.19
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+audit:
+  mode: ai-assisted
+  discover:
+    - "**/*.swift"
+    - "**/*.dart"
+    - "**/*.kt"
+    - "**/*debug*"
+    - "**/*hidden*"
+    - "**/*secret*"
+    - "**/*flag*"
+    - "**/*feature*"
+    - "**/*easter*"
+  procedure:
+    - Search for debug menus, hidden screens and feature flags that can be enabled in release builds.
+    - Check flags that enable undocumented behavior and whether they are reachable by users.
+    - Check that remote flags change only behavior that is documented in the app description or review notes.
+  validEquivalents:
+    - Debug menu compiled out of release builds.
+    - Feature flags for staged rollout of documented features.
+  failSignals:
+    - Release-reachable debug or developer screen.
+    - Flag that enables undocumented functionality.
+  passSignals:
+    - No reachable hidden functionality, or it is documented.

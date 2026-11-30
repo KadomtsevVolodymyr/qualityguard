@@ -1,0 +1,66 @@
+id: WEB-SEC-006
+version: 1.0.0
+title: Offline fallback page
+category: web
+subcategory: csp-pwa-seo
+status: active
+classification: recommendation
+severity: low
+fixRisk: trivial
+autofix: none
+owner: qualityguard-core
+platforms:
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  webApp: true
+intent: Avoid browser offline error page.
+checks:
+  - Check service worker serves an offline page.
+acceptanceCriteria:
+  - Offline navigation shows page.
+exceptions:
+  - Non-PWA sites.
+falsePositiveIndicators:
+  - The behavior 'Offline fallback page' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: mdn-csp
+  - sourceId: web-pwa
+  - sourceId: google-seo
+requires:
+  - serviceWorkerPwa
+audit:
+  mode: ai-assisted
+  discover:
+    - "**/service-worker.js"
+    - "**/sw.js"
+    - self.addEventListener('fetch' pattern in worker file
+    - offline.html, offline page routes, navigateFallback in Workbox config
+    - precache or install-time cache.addAll lists
+  procedure:
+    - Find the service worker fetch handler.
+    - Confirm navigation requests that fail over the network return a cached offline page.
+    - Confirm the offline page is cached during install or precache, not fetched lazily.
+  validEquivalents:
+    - Workbox navigateFallback pointing to a precached offline page
+    - Non-PWA site (per exceptions)
+  failSignals:
+    - Failed navigation returns the browser error page
+    - Offline page is not in the install-time cache list
+  passSignals:
+    - Navigation failure serves the cached offline page
+  runtimeCheck: Load the site online once, set DevTools network to offline, navigate to an uncached route, and confirm the offline page is shown.

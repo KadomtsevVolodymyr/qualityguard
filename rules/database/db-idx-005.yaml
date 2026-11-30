@@ -1,0 +1,62 @@
+id: DB-IDX-005
+version: 1.0.0
+title: Firestore composite indexes are versioned
+category: database
+subcategory: idx
+status: active
+classification: conditional
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - firestore
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  usesFirestoreQueries: true
+intent: Queries needing composite indexes fail at runtime if the index is missing in an environment.
+checks:
+  - Check firestore.indexes.json is committed and covers every multi-field query.
+acceptanceCriteria:
+  - All queries succeed in each environment after deploy.
+exceptions:
+  - Single-field queries.
+falsePositiveIndicators:
+  - Indexes are managed by another committed infrastructure definition.
+evidence:
+  required:
+    - fileLocation
+    - affectedQueryOrSchema
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: firestore-docs
+requires:
+  - nosqlDatabase
+audit:
+  mode: ai-assisted
+  discover:
+    - "Index config: firestore.indexes.json, firebase.json firestore indexes section, index definitions in Terraform google_firestore_index"
+    - "Multi-field queries: .where( chained with .orderBy( on different fields, range filter plus equality on another field in Firestore queries"
+  procedure:
+    - List Firestore queries that combine multiple where clauses or an orderBy on a different field than the equality filter.
+    - Check firestore.indexes.json (or Terraform) defines a composite index for each such query.
+    - Check the index file is committed and referenced by the deploy configuration.
+  validEquivalents:
+    - Single-field queries that Firestore indexes automatically
+    - Composite index defined in Terraform infrastructure code
+    - Indexes managed by another committed infrastructure definition
+  failSignals:
+    - Query with where(a) and orderBy(b) with no composite index entry in firestore.indexes.json
+    - firestore.indexes.json absent while the app runs multi-field queries
+  passSignals:
+    - Every multi-field query has a matching composite index in a committed definition deployed with the app

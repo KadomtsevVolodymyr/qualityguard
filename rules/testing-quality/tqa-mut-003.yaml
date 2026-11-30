@@ -1,0 +1,65 @@
+id: TQA-MUT-003
+version: 1.0.0
+title: Tests detect broken state transitions
+category: testing
+subcategory: mutation-robustness
+status: active
+classification: recommendation
+severity: high
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - runtime
+  - ai-assisted
+implementationStatus: ai-instructed
+applicability:
+  hasAutomatedTests: true
+requires:
+  - automatedTests
+audit:
+  mode: runtime
+  discover:
+    - Redux reducers and createSlice, Bloc or Cubit emit calls, Riverpod notifiers, XState machines, Swift enums with transition functions, Kotlin sealed state classes, Go status constants with switch, Rails aasm or state_machines, Django FSMField transitions
+  procedure:
+    - Read the transition table or state switch and list legal and illegal transitions.
+    - Check the tests for an assertion on the resulting state for each legal transition.
+    - Check for at least one rejected illegal transition per guard.
+    - Run the mutation command on the transition guard or table (see runtimeCheck).
+  validEquivalents:
+    - Generated exhaustive transition test
+  failSignals:
+    - Mutant allows a transition from a terminal state and no test rejects it
+    - Only the first state in a flow is tested
+  passSignals:
+    - Legal and illegal transitions asserted
+    - Transition mutants are killed
+  runtimeCheck: Run `qualityguard tests mutate <path> --cmd "<test command>" --allow-execute` on the transition module and record surviving mutants by transition.
+intent: State machines with untested transitions allow illegal jumps, such as cancelled orders being shipped, without any failing test.
+checks:
+  - List legal and illegal transitions from the state definition.
+  - Check that tests assert the resulting state and at least some rejected transitions.
+acceptanceCriteria:
+  - Each legal transition has a test asserting the resulting state, and illegal transitions are asserted as rejected.
+exceptions:
+  - Transitions that are purely presentational and have no domain effect
+falsePositiveIndicators:
+  - Reducers whose transitions are covered by a generated table test
+evidence:
+  required:
+    - fileLocation
+    - transitionTable
+    - mutationResultOrHypothesis
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references: []

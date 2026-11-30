@@ -1,0 +1,64 @@
+id: DB-MNG-002
+version: 1.0.0
+title: Avoid unbounded array growth in documents
+category: database
+subcategory: mng
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - mongodb
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  usesMongodb: true
+intent: Ever-growing embedded arrays hit the document size limit and degrade updates.
+checks:
+  - Check arrays that grow with user activity use bucketing or separate collections.
+acceptanceCriteria:
+  - Document size stays bounded.
+exceptions:
+  - Arrays with a hard small maximum.
+falsePositiveIndicators:
+  - Array is capped by a slice operator.
+evidence:
+  required:
+    - fileLocation
+    - affectedQueryOrSchema
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: mongodb-docs
+requires:
+  - nosqlDatabase
+agentConditions:
+  - Database is MongoDB
+audit:
+  mode: ai-assisted
+  discover:
+    - "Array fields in schemas: arrays of subdocuments or ids on user or entity documents, $push calls, push( in updates, arrayUnion in Firestore"
+    - "Caps: $slice, $push with $each and $slice, bucket pattern collections, separate collections for events or comments"
+  procedure:
+    - List array fields that receive appends from user activity (comments, events, followers, messages, logs).
+    - Check each append uses $slice caps, is stored in a bucket or separate collection, or has a hard maximum enforced in code.
+    - Check the array is bounded by design before excluding it.
+  validEquivalents:
+    - $push with $slice to cap length
+    - Bucket pattern with fixed number of items per document
+    - Array with a hard small maximum enforced at write
+  failSignals:
+    - $push of activity events onto a single user document with no cap
+    - Comments array embedded in the post document with no limit
+  passSignals:
+    - Growing arrays are capped, bucketed or moved to separate collections

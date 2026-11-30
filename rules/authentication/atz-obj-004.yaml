@@ -1,0 +1,67 @@
+id: ATZ-OBJ-004
+version: 1.0.0
+title: Identifiers are not relied on for secrecy
+category: authentication
+subcategory: object-authorization
+status: active
+classification: recommendation
+severity: low
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  exposesObjectIdEndpoints: true
+intent: Unguessable IDs help but sequential IDs make enumeration trivial when checks fail.
+checks:
+  - Check use of random or non-sequential public identifiers
+  - Verify authorization does not depend on ID obscurity
+acceptanceCriteria:
+  - Public IDs are non-sequential where feasible
+  - Authorization exists regardless
+exceptions:
+  - Resources intentionally public
+falsePositiveIndicators:
+  - UUIDs used alongside authorization checks
+evidence:
+  required:
+    - schemaLocation
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-api-top10
+requires:
+  - httpServer
+audit:
+  mode: ai-assisted
+  discover:
+    - "ID generation: uuid, uuidv4, cuid, nanoid, secrets.token_urlsafe, AUTO_INCREMENT, SERIAL, autoincrement, identity columns"
+    - "Public URLs and links carrying IDs: /orders/{id}, shareable links, invoice or ticket numbers"
+  procedure:
+    - Find how public identifiers are generated for user-visible resources
+    - Flag sequential integer IDs exposed in URLs or responses
+    - Check that the endpoints using those IDs enforce authorisation (see ATZ-OBJ-001)
+    - Rule out UUIDs or random tokens that are used alongside authorisation checks
+    - Report only when ownership checks (ATZ-OBJ-001) pass; sequential identifiers are not a separate defect when access is already enforced or already reported
+  validEquivalents:
+    - UUID or random public identifiers used with per-object authorisation
+    - Intentionally public resources with sequential identifiers
+  failSignals:
+    - Sequential public ID with no authorisation check on the endpoint
+    - Secrecy of a random token used as the only access control
+  passSignals:
+    - Non-sequential public identifiers where feasible
+    - Authorisation enforced independently of ID format
+dependsOn:
+  - ATZ-OBJ-001

@@ -1,0 +1,61 @@
+id: REL-VER-002
+version: 1.0.0
+title: Version bumped for each shipped release
+category: production
+subcategory: ver
+status: active
+classification: conditional
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - universal
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  shipsToProduction: true
+intent: Reusing a version breaks update detection and store uploads.
+checks:
+  - Check the build number or version increases for each release candidate.
+acceptanceCriteria:
+  - Each released artifact has a unique, increasing version.
+exceptions:
+  - Continuous deployment keyed by commit SHA.
+falsePositiveIndicators:
+  - CI assigns build numbers automatically.
+evidence:
+  required:
+    - fileLocation
+    - affectedConfiguration
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: semver
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "build numbers: versionCode in build.gradle, CFBundleVersion in Info.plist, build_number in pubspec.yaml (the +N suffix), buildNumber in Fastlane lanes"
+    - "CI counters: github.run_number, CI_PIPELINE_IID, build number flags such as --build-number"
+    - version bump scripts and release lanes
+  procedure:
+    - Find the build number or version code in each platform's build config.
+    - Confirm it is incremented for each release candidate or derived from a CI counter such as the run number.
+    - Confirm a previously uploaded build number is not reused.
+  validEquivalents:
+    - Build number derived from a CI run number or commit count
+    - Continuous deployment keyed by commit SHA (per exceptions)
+  failSignals:
+    - Build number is hardcoded and unchanged across release candidates
+    - The same version code is uploaded to a store twice
+  passSignals:
+    - Build number increases for every release candidate, from a counter or CI run number

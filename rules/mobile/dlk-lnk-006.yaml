@@ -1,0 +1,65 @@
+id: DLK-LNK-006
+version: 1.0.0
+title: Unknown link falls back gracefully
+category: deep-links
+subcategory: link-handling
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  deepLinks: true
+intent: Avoid dead ends.
+checks:
+  - Check unmatched links open a home or not-found screen.
+acceptanceCriteria:
+  - Unknown links never crash.
+exceptions:
+  - Routers with a built-in not-found route.
+falsePositiveIndicators:
+  - The behavior 'Unknown link falls back gracefully' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: android-app-links
+  - sourceId: apple-universal-links
+  - sourceId: owasp-masvs
+requires:
+  - deepLinks
+audit:
+  mode: ai-assisted
+  discover:
+    - "Router fallback (identifiers: onUnknownRoute, errorBuilder, notFound, unknown, fallback, default:, '*' route, NavHostController fallback, Expo Router +not-found)"
+  procedure:
+    - Find the route table and the fallback used when no route matches a link.
+    - Check the fallback opens a home or not-found screen and does not throw or show a blank screen.
+    - Check that malformed links are handled by the same fallback.
+  validEquivalents:
+    - Router with a built-in not-found route
+    - Unmatched links ignored by design with the app opening its default screen
+  failSignals:
+    - Router throws on an unknown path
+    - Unmatched link shows a blank or stuck screen
+    - Null route dereferenced for unknown input
+  passSignals:
+    - Unknown path opens home or not-found screen
+    - Malformed link handled without crash

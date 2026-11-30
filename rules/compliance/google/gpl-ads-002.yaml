@@ -1,0 +1,66 @@
+id: GPL-ADS-002
+version: 1.0.0
+title: Full-screen interstitials not unexpected and closeable within 15 seconds
+category: store-compliance
+subcategory: ads
+status: active
+classification: mandatory
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  androidAppShowsInterstitialAds: true
+intent: Unexpected interstitials, ads at level start or before the splash are not allowed; interstitials must be closeable within 15 seconds unless exempt.
+checks:
+  - Inspect trigger points and timers.
+acceptanceCriteria:
+  - Triggers occur at natural breaks and close within 15s.
+exceptions:
+  - User-opted rewarded ads, video with integrated ads and banners.
+falsePositiveIndicators:
+  - None.
+evidence:
+  required:
+    - triggerLocation
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: google-play-ads-policy
+    section: Better Ads Experiences
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+agentConditions:
+  - App shows full-screen interstitial ads
+audit:
+  mode: ai-assisted
+  discover:
+    - InterstitialAd, showInterstitial, GADInterstitial, FullScreenContentCallback
+    - call sites in onCreate, splash, level start, screen transitions
+    - close button timers
+  procedure:
+    - Find every interstitial show call and the event that triggers it.
+    - Flag triggers at app launch, on the splash screen, at level start, or at other unexpected points.
+    - Check the close control appears and is usable within 15 seconds unless the ad is an exempt type.
+  validEquivalents:
+    - User-opted rewarded ads
+    - Video with integrated ads
+    - Banner ads
+  failSignals:
+    - Interstitial shows at launch, on splash or at level start
+    - Close control is not available within 15 seconds for a non-exempt interstitial
+  passSignals:
+    - Interstitials show only at natural breaks and close within 15 seconds

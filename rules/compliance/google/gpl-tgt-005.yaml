@@ -1,0 +1,62 @@
+id: GPL-TGT-005
+version: 1.0.0
+title: Extension request recorded when target level cannot be met
+category: store-compliance
+subcategory: target-api
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - manual
+implementationStatus: manual-only
+applicability:
+  androidAppBelowRequiredTargetApi: true
+intent: Developers who need more time may request an extension to November 1, 2026 through the Policy status page.
+checks:
+  - Confirm extension status in Play Console. This is account state and is never inferred from code.
+acceptanceCriteria:
+  - A recorded extension decision or the app meets the level.
+exceptions:
+  - Apps already compliant.
+falsePositiveIndicators:
+  - Extension window ended November 1, 2026; check whether it was granted and whether it has lapsed.
+evidence:
+  required:
+    - policyStatusScreenshot
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: google-play-target-api-help
+    section: "Frequently asked questions: Where can I find the extension form"
+    verifiedOn: 2026-11-30
+effectiveFrom: 2026-08-31
+requires:
+  - mobileApp
+agentConditions:
+  - App targets below the required API level
+audit:
+  mode: manual
+  discover:
+    - none in source; the extension status is held in Play Console
+  procedure:
+    - Take the targetSdk result from GPL-TGT-001 and GPL-TGT-002 or GPL-TGT-003 for the app.
+    - Check in Play Console whether an extension was requested or granted (human step).
+    - Record the decision and note whether the extension window has ended, using the dates in the rule.
+  validEquivalents:
+    - App already meets the required target level
+  failSignals:
+    - Below the required target with no extension or compliance decision recorded
+    - Extension granted but its window has passed and the app still targets below the level
+  passSignals:
+    - App meets the required level, or a recorded extension decision covers it
+  manualEvidence: "Play Console: Policy status page entries for the app, with extension request and grant status (verify location). Supply the status text and its date. The extension window dates come from the rule text; the source page was not re-read for this audit."

@@ -1,0 +1,72 @@
+id: APL-PRV-006
+version: 1.0.0
+title: Permission purpose strings are specific and truthful
+category: store-compliance
+subcategory: privacy
+status: active
+classification: mandatory
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appUsesPrivacySensitiveApis: true
+intent: 5.1.1(ii) requires clear purpose strings; placeholder or generic strings invite rejection.
+checks:
+  - Read every Info.plist usage-description key and compare with the feature that triggers the prompt.
+  - Flag empty, placeholder or copy-pasted strings.
+acceptanceCriteria:
+  - Each usage-description string states the concrete feature and use of the data.
+exceptions:
+  - Strings supplied through localized InfoPlist.strings files; check the localized copies instead.
+falsePositiveIndicators:
+  - Key is present only because a framework links against the API but the feature is unused.
+evidence:
+  required:
+    - infoPlistKey
+    - stringValue
+    - triggeringFeature
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-app-review-guidelines
+    section: 5.1.1(ii)
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+  - runtimePermissions
+audit:
+  mode: ai-assisted
+  discover:
+    - ios/Runner/Info.plist
+    - ios/Podfile
+    - ios/Podfile.lock
+    - pubspec.yaml
+    - "**/*.swift"
+    - "**/*.m"
+    - "**/*.entitlements"
+    - ios/**/*.xcprivacy
+  procedure:
+    - "Identify privacy-sensitive APIs used in code: camera, photo library, location, contacts, calendars, reminders, microphone, Face ID, Bluetooth, health, motion, speech, local network, tracking."
+    - For each, check that Info.plist has the matching NS*UsageDescription key with a non-empty purpose string.
+    - Check the purpose string states the actual feature that needs the data, and not a generic or misleading reason.
+    - For Flutter, check Podfile GCC_PREPROCESSOR_DEFINITIONS PERMISSION_* flags match the permission_handler packages in use.
+  validEquivalents:
+    - Usage description provided through a plugin's documented Info.plist keys.
+    - Purpose strings localized in the app's language resources.
+  failSignals:
+    - API used with no matching usage description key.
+    - Usage description empty, generic or unrelated to the feature.
+  passSignals:
+    - Every used privacy-sensitive API has a specific, truthful purpose string.

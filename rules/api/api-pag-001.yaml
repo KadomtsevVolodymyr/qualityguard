@@ -1,0 +1,62 @@
+id: API-PAG-001
+version: 1.0.0
+title: Collection endpoints are paginated
+category: api
+subcategory: pag
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  exposesListEndpoints: true
+intent: Returning unbounded collections degrades performance as data grows.
+checks:
+  - Verify every list endpoint accepts page or cursor parameters and returns a bounded page.
+acceptanceCriteria:
+  - No list endpoint can return more rows than its maximum page size.
+exceptions:
+  - Lists with a hard small maximum such as enumerated settings.
+falsePositiveIndicators:
+  - Pagination is applied by a shared repository helper.
+evidence:
+  required:
+    - fileLocation
+    - affectedEndpoint
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-api-top10
+requires:
+  - httpServer
+  - listEndpoints
+audit:
+  mode: ai-assisted
+  discover:
+    - "Route definitions returning arrays: app.get routes returning find()/findAll() results, @Get on controller methods returning List<T>, def list_ views without pagination, paginate( usage, LIMIT in SQL"
+    - "Pagination params: page, per_page, pageSize, limit, offset, cursor, after, before, next_token, PageRequest, pagination helpers"
+  procedure:
+    - List every route that returns a collection (array, list, or paged envelope with items).
+    - For each, check the query applies LIMIT, pagination helper, or a cursor and that the response includes a next page marker.
+    - Check whether a shared repository helper applies pagination before reporting a missing limit.
+  validEquivalents:
+    - Shared repository or query helper that always applies a page size
+    - Collection with a hard small maximum documented in the schema (enumerated settings)
+  failSignals:
+    - GET /items returns all rows from find({}) with no limit or cursor
+    - List endpoint accepts a page parameter but the query ignores it and returns everything
+  passSignals:
+    - Every list endpoint returns a bounded page with a page or cursor token for the next one

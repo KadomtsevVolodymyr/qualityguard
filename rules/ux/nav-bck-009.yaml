@@ -1,0 +1,69 @@
+id: NAV-BCK-009
+version: 1.0.0
+title: In-app back control on screens that need one
+category: usability
+subcategory: back-navigation
+status: active
+classification: conditional
+severity: low
+fixRisk: low
+autofix: conditional
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appHasNavigation: true
+intent: Provide visible back or close on pushed screens.
+checks:
+  - Check every pushed or modal screen has a visible back, close or done control
+  - Check the control has an accessible name
+  - Check the control is not hidden under a system bar or behind a keyboard
+acceptanceCriteria:
+  - Every non-root screen has a visible way out
+  - Back or close controls have accessible names
+exceptions:
+  - Platform navigation bars that already provide a back control
+falsePositiveIndicators:
+  - Native navigation bar present with its back item
+  - Back control provided by the navigation component of the design system
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: apple-hig
+  - sourceId: material-design
+audit:
+  mode: ai-assisted
+  discover:
+    - "Flutter: Scaffold with no AppBar on pushed screens, AppBar automaticallyImplyLeading false, IconButton with Icons.arrow_back or close"
+    - "Swift: .navigationBarBackButtonHidden(true) without a custom back, toolbar items, .toolbar with close"
+    - "Kotlin/Compose: TopAppBar with navigationIcon absent on a pushed screen, IconButton with ArrowBack or Close"
+    - "Web: modal dialogs without a close button, full-page routes without a header back link"
+  procedure:
+    - List pushed and modal screens and check their top bar or header
+    - Check a visible back, close or done control exists when the native bar does not provide one
+    - Check the control's accessible label (tooltip, contentDescription, accessibilityLabel, aria-label)
+    - Skip screens whose native navigation bar supplies the back item
+  validEquivalents:
+    - Native back item in the navigation bar
+    - Close button in a modal sheet header
+  failSignals:
+    - Pushed screen has no app bar and no visible way out except the system back gesture
+    - Icon-only close button has no accessible label
+  passSignals:
+    - Each pushed or modal screen has a visible exit
+    - Exit controls have accessible names

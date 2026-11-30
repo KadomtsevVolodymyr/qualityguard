@@ -1,0 +1,63 @@
+id: INF-IAC-001
+version: 1.0.0
+title: Remote locked infrastructure state
+category: infrastructure
+subcategory: iac
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - infrastructure
+technologies:
+  - terraform
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  usesTerraform: true
+intent: Local or unlocked state causes lost changes and concurrent applies.
+checks:
+  - Check a remote backend with locking and encryption is configured.
+acceptanceCriteria:
+  - Concurrent applies are serialised and state is not on laptops.
+exceptions:
+  - Disposable sandbox stacks.
+falsePositiveIndicators:
+  - State is managed by a platform service.
+evidence:
+  required:
+    - fileLocation
+    - affectedResource
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: terraform-docs
+requires: []
+agentConditions:
+  - Project defines infrastructure with Terraform or OpenTofu that is applied to a shared environment
+audit:
+  mode: ai-assisted
+  discover:
+    - backend blocks in *.tf files (backend "s3", backend "gcs", backend "azurerm", backend "remote", cloud blocks)
+    - "Local state files: terraform.tfstate, terraform.tfstate.backup committed or present in the repo; .terraform directories"
+  procedure:
+    - Read the terraform backend block in each root module.
+    - Check the backend is remote, with state locking (DynamoDB table for S3, native locking for GCS or azurerm) and encryption enabled.
+    - Check no terraform.tfstate file is committed to the repository and the state is not kept only on a laptop; rule out disposable sandbox stacks.
+  validEquivalents:
+    - Terraform Cloud or HCP backend with locking
+    - State managed by a platform service that provides locking and encryption
+  failSignals:
+    - No backend block (local state)
+    - Committed terraform.tfstate with secrets
+    - S3 backend with no dynamodb_table or lock setting
+  passSignals:
+    - Remote state with locking and encryption is configured in each root module

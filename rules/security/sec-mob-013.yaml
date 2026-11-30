@@ -1,0 +1,69 @@
+id: SEC-MOB-013
+version: 1.0.0
+title: Biometric gate tied to cryptographic key use
+category: security
+subcategory: mobile-platform
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - ai-assisted
+implementationStatus: ai-instructed
+applicability:
+  usesBiometrics: true
+intent: Biometric checks that only flip a boolean can be bypassed on a compromised device.
+checks:
+  - Check whether biometric authentication unlocks a Keystore or Keychain key
+  - Review fallback behaviour
+acceptanceCriteria:
+  - Sensitive secrets are protected by biometric-bound keys
+  - Fallback requires device credential
+exceptions:
+  - Convenience unlock for low-sensitivity screens
+falsePositiveIndicators:
+  - Library using key-bound auth
+evidence:
+  required:
+    - fileLocation
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-masvs
+requires:
+  - mobileApp
+audit:
+  mode: ai-assisted
+  discover:
+    - Android BiometricPrompt, BiometricManager, androidx.biometric; setUserAuthenticationRequired, setInvalidatedByBiometricEnrollment, Keystore KeyGenParameterSpec
+    - iOS LAContext, evaluatePolicy, SecAccessControlCreateWithFlags with .biometryCurrentSet, Keychain access control
+    - Flutter local_auth with flutter_secure_storage, React Native biometric libraries
+  procedure:
+    - "Find biometric prompts and check what happens on success: does it return a boolean that unlocks the UI, or does it unlock a Keystore or Keychain key"
+    - Check that secrets such as tokens, decryption keys, or stored credentials are wrapped by a key with user-authentication-required
+    - "Check the fallback path: device credential (PIN or passcode) rather than an app-level bypass"
+    - Report only where secrets are guarded by a boolean check alone
+  validEquivalents:
+    - Biometric prompt that unlocks a Keystore or Keychain key used for the secret
+    - Convenience unlock for low-sensitivity screens with no stored secret
+  failSignals:
+    - onAuthenticationSucceeded sets an in-memory flag that gates access to stored tokens
+    - Secret stored in plain storage with biometric only as a UI gate
+    - Fallback to a password stored in the app
+  passSignals:
+    - Key created with user-authentication-required bound to biometric
+    - Fallback uses device credential
+agentConditions:
+  - App stores secrets that biometric unlock is meant to protect

@@ -1,0 +1,65 @@
+id: WEB-SSR-007
+version: 1.0.0
+title: Data fetching errors reach error boundary
+category: web
+subcategory: ssr-routing
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  serverRendering: true
+intent: Avoid blank screens.
+checks:
+  - Check fetch failures surface error boundaries.
+acceptanceCriteria:
+  - Error UI appears.
+exceptions:
+  - Frameworks with default error pages.
+falsePositiveIndicators:
+  - The behavior 'Data fetching errors reach error boundary' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: react-hydrate
+  - sourceId: web-perf
+  - sourceId: mdn-csp
+requires:
+  - webUi
+audit:
+  mode: ai-assisted
+  discover:
+    - fetch, axios, useQuery, SWR calls in components and loaders
+    - loader or load functions, getServerSideProps, getStaticProps
+    - error.tsx, errorElement, ErrorBoundary components, onError handlers
+    - catch blocks that set error state
+  procedure:
+    - Find data loaders and client-side fetch calls for each route.
+    - Confirm each failure path reaches an error boundary, an error route or an inline error state.
+    - Confirm no failure path leaves an empty or blank view with no message.
+  validEquivalents:
+    - Framework router that catches unhandled loader errors and renders a default error page
+    - Components that show an explicit empty or error state
+  failSignals:
+    - Promise rejection is unhandled and the view stays blank
+    - Loader throws and no error route or boundary exists for that route
+  passSignals:
+    - Fetch failure renders an error UI through a boundary, error route or inline error state
+  runtimeCheck: Return a 500 from a mocked API or block it in DevTools, load the page, and confirm an error UI renders.

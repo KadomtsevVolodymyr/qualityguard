@@ -1,0 +1,70 @@
+id: SEC-BAS-004
+version: 1.0.0
+title: Supabase tables have RLS enabled with policies
+category: security
+subcategory: backend-as-a-service
+status: active
+classification: conditional
+severity: critical
+fixRisk: high
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  usesSupabase: true
+intent: Tables in exposed schemas without RLS are readable and writable with the anon key.
+checks:
+  - Check every exposed table has RLS enabled
+  - Review policies for true conditions
+acceptanceCriteria:
+  - RLS is on with owner or role policies
+  - No policy grants unconditional access to anon
+exceptions:
+  - Tables intentionally public and read-only
+falsePositiveIndicators:
+  - Tables outside exposed schemas
+evidence:
+  required:
+    - migrationFile
+    - table
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: supabase-rls
+  - sourceId: owasp-top10
+requires:
+  - backendAsAService
+audit:
+  mode: ai-assisted
+  discover:
+    - supabase/migrations/*.sql, schema.sql, and any CREATE TABLE statements
+    - ALTER TABLE ... ENABLE ROW LEVEL SECURITY and CREATE POLICY statements
+    - supabase/config.toml exposed schemas, and client code using supabase.from(...)
+  procedure:
+    - List tables in exposed schemas (public by default) from migrations or the schema dump
+    - For each table, confirm ALTER TABLE ... ENABLE ROW LEVEL SECURITY exists in migrations
+    - For each table, read CREATE POLICY statements and check USING clauses reference auth.uid() or a role, not true
+    - Check no policy is granted to anon or public with USING (true) on writable tables
+  validEquivalents:
+    - Table in a non-exposed schema
+    - Read-only public table with an explicit select policy for anon
+  failSignals:
+    - Table in public schema with no RLS enable statement
+    - CREATE POLICY ... USING (true) on a writable table
+    - RLS enabled but zero policies, so the table is unreadable for clients
+  passSignals:
+    - RLS enabled and each policy keyed to auth.uid() or an auth role
+    - anon has no write policy

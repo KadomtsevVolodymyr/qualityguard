@@ -1,0 +1,65 @@
+id: SEC-INJ-003
+version: 1.0.0
+title: OS command execution avoids untrusted input
+category: security
+subcategory: injection
+status: active
+classification: conditional
+severity: critical
+fixRisk: high
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  executesSystemCommands: true
+intent: Shell invocation with user data allows arbitrary command execution.
+checks:
+  - Find exec, system, spawn with shell, and backticks using external input
+  - Check argument array use versus shell strings
+acceptanceCriteria:
+  - Commands use argument arrays without a shell and allowlisted values
+  - Native libraries replace shell calls where possible
+exceptions:
+  - Fixed commands with no external input
+falsePositiveIndicators:
+  - Input from a closed enumerated set
+evidence:
+  required:
+    - fileLocation
+    - callSite
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-top10
+  - sourceId: owasp-cheatsheets
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "Process execution: exec, execSync, spawn with shell: true, system(, popen, subprocess with shell=True, os.system, Runtime.getRuntime().exec, Process.Start, child_process"
+    - "Shell string building: template literals or concatenation passed to exec or shell calls"
+    - Backticks and $() in shell scripts or PHP shell_exec, passthru
+  procedure:
+    - List every process-spawning call in backend source
+    - For each, determine whether any argument derives from request data, files users upload, or external API responses
+    - If an argument is shell-interpolated, report it; if passed as an argv array without shell, check that each value is validated
+    - Check for a native library equivalent where the command is only used for simple file or archive operations
+  validEquivalents:
+    - execFile or spawn with an argv array and shell disabled, and validated values
+    - Fixed command strings with no external input
+  failSignals:
+    - exec or system call with template literal containing request values
+    - subprocess with shell=True and a user-provided argument
+  passSignals:
+    - argv array with no shell and allowlisted or validated values
+    - Command arguments limited to a closed enum

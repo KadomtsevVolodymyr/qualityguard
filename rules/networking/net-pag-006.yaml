@@ -1,0 +1,64 @@
+id: NET-PAG-006
+version: 1.0.0
+title: Pull-to-refresh resets pagination state
+category: networking
+subcategory: pagination-realtime-cache
+status: active
+classification: recommendation
+severity: low
+fixRisk: trivial
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  remoteData: true
+intent: Avoid stale cursors after refresh.
+checks:
+  - Check refresh resets cursor and merges or replaces items consistently.
+acceptanceCriteria:
+  - Refreshed list matches server state.
+exceptions:
+  - Append-only logs.
+falsePositiveIndicators:
+  - The behavior 'Pull-to-refresh resets pagination state' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: rfc-http-cache
+  - sourceId: rfc6455
+  - sourceId: rfc-http
+requires:
+  - httpClient
+audit:
+  mode: ai-assisted
+  discover:
+    - "Pull-to-refresh handlers (identifiers: RefreshIndicator, onRefresh, SwipeRefreshLayout, refreshable, UIRefreshControl, pullToRefresh, refetch, invalidateQueries)"
+  procedure:
+    - Find the refresh handler and the cursor or page variable it uses.
+    - Check that the cursor or page is reset to its initial value before the first page is fetched.
+    - Check whether the refreshed result replaces the list or is merged with stale items.
+  validEquivalents:
+    - Refresh that invalidates a paging cache and reloads from the first page
+    - Append-only logs where refresh only prepends new items
+  failSignals:
+    - Refresh requests page one but keeps the old cursor for the next load
+    - Refreshed first page merged with old items, producing duplicates or stale rows
+  passSignals:
+    - Cursor reset then list replaced on refresh
+    - Refresh invalidates the paging cache

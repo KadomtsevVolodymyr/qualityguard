@@ -1,0 +1,64 @@
+id: NET-TMO-009
+version: 1.0.0
+title: Connectivity-aware failure handling
+category: networking
+subcategory: timeouts-cancellation
+status: active
+classification: recommendation
+severity: low
+fixRisk: trivial
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  apiClient: true
+intent: Avoid blind requests while offline.
+checks:
+  - Check offline state is detected or the failure is mapped to an offline message.
+acceptanceCriteria:
+  - Offline failures show an offline state and recover on reconnect.
+exceptions:
+  - Apps that must attempt requests on captive networks.
+falsePositiveIndicators:
+  - The behavior 'Connectivity-aware failure handling' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: rfc-http
+  - sourceId: rfc-http
+requires:
+  - httpClient
+audit:
+  mode: ai-assisted
+  discover:
+    - "Connectivity code (identifiers: connectivity_plus, Connectivity, NWPathMonitor, ConnectivityManager, NetworkCapabilities, navigator.onLine, online, offline event, reachability, isOffline)"
+    - Error mapping for SocketException, URLError.notConnectedToInternet, NoConnectionError
+  procedure:
+    - Find whether the app checks connectivity before requests or maps offline-type errors to an offline state.
+    - Check that the offline state is shown to the user and that the app recovers when connectivity returns (listener or retry on reconnect).
+    - Rule out connectivity handling in a shared client before reporting.
+  validEquivalents:
+    - Offline error mapped to an offline message with retry
+    - App that must attempt requests on captive networks, documented
+  failSignals:
+    - Offline failure shows a generic error with no recovery path
+    - Requests fired repeatedly while the device has no network
+  passSignals:
+    - Offline state shown and cleared on reconnect
+    - Offline errors mapped to a dedicated message

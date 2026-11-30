@@ -1,0 +1,65 @@
+id: API-CTR-003
+version: 1.0.0
+title: Backward-compatible enum and field evolution
+category: api
+subcategory: ctr
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  publishesApiContract: true
+intent: Adding an enum value or optional field must not crash older clients, and servers must tolerate unknown input from newer ones.
+checks:
+  - Check clients and servers handle unknown enum values and extra fields gracefully.
+acceptanceCriteria:
+  - Unknown enum members fall back to a safe default.
+exceptions:
+  - Internal enums never leaving the service.
+falsePositiveIndicators:
+  - Strict decoding is intentional and versioned.
+evidence:
+  required:
+    - fileLocation
+    - affectedEndpoint
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: openapi-spec
+requires: []
+agentConditions:
+  - API is consumed by clients that may run an older version than the server, such as mobile apps, public SDKs or partner integrations
+audit:
+  mode: ai-assisted
+  discover:
+    - "Enum decoding: Codable enums with no default case, Kotlin enum valueOf, Dart enum switch without default, TypeScript union switch without default, Java Enum.valueOf, Go string-to-enum conversions, pydantic Literal types"
+    - "Strict decoding flags: additionalProperties false, extra='forbid', FAIL_ON_UNKNOWN_PROPERTIES, DisallowUnknownFields, Json strict mode, unknownFields rejection"
+  procedure:
+    - Find enums and DTOs that cross the API boundary on both the client decoding side and the server request-parsing side.
+    - Check whether unknown enum values fall back to a default case or an Unknown member, rather than throwing.
+    - Check whether extra fields are ignored on decoding and whether strict decoding is intentional and versioned.
+  validEquivalents:
+    - Unknown member or default case in enum decoding
+    - Server ignores extra fields on read and rejects only unknown fields on write where documented
+    - Internal enums that never leave the service
+  failSignals:
+    - Client enum decode throws on an unknown string value with no fallback
+    - Server request DTO rejects any unknown property, so a newer client breaks
+    - Switch over an API enum with no default and an exhaustive assertion that crashes on new values
+  passSignals:
+    - Unknown enum values map to a safe default or Unknown case
+    - Extra response fields are ignored by clients

@@ -1,0 +1,64 @@
+id: AUT-OAU-005
+version: 1.0.0
+title: Account linking requires verified ownership
+category: authentication
+subcategory: oauth
+status: active
+classification: recommendation
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - ai-assisted
+implementationStatus: ai-instructed
+applicability:
+  linksSocialAccounts: true
+intent: Auto-linking by unverified email allows pre-registration takeover.
+checks:
+  - Check linking logic requires verified email and reauthentication
+acceptanceCriteria:
+  - Linking needs proof of control of both accounts
+  - Unverified emails are not trusted
+exceptions:
+  - Single provider apps
+falsePositiveIndicators:
+  - Provider-managed linking
+evidence:
+  required:
+    - fileLocation
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-cheatsheets
+requires:
+  - socialLogin
+audit:
+  mode: ai-assisted
+  discover:
+    - "Account linking: linkAccount, link provider, mergeAccounts, auto-link, identities, providerId, findByEmail followed by attaching a provider"
+    - "Email verification checks: email_verified, emailVerified, isEmailVerified"
+  procedure:
+    - Find code that attaches a social identity to an existing account
+    - Check whether linking requires proof of the existing account (login, password, existing factor) or verified email on both sides
+    - Check whether an unverified provider email is used to match an existing account
+    - Rule out single-provider apps where no linking occurs
+  validEquivalents:
+    - Linking performed only after the signed-in user authenticates with the new provider
+    - Provider-managed linking that requires proof of control
+  failSignals:
+    - Social login with an unverified email auto-links to an existing account
+    - Linking performed with no reauthentication of the existing account
+  passSignals:
+    - Linking requires an authenticated session plus verified identity
+    - Unverified emails are not used for matching
+  runtimeCheck: Create a password account for an email address, then sign in with a social account asserting the same email without verification; expect no automatic linking.

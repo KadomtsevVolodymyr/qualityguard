@@ -1,0 +1,74 @@
+id: AUT-PWD-003
+version: 1.0.0
+title: Password reset flow is secure
+category: authentication
+subcategory: passwords
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - web
+  - ios
+  - android
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  hasPasswordReset: true
+intent: Weak reset tokens or flows allow account takeover.
+checks:
+  - Check token entropy, expiry, single use, and delivery
+  - Verify reset invalidates sessions
+acceptanceCriteria:
+  - Tokens are random, short-lived, and single-use
+  - Reset revokes existing sessions
+exceptions:
+  - Provider-hosted reset
+falsePositiveIndicators:
+  - Managed identity provider flow
+evidence:
+  required:
+    - fileLocation
+    - tokenPolicy
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-cheatsheets
+  - sourceId: owasp-top10
+  - sourceId: owasp-asvs
+requires:
+  - userAuthentication
+agentConditions:
+  - Application implements its own password reset flow
+audit:
+  mode: ai-assisted
+  discover:
+    - "Reset flow: forgotPassword, resetPassword, password_reset, reset_token, requestPasswordReset, sendResetEmail"
+    - "Token handling: randomBytes, secrets.token, uuid used as token, expiresAt, used_at, revokeAllSessions, invalidateSessions"
+  procedure:
+    - Find the reset request and confirmation handlers
+    - Check the token source (CSPRNG), its length, and whether it is stored hashed
+    - Check expiry, single use, and that the token is invalidated after use
+    - Check that a successful reset revokes existing sessions
+  validEquivalents:
+    - Provider-hosted reset flow
+    - Reset token hashed at rest, short-lived and single-use
+  failSignals:
+    - Reset token derived from a timestamp or time-based UUID
+    - Token reusable or with no expiry
+    - Existing sessions survive a successful reset
+  passSignals:
+    - Token random, short-lived, single-use and hashed at rest
+    - Sessions revoked on reset
+  runtimeCheck: Request a reset, complete it, then retry the same token while holding an existing session; expect the retry to fail and the session to be revoked.

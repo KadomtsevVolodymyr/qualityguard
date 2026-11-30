@@ -1,0 +1,63 @@
+id: GPL-DSF-010
+version: 1.0.0
+title: Data safety consistent with the privacy policy
+category: store-compliance
+subcategory: data-safety
+status: active
+classification: mandatory
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  androidAppPublishedToGooglePlay: true
+intent: User Data policy requires the Data safety section to be consistent with the privacy policy.
+checks:
+  - Compare policy statements with the declared data types.
+acceptanceCriteria:
+  - No contradictions.
+exceptions:
+  - None.
+falsePositiveIndicators:
+  - Policy gives extra context.
+evidence:
+  required:
+    - policyExcerpt
+    - formAnswers
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: google-play-user-data-policy
+    section: Data safety section
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+agentConditions:
+  - Privacy policy text is readable from the repository or a known URL
+audit:
+  mode: ai-assisted
+  discover:
+    - "privacy policy files in the repository: PRIVACY, privacy_policy, docs/privacy, legal folders"
+    - privacy policy URL in strings.xml, Info.plist or app settings
+  procedure:
+    - Locate the privacy policy text in the repository or obtain its URL from the app.
+    - Extract statements about data collected, shared and retained.
+    - Compare them with the declared Data safety types and flag contradictions in either direction.
+  validEquivalents:
+    - Policy that gives extra context beyond the form's categories
+  failSignals:
+    - Policy says data is not collected or not shared while the form declares it, or the reverse
+  passSignals:
+    - Policy and declared types agree
+  manualEvidence: "Play Console: Data safety declared types and the privacy policy URL field (verify menu path). If the policy is only at a public URL, the human supplies its text."

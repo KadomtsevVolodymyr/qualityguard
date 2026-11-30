@@ -1,0 +1,71 @@
+id: UX-STA-010
+version: 1.0.0
+title: Partial failure is not shown as total failure
+category: usability
+subcategory: async-states
+status: active
+classification: recommendation
+severity: low
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  screenComposesMultipleSources: true
+intent: Keep working sections usable when one of several sources fails.
+checks:
+  - Find screens that combine several requests into one view (dashboards, profile pages with multiple sections)
+  - Check a failure in one request does not blank the whole screen
+  - Check retry targets only the failed section
+acceptanceCriteria:
+  - A failed section shows its own error while other sections render
+  - Retry targets the failed section
+exceptions:
+  - Screens where sections depend on each other's data, so a failure must block the dependent sections
+falsePositiveIndicators:
+  - Aggregation done server-side in a single response
+  - Shared section wrapper that isolates errors per section (verify it)
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-hig
+  - sourceId: material-design
+requires:
+  - httpClient
+audit:
+  mode: ai-assisted
+  discover:
+    - "Dart: multiple FutureBuilder or AsyncValue providers in one build, Future.wait, combined state with one error flag"
+    - "Swift: multiple .task calls with shared isLoading, combined state enum"
+    - "Kotlin/Compose: combine of several flows into one UiState, coroutineScope async calls"
+    - "Web/React: several useQuery calls in one component, Promise.all with one error branch"
+  procedure:
+    - Find screens that issue more than one request for a single view
+    - Check whether the state model has per-section error and loading values or one shared failure
+    - Check a single failure sets the error only on the affected section and the others still render
+    - Check the retry action reloads only the failed section
+  validEquivalents:
+    - Per-section AsyncValue or query states rendered independently
+    - Single aggregate request on the server that returns partial results with per-section error flags
+  failSignals:
+    - One failed request in Promise.all or Future.wait replaces the whole screen with an error
+    - Retry reloads all sections even though only one failed
+  passSignals:
+    - Each section has independent loading and error state
+    - Retry targets the failed section

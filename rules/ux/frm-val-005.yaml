@@ -1,0 +1,71 @@
+id: FRM-VAL-005
+version: 1.0.0
+title: Input is preserved after failed submission
+category: usability
+subcategory: validation
+status: active
+classification: conditional
+severity: high
+fixRisk: low
+autofix: conditional
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  screenHasValidatedForm: true
+intent: Never clear user entries when validation or the server rejects them.
+checks:
+  - Check submit and validation failure handlers for form reset, controller clear or state rebuild that drops values
+  - Inspect whether the form state is rebuilt from an empty model on error
+  - Check password and one-time-code fields clear only where security policy requires it
+acceptanceCriteria:
+  - Entered values remain after any failed submit or validation error
+  - Password fields clear only where a security policy requires it
+exceptions:
+  - Security-driven clearing such as one-time-code fields after too many attempts, or passwords cleared by policy
+falsePositiveIndicators:
+  - Values persisted in a view model or form controller that survives the error rebuild (trace the holder)
+  - Server error that makes a field value invalid for a security reason and the field documents the clear
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: apple-hig-entering-data
+  - sourceId: material-text-fields
+requires:
+  - validatedForm
+audit:
+  mode: ai-assisted
+  discover:
+    - "Dart: formKey.currentState.reset(), controller.clear() in catch or error branches, state = initial on failure"
+    - "Swift: reset of @State bindings in error handlers, model replaced by empty model on failure"
+    - "Kotlin/Compose: state reset to default on error, ViewModel resetting form fields in onFailure"
+    - "Web/React: form.reset() in catch, setValues with empty values on error, Formik resetForm in error path"
+  procedure:
+    - Find the catch or error branch of each submit and validation handler
+    - Check whether it resets controllers, form state or the model to empty values
+    - Check the field values remain bound after the error rebuild
+    - Check the exceptions for security-driven clearing before reporting
+  validEquivalents:
+    - Error branch that sets an error message and keeps the field values
+    - Password field cleared after a failed sign-in only where the policy in code documents it
+  failSignals:
+    - Failed submit calls form reset and all typed values disappear
+    - Server error rebuilds the screen from an empty model so the typed text is lost
+  passSignals:
+    - Values remain visible after any failed submit
+    - Clearing happens only for documented security-driven fields

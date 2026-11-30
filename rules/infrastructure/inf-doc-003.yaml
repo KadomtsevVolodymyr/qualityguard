@@ -1,0 +1,61 @@
+id: INF-DOC-003
+version: 1.0.0
+title: Multi-stage builds with minimal runtime image
+category: infrastructure
+subcategory: doc
+status: active
+classification: recommendation
+severity: low
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - infrastructure
+technologies:
+  - docker
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  buildsContainerImages: true
+intent: Compilers and build caches in runtime images enlarge the attack surface and size.
+checks:
+  - Check build tooling stays in builder stages and runtime uses slim or distroless images.
+acceptanceCriteria:
+  - Final image excludes build tools and dev dependencies.
+exceptions:
+  - Images used as dev containers.
+falsePositiveIndicators:
+  - Interpreted apps with no build step.
+evidence:
+  required:
+    - fileLocation
+    - affectedResource
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: docker-best-practices
+requires:
+  - containers
+audit:
+  mode: ai-assisted
+  discover:
+    - Multiple FROM lines with AS builder or build stages in Dockerfile*
+    - "Runtime base images: alpine, slim, distroless, scratch, or full images such as node, python, golang, ubuntu in the final stage"
+  procedure:
+    - Check whether the Dockerfile has a build stage when the app requires a compile step (Go, Java, Rust, TypeScript build, Flutter web build).
+    - Check the final stage copies only build outputs and runs on a slim or distroless base.
+    - Rule out interpreted apps with no build step and images intended as dev containers.
+  validEquivalents:
+    - Single-stage image for an interpreted app with no build step
+    - Dev container image documented as such
+  failSignals:
+    - Compiler toolchain present in the final image for a compiled app
+    - Final stage installs build packages and leaves them in place
+  passSignals:
+    - Final stage contains only runtime artifacts on a slim or distroless base

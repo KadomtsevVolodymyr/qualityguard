@@ -1,0 +1,64 @@
+id: PRF-WEB-002
+version: 1.0.0
+title: Layout shift prevented with reserved dimensions
+category: performance
+subcategory: web-vitals-bundle
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  webApp: true
+intent: Keep Cumulative Layout Shift low.
+checks:
+  - Check images, embeds and ads have width, height or aspect ratio.
+acceptanceCriteria:
+  - No unexpected content shift while loading.
+exceptions:
+  - Fully fixed-size layouts.
+falsePositiveIndicators:
+  - The behavior 'Layout shift prevented with reserved dimensions' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: web-vitals
+  - sourceId: web-perf
+requires:
+  - webUi
+audit:
+  mode: ai-assisted
+  discover:
+    - img, video, iframe, object and embed elements without width and height attributes or aspect-ratio CSS
+    - Ad or embed slots (ins.adsbygoogle, iframe containers), banners or cookie bars inserted above content (insertBefore, prepend, top-level fixed elements), skeleton placeholders
+  procedure:
+    - Find media and embeds and check each has width and height attributes, a CSS aspect-ratio, or a container with reserved height.
+    - Find elements inserted above existing content after load (banners, notices, late-loaded headers) and check they are placed in reserved space or below content.
+    - Check web font swap does not change text block height dramatically (see PRF-WEB-009).
+  validEquivalents:
+    - Fixed-size layout that never reflows
+    - Element that is inserted below the fold or into a reserved slot
+    - Framework image component that derives size from the source
+  failSignals:
+    - img without width, height or aspect-ratio in an above-the-fold section
+    - Banner inserted at the top of the page after content renders
+    - Ad container with no reserved height
+  passSignals:
+    - Every media element has dimensions or an aspect ratio
+    - Late-inserted content goes into reserved space

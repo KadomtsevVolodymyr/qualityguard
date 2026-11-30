@@ -1,0 +1,62 @@
+id: GPL-FAM-001
+version: 1.0.0
+title: Target audience declared accurately
+category: store-compliance
+subcategory: families
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - manual
+implementationStatus: manual-only
+applicability:
+  androidAppMayAppealToChildren: true
+intent: Declare target age groups; child-appealing imagery can influence Google's assessment.
+checks:
+  - Review declaration against UI and marketing; console state is manual.
+acceptanceCriteria:
+  - Declaration reflects design.
+exceptions:
+  - None.
+falsePositiveIndicators:
+  - Adults-only apps.
+evidence:
+  required:
+    - declaration
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: google-play-families-policy
+    section: "Play Console Requirements: Target Audience and Content"
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+agentConditions:
+  - App may appeal to children (characters, cartoon imagery, child-oriented copy)
+audit:
+  mode: manual
+  discover:
+    - res/drawable, assets and images for characters and cartoon art
+    - strings.xml and listing copy aimed at children
+    - onboarding and home screens
+  procedure:
+    - Review icons, characters, imagery and copy in the app to decide whether the app appeals to children (human judgment).
+    - Compare the result with the target audience and content answers saved in Play Console.
+    - Flag an adults-only declaration for an app whose design appeals to children.
+  validEquivalents:
+    - Adults-only app with no child-appealing design
+  failSignals:
+    - Child-appealing design with an adults-only or inaccurate target audience declaration
+  passSignals:
+    - Target audience declaration reflects the app design
+  manualEvidence: "Play Console: target audience and content (App content, Target audience; verify menu path). Supply the age groups selected and a screenshot of the saved answer."

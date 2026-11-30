@@ -1,0 +1,70 @@
+id: ACC-SRD-006
+version: 1.0.0
+title: Headings and landmarks structure screens
+category: accessibility
+subcategory: screen-reader
+status: active
+classification: conditional
+severity: medium
+fixRisk: low
+autofix: conditional
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - runtime
+implementationStatus: ai-instructed
+applicability:
+  appHasScreens: true
+intent: Allow users to jump between sections.
+checks:
+  - Check heading semantics
+  - Navigate by headings
+acceptanceCriteria:
+  - Section titles are marked as headings
+  - Screen has a title
+exceptions:
+  - Very short screens
+falsePositiveIndicators:
+  - Platform nav title
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+    - reproductionSteps
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: wcag22
+  - sourceId: apple-hig-accessibility
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "Flutter: Semantics(header: true), AppBar title, Text with headingLevel in lib/**/*.dart"
+    - "SwiftUI: .accessibilityAddTraits(.isHeader), navigationTitle in **/*.swift"
+    - "Compose: Modifier.semantics { heading() }, TopAppBar title in **/*.kt"
+    - "Web: h1 to h6, role=heading with aria-level, main, nav, header, footer, aside landmarks in **/*.tsx, **/*.html"
+  procedure:
+    - Check each screen for a title (screen title or page h1) and whether it is marked as a heading.
+    - Find section titles inside screens and check they are marked as headings.
+    - Check the web page for landmarks (main, nav) and a logical heading order without skipped levels.
+    - Rule out platform navigation titles, which are often headings by default, after reading the framework setup.
+  validEquivalents:
+    - Platform navigation title marked as a heading by the framework
+    - Very short screens listed as an exception
+    - Heading elements or roles with logical levels
+  failSignals:
+    - Section titles are plain text, so headings cannot be navigated by assistive technology
+    - A web page has no h1 or main landmark
+  passSignals:
+    - Screen title and section titles are headings, and web pages have a title and landmarks

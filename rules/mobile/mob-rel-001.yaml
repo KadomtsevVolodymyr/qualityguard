@@ -1,0 +1,68 @@
+id: MOB-REL-001
+version: 1.0.0
+title: Debug flags disabled in release
+category: mobile
+subcategory: release-config
+status: active
+classification: conditional
+severity: high
+fixRisk: high
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: static-validator
+applicability:
+  mobileRelease: true
+intent: Avoid shipping debuggable builds.
+checks:
+  - Check android:debuggable and debug-only logging are off in release.
+acceptanceCriteria:
+  - Release is not debuggable.
+exceptions:
+  - Internal test distributions.
+falsePositiveIndicators:
+  - The behavior 'Debug flags disabled in release' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: android-manifest
+  - sourceId: app-store-review
+  - sourceId: owasp-masvs
+requires:
+  - mobileApp
+audit:
+  mode: ai-assisted
+  discover:
+    - android/app/build.gradle(.kts) buildTypes release block and AndroidManifest.xml (android:debuggable)
+    - iOS project build settings (DEBUG, GCC_PREPROCESSOR_DEFINITIONS, Release configuration) and Info.plist
+    - Flutter kDebugMode, RN __DEV__, BuildConfig.DEBUG, print/NSLog/Log.d calls and debug-only menus or endpoints
+  procedure:
+    - Check the release build type sets debuggable to false (explicitly or by default) and that no manifest or flavor overrides it to true.
+    - Search for debug-only endpoints, test accounts, debug menus and verbose logging that are not guarded by a debug flag in the release path.
+    - Check logging calls that print tokens, personal data or request bodies are guarded or removed in release.
+    - Exclude builds that are explicitly internal test distributions (separate flavor documented as non-production).
+  validEquivalents:
+    - Debug logging guarded by BuildConfig.DEBUG, kDebugMode or __DEV__
+    - Separate internal-test flavor that is not published to stores
+  failSignals:
+    - android:debuggable="true" applied to the release build type
+    - Release configuration points to a debug or staging backend with test credentials
+    - Token or personal data logged unguarded in release code
+  passSignals:
+    - Release build is non-debuggable and debug features are compiled out or guarded
+    - Logging in release limited to non-sensitive events

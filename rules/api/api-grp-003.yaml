@@ -1,0 +1,64 @@
+id: API-GRP-003
+version: 1.0.0
+title: Protobuf field numbers never reused
+category: api
+subcategory: grp
+status: active
+classification: conditional
+severity: high
+fixRisk: high
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - grpc
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  usesProtobuf: true
+intent: Reusing or renumbering a field corrupts data for existing readers.
+checks:
+  - Diff proto files for changed field numbers or types and check removed fields are reserved.
+acceptanceCriteria:
+  - Removed fields use reserved numbers and names; types are unchanged.
+exceptions:
+  - Proto files that have never been deployed.
+falsePositiveIndicators:
+  - Buf breaking-change detection runs in CI.
+evidence:
+  required:
+    - fileLocation
+    - affectedEndpoint
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: grpc-docs
+  - sourceId: protobuf-docs
+requires:
+  - grpc
+audit:
+  mode: ai-assisted
+  discover:
+    - "Proto files: *.proto, buf.yaml, buf.lock, .proto files under proto/ or api/, reserved statements, field numbers (= N;)"
+    - "Breaking-change tooling: buf breaking, protolock, CI steps comparing proto against the released version"
+  procedure:
+    - Compare current proto files with the previously released version (git history or buf baseline) for changed field numbers or types.
+    - Check each removed field is listed in reserved statements with both its number and name.
+    - Check for a breaking-change gate in CI before reporting.
+  validEquivalents:
+    - buf breaking check in CI with failing exit on breaking changes
+    - Proto file that has never been deployed
+  failSignals:
+    - Field number changed or reused for a different field
+    - Field type changed from int32 to string in a released message
+    - Removed field with no reserved entry
+  passSignals:
+    - Removed fields are reserved by number and name
+    - Field numbers and types are unchanged across releases, verified by a breaking-change check

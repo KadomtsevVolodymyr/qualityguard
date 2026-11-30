@@ -1,0 +1,73 @@
+id: UI-TXT-001
+version: 1.0.0
+title: Dialog and sheet content stays reachable when taller than the screen
+category: usability
+subcategory: text-layout
+status: active
+classification: conditional
+severity: high
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appUsesDialogsOrSheets: true
+intent: Keep dialog and sheet actions reachable when text grows or the screen is short.
+checks:
+  - Find dialogs and bottom sheets whose body holds long text or variable content
+  - Check whether the body scrolls and whether the action buttons stay reachable
+  - Check the sheet's height policy (isScrollControlled, detents, max-height) on short screens
+acceptanceCriteria:
+  - A dialog or sheet body that exceeds the viewport scrolls, or its actions stay visible
+  - No confirm or cancel button falls outside the visible area at the largest text size
+exceptions:
+  - Dialogs with a fixed short message that cannot exceed the viewport
+falsePositiveIndicators:
+  - A shared dialog component wraps its body in a scroll view (trace the helper before reporting)
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+    - reproductionSteps
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: material-dialogs
+  - sourceId: apple-hig-sheets
+requires: []
+agentConditions:
+  - The app shows dialogs or bottom sheets with long or variable content
+audit:
+  mode: ai-assisted
+  discover:
+    - "Flutter: AlertDialog content Column without SingleChildScrollView, showDialog, showModalBottomSheet without isScrollControlled, DraggableScrollableSheet in lib/**/*.dart"
+    - "SwiftUI: .alert or .sheet with long body and no ScrollView, presentationDetents in **/*.swift"
+    - "Compose: AlertDialog text without verticalScroll, ModalBottomSheet content without scrolling in **/*.kt"
+    - "Web: dialog or modal element without max-height and overflow: auto in **/*.css, **/*.tsx"
+  procedure:
+    - List dialogs and bottom sheets with body text or variable content
+    - Check for a scroll container around the body and for actions that stay visible
+    - Check the sheet height policy on short screens
+    - Rule out a shared dialog helper that already scrolls (trace it)
+  validEquivalents:
+    - Dialog body in a scroll view with the actions visible or pinned
+    - Sheet using a fraction height with an internal scroll and a reachable close control
+  failSignals:
+    - A dialog or bottom sheet holds a long body in a non-scrollable column, so its action buttons fall outside the visible area
+    - A modal sheet taller than the screen cuts off its confirm button with no scroll
+  passSignals:
+    - Long dialog and sheet content scrolls and every action remains reachable
+  runtimeCheck: On a short screen and at the largest text size, open each dialog and sheet with the longest body. Confirm the body scrolls and every button is reachable.

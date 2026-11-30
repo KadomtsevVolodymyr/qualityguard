@@ -1,0 +1,64 @@
+id: API-PAG-003
+version: 1.0.0
+title: Deterministic ordering for pagination
+category: api
+subcategory: pag
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  exposesListEndpoints: true
+intent: Paging over unordered or non-unique sort keys duplicates or skips items between pages.
+checks:
+  - Check paginated queries include a unique tiebreaker such as the primary key in ORDER BY.
+acceptanceCriteria:
+  - Iterating all pages returns each item exactly once on a static dataset.
+exceptions:
+  - Result sets under a single page.
+falsePositiveIndicators:
+  - Cursor encodes a unique composite key.
+evidence:
+  required:
+    - fileLocation
+    - affectedEndpoint
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-api-top10
+requires:
+  - httpServer
+  - listEndpoints
+audit:
+  mode: ai-assisted
+  discover:
+    - "Sort clauses: ORDER BY, .orderBy(, .sort(, order_by(, sort: { in ORM queries, OrderBy in Spring Data, Sort.by("
+    - "Cursor and keyset code: cursor encoding, after_id, WHERE (created_at, id) > (...), keyset helpers"
+  procedure:
+    - For each paginated query, read the ORDER BY or sort expression.
+    - Check the sort includes a unique tiebreaker (primary key or unique id) when the primary sort key is not unique.
+    - Check cursor or keyset values encode the full sort key including the tiebreaker.
+  validEquivalents:
+    - Sort on a unique key only
+    - Composite cursor encoding (sort value, id)
+    - Single page result that never paginates
+    - Endpoint returning a bounded single result that never paginates
+  failSignals:
+    - ORDER BY created_at with pagination and no id tiebreaker on a column with duplicates
+    - Offset pagination with no ORDER BY at all
+  passSignals:
+    - Every paginated query orders by a sort key plus a unique tiebreaker

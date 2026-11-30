@@ -1,0 +1,70 @@
+id: SEC-TLS-007
+version: 1.0.0
+title: Sensitive requests not sent through insecure third-party proxies
+category: security
+subcategory: transport
+status: active
+classification: recommendation
+severity: low
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  usesProxiesOrWrappers: true
+intent: Avoid routing credentials through proxies and relays that terminate TLS outside your control.
+checks:
+  - Check for third-party CORS proxies or relay services in request paths
+  - Inspect URL rewriting of API calls
+acceptanceCriteria:
+  - No public relay handles credentialed requests
+  - Proxies in use are self-hosted or contractually trusted
+exceptions:
+  - Public non-sensitive data fetched via proxy
+falsePositiveIndicators:
+  - Trusted internal gateway
+evidence:
+  required:
+    - fileLocation
+    - proxyEndpoint
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-top10
+requires:
+  - httpClient
+audit:
+  mode: ai-assisted
+  discover:
+    - "Hardcoded third-party proxy or relay hosts in source and config: cors-anywhere, corsproxy, allorigins, pipedream relays, public tunnel domains (ngrok, localtunnel)"
+    - URL rewriting in API clients that prefixes requests with a proxy host
+    - Environment config setting proxy hosts for credentialed requests
+  procedure:
+    - Search for proxy or relay host names and URL prefixes that route requests through a third party
+    - Check whether any such proxy receives credentials, tokens, cookies, or personal data
+    - Check whether proxies in use are self-hosted, contractually trusted, or internal gateways
+    - Report only where a public relay carries credentialed or personal-data traffic
+  validEquivalents:
+    - Self-hosted proxy or internal gateway on the company network
+    - Local development tunnel used only in debug configuration
+  failSignals:
+    - Credentialed API calls prefixed with a public CORS proxy host
+    - Authorization header sent to a public relay domain
+  passSignals:
+    - No public relay in any production request path
+    - Proxies are self-hosted or internal
+agentConditions: []

@@ -1,0 +1,65 @@
+id: INF-IAC-002
+version: 1.0.0
+title: Least-privilege IAM, no wildcard grants
+category: infrastructure
+subcategory: iac
+status: active
+classification: conditional
+severity: high
+fixRisk: high
+autofix: none
+owner: qualityguard-core
+platforms:
+  - infrastructure
+technologies:
+  - terraform
+  - kubernetes
+  - universal
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  definesCloudPermissions: true
+intent: Wildcard actions or resources turn any credential leak into full account compromise.
+checks:
+  - Search IAM policies, roles and RBAC for star actions, star resources and admin attachments.
+acceptanceCriteria:
+  - Each identity has only the actions and resources it requires.
+exceptions:
+  - Break-glass admin roles with controls.
+falsePositiveIndicators:
+  - Wildcard is scoped by a tightly constrained condition.
+evidence:
+  required:
+    - fileLocation
+    - affectedResource
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: terraform-docs
+requires: []
+agentConditions:
+  - Project defines cloud IAM policies, roles or Kubernetes RBAC
+audit:
+  mode: ai-assisted
+  discover:
+    - 'IAM policy documents in *.tf, *.json, *.yaml: "Action": "*", "Resource": "*", actions ending in :*, google_project_iam_member with roles/owner or roles/editor, aws_iam_role_policy_attachment with AdministratorAccess'
+    - 'Kubernetes RBAC: ClusterRole and Role rules with verbs: ["*"], resources: ["*"], ClusterRoleBinding to cluster-admin'
+  procedure:
+    - List every policy, role and binding in the repo.
+    - Flag star actions, star resources, admin managed policies (AdministratorAccess, roles/owner, cluster-admin) and broad verbs.
+    - Check whether any wildcard is narrowed by a tight condition, and whether the admin grant is a documented break-glass role with controls.
+  validEquivalents:
+    - Wildcard scoped to a resource ARN prefix with a restrictive condition
+    - Break-glass admin role documented with approval and logging
+  failSignals:
+    - '"Action": "*" with "Resource": "*" attached to a workload role'
+    - roles/editor granted to a service account used by an app
+    - ClusterRoleBinding of an app service account to cluster-admin
+  passSignals:
+    - Each identity's actions and resources are enumerated and no admin grant exists outside break-glass

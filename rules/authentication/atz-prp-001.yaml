@@ -1,0 +1,68 @@
+id: ATZ-PRP-001
+version: 1.0.0
+title: Mass assignment prevented
+category: authentication
+subcategory: property-authorization
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - ai-assisted
+implementationStatus: ai-instructed
+applicability:
+  bindsRequestBodiesToModels: true
+intent: Binding request bodies directly to models lets users set role, balance, or ownership fields.
+checks:
+  - Check DTO or allowlisted fields on create and update
+  - Test sending privileged fields
+acceptanceCriteria:
+  - Only allowlisted fields are writable by callers
+  - Sensitive fields are set server-side
+exceptions:
+  - Internal admin tools with trusted users
+falsePositiveIndicators:
+  - Framework strong-parameter mechanism present
+evidence:
+  required:
+    - fileLocation
+    - modelName
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-api-top10
+  - sourceId: owasp-top10
+  - sourceId: owasp-cheatsheets
+requires:
+  - httpServer
+audit:
+  mode: ai-assisted
+  discover:
+    - "Unfiltered binding: Model.create(req.body), Object.assign(model, body), ...req.body into ORM calls, ModelForm with fields '__all__', permit!, update(params), DTOs without whitelist"
+    - "Allowlist mechanisms: class-validator whitelist, zod .strict(), Joi pick, permit(, serializer writable fields, Pydantic model fields"
+  procedure:
+    - Find create and update handlers that pass request data into a model or ORM call
+    - Check whether input is restricted to an allowlist (DTO, schema, strong parameters, pick)
+    - Check that sensitive fields (role, isAdmin, ownerId, balance, tenantId, verified) are set server-side
+    - Rule out framework strong-parameter or DTO whitelisting when it is active on that handler
+  validEquivalents:
+    - Zod, Joi or Pydantic schema that defines writable fields
+    - Strong parameters permit list
+  failSignals:
+    - Whole request body written to a user model including role or ownership fields
+    - Update handler accepts any column name from the request
+  passSignals:
+    - Only allowlisted fields are written
+    - Sensitive fields assigned server-side
+  runtimeCheck: Send an update that sets role, isAdmin or ownerId in the body; confirm the stored value does not change.

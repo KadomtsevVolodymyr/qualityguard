@@ -1,0 +1,61 @@
+id: GPL-PAY-004
+version: 1.0.0
+title: Virtual currency limited to the purchasing app
+category: store-compliance
+subcategory: payments
+status: active
+classification: mandatory
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  androidAppSellsVirtualCurrency: true
+intent: Section 5 states in-app virtual currency may only be used inside the app or game where bought.
+checks:
+  - Check wallet interoperability and exports.
+acceptanceCriteria:
+  - Currency cannot leave the app.
+exceptions:
+  - None.
+falsePositiveIndicators:
+  - None.
+evidence:
+  required:
+    - walletDesign
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: google-play-payments-policy
+    section: Section 5 (Virtual currency)
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+agentConditions:
+  - App sells virtual currency
+audit:
+  mode: ai-assisted
+  discover:
+    - "virtual currency: coins, gems, credits, balance, wallet, currency"
+    - transfer, export, gift, share-balance or redeem endpoints and UI
+    - backend routes that move currency between accounts or apps
+  procedure:
+    - Find the virtual currency model and every endpoint or screen that moves, exports or redeems it.
+    - Check whether currency can leave the app or game, for example transfer to another app, external wallet or cash out.
+    - Confirm currency is usable only inside the app where it was bought.
+  failSignals:
+    - Currency can be transferred or redeemed outside the app
+    - Export or share feature moves virtual currency to another app
+  passSignals:
+    - Currency is usable only inside the purchasing app

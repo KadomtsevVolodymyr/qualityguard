@@ -1,0 +1,25 @@
+{
+  "name": "qualityguard",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Universal software quality and compliance framework built from agent skills, atomic rules and adapters",
+  "license": "MIT",
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsc -b",
+    "test": "npm run build && node --test packages/core/dist/test/*.test.js",
+    "validate": "npm run build && node apps/cli/dist/src/main.js rules validate && node apps/cli/dist/src/main.js skills validate",
+    "verify": "npm test && npm run validate && node scripts/release-check.mjs && bash scripts/verify-clean-install.sh"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.0"
+  }
+}

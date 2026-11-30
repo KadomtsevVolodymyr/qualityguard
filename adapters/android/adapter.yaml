@@ -1,0 +1,77 @@
+name: android
+title: Android (Kotlin, Java, Jetpack Compose, XML views)
+kind: platform
+status: guidance
+detects:
+  files:
+    - "**/AndroidManifest.xml"
+    - "**/build.gradle"
+    - "**/build.gradle.kts"
+    - "**/settings.gradle"
+    - "**/settings.gradle.kts"
+    - "**/gradle/libs.versions.toml"
+    - "**/proguard-rules.pro"
+    - "**/google-services.json"
+    - "**/res/xml/network_security_config.xml"
+    - "**/*.kt"
+    - "**/*.java"
+  dependencies:
+    - androidx.compose
+    - androidx.activity
+    - androidx.navigation
+    - androidx.navigation3
+    - androidx.lifecycle
+    - androidx.room
+    - androidx.security.crypto
+    - androidx.datastore
+    - androidx.work
+    - androidx.biometric
+    - com.squareup.retrofit2
+    - com.squareup.okhttp3
+    - io.ktor
+    - com.google.dagger
+    - com.google.dagger.hilt
+    - io.insert-koin
+    - com.google.firebase
+    - com.android.billingclient
+    - com.revenuecat.purchases
+    - io.sentry
+    - com.google.android.gms.ads
+  content:
+    - ComponentActivity
+    - setContent
+    - ViewModel
+    - LaunchedEffect
+    - DisposableEffect
+    - OnBackPressedCallback
+    - BackHandler
+    - WindowCompat.setDecorFitsSystemWindows
+    - EncryptedSharedPreferences
+    - MasterKey
+    - WebView.setWebContentsDebuggingEnabled
+    - FirebaseMessagingService
+    - BillingClient
+    - Thread.setDefaultUncaughtExceptionHandler
+    - registerForActivityResult
+capabilities:
+  detection: true
+  aiGuidance: true
+  staticValidators:
+    - MOB-REL-001
+    - MOB-REL-002
+    - MOB-REL-003
+    - MOB-REL-004
+    - MOB-REL-005
+    - MOB-REL-007
+    - MOB-REL-009
+  runtime: false
+limitations:
+  - Detection covers AndroidManifest.xml, Gradle files, google-services.json and network security config; Kotlin or Java sources alone are not classified as android by the engine.
+  - "Executable validators: MOB-REL-001, MOB-REL-002, MOB-REL-003, MOB-REL-004, MOB-REL-005, MOB-REL-007, MOB-REL-009. Manifest, plist and Gradle files are scanned structurally; source code is not parsed. Everything else is review-only."
+  - Does not cover Wear OS, Android TV or Android Auto specifics.
+  - Play Console settings, Data safety form and review outcomes are out of scope; the modification policy forbids automated store-console actions.
+versionNotes:
+  - Written for Android 14-16 APIs, AGP 8.x, Kotlin 2.x and Compose BOM current at time of writing. Verify minSdk, targetSdk and library versions in the project before reporting version-dependent findings.
+  - Google Play sets a minimum targetSdk each year; verify the current requirement against Play Console policy docs.
+  - Predictive back, edge-to-edge enforcement and exported-component rules changed in recent targets; verify against current developer.android.com.
+guidance: guidance.md

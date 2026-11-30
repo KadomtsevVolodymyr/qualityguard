@@ -1,0 +1,64 @@
+id: BE-RTY-001
+version: 1.0.0
+title: Bounded retries with backoff and jitter
+category: backend
+subcategory: rty
+status: active
+classification: conditional
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  retriesFailedCalls: true
+intent: Immediate unbounded retries amplify an outage into a retry storm.
+checks:
+  - Inspect retry loops and client configs for a maximum attempt count, exponential backoff and jitter.
+acceptanceCriteria:
+  - Retries stop after a finite budget and delays grow with random jitter.
+exceptions:
+  - Retries performed by a managed queue with its own backoff policy.
+falsePositiveIndicators:
+  - A resilience library is configured with these parameters elsewhere.
+evidence:
+  required:
+    - fileLocation
+    - affectedHandler
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: google-sre-book
+requires:
+  - httpClient
+audit:
+  mode: ai-assisted
+  discover:
+    - "Retry configuration: retry, retries, maxRetries, attempts, backoff, retryDelay, tenacity, backoff library, Polly, resilience4j, axios-retry, urllib3 Retry, retryablehttp, Retry-After handling"
+    - "Hand-written loops: while/for loops around fetch, request or client calls with sleep or setTimeout"
+  procedure:
+    - List every outbound call that retries and the retry configuration it uses.
+    - Check for a finite attempt cap, a delay that grows exponentially, and random jitter.
+    - Confirm the retry config is not overridden elsewhere before reporting; check whether a managed queue or the library handles it.
+  validEquivalents:
+    - Retries delegated to a managed queue with its own backoff and redrive policy
+    - Resilience library configured with max attempts, exponential backoff and jitter elsewhere in the code
+    - Single attempt with no retry
+  failSignals:
+    - while (true) retry loop around a call with no attempt limit
+    - Fixed-delay retry with no backoff or jitter
+    - Retry with a constant short delay and many attempts across many clients
+  passSignals:
+    - Attempt count is finite and delays grow with random jitter
+    - Retry budget or circuit breaker stops repeated failures

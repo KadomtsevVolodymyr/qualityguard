@@ -1,0 +1,65 @@
+id: PRF-RND-005
+version: 1.0.0
+title: Expensive work not in build or render path
+category: performance
+subcategory: rendering-main-thread
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  uiScreens: true
+intent: Avoid recomputation on every rebuild.
+checks:
+  - Check sorting, filtering, regex and parsing are not performed inside build or render functions.
+acceptanceCriteria:
+  - Computation occurs outside render or is memoized.
+exceptions:
+  - Trivial computation.
+falsePositiveIndicators:
+  - The behavior 'Expensive work not in build or render path' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: flutter-perf
+  - sourceId: android-perf
+  - sourceId: apple-perf
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - Build and render methods (Flutter build(), Compose @Composable functions, SwiftUI body, React render and JSX, Vue template expressions and computed, Angular template expressions)
+    - Expensive calls inside them (sort, filter, map with heavy work, RegExp construction, jsonDecode, DateFormat creation, toList on large sets)
+  procedure:
+    - Find sort, filter, parse, regex or formatter construction inside build or render functions.
+    - Check whether the result is computed outside the render path, memoized (useMemo, computed, remember, derivedStateOf, select) or cached.
+    - Ignore trivial computation on small inputs.
+  validEquivalents:
+    - Memoized computation with dependency checks
+    - Trivial computation on fixed small input
+  failSignals:
+    - Sorting a large list inside build on every rebuild
+    - RegExp or formatter constructed inside render on every frame
+    - Filter over the full dataset in a template expression
+  passSignals:
+    - Result memoized or computed in a view model or store
+    - Formatter and regex constants created once

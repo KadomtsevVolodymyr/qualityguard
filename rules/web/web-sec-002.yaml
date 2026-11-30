@@ -1,0 +1,64 @@
+id: WEB-SEC-002
+version: 1.0.0
+title: CSP avoids unsafe-inline and unsafe-eval
+category: web
+subcategory: csp-pwa-seo
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  webApp: true
+intent: Keep CSP effective.
+checks:
+  - Check script-src avoids unsafe-inline and unsafe-eval.
+acceptanceCriteria:
+  - Nonces or hashes used.
+exceptions:
+  - Legacy pages with a migration plan.
+falsePositiveIndicators:
+  - The behavior 'CSP avoids unsafe-inline and unsafe-eval' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: mdn-csp
+  - sourceId: web-pwa
+  - sourceId: google-seo
+requires:
+  - webUi
+audit:
+  mode: ai-assisted
+  discover:
+    - "**/*.{ts,js,mjs,cjs,py,go,rb,php,java,cs,conf,toml,json,yaml,yml}"
+    - script-src, default-src, unsafe-inline, unsafe-eval directives in CSP config
+    - nonce or sha256 hash generation for inline scripts
+    - helmet contentSecurityPolicy directives
+  procedure:
+    - Read the CSP directives from the config found by WEB-SEC-001.
+    - Check script-src (or default-src when script-src is absent) for unsafe-inline and unsafe-eval.
+    - If unsafe-inline is present for scripts, check whether nonces or hashes are used instead, which would make it inert in CSP level 2 and later browsers.
+  validEquivalents:
+    - unsafe-inline only on style-src, which is a separate risk
+    - Legacy page with unsafe directives and a documented migration plan (per exceptions)
+  failSignals:
+    - script-src or default-src contains unsafe-inline or unsafe-eval and no nonce or hash mechanism is used
+    - Policy uses unsafe-inline for scripts on the main pages
+  passSignals:
+    - script-src uses nonces or hashes and omits unsafe-inline and unsafe-eval

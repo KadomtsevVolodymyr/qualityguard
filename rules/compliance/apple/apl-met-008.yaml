@@ -1,0 +1,59 @@
+id: APL-MET-008
+version: 1.0.0
+title: App name within 30 characters with accurate keywords
+category: store-compliance
+subcategory: metadata
+status: active
+classification: mandatory
+severity: low
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+technologies:
+  - universal
+verificationMethods:
+  - manual
+implementationStatus: manual-only
+applicability:
+  appSubmittedToAppStore: true
+intent: 2.3.7 limits names to 30 characters and prohibits trademarks, popular app names and price terms in metadata.
+checks:
+  - Review name, subtitle and keywords.
+acceptanceCriteria:
+  - Name is within the limit and metadata has no prohibited terms.
+exceptions:
+  - Names where you own the trademark.
+falsePositiveIndicators:
+  - Descriptive keywords.
+evidence:
+  required:
+    - metadataText
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-app-review-guidelines
+    section: 2.3.7
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+audit:
+  mode: manual
+  discover:
+    - "No source evidence for the store name field; triage: CFBundleDisplayName and CFBundleName in ios/Runner/Info.plist, app name in pubspec.yaml."
+  procedure:
+    - Read the displayed app name from the build (CFBundleDisplayName) and count characters.
+    - A human enters the App Store name and subtitle in App Store Connect, checks the length is within 30 characters, and that keywords describe the app accurately.
+    - Confirm the name does not use keyword stuffing or unrelated terms.
+  validEquivalents:
+    - A brand name within 30 characters with accurate, non-repetitive keywords.
+  failSignals:
+    - Name or subtitle over 30 characters.
+    - Keywords that do not describe the app.
+  passSignals:
+    - Name within 30 characters and keywords accurate.
+  manualEvidence: "App Store Connect app name, subtitle and keyword fields for the version: the saved values with character counts. A human checks and records them."

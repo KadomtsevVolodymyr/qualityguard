@@ -1,0 +1,42 @@
+name: nextjs
+title: Next.js
+kind: framework
+status: guidance
+detects:
+  files: ["next.config.{js,mjs,ts}", "**/app/**/page.{tsx,jsx}", "**/app/**/layout.{tsx,jsx}", "**/pages/**/*.{tsx,jsx}", "middleware.{ts,js}"]
+  dependencies: ["next"]
+  content: ["next/navigation", "next/headers", "use client", "use server", "getServerSideProps", "getStaticProps", "NEXT_PUBLIC_"]
+capabilities:
+  detection: true
+  aiGuidance: true
+  staticValidators:
+    - ACC-SRD-003
+    - ACC-SRD-007
+    - AUT-MFA-003
+    - AUT-PWD-001
+    - BE-ERR-003
+    - BE-TMO-001
+    - MEM-LCY-004
+    - OBS-LOG-002
+    - PRD-DBG-001
+    - SEC-API-004
+    - SEC-INJ-001
+    - SEC-INJ-006
+    - SEC-STO-006
+    - SEC-WEB-001
+    - SEC-WEB-002
+    - SEC-WEB-005
+    - SES-LIF-001
+    - SES-LIF-004
+    - SES-LIF-007
+  runtime: false
+limitations:
+  - "Executable validators: ACC-SRD-003, ACC-SRD-007, AUT-MFA-003, AUT-PWD-001, BE-ERR-003, BE-TMO-001, MEM-LCY-004, OBS-LOG-002, PRD-DBG-001, SEC-API-004, SEC-INJ-001, SEC-INJ-006, SEC-STO-006, SEC-WEB-001, SEC-WEB-002, SEC-WEB-005, SES-LIF-001, SES-LIF-004, SES-LIF-007. JavaScript, TypeScript, JSX and TSX are parsed with the TypeScript compiler AST for part of these checks; HTML, Vue and Svelte templates and other languages are matched by patterns. Everything else is review-only."
+  - "Covers App Router and Pages Router. Both are often present in one project; check each route."
+  - "Does not cover hosting-platform configuration (Vercel, self-hosted proxies) beyond what is in the repository."
+  - "Next.js also depends on React: read react/guidance.md for component-level concerns not listed here."
+versionNotes:
+  - "App Router is the default since Next.js 13.4. cookies(), headers() and params are async in Next.js 15 and later. Verify against current docs."
+  - "middleware.ts was renamed in newer Next.js releases (proxy file convention). Check the installed version before reporting a missing file."
+  - "Pages Router i18n is configured in next.config (i18n key); App Router i18n is usually a [lang] segment plus middleware. Verify."
+guidance: guidance.md

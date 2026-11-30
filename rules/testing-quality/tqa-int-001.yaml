@@ -1,0 +1,68 @@
+id: TQA-INT-001
+version: 1.0.0
+title: Failing tests are not deleted or skipped to pass the build
+category: testing
+subcategory: test-integrity
+status: active
+classification: conditional
+severity: high
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - ai-assisted
+  - static
+implementationStatus: ai-instructed
+applicability:
+  hasAutomatedTests: true
+requires:
+  - automatedTests
+audit:
+  mode: ai-assisted
+  discover:
+    - "Test paths: test/**, **/*.test.*, **/*.spec.*, **/*_test.go, tests/**/test_*.py, **/*Test.java, **/*Tests/*.swift, spec/**/*_spec.rb"
+    - "Skip and removal markers: it.skip, xit, describe.skip, @Ignore, @Disabled, pytest.mark.skip, @unittest.skip, t.Skip(, skip: in Flutter test(), XCTSkip, @Test(enabled = false), pending or skip in RSpec"
+  procedure:
+    - Collect test-file changes in the change under review from the diff or PR. If no history is available, record NOT_CHECKED for this rule and check only current skip markers.
+    - For each removed or newly skipped test case, identify the production change in the same change that made it fail or that it covered.
+    - Decide whether the behavior was removed on purpose (feature deleted with its tests) or whether the suite now asserts less than before.
+    - Check that any skip carries a reason and a tracked issue, as TST-SKP-001 requires.
+  validEquivalents:
+    - Tests removed together with a deleted feature or deprecated endpoint
+    - Skip with a linked issue, reason and expiry
+  failSignals:
+    - A failing test was skipped or deleted in the same change, and the behavior it asserts still exists
+    - Several test cases removed from a suite the change does not functionally touch
+  passSignals:
+    - No test removed or skipped, or each removal matches a removed feature
+    - Each new skip carries a reason and an issue reference
+intent: A test deleted or skipped to get a green build stops protecting the behavior and hides a real regression.
+checks:
+  - Compare test cases removed or newly skipped in the change with the production behavior changed in the same change.
+  - Confirm every removal is explained by a removed feature or a moved test.
+acceptanceCriteria:
+  - Each removed or newly skipped failing test is restored and passing, or justified by a removed feature with evidence.
+exceptions:
+  - Tests removed together with the feature they cover
+  - Test moved to another file with equivalent or stronger assertions
+falsePositiveIndicators:
+  - Skip markers that predate the change and are untouched
+  - Renamed tests with identical assertions
+evidence:
+  required:
+    - fileLocation
+    - affectedTestOrFlow
+    - diffOrHistoryReference
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references: []

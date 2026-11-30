@@ -1,0 +1,68 @@
+id: SEC-API-002
+version: 1.0.0
+title: Request size and pagination bounded
+category: security
+subcategory: api
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  exposesHttpApi: true
+intent: Unlimited payloads and page sizes cause resource exhaustion.
+checks:
+  - Check body size limits and maximum page size enforcement
+  - Review batch endpoints
+acceptanceCriteria:
+  - Body and page sizes have enforced maximums
+  - Batch operations are capped
+exceptions:
+  - Streaming uploads with their own limits
+falsePositiveIndicators:
+  - Limits at proxy layer
+evidence:
+  required:
+    - configLocation
+    - limits
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-api-top10
+requires:
+  - httpServer
+audit:
+  mode: ai-assisted
+  discover:
+    - "Body parser configuration: express.json limit, bodyParser, Rails config.api_only and max body, Django DATA_UPLOAD_MAX_MEMORY_SIZE, FastAPI/Starlette request limits, Spring spring.servlet.multipart.max-file-size"
+    - "Pagination params: limit, per_page, page_size, pageSize, take in list handlers"
+    - "Batch endpoints: bulk, batch, import, array bodies"
+  procedure:
+    - Find global body size limits and any per-route overrides
+    - Find list endpoints and check that the page size is clamped to a server-side maximum, not taken raw from the client
+    - Find batch or bulk endpoints and check an explicit item-count cap
+    - Check that the limit is enforced in the application or a proxy config that is in the repo
+  validEquivalents:
+    - Proxy-level body limit documented in the repo (nginx client_max_body_size)
+    - Streaming upload endpoints that enforce their own byte limit
+  failSignals:
+    - No body parser limit set and no proxy limit documented
+    - limit query parameter used directly in a query with no maximum
+    - Bulk endpoint iterates over an unbounded client array
+  passSignals:
+    - Explicit body size limit in parser or proxy config
+    - Page size is min(requested, MAX) in list handlers
+    - Batch endpoints reject arrays above a constant cap

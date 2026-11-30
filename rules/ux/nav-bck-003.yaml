@@ -1,0 +1,68 @@
+id: NAV-BCK-003
+version: 1.0.0
+title: iOS interactive swipe-back is not disabled without reason
+category: usability
+subcategory: back-navigation
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  iosApp: true
+intent: Preserve the edge-swipe pop gesture.
+checks:
+  - Check navigation controllers and custom back buttons for the interactivePopGestureRecognizer setting
+  - Check the gesture recognizer delegate does not return false for pushed screens
+  - Check a custom back button keeps the swipe-back gesture enabled
+acceptanceCriteria:
+  - Edge swipe pops the stack on pushed screens
+  - Custom back buttons do not disable the swipe-back gesture
+exceptions:
+  - Full-screen flows with an explicit close control and a documented reason for disabling the swipe
+falsePositiveIndicators:
+  - Gesture disabled only on screens with horizontal swipe conflicts such as a horizontal carousel that the user scrolls at the edge
+  - Swipe-back disabled by a modal presentation that uses a close control
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-hig-gestures
+  - sourceId: apple-hig
+requires:
+  - mobileApp
+audit:
+  mode: ai-assisted
+  discover:
+    - "UIKit: interactivePopGestureRecognizer.isEnabled, UIGestureRecognizerDelegate gestureRecognizerShouldBegin, navigationItem.hidesBackButton, custom leftBarButtonItem back buttons"
+    - "SwiftUI: .navigationBarBackButtonHidden, NavigationStack with custom back button, .gesture overrides on pushed views"
+    - "Flutter on iOS: CupertinoPageRoute, custom back handling with PopScope"
+  procedure:
+    - Find places that set interactivePopGestureRecognizer.isEnabled or the delegate returning false
+    - Check custom back buttons on pushed screens and whether they remove the default back gesture
+    - Check the disabling condition is limited to the screens with a real conflict
+    - Confirm the screen has an explicit close control when the swipe is disabled
+  validEquivalents:
+    - Swipe disabled only while a horizontal swipe control occupies the left edge, with a visible back button present
+    - Modal full-screen flow with an explicit close button
+  failSignals:
+    - interactivePopGestureRecognizer is disabled on a pushed screen with no close control and no conflict
+    - Custom back button hides the default back gesture on every pushed screen
+  passSignals:
+    - Edge swipe pops pushed screens
+    - Any disabled swipe is limited to a documented conflict with an explicit exit

@@ -1,0 +1,68 @@
+id: STO-LOC-010
+version: 1.0.0
+title: Web storage not used for sensitive data
+category: data
+subcategory: local-storage
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  localPersistence: true
+intent: Reduce XSS impact.
+checks:
+  - Check tokens and PII are not stored in localStorage or sessionStorage unless justified.
+acceptanceCriteria:
+  - Sensitive values are in httpOnly cookies or protected stores.
+exceptions:
+  - Documented SPA token strategy with mitigations.
+falsePositiveIndicators:
+  - The behavior 'Web storage not used for sensitive data' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-masvs
+  - sourceId: android-data
+  - sourceId: apple-perf
+requires:
+  - localPersistence
+audit:
+  mode: ai-assisted
+  discover:
+    - localStorage.setItem, sessionStorage.setItem, window.localStorage, IndexedDB put, cookie writes without HttpOnly (document.cookie =), Cookies.set, useLocalStorage, persist middleware (zustand, redux-persist)
+    - WebView content bridges that store values (webViewContent, postMessage handlers)
+  procedure:
+    - Find writes to browser storage and identify the keys and values written.
+    - Flag values that are tokens, refresh tokens, personal data or secrets.
+    - Check whether the value is justified and mitigated (documented SPA token strategy, strict CSP, short-lived token), or moved to httpOnly cookies or memory.
+  validEquivalents:
+    - Access token kept in memory only and refreshed through an httpOnly cookie
+    - Non-sensitive UI preferences in localStorage
+    - Documented SPA token strategy with CSP and short expiry (exception)
+  failSignals:
+    - Refresh token stored in localStorage
+    - Personal data persisted in localStorage with no justification
+    - Session token readable by any script through document.cookie without HttpOnly
+  passSignals:
+    - Sensitive values only in httpOnly cookies or memory
+    - Only non-sensitive preferences in browser storage

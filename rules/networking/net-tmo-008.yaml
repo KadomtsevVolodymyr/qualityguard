@@ -1,0 +1,63 @@
+id: NET-TMO-008
+version: 1.0.0
+title: Timeout error distinguishable
+category: networking
+subcategory: timeouts-cancellation
+status: active
+classification: recommendation
+severity: low
+fixRisk: trivial
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  apiClient: true
+intent: Let UI offer retry guidance specific to timeouts.
+checks:
+  - Check timeout failures map to a distinct error type or code.
+acceptanceCriteria:
+  - Timeouts surface a message different from server errors.
+exceptions:
+  - Apps with a single generic error screen by design.
+falsePositiveIndicators:
+  - The behavior 'Timeout error distinguishable' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: rfc-http
+  - sourceId: rfc-http
+requires:
+  - httpClient
+audit:
+  mode: ai-assisted
+  discover:
+    - "Error mapping code (identifiers: TimeoutException, SocketTimeoutException, DioExceptionType.connectionTimeout, receiveTimeout, URLError.timedOut, NSURLErrorTimedOut, ETIMEDOUT, AbortError, Failure, ApiError, NetworkError, errorType)"
+  procedure:
+    - Find the function that maps low-level errors to app errors or user messages.
+    - Check that timeout errors map to a distinct type or code separate from server errors and offline errors.
+    - Check that the UI uses that distinction to show a timeout-specific message or retry guidance.
+  validEquivalents:
+    - Single generic network error type that carries a timeout flag
+    - Apps with one error screen by design, documented
+  failSignals:
+    - Timeouts map to the same generic error as HTTP 500
+    - Timeout exception is not caught and shows raw platform text
+  passSignals:
+    - Distinct timeout error with its own message
+    - Timeout separated from server and offline errors

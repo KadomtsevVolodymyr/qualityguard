@@ -1,0 +1,67 @@
+id: DLK-LNK-007
+version: 1.0.0
+title: Deferred deep link after install
+category: deep-links
+subcategory: link-handling
+status: active
+classification: recommendation
+severity: low
+fixRisk: trivial
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  deepLinks: true
+intent: Preserve campaign destinations.
+checks:
+  - Check install attribution passes destination to first launch if marketing relies on it.
+acceptanceCriteria:
+  - First launch honors deferred destination.
+exceptions:
+  - Apps without install campaigns.
+falsePositiveIndicators:
+  - The behavior 'Deferred deep link after install' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: android-app-links
+  - sourceId: apple-universal-links
+  - sourceId: owasp-masvs
+requires:
+  - deepLinks
+agentConditions:
+  - The app relies on install attribution or deferred deep links to route the first launch
+audit:
+  mode: ai-assisted
+  discover:
+    - "Attribution SDK setup (identifiers: AppsFlyer, appsflyer, Branch, branch_sdk, Adjust, deferred, onInstallConversionData, onDeepLinking, deferredDeepLink, install_referrer, InstallReferrerClient)"
+  procedure:
+    - Find the attribution or deferred link callback and what it does with the destination.
+    - Check the destination is stored and routed on the first launch after install.
+    - Check that the deferred destination is not applied on later launches.
+  validEquivalents:
+    - Attribution SDK that routes the deferred link through the same deep link handler
+    - App without install campaigns
+  failSignals:
+    - Deferred callback received but destination ignored
+    - Destination applied on every launch instead of the first
+  passSignals:
+    - First-launch destination routed once
+    - Callback result handled by the router
+  manualEvidence: Attribution dashboard showing the campaign link and destination, and a test install from that link on a device with no prior install, recording the screen reached.

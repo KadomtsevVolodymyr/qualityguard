@@ -1,0 +1,69 @@
+id: SES-LIF-008
+version: 1.0.0
+title: Tokens never placed in URLs
+category: authentication
+subcategory: session-lifecycle
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - web
+  - ios
+  - android
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  transmitsTokens: true
+intent: URLs are logged, cached, and leaked via Referer.
+checks:
+  - Search for access tokens, session IDs, or reset tokens in query strings
+acceptanceCriteria:
+  - Tokens travel in headers or bodies
+  - One-time tokens in URLs are single-use and short-lived
+exceptions:
+  - Signed one-time links like email verification
+falsePositiveIndicators:
+  - Fragment-based flows with immediate removal
+evidence:
+  required:
+    - fileLocation
+    - urlPattern
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-top10
+  - sourceId: rfc-6749
+requires:
+  - tokenSession
+audit:
+  mode: ai-assisted
+  discover:
+    - "URLs built with tokens: ?token=, &token=, ?access_token=, ?session=, reset?token, verify?token, /reset/${token}, redirects carrying tokens"
+    - "Tokens in path segments: /reset/:token, /verify/:token, /invite/:code"
+  procedure:
+    - Search for code that places access tokens, session IDs or reset tokens into URLs
+    - For each URL token, check whether it is a signed one-time link with short expiry
+    - Check whether URL tokens are fragment-based or removed from history immediately
+    - Rule out signed one-time links such as email verification, which the rule's exception covers
+  validEquivalents:
+    - Signed one-time verification link with short expiry and single use
+    - Fragment-based flow that removes the token from the URL immediately
+  failSignals:
+    - Access or session token in the query string of an ongoing API call
+    - Long-lived token in a URL that is logged or sent in a Referer header
+  passSignals:
+    - Tokens travel in headers or request bodies
+    - One-time URL tokens are single-use and expire quickly
+  runtimeCheck: Trigger each flow that builds a URL with a token; check browser history, server access logs and any Referer sent to third-party resources.

@@ -1,0 +1,31 @@
+name: kubernetes
+title: Kubernetes
+kind: infrastructure
+status: guidance
+detects:
+  files:
+    - "k8s/**/*.yaml"
+    - "kubernetes/**/*.yaml"
+    - "manifests/**/*.yaml"
+    - "helm/**/Chart.yaml"
+    - kustomization.yaml
+  dependencies: []
+  content:
+    - "apiVersion: apps/v1"
+    - "kind: Deployment"
+    - "kind: NetworkPolicy"
+capabilities:
+  detection: true
+  aiGuidance: true
+  staticValidators:
+    - INF-KUB-003
+  runtime: false
+limitations:
+  - "Covers manifests, Helm charts and Kustomize overlays; cluster runtime state is not inspected."
+  - "Executable validators: INF-KUB-003. Executable checks are pattern-based (no language parser is used) and are limited to the listed rules. Everything else is review-only."
+  - "Admission policy engines (Kyverno, Gatekeeper) are noted as valid controls but their policies are not evaluated."
+versionNotes:
+  - "Pod Security Admission replaces PodSecurityPolicy (removed in 1.25); use the restricted profile labels on namespaces."
+  - "Kubernetes releases are supported for about 14 months; check the target version."
+  - "Ingress NGINX is retired; Gateway API is the successor. Verify the ingress controller in use."
+guidance: guidance.md

@@ -1,0 +1,71 @@
+id: NAV-BCK-007
+version: 1.0.0
+title: Dialogs and sheets close on back before screen
+category: usability
+subcategory: back-navigation
+status: active
+classification: conditional
+severity: medium
+fixRisk: low
+autofix: conditional
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - runtime
+implementationStatus: ai-instructed
+applicability:
+  appUsesOverlays: true
+intent: Layer back handling in visual order.
+checks:
+  - Open each dialog, bottom sheet, menu and drawer, then press the system back action (or the web Escape key)
+  - Check the topmost overlay closes first and the screen beneath stays
+  - Check non-dismissible overlays offer an explicit close control
+acceptanceCriteria:
+  - Back dismisses the topmost overlay before the screen beneath
+  - Non-dismissible overlays offer an explicit close control
+exceptions:
+  - Blocking progress dialogs that cannot be cancelled while a required operation runs, with a documented completion path
+falsePositiveIndicators:
+  - Overlay closed by the framework route-based overlay handling (showDialog, sheets as routes)
+  - Overlay dismissed by the platform default for alerts
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+    - reproductionSteps
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: android-navigation
+  - sourceId: material-dialogs
+audit:
+  mode: ai-assisted
+  discover:
+    - "Flutter: showDialog, showModalBottomSheet, showMenu, Drawer, isDismissible, barrierDismissible, PopScope on dialogs"
+    - "Swift: .sheet, .alert, .confirmationDialog, interactiveDismissDisabled"
+    - "Kotlin/Compose: AlertDialog, ModalBottomSheet with confirmValueChange, DropdownMenu, BackHandler on overlays"
+    - "Web: dialog element with Escape handling, modal focus traps, aria-modal overlays"
+  procedure:
+    - List overlays opened by the screen and how each is dismissed
+    - Check each overlay is closed by system back or Escape before the screen beneath is popped
+    - Check overlays that cannot be dismissed by back have a visible close or cancel control
+    - Skip progress dialogs the exceptions list names
+  validEquivalents:
+    - Route-based overlay that the navigator pops first
+    - Alert with a Cancel action that also closes on back
+  failSignals:
+    - Back with a bottom sheet open closes the whole screen instead of the sheet
+    - Overlay that blocks back has no visible close action
+  passSignals:
+    - Back closes the topmost overlay first
+    - Blocking overlays have a visible way out

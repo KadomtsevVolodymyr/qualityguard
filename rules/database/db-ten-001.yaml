@@ -1,0 +1,66 @@
+id: DB-TEN-001
+version: 1.0.0
+title: Tenant scope on every query
+category: database
+subcategory: ten
+status: active
+classification: conditional
+severity: critical
+fixRisk: high
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - postgresql
+  - mysql
+  - mongodb
+  - firestore
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  isMultiTenant: true
+intent: A single unscoped query can leak one tenant's data to another.
+checks:
+  - Review data access for a tenant predicate on reads and writes and a central enforcement point.
+acceptanceCriteria:
+  - Queries cannot return or modify another tenant's rows.
+exceptions:
+  - Global reference data intentionally shared.
+falsePositiveIndicators:
+  - A repository layer injects the tenant filter automatically.
+evidence:
+  required:
+    - fileLocation
+    - affectedQueryOrSchema
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: postgres-docs
+requires:
+  - multiTenant
+audit:
+  mode: ai-assisted
+  discover:
+    - "Tenant fields: tenant_id, tenantId, organization_id, orgId, workspace_id, workspaceId in models, DDL and queries"
+    - "Query sites: find(, findMany(, select, update, delete, where(, raw SQL and Mongo filters; central repository or data-access layer with tenant injection; middleware setting current tenant"
+  procedure:
+    - List all data-access functions on tenant-owned tables or collections, including background jobs and admin endpoints.
+    - Check each read, update and delete includes the tenant predicate, or goes through a central layer that injects it.
+    - Check writes set tenant_id from the authenticated context, not from the request body, and that a lookup by id is also scoped.
+  validEquivalents:
+    - Repository layer that injects the tenant filter on every query
+    - Row-level security enforcing tenant predicate (DB-TEN-002)
+    - Global reference data intentionally shared across tenants
+  failSignals:
+    - findById(req.params.id) on a tenant table with no tenant predicate
+    - UPDATE ... WHERE id = ? with no tenant_id
+    - tenant_id taken from the request body on create
+  passSignals:
+    - Every read, update and delete is scoped by the authenticated tenant at a single enforcement point

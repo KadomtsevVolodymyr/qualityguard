@@ -1,0 +1,69 @@
+id: SEC-WEB-006
+version: 1.0.0
+title: Clickjacking protection via frame-ancestors
+category: security
+subcategory: web
+status: active
+classification: recommendation
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - web
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  servesWebPages: true
+intent: Preventing hostile framing protects sensitive actions from UI redress.
+checks:
+  - Check CSP frame-ancestors or X-Frame-Options on authenticated pages
+  - Verify intentional embeds are allowlisted
+acceptanceCriteria:
+  - Authenticated pages deny or allowlist framing
+  - Embeddable widgets are isolated
+exceptions:
+  - Pages designed to be embedded publicly
+falsePositiveIndicators:
+  - Header applied at the gateway
+evidence:
+  required:
+    - headerEvidence
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-cheatsheets
+  - sourceId: mdn-csp
+requires:
+  - webUi
+audit:
+  mode: runtime
+  discover:
+    - frame-ancestors in CSP config, X-Frame-Options in helmet frameguard, Django X_FRAME_OPTIONS, Rails default_headers, edge header rules
+    - "Pages that require authentication and sensitive action forms: account, payment, settings, transfer routes"
+    - Embeddable widget routes intentionally framed by partners
+  procedure:
+    - Identify authenticated and sensitive-action pages from routes and layouts
+    - Check frame-ancestors or X-Frame-Options on those pages in the app or edge config
+    - Confirm intended embed routes are allowlisted and isolated, not globally framable
+    - Check the header is set on the production response
+  validEquivalents:
+    - frame-ancestors 'none' or SAMEORIGIN on sensitive pages
+    - Partner-embeddable widget routes with frame-ancestors allowlist
+  failSignals:
+    - Account or payment page returns no frame-ancestors and no X-Frame-Options
+    - X-Frame-Options removed globally to allow one widget
+  passSignals:
+    - frame-ancestors 'none' or 'self' on authenticated pages
+    - Embed routes allowlist named partner origins
+  runtimeCheck: curl -sI https://PRODUCTION_HOST/account and confirm a frame-ancestors directive or X-Frame-Options header is present on the authenticated page.
+agentConditions: []

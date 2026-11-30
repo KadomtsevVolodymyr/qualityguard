@@ -1,0 +1,66 @@
+id: SEC-WHK-005
+version: 1.0.0
+title: Webhook handlers respond quickly and fail safely
+category: security
+subcategory: webhooks
+status: active
+classification: recommendation
+severity: low
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - ai-assisted
+implementationStatus: ai-instructed
+applicability:
+  receivesWebhooks: true
+intent: Slow handlers cause retries and duplicates; errors must not leak details.
+checks:
+  - Check work is queued after acknowledgment
+  - Verify no internal error details are returned
+acceptanceCriteria:
+  - Handler acknowledges within provider timeout
+  - Errors are logged without response leakage
+exceptions:
+  - Lightweight synchronous handlers
+falsePositiveIndicators:
+  - Queue-based ingestion
+evidence:
+  required:
+    - handlerCode
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-api-top10
+requires:
+  - webhookReceiver
+audit:
+  mode: ai-assisted
+  discover:
+    - Webhook handlers that run business logic synchronously before returning a response
+    - "Queue or job enqueue calls after verification: Sidekiq, Celery, BullMQ, SQS send, Pub/Sub publish, background jobs"
+    - Error response bodies in webhook handlers and global error handlers
+  procedure:
+    - Check the handler verifies the signature, enqueues or stores the event, and returns 2xx quickly
+    - Flag handlers that call slow external APIs or heavy processing before acknowledging
+    - Check error responses return a generic status without stack traces or internal details
+    - Check errors are logged server-side with the event ID
+  validEquivalents:
+    - Synchronous work that is fast and bounded and fits the provider timeout
+    - Queue-based ingestion with a fast acknowledgment
+  failSignals:
+    - Handler calls third-party API and waits before returning 200
+    - Error response body includes exception message or stack
+  passSignals:
+    - Event persisted or queued before the response
+    - Errors return generic body and are logged
+agentConditions: []

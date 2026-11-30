@@ -1,0 +1,71 @@
+id: ACC-SRD-004
+version: 1.0.0
+title: Reading order matches visual order
+category: accessibility
+subcategory: screen-reader
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - runtime
+implementationStatus: ai-instructed
+applicability:
+  appHasScreens: true
+intent: Keep swipe order logical.
+checks:
+  - Navigate with screen reader
+  - Check traversal order overrides
+acceptanceCriteria:
+  - Order follows visual and logical flow
+  - No hidden off-screen items are reachable
+exceptions:
+  - Single-column screens
+falsePositiveIndicators:
+  - Framework default
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+    - reproductionSteps
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: wcag22
+  - sourceId: apple-hig-accessibility
+requires: []
+audit:
+  mode: runtime
+  discover:
+    - "Flutter: Stack with Positioned children, Semantics sortKey, OrderedTraversalPolicy in lib/**/*.dart"
+    - "SwiftUI: accessibilitySortPriority, ZStack ordering, overlays in **/*.swift"
+    - "Android: accessibilityTraversalBefore, accessibilityTraversalAfter, ordering of Views in **/*.kt, **/*.xml"
+    - "Web: DOM order of content and CSS order or absolute positioning in **/*.tsx, **/*.css"
+  procedure:
+    - Find screens with overlays, absolute or stacked children, and manual traversal-order overrides.
+    - Check whether the screen-reader order follows the visual and logical reading order.
+    - Check for off-screen or hidden items that remain reachable by swipe (offscreen children, visibility gone but still focusable).
+    - Confirm by swiping through each screen with a screen reader (runtimeCheck).
+  validEquivalents:
+    - Single-column screens with natural order
+    - Framework default order that matches the visual layout
+    - Explicit sort keys or traversal orders that match visual order
+  failSignals:
+    - Swipe order jumps across the screen against the visual order
+    - Off-screen or hidden elements are reached by swipe
+  passSignals:
+    - Screen reader order follows visual order and no hidden element is reachable
+  runtimeCheck: With VoiceOver or TalkBack on, swipe through each screen with overlays, cards or multi-column layouts. Confirm the reading order matches the visual order and no off-screen item is announced.

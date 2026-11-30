@@ -1,0 +1,70 @@
+id: BE-CNC-002
+version: 1.0.0
+title: Optimistic locking for concurrent record updates
+category: backend
+subcategory: cnc
+status: active
+classification: recommendation
+severity: low
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - postgresql
+  - mysql
+  - mongodb
+  - universal
+verificationMethods:
+  - static
+  - ai-assisted
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  updatesSharedRecords: true
+intent: Read-modify-write without a version check silently loses concurrent updates.
+checks:
+  - Check that updates to contended records use a version column, ETag or conditional update.
+acceptanceCriteria:
+  - Two concurrent edits cannot both succeed against the same stale version.
+exceptions:
+  - Append-only data and single-writer records.
+falsePositiveIndicators:
+  - The update is a single atomic SQL statement such as increment.
+evidence:
+  required:
+    - fileLocation
+    - affectedHandler
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: google-sre-book
+requires: []
+agentConditions:
+  - Application updates records that more than one user, request or process can modify at the same time
+audit:
+  mode: ai-assisted
+  discover:
+    - "Update paths: UPDATE statements, ORM save/update/merge calls, findOneAndUpdate, PATCH/PUT handlers, repository update methods"
+    - "Version fields: version, row_version, etag, updated_at used in WHERE clauses, @Version, lock_version, optimistic lock annotations"
+  procedure:
+    - Find update handlers that read a record, compute new values in application code, then write it back.
+    - Check whether the write is conditional on a version column, ETag/If-Match header, or updated_at equality.
+    - Rule out single atomic statements (SET x = x + 1, conditional UPDATE) and append-only tables before reporting.
+    - Report only when concurrent writers are demonstrated or the write is a read-modify-write on money, stock or counters; an unconditional status update alone is not a finding
+  validEquivalents:
+    - Version column checked in the WHERE clause with rows-affected = 0 treated as conflict
+    - Pessimistic locking with SELECT ... FOR UPDATE inside a transaction
+    - Single atomic SQL update or upsert expression
+  failSignals:
+    - Read-modify-write on a contended record with an unconditional UPDATE by primary key
+    - Update handler ignores rows-affected and returns success after a zero-row update
+    - No version, ETag or lock check on a record editable by several actors
+  passSignals:
+    - Update statement includes a version or etag predicate and conflicts return 409 or 412
+    - Concurrent-edit conflict is tested or handled by retry with reload

@@ -1,0 +1,68 @@
+id: UI-MED-009
+version: 1.0.0
+title: Large images are scaled for display
+category: usability
+subcategory: media-motion
+status: active
+classification: recommendation
+severity: low
+fixRisk: low
+autofix: conditional
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appLoadsRemoteImages: true
+intent: Avoid heavy decoding that stalls UI.
+checks:
+  - Check cache width
+  - Profile scrolling
+acceptanceCriteria:
+  - Images are decoded near display size
+  - Scrolling stays smooth
+exceptions:
+  - Zoomable viewers
+falsePositiveIndicators:
+  - Library resizes
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: apple-hig
+  - sourceId: material-design
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "Flutter: Image.network cacheWidth, cacheHeight, ResizeImage, CachedNetworkImage memCacheWidth in lib/**/*.dart"
+    - "SwiftUI: AsyncImage with downscaling, thumbnail generation in **/*.swift"
+    - "Compose: Coil size(), Glide override(width, height) in **/*.kt"
+    - "Web: img sizes and srcset, next/image width and height in **/*.tsx"
+  procedure:
+    - Find remote image loads in lists, grids and galleries.
+    - Check whether the decode or request size is limited (cacheWidth, override, srcset, sized thumbnails).
+    - Check whether the source is a thumbnail or a full-resolution original.
+    - Rule out library defaults that resize, which the rule lists as a false positive, by reading the library configuration.
+  validEquivalents:
+    - Library resizing configured with the display size
+    - Server-side thumbnails in the requested size
+    - Zoomable viewers that intentionally load full resolution (listed exception)
+  failSignals:
+    - Full-resolution originals are decoded for small thumbnails in a scrolling list
+    - No size limit or resize is configured for large remote images in a list
+  passSignals:
+    - Images are decoded or requested near their display size

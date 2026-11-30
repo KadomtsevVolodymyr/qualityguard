@@ -1,0 +1,68 @@
+id: PAY-WHK-004
+version: 1.0.0
+title: Out-of-order events tolerated
+category: payments
+subcategory: webhooks-server
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - web
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  paymentWebhooks: true
+intent: Avoid stale state overwriting new.
+checks:
+  - Check handlers use event timestamps or fetch latest object state.
+acceptanceCriteria:
+  - Late old events do not regress state.
+exceptions:
+  - Providers guaranteeing ordering.
+falsePositiveIndicators:
+  - The behavior 'Out-of-order events tolerated' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: stripe-webhooks
+  - sourceId: stripe-idempotency
+  - sourceId: owasp-masvs
+requires:
+  - webhookReceiver
+audit:
+  mode: ai-assisted
+  discover:
+    - "**/*.{ts,js,py,go,rb,php,java,kt,cs}"
+    - event.created, created, event.data.object, version, sequence, updated_at, lastEventAt
+    - "retrieve calls after a webhook: subscriptions.retrieve, payment_intents.retrieve, provider get-object APIs"
+    - status assignments in webhook handlers
+  procedure:
+    - Identify which fields each handler writes into stored state (status, plan, balance).
+    - Confirm the handler either re-fetches the latest object from the provider or compares event created time or object version before writing.
+    - Confirm an older event cannot overwrite a newer stored status.
+    - Report only when out-of-order or replayed events can demonstrably regress state that grants access or money; a verified signature with idempotent absolute-state updates is sufficient
+  validEquivalents:
+    - Provider guarantees documented by the project as in-order for this event type
+    - Handlers that only insert new records and never overwrite a status
+  failSignals:
+    - Status is written from the event payload unconditionally
+    - No timestamp or version comparison and no re-fetch of the object
+  passSignals:
+    - Handler re-fetches the object or compares event created time or version before writing state
+  runtimeCheck: Deliver an older event for an object after a newer event has been processed; confirm the stored status does not regress.

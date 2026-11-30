@@ -1,0 +1,69 @@
+id: LCY-RST-003
+version: 1.0.0
+title: Filter and sort selections are preserved
+category: usability
+subcategory: state-restoration
+status: active
+classification: conditional
+severity: low
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appHasFilterSort: true
+intent: Keep filters across navigation and restore.
+checks:
+  - Change filter and sort selections on a list or search screen, open a detail screen, and go back
+  - Check the selections are still applied after going back and after rotation or process restore
+  - Check a reset control exists for active filters
+acceptanceCriteria:
+  - Filter and sort selections persist across back navigation and rotation
+  - A reset control clears active filters
+exceptions:
+  - Filters intentionally scoped to a single session or to a single visit by design
+falsePositiveIndicators:
+  - Filter state held in a shared store or view model that the screen reads on return
+  - Filters reflected in the URL on the web, which restores them on reload
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: android-saving-state
+  - sourceId: apple-hig
+audit:
+  mode: ai-assisted
+  discover:
+    - "Dart: filter state in StatefulWidget reset on navigation, FilterChip selections, sort dropdowns, providers without keepAlive"
+    - "Swift: @State filter values in a view recreated on navigation, @AppStorage for filters"
+    - "Kotlin/Compose: filter state in composables without rememberSaveable, filter state in ViewModel"
+    - "Web: filter query params in the URL, filter state in component state lost on navigation"
+  procedure:
+    - Find filter and sort controls and the state they write to
+    - Check whether that state is held where it survives navigation (shared store, view model, URL, saved state)
+    - Check a reset or clear-all control exists for active filters
+    - Exclude filters the exceptions list names
+  validEquivalents:
+    - Filters kept in the URL or query parameters on the web
+    - Filter state held in a view model that the list screen reads on return
+  failSignals:
+    - Filter chips are cleared after opening a detail screen and returning
+    - No clear or reset control exists for an applied filter
+  passSignals:
+    - Filters persist across back navigation and rotation
+    - Reset control clears applied filters

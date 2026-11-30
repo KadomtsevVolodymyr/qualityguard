@@ -1,0 +1,62 @@
+id: TQA-MNT-004
+version: 1.0.0
+title: Shared fixtures do not carry mutable state between tests
+category: testing
+subcategory: maintainability
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - ai-assisted
+  - static
+implementationStatus: ai-instructed
+applicability:
+  hasAutomatedTests: true
+requires:
+  - automatedTests
+audit:
+  mode: ai-assisted
+  discover:
+    - Module-level let or var in test files, beforeAll assigning objects mutated in it, Dart setUpAll with mutable lists, JUnit static fields in test classes, pytest module-scoped fixtures returning mutable objects, XCTest class properties set once, Go TestMain global maps, RSpec before(:all) with instance variables
+  procedure:
+    - Find fixtures created at module, class or suite scope.
+    - Find tests that push, set, delete or increment members of those fixtures.
+    - Check for a reset or per-test copy.
+  validEquivalents:
+    - Read-only constant fixture
+    - Fixture reset in teardown
+  failSignals:
+    - A test appends to a module-level list that the next test reads
+  passSignals:
+    - Mutable fixtures created per test or reset
+intent: A fixture object created once and mutated by one test changes what the next test sees, making failures depend on the test that ran before.
+checks:
+  - Find fixtures created once per file or suite.
+  - Check whether any test mutates them.
+acceptanceCriteria:
+  - Mutable fixtures are created per test or reset in teardown, and read-only fixtures are constants.
+exceptions:
+  - Read-only constants shared across tests
+falsePositiveIndicators:
+  - Fixtures reset in afterEach or setUp
+evidence:
+  required:
+    - fileLocation
+    - sharedFixture
+    - mutatingTest
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references: []

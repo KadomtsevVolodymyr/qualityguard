@@ -1,0 +1,69 @@
+id: UX-INP-003
+version: 1.0.0
+title: Keyboard type matches expected input
+category: usability
+subcategory: keyboard
+status: active
+classification: recommendation
+severity: low
+fixRisk: trivial
+autofix: conditional
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: static-validator
+requires:
+  - editableTextInput
+applicability:
+  requiresEditableTextInput: true
+intent: Present the keyboard layout that fits the expected value, such as email or numeric.
+checks:
+  - Verify email, phone, numeric and URL fields declare a matching keyboard type.
+acceptanceCriteria:
+  - Email, phone, numeric and URL fields declare a matching keyboard type.
+  - Autofill hints are set where the value type is known.
+exceptions:
+  - Fields that accept mixed identifiers such as username-or-email.
+falsePositiveIndicators:
+  - The field accepts free text where a specialized keyboard would block valid values.
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: apple-hig
+  - sourceId: material-design
+audit:
+  mode: ai-assisted
+  discover:
+    - "Dart: TextField or TextFormField with keyboardType, TextInputType.emailAddress, .phone, .number, .url, autofillHints"
+    - "Swift: .keyboardType, .textContentType, UITextField keyboardType, textContentType"
+    - "Kotlin/Android: inputType, android:inputType, KeyboardOptions(keyboardType), autofillHints, importantForAutofill"
+    - "Web: input type attributes (email, tel, number, url), inputmode, autocomplete tokens"
+  procedure:
+    - List text fields whose label, name or validation implies email, phone, number, URL or one-time code
+    - Read the keyboard type or input type set on each field and the shared field component if one is used
+    - Check autofill or autocomplete hints where the value type is known
+    - Skip fields that accept mixed identifiers before reporting
+  validEquivalents:
+    - Shared field component that sets the keyboard type from a parameter the caller passes
+    - Input with inputmode numeric on a text type when the value can contain separators
+  failSignals:
+    - Email field with the default text keyboard and no email keyboard or type
+    - Phone or numeric field with a full text keyboard and no numeric or phone type
+  passSignals:
+    - Email, phone, numeric and URL fields declare the matching keyboard type and autofill hint
+    - Mixed identifier fields keep the general keyboard

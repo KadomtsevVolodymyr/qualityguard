@@ -1,0 +1,64 @@
+id: MEM-LCY-007
+version: 1.0.0
+title: Closures avoid retain cycles
+category: performance
+subcategory: memory-lifecycle
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: conditional
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  lifecycleObjects: true
+intent: Prevent iOS and JS retain cycles.
+checks:
+  - Check closures capturing self use weak references where owner retains the closure.
+acceptanceCriteria:
+  - No owner-to-closure-to-owner strong cycle.
+exceptions:
+  - Short-lived closures that complete.
+falsePositiveIndicators:
+  - The behavior 'Closures avoid retain cycles' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: flutter-dispose
+  - sourceId: android-perf
+  - sourceId: apple-perf
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "Swift closures with self capture in properties (identifiers: { [weak self], { self., sink {, .sink(receiveValue:), Timer with block, URLSession completion handlers stored as properties)"
+    - JavaScript closures stored on object fields or in global registries that reference the component
+  procedure:
+    - Find closures stored in properties or collections and check how they capture self or the owning object.
+    - Check for a cycle where the owner stores the closure and the closure captures the owner strongly.
+    - Check the closure lifetime; short-lived closures that complete and release the reference are not cycles.
+  validEquivalents:
+    - Closure captures self weakly or unowned where the owner outlives the closure
+    - Closure not stored by the owner
+  failSignals:
+    - Property stores a closure that uses self without [weak self] while self stores the closure
+    - Subscription or timer block captures self strongly and is never cancelled
+  passSignals:
+    - Stored closures capture weak or unowned references
+    - Cycle broken by cancel or nil assignment in teardown

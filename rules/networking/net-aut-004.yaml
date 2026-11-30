@@ -1,0 +1,68 @@
+id: NET-AUT-004
+version: 1.0.0
+title: Refresh loop guard
+category: networking
+subcategory: token-refresh
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  tokenRefresh: true
+intent: Prevent refreshing on the refresh endpoint itself.
+checks:
+  - Check the refresh call bypasses the 401 interceptor.
+acceptanceCriteria:
+  - A 401 from refresh never triggers another refresh.
+exceptions:
+  - None.
+falsePositiveIndicators:
+  - The behavior 'Refresh loop guard' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: oauth-rfc6749
+  - sourceId: owasp-masvs
+requires:
+  - tokenSession
+  - httpClient
+audit:
+  mode: ai-assisted
+  discover:
+    - 401 interceptor or authenticator code
+    - "Identifiers: refreshUrl, tokenUrl, /token, /refresh, skipAuth, isRefresh, _retry, retryCount, extra:, Authenticator, response.request.url"
+  procedure:
+    - Find the 401 interceptor and the request object it inspects.
+    - "Check whether requests to the refresh endpoint are excluded: a URL comparison, a per-request flag, or a separate HTTP client without the interceptor."
+    - Check that a request is retried at most once after a refresh (a retry flag or counter on the request).
+    - Rule out exclusion done in a wrapper around the interceptor before reporting a missing guard.
+  validEquivalents:
+    - Refresh call made through a separate client instance with no auth interceptor
+    - Retry flag stored on the request (for example a per-request extra or header marker)
+  failSignals:
+    - Refresh endpoint responses with 401 re-enter the same refresh path
+    - No check distinguishes the refresh request, so it can recurse
+    - Original request is retried without any limit
+  passSignals:
+    - Refresh endpoint is excluded by URL or flag, or uses a client with no interceptor
+    - Retried request carries a marker that prevents a second refresh

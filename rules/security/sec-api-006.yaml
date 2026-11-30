@@ -1,0 +1,67 @@
+id: SEC-API-006
+version: 1.0.0
+title: Unsafe consumption of third-party API responses
+category: security
+subcategory: api
+status: active
+classification: recommendation
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  consumesThirdPartyApis: true
+intent: Data from partner APIs should be validated like user input.
+checks:
+  - Check schema validation of upstream responses before use in queries or rendering
+  - Verify TLS and redirect handling
+acceptanceCriteria:
+  - Upstream data is validated and bounded
+  - Failures are handled safely
+exceptions:
+  - First-party internal services
+falsePositiveIndicators:
+  - Typed clients with strict schema parsing
+evidence:
+  required:
+    - fileLocation
+    - clientCode
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-api-top10
+requires:
+  - httpClient
+audit:
+  mode: ai-assisted
+  discover:
+    - "HTTP clients calling third-party hosts: axios, fetch, requests, httpx, OkHttp, Retrofit, URLSession, Guzzle, HttpClient"
+    - "Response parsing into models: json decode without schema, as any casts, Codable/Moshi/Gson with no validation"
+    - Upstream values used in SQL, HTML rendering, redirects, or file paths
+  procedure:
+    - Find calls to external provider hosts and the code that consumes their responses
+    - Check whether the response is parsed through a schema validator (zod, pydantic, JSON Schema, typed decoder with bounds)
+    - Check that upstream values reaching queries, HTML, or redirects are encoded or validated like user input
+    - Check TLS verification is not disabled and redirects are not followed to arbitrary hosts
+  validEquivalents:
+    - Typed SDK from the provider that parses responses strictly
+    - Responses only stored as opaque blobs never rendered or queried
+  failSignals:
+    - Upstream JSON used directly in a query or as HTML without validation
+    - verify=False, rejectUnauthorized false, or trust-all certificate handling for a third-party host
+    - Unbounded response size read into memory
+  passSignals:
+    - Responses parsed through a schema with length and type bounds
+    - Errors from the upstream produce a safe fallback

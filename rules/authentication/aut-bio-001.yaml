@@ -1,0 +1,66 @@
+id: AUT-BIO-001
+version: 1.0.0
+title: Local app lock does not replace server authentication
+category: authentication
+subcategory: local-auth
+status: active
+classification: recommendation
+severity: low
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - ai-assisted
+implementationStatus: ai-instructed
+applicability:
+  usesLocalAuth: true
+intent: Biometric or PIN gates protect device use but not server access.
+checks:
+  - Check server still requires valid tokens independent of local unlock
+acceptanceCriteria:
+  - Local lock is additional only
+  - Server enforces session
+exceptions:
+  - Offline-only apps
+falsePositiveIndicators:
+  - Gate bound to keystore keys
+evidence:
+  required:
+    - fileLocation
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-masvs
+requires: []
+agentConditions:
+  - App unlocks locally with biometrics or a PIN
+audit:
+  mode: ai-assisted
+  discover:
+    - "Local auth APIs: LocalAuthentication, LAContext, BiometricPrompt, local_auth, biometric_storage, Keychain access control, KeyStore setUserAuthenticationRequired"
+    - "Token reads after unlock: secureStorage.read, getToken, Keychain query, EncryptedSharedPreferences"
+  procedure:
+    - Find the local unlock call and what it gates (screen access, stored token read, decryption key)
+    - Check that API requests carry a server-validated session or token that is checked independently of the unlock
+    - Check whether the local gate is bound to keystore or keychain keys
+    - Rule out offline-only apps where no server session exists
+  validEquivalents:
+    - Keychain or KeyStore key that requires biometric auth to use, combined with server-side session checks
+    - Offline-only app with no server data access
+  failSignals:
+    - Local lock is the only check and the server accepts a stored token that never expires
+    - Biometric result stored as a boolean flag with no key binding
+  passSignals:
+    - Server session enforced independently of the local unlock
+    - Unlock bound to keystore or keychain access control
+  runtimeCheck: Clear the local unlock state, then call a protected API with the stored token; expect the server to decide access, not the local lock.

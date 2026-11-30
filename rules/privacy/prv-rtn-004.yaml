@@ -1,0 +1,66 @@
+id: PRV-RTN-004
+version: 1.0.0
+title: Data export available to users
+category: privacy
+subcategory: retention-deletion
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - web
+  - ios
+  - android
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - ai-assisted
+implementationStatus: ai-instructed
+applicability:
+  hasUserAccounts: true
+intent: Access and portability rights need a practical mechanism.
+checks:
+  - Check export feature or support process
+acceptanceCriteria:
+  - Users can obtain their data in common format
+exceptions:
+  - Non-covered regions
+falsePositiveIndicators:
+  - Manual process documented
+evidence:
+  required:
+    - featureLocation
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: gdpr
+requires:
+  - userAuthentication
+audit:
+  mode: ai-assisted
+  discover:
+    - "Export features: exportData, export_user_data, DataExport, download my data, /export, /account/export, data takeout"
+    - "Support workflows: data request, subject access request, DSAR, data export"
+  procedure:
+    - Search for a user-facing data export feature or endpoint
+    - Check that the export covers the account's personal data across the main stores
+    - Check the output format (for example JSON or CSV) and how the user receives it
+    - If no feature exists, check for a documented support process that produces the same data
+  validEquivalents:
+    - Self-service export in JSON or CSV
+    - Documented support process that returns a machine-readable copy
+  failSignals:
+    - No export feature and no documented support process
+    - Export omits major stores of personal data
+  passSignals:
+    - Self-service export returns personal data in a common format
+    - Documented support process with a stated timeframe
+  runtimeCheck: Sign in with a test account, request a data export, and confirm the file contains that account's profile data.

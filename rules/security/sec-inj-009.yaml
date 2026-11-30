@@ -1,0 +1,69 @@
+id: SEC-INJ-009
+version: 1.0.0
+title: Regular expressions on untrusted input are ReDoS-safe
+category: security
+subcategory: injection
+status: active
+classification: recommendation
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appliesRegexToUserInput: true
+intent: Catastrophic backtracking regexes allow cheap denial of service.
+checks:
+  - Identify nested quantifiers and overlapping alternations applied to user input
+  - Check input length caps before matching
+acceptanceCriteria:
+  - Risky patterns are rewritten or run with timeouts or linear engines
+  - Input is length-bounded
+exceptions:
+  - Regexes on fixed internal strings
+falsePositiveIndicators:
+  - Linear-time regex engines such as RE2
+evidence:
+  required:
+    - fileLocation
+    - regexPattern
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-cheatsheets
+  - sourceId: cwe
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "Regex literals and constructors: new RegExp, re.compile, Pattern.compile, Regex(, regexp.MustCompile, preg_match, .match(/, .test(/ on request or stored user text"
+    - Validation regexes for email, URL, username, and markdown or parser inputs
+    - "Length checks before matching: maxLength, max_length, limit validators"
+  procedure:
+    - Find regexes applied to user-controlled strings and list their patterns
+    - Flag nested quantifiers such as (a+)+, (\w+\s?)*$, and overlapping alternations inside a repeated group
+    - Check that the input length is capped before the regex runs
+    - Check whether the engine is linear-time (RE2, Rust regex) or the call has a timeout
+  validEquivalents:
+    - Regex on fixed internal strings or config
+    - Linear-time engine such as RE2 or Rust regex crate
+    - Pattern with no nested or overlapping quantifiers
+  failSignals:
+    - Nested quantifier applied to request text with no length cap
+    - Email or markdown regex with (x+)+ style backtracking on unbounded input
+  passSignals:
+    - Input length capped before matching
+    - Patterns are linear or run with a timeout or RE2

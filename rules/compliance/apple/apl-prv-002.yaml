@@ -1,0 +1,71 @@
+id: APL-PRV-002
+version: 1.0.0
+title: Privacy policy describes the data the code actually collects
+category: store-compliance
+subcategory: privacy
+status: active
+classification: mandatory
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+technologies:
+  - universal
+verificationMethods:
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appCollectsOrProcessesUserData: true
+intent: The policy text must identify all data collected, how it is collected and every use, including third-party equal protection (5.1.1(i)).
+checks:
+  - Inventory data collected by first-party code and bundled SDKs, then compare with the published policy text.
+  - Policy retention, deletion and consent-revocation statements must exist; the legal sufficiency is a human judgment.
+acceptanceCriteria:
+  - Every collected data category found in code appears in the policy with purpose and retention info.
+exceptions:
+  - Data processed only on device and never transmitted may be described more briefly.
+falsePositiveIndicators:
+  - SDK collects data only in a build flavor that is not shipped.
+evidence:
+  required:
+    - dataInventory
+    - policyExcerpt
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-app-review-guidelines
+    section: 5.1.1(i)
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+audit:
+  mode: ai-assisted
+  discover:
+    - pubspec.yaml
+    - ios/Podfile.lock
+    - Package.resolved
+    - "**/*.swift"
+    - "**/*.dart"
+    - "**/*analytics*"
+    - "**/*track*"
+    - "**/*.xcprivacy"
+    - "**/*user*"
+  procedure:
+    - "List the personal data the code collects: account fields, device identifiers, location, contacts, photos, health, usage events."
+    - List the SDKs that collect data (analytics, crash reporting, ads, attribution) from dependency lists.
+    - Read the privacy policy text and check that each collected category is described.
+    - Report categories the code collects that the policy does not describe, and policy claims the code does not support.
+  validEquivalents:
+    - Policy that describes data categories at a level that covers each collected field.
+  failSignals:
+    - Collected data category with no matching policy text.
+    - Policy claims 'no data collected' while SDKs collect identifiers.
+  passSignals:
+    - Every collected category is described in the policy.
+  manualEvidence: A human compares the policy text with the App Store Connect App Privacy answers for the app (data types collected and their linkage). Do not automate App Store Connect.

@@ -1,0 +1,72 @@
+id: UI-LAY-009
+version: 1.0.0
+title: Long content in lists is handled
+category: usability
+subcategory: layout
+status: active
+classification: conditional
+severity: low
+fixRisk: low
+autofix: conditional
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - runtime
+implementationStatus: ai-instructed
+applicability:
+  appHasDynamicLists: true
+intent: Handle very long titles and counts.
+checks:
+  - Test with long data
+  - Check line limits
+acceptanceCriteria:
+  - Rows adapt without overlap
+  - Actions remain visible
+exceptions:
+  - Fixed-format data
+falsePositiveIndicators:
+  - Backend limits length
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+    - reproductionSteps
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: apple-hig-typography
+  - sourceId: material-design
+requires: []
+audit:
+  mode: runtime
+  discover:
+    - "Flutter: ListView.builder, ListTile title and subtitle, Text maxLines in lib/**/*.dart"
+    - "SwiftUI: List, Text lineLimit in **/*.swift"
+    - "Compose: LazyColumn items, Text maxLines in **/*.kt"
+    - "Web: list and card components, line-clamp in **/*.tsx, **/*.css"
+  procedure:
+    - Find list rows that render server or user data in titles, subtitles and counts.
+    - Check each row for a line limit, wrap rule or flexible width, and confirm trailing actions use a fixed slot.
+    - Check whether the backend or input validation caps the field length (search the API or form validation); if so, note it as a possible false positive.
+    - Confirm with the long-data runtimeCheck before reporting.
+  validEquivalents:
+    - Row text with maxLines and ellipsis and a flexible width
+    - Fixed-format data (codes, IDs) listed as an exception
+    - Backend or form validation that caps the length, verified in code
+  failSignals:
+    - A long title pushes trailing actions off-row or overlaps the next row
+    - Row height grows unbounded and breaks the list layout
+    - A truncated title hides the part that tells similar items apart and no detail view, tooltip or long-press shows the full title
+  passSignals:
+    - Long titles truncate or wrap within the row, actions stay visible and the full title is reachable from the item
+  runtimeCheck: Load a list with a 200-character title and a five-digit count. Confirm rows keep their structure, actions stay visible and rows do not overlap.

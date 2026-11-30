@@ -1,0 +1,63 @@
+id: DB-IDX-002
+version: 1.0.0
+title: Redundant and unused indexes reviewed
+category: database
+subcategory: idx
+status: active
+classification: optional
+severity: low
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - postgresql
+  - mysql
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  queriesRelationalTables: true
+intent: Extra indexes slow writes and use storage with no read benefit.
+checks:
+  - Look for duplicate prefix indexes and indexes with zero scans in statistics.
+acceptanceCriteria:
+  - Each index serves a documented query path.
+exceptions:
+  - Indexes backing constraints or rare critical reports.
+falsePositiveIndicators:
+  - Statistics were recently reset.
+evidence:
+  required:
+    - fileLocation
+    - affectedQueryOrSchema
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: postgres-docs
+requires:
+  - sqlDatabase
+audit:
+  mode: ai-assisted
+  discover:
+    - "Index definitions across migrations: CREATE INDEX statements and ORM index declarations per table"
+    - "Usage evidence: pg_stat_user_indexes or performance_schema exports in the repo, index usage notes in docs, slow query configs"
+  procedure:
+    - List indexes per table from migrations and find pairs where one index's columns are a leading prefix of another.
+    - Check whether any usage statistics in the repo show zero scans for an index.
+    - Rule out indexes that back constraints, and rare critical reports, before reporting.
+  validEquivalents:
+    - Index serving a documented query path
+    - Index backing a unique or foreign key constraint
+    - Statistics recently reset so zero scans are not conclusive
+  failSignals:
+    - Index on (user_id) alongside index on (user_id, created_at) with no query using the single-column form
+    - Index documented as unused in statistics with no referencing query
+  passSignals:
+    - Each index maps to a documented query path and no redundant prefix index exists

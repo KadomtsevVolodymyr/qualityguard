@@ -1,0 +1,65 @@
+id: LOC-INT-004
+version: 1.0.0
+title: Strings avoid concatenation
+category: localization
+subcategory: internationalization
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  multiLocale: true
+intent: Allow word order changes.
+checks:
+  - Check sentences use placeholders instead of joined fragments.
+acceptanceCriteria:
+  - Translators control order.
+exceptions:
+  - Single labels.
+falsePositiveIndicators:
+  - The behavior 'Strings avoid concatenation' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: android-l10n
+  - sourceId: unicode-cldr
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "Concatenated sentences: '+' joining localized strings, template strings with several translated fragments, string interpolation of two translated phrases in **/*.dart, **/*.swift, **/*.kt, **/*.ts, **/*.tsx"
+    - "Placeholder support: NSLocalizedString with format arguments, getString(R.string.x, arg), stringResource(id, args), ARB placeholders, t('key', { name }) calls"
+    - "Text composition: Text(a) + Text(b), Row of Text widgets that form one sentence"
+  procedure:
+    - Find user-visible sentences built from two or more separately translated fragments or literals.
+    - Check whether the sentence uses a single localized string with placeholders (format arguments, ARB placeholders, i18n interpolation).
+    - Check for labels built by joining a count, a name and a unit with literal separators.
+    - Rule out single labels and fragments that are never part of a sentence (the rule lists them as an exception).
+  validEquivalents:
+    - Single localized sentence with named or positional placeholders
+    - Combined display of a value and a unit through a locale formatter
+    - Single-word labels listed as an exception
+  failSignals:
+    - A sentence is assembled from fragments in code, so translators cannot change the word order
+    - A translated fragment is combined with a literal English connector such as 'of' or 'and'
+  passSignals:
+    - Sentences that include values are single localized strings with placeholders

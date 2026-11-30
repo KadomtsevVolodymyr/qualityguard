@@ -1,0 +1,67 @@
+id: INT-BGU-001
+version: 1.0.0
+title: "Transfers interrupted by backgrounding resume or report their real state"
+category: usability
+subcategory: interruptions
+status: active
+classification: conditional
+severity: high
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - "ios"
+  - "android"
+  - "web"
+technologies:
+  - "universal"
+verificationMethods:
+  - "static"
+  - "manual"
+  - "runtime"
+implementationStatus: ai-instructed
+applicability:
+  hasLongTransfers: true
+intent: "Uploads, downloads and exports that stop when the app is backgrounded must not show a false completion or sit silently at a percentage."
+checks:
+  - "Find long transfers and exports: file uploads, media downloads, report generation, bulk sync"
+  - "Check whether the transfer uses a background-capable session: URLSession background configuration, WorkManager, background fetch, or a service worker"
+  - "Check that on return the UI shows the real state: completed, paused with resume, or failed with retry"
+acceptanceCriteria:
+  - "A transfer interrupted by backgrounding either continues or shows a paused or failed state with a retry, and never a false completion"
+exceptions:
+  - "Transfers that complete in a few seconds"
+falsePositiveIndicators:
+  - "Background session used for the transfer"
+  - "Resumable chunked upload with state restored on return"
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references: []
+requires:
+  - "httpClient"
+audit:
+  mode: runtime
+  discover:
+    - "\"**/*.{dart,kt,java,swift,ts,tsx,js}\""
+    - "Identifiers: URLSessionConfiguration.background, WorkManager, OneTimeWorkRequest, dio.download, uploadTask, FileUpload, navigator.serviceWorker, export, downloadFile"
+  procedure:
+    - "List the long transfers and whether each one is started from the foreground only"
+    - "Check whether the transfer survives backgrounding or is cancelled on pause"
+    - "Check the UI state shown on return from the background"
+    - "Confirm with a runtime background-and-return run before reporting"
+  validEquivalents:
+    - "Background-capable session with completion notification"
+    - "Resumable upload that restores progress on return"
+  failSignals:
+    - "A video upload stops when the app is backgrounded and on return the progress shows 100% with Uploaded, although the final chunk never reached the server"
+    - "An export is started, the app is backgrounded, the file never arrives and no message appears"
+  passSignals:
+    - "Transfers resume or show paused or failed state with retry, and completion is reported only when the server confirmed it"
+  runtimeCheck: "Start a large upload or export, background the app for a minute, return, and compare the displayed state with the server result."

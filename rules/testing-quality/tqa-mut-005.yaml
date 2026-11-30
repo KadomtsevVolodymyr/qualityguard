@@ -1,0 +1,65 @@
+id: TQA-MUT-005
+version: 1.0.0
+title: Tests detect changed API status codes and response fields
+category: testing
+subcategory: mutation-robustness
+status: active
+classification: conditional
+severity: high
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - runtime
+  - ai-assisted
+implementationStatus: ai-instructed
+applicability:
+  hasAutomatedTests: true
+requires:
+  - automatedTests
+audit:
+  mode: runtime
+  discover:
+    - Express res.status(, NestJS @HttpCode and @Get handlers, FastAPI response_model, Django Response(status=, Spring ResponseEntity, Go c.JSON(, Rails render status:, Retrofit and Ktor response parsing, Dio response.data mapping, URLSession Decodable models
+  procedure:
+    - List endpoints in scope with their success and error responses.
+    - For each, check that a test asserts the status code and the fields the client reads.
+    - Run the mutation that changes a status code or removes a serialized field (see runtimeCheck).
+    - Rule out contract tests that already pin the same shape.
+  validEquivalents:
+    - Shape pinned by a consumer contract test
+  failSignals:
+    - Mutant changing 201 to 200 survives because the test checks only that no exception was thrown
+    - Dropped response field survives because the test never reads it
+  passSignals:
+    - Status and client-used fields asserted
+    - Response mutants killed
+  runtimeCheck: Run `qualityguard tests mutate <path> --cmd "<test command>" --allow-execute` on the handler or serializer and record surviving status and field mutants.
+intent: An endpoint that returns the wrong status or drops a field breaks clients, and tests that only check the call did not throw cannot see it.
+checks:
+  - List success and error status codes and response fields for each endpoint in scope.
+  - Check that tests assert the status and the fields clients depend on.
+acceptanceCriteria:
+  - Each endpoint test asserts the success status, the error statuses it returns, and the fields clients use; mutating a status or dropping a field is detected.
+exceptions:
+  - Endpoints explicitly marked internal with no client consumer
+falsePositiveIndicators:
+  - Shape verified by a consumer contract test (TST-CTR-001)
+evidence:
+  required:
+    - fileLocation
+    - endpoint
+    - mutationResultOrHypothesis
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references: []

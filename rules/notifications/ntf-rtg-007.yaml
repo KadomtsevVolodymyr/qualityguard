@@ -1,0 +1,65 @@
+id: NTF-RTG-007
+version: 1.0.0
+title: Notification badge count maintained
+category: notifications
+subcategory: routing-states
+status: active
+classification: recommendation
+severity: low
+fixRisk: trivial
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  pushNotifications: true
+intent: Keep badge accurate.
+checks:
+  - Check badge is updated and cleared when content is read.
+acceptanceCriteria:
+  - Badge matches unread count.
+exceptions:
+  - Apps without badges.
+falsePositiveIndicators:
+  - The behavior 'Notification badge count maintained' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: fcm-docs
+  - sourceId: apns-docs
+  - sourceId: android-app-links
+requires:
+  - pushNotifications
+audit:
+  mode: ai-assisted
+  discover:
+    - "Badge updates: setBadgeCount, FlutterAppBadger, applicationIconBadgeNumber, UNUserNotificationCenter setBadgeCount in **/*.dart, **/*.swift"
+    - "Android counts: ShortcutBadger, badge count in notification builders, setNumber in **/*.kt"
+    - "Unread state: unread count fields, mark-as-read handlers, read receipts in the same code"
+  procedure:
+    - Find where the badge count is set and cleared.
+    - Check the badge is updated when new items arrive and reduced when items are read.
+    - Check the count comes from the same source as the unread state shown in the app.
+    - Rule out apps without badges, which the rule lists as an exception.
+  validEquivalents:
+    - Badge set from the same unread count as the in-app state
+    - Apps without badges, listed as an exception
+  failSignals:
+    - The badge is set from the push payload and never cleared when content is read
+    - The badge count differs from the unread count shown in the app
+  passSignals:
+    - Badge count matches the unread count and clears when content is read

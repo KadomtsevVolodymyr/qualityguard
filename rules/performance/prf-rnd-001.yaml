@@ -1,0 +1,67 @@
+id: PRF-RND-001
+version: 1.0.0
+title: Heavy work kept off the main thread
+category: performance
+subcategory: rendering-main-thread
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  uiScreens: true
+intent: Prevent jank and ANRs.
+checks:
+  - Check JSON parsing of large payloads, image decoding, crypto and file IO run off the UI thread.
+acceptanceCriteria:
+  - No long synchronous task on UI thread above frame budget.
+exceptions:
+  - Work under a few milliseconds.
+falsePositiveIndicators:
+  - The behavior 'Heavy work kept off the main thread' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: flutter-perf
+  - sourceId: android-perf
+  - sourceId: apple-perf
+requires: []
+audit:
+  mode: runtime
+  discover:
+    - JSON decoding of large payloads (jsonDecode, JSONDecoder, Gson, Moshi, JSON.parse on large bodies), image decoding (BitmapFactory.decode, UIImage(data:), decodeImageFromList), crypto (encrypt, decrypt, hash, pbkdf2) and file IO called from build, onClick, onPressed, click handlers or main-thread callbacks
+    - Thread helpers (compute, Isolate.run, Dispatchers.IO, withContext, DispatchQueue.global, Task.detached, Worker, runOnUiThread)
+  procedure:
+    - Find CPU-heavy operations (parsing large payloads, image decoding, crypto, sorting big collections) invoked from UI handlers or lifecycle callbacks.
+    - Check each is moved to a background isolate, dispatcher, queue or worker (or a framework compute helper).
+    - Confirm the work is not under a few milliseconds before reporting.
+  validEquivalents:
+    - Work offloaded to compute, Isolate.run, Dispatchers.Default, DispatchQueue.global or a Web Worker
+    - Small payloads parsed inline where the cost is negligible
+  failSignals:
+    - jsonDecode of a multi-hundred-KB response inside a widget or main-thread callback
+    - Image decoding on the main thread for large images
+    - Crypto operation executed synchronously in onClick
+  passSignals:
+    - Heavy parsing and decoding happen off the UI thread
+    - Main thread receives only the final small model
+  runtimeCheck: Open the screen that loads the heavy payload with a frame profiler (Flutter DevTools, Android Studio Profiler, Instruments Time Profiler). Confirm no frame exceeds the frame budget for the parse or decode step.

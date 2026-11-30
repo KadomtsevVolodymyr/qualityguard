@@ -1,0 +1,73 @@
+id: APL-PRV-011
+version: 1.0.0
+title: Social login credentials revocable in app and not stored off-device
+category: store-compliance
+subcategory: privacy
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+technologies:
+  - universal
+verificationMethods:
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appUsesSocialLogin: true
+intent: 5.1.1(v) requires a way to revoke social credentials in-app and forbids storing social tokens off-device.
+checks:
+  - Check for a disconnect or revoke action for each social provider.
+  - Check that provider tokens are not sent to or persisted by your backend unless the provider's own flow requires it; flag for human review.
+acceptanceCriteria:
+  - Revoke path exists and tokens remain on device.
+exceptions:
+  - Server-side sign-in that exchanges tokens for first-party sessions and discards the provider token.
+falsePositiveIndicators:
+  - Backend receives an ID token only to verify identity.
+evidence:
+  required:
+    - providerList
+    - tokenHandlingLocation
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-app-review-guidelines
+    section: 5.1.1(v)
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+  - socialLogin
+agentConditions:
+  - Social login is offered as a sign-in option (not only as a single-use provider)
+audit:
+  mode: ai-assisted
+  discover:
+    - pubspec.yaml
+    - ios/Podfile.lock
+    - "**/*.swift"
+    - "**/*.dart"
+    - "**/*sign_in*"
+    - "**/*apple*"
+    - "**/*google*"
+    - "**/*facebook*"
+    - "**/*auth*"
+  procedure:
+    - Find each social login provider and its sign-in call (Sign in with Apple, Google, Facebook or others).
+    - Check that logout and account deletion revoke the provider token or session where the provider supports it.
+    - "Check where provider credentials or tokens are stored: keychain or secure storage on the device, and whether they are copied to a server or logs."
+  validEquivalents:
+    - Provider SDK sign-out call that revokes the session.
+    - Server-side token exchange that is revoked on account deletion.
+  failSignals:
+    - Social login tokens persisted in plain storage or logs.
+    - No revocation on logout or deletion for a provider that supports it.
+  passSignals:
+    - Tokens stored in secure storage and revoked on logout or deletion.

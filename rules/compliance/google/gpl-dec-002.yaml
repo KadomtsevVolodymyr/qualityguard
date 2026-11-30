@@ -1,0 +1,65 @@
+id: GPL-DEC-002
+version: 1.0.0
+title: Device settings changed only with consent and reversibly
+category: store-compliance
+subcategory: deception
+status: active
+classification: mandatory
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  androidAppChangesDeviceSettings: true
+intent: Apps may not change device settings outside the app without knowledge and consent; changes must be reversible.
+checks:
+  - Find settings writes and the consent path.
+acceptanceCriteria:
+  - Consent and undo exist.
+exceptions:
+  - None.
+falsePositiveIndicators:
+  - Launchers set by user.
+evidence:
+  required:
+    - fileLocation
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: google-play-deceptive-behavior
+    section: 2. Deceptive Device Settings Changes
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+agentConditions:
+  - App changes device settings outside the app
+audit:
+  mode: ai-assisted
+  discover:
+    - Settings.System.putInt, Settings.Secure.putString, Settings.Global
+    - WRITE_SETTINGS, WRITE_SECURE_SETTINGS permissions
+    - Intent with Settings.ACTION_ prefixes
+    - launcher, default app or wallpaper setters
+  procedure:
+    - Find every write to system, secure or global settings and every device-wide toggle change.
+    - Check each write is preceded by a visible user action or consent dialog.
+    - Check the app offers an in-app way to revert the change.
+  validEquivalents:
+    - Settings change that the user confirms in a system settings screen opened by the app
+    - Changes the user made from a launcher setting they chose
+  failSignals:
+    - Settings are written silently or without consent
+    - No way to revert a device setting change
+  passSignals:
+    - Each write follows explicit user action and a revert control exists

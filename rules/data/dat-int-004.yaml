@@ -1,0 +1,68 @@
+id: DAT-INT-004
+version: 1.0.0
+title: Money not stored as floating point
+category: data
+subcategory: data-integrity
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  persistedUserData: true
+intent: Prevent rounding errors.
+checks:
+  - Check monetary values use integer minor units or decimals.
+acceptanceCriteria:
+  - Amounts round-trip exactly.
+exceptions:
+  - Display-only estimates.
+falsePositiveIndicators:
+  - The behavior 'Money not stored as floating point' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-masvs
+  - sourceId: rfc-http
+requires: []
+agentConditions:
+  - The app stores or calculates monetary amounts
+audit:
+  mode: ai-assisted
+  discover:
+    - Fields named price, amount, total, balance, cost, fee, tax, subtotal, currency with float or number types (double, Double, float, CGFloat, REAL, FLOAT, number in TypeScript)
+    - Arithmetic on those fields and persistence or API writes of them
+  procedure:
+    - Find monetary fields and their declared types.
+    - Check amounts are stored and transmitted as integer minor units with a currency code, or as a decimal type (Decimal, BigDecimal, decimal string).
+    - Check arithmetic is done on the integer or decimal type, not on binary floating point.
+  validEquivalents:
+    - Integer minor units plus currency code
+    - Decimal type or decimal string with fixed scale
+    - Display-only estimates that are never stored or sent back as amounts
+  failSignals:
+    - double or number used for a stored or sent amount
+    - Sum of prices computed with floating point
+    - Amount parsed from a string with parseDouble and written back
+  passSignals:
+    - Minor units or decimal type used end to end
+    - Formatting done only for display

@@ -1,0 +1,77 @@
+id: UX-TXT-001
+version: 1.0.0
+title: Prices and amounts are never truncated
+category: usability
+subcategory: text-readability
+status: active
+classification: conditional
+severity: high
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appDisplaysPrices: true
+intent: Stop prices, totals and balances from being cut so users see the exact amount they will pay.
+checks:
+  - Find text widgets that render prices, totals, fees, balances or quantities with a line limit, text-overflow or a fixed width
+  - Check whether the clipped part can hold digits, decimals or the currency code (for example 1,299.00 shown as 1,29...)
+  - Check whether the full amount is reachable through a tooltip, expand control, detail screen, copy action or semantics label
+acceptanceCriteria:
+  - Every displayed price or total is fully visible at the largest supported text size, or has a full-value path
+  - The currency code or symbol is never cut away from its amount
+exceptions:
+  - Amounts in a chart axis or dense table where the exact figure is shown in a detail view or tooltip
+falsePositiveIndicators:
+  - The truncated text is a product name and the amount is in a separate, untruncated widget
+  - A shared money formatter renders amounts in a non-truncating widget (trace the helper before reporting)
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+    - reproductionSteps
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: wcag22
+  - sourceId: apple-hig-typography
+requires: []
+agentConditions:
+  - The app displays prices, totals, balances or fees to the user
+audit:
+  mode: ai-assisted
+  discover:
+    - "Flutter: Text( with maxLines or overflow inside Row, ListTile title, Chip or fixed-width SizedBox that wraps price widgets in lib/**/*.dart"
+    - "SwiftUI: Text with lineLimit(1) or truncationMode near price, total or amount identifiers in **/*.swift"
+    - "Compose: Text with maxLines or TextOverflow.Ellipsis near price or total in **/*.kt; Android TextView with ellipsize near price views"
+    - "Web: text-overflow: ellipsis, line-clamp or white-space: nowrap on elements rendering price, total or fee in **/*.css, **/*.tsx, **/*.vue"
+  procedure:
+    - List every widget or element that renders a price, total, fee, balance or quantity
+    - Check each for a line limit, ellipsis or fixed width that could cut digits or the currency code
+    - Estimate the longest realistic value for the locale, including thousands separators and long currency codes
+    - Check for a tooltip, detail screen, expand control or copy action that exposes the full value
+    - Rule out a shared money widget that never truncates before reporting
+  validEquivalents:
+    - Price text with an ellipsis plus a tooltip, detail screen or expand control that shows the full amount
+    - Amount in a flexible or wrapping slot (Expanded, flex with minWidth 0, layoutPriority) so it is never cut
+    - Abbreviated amount in a summary chart where the detail view repeats the exact figure
+  failSignals:
+    - A price, total or fee is rendered with maxLines, lineLimit or text-overflow and no full value is reachable, so trailing digits or the currency code can disappear
+    - A fixed-width container sized for a short price cuts a longer localized amount with no wrapping or detail path
+  passSignals:
+    - Amounts render in full at the largest text size and with the longest tested locale
+    - Any truncated amount is backed by a full-value path
+  runtimeCheck: Set the largest text size, use a locale with a long currency format and a price of at least 1,000,000, and check the product card, cart and checkout. Confirm no digit or currency code is cut and that any truncated amount opens its full value.

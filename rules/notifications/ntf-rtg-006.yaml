@@ -1,0 +1,66 @@
+id: NTF-RTG-006
+version: 1.0.0
+title: Data-only messages handled in background
+category: notifications
+subcategory: routing-states
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  pushNotifications: true
+intent: Support silent sync reliably.
+checks:
+  - Check background handlers are top-level, registered and short-running.
+acceptanceCriteria:
+  - Background handler runs without app UI.
+exceptions:
+  - Apps with no data messages.
+falsePositiveIndicators:
+  - The behavior 'Data-only messages handled in background' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: fcm-docs
+  - sourceId: apns-docs
+  - sourceId: android-app-links
+requires:
+  - pushNotifications
+audit:
+  mode: ai-assisted
+  discover:
+    - "Flutter: FirebaseMessaging.onBackgroundMessage, @pragma('vm:entry-point') top-level handler in lib/**/*.dart"
+    - "iOS: application(_:didReceiveRemoteNotification:fetchCompletionHandler:) and content-available handling in **/*.swift, background task registration"
+    - "Android: FirebaseMessagingService onMessageReceived in **/*.kt, WorkManager work requests started from the handler"
+  procedure:
+    - Find the handler that receives data-only or content-available messages when the app is in the background or terminated.
+    - Check the handler is a top-level or static entry point registered with the SDK (Flutter requires top-level with the entry-point pragma).
+    - Check the work is short (completes in the time limit) or is moved to WorkManager or a background task.
+    - Rule out apps that send no data messages, which the rule lists as an exception.
+  validEquivalents:
+    - Top-level background handler registered with the SDK and short-running work
+    - Long work scheduled with WorkManager or a background task API
+    - Apps with no data messages, listed as an exception
+  failSignals:
+    - The Flutter background handler is an instance method or closure, so it is never called in the background
+    - Background handler performs long network or database work in the main thread with no time limit
+  passSignals:
+    - A registered background handler runs for data messages and completes within the platform limit

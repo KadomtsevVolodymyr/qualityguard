@@ -1,0 +1,70 @@
+id: APL-TEC-014
+version: 1.0.0
+title: Push notifications not required and promotions are opt-in
+category: store-compliance
+subcategory: technical
+status: active
+classification: mandatory
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appUsesPushNotifications: true
+intent: 4.5.4 states push cannot be required, cannot carry sensitive information and promotional pushes need explicit opt-in with opt-out.
+checks:
+  - Check for blockers on denying push and for promotional topics defaulted on.
+acceptanceCriteria:
+  - App works without push and promos are opt-in.
+exceptions:
+  - None.
+falsePositiveIndicators:
+  - Transactional pushes.
+evidence:
+  required:
+    - fileLocation
+    - uiObservation
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-app-review-guidelines
+    section: 4.5.4
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+  - pushNotifications
+audit:
+  mode: ai-assisted
+  discover:
+    - "**/*.swift"
+    - "**/*.dart"
+    - "**/*.kt"
+    - "**/*push*"
+    - "**/*notification*"
+    - "**/*fcm*"
+    - "**/*marketing*"
+    - "**/*promo*"
+  procedure:
+    - Find the push permission request and check it happens in context, not as a gate.
+    - Check the app works when push permission is denied.
+    - Check promotional or marketing pushes are sent only to users who opted in, and the opt-in is separate from the required system prompt.
+  validEquivalents:
+    - Transactional push (order status) the user asked for.
+    - Promotional push with an explicit opt-in toggle.
+  failSignals:
+    - Push permission required to use the app.
+    - Promotional push sent to users who did not opt in.
+  passSignals:
+    - Push optional, promotions opt-in only.
+  runtimeCheck: Deny push permission and confirm the app is usable and no marketing push is registered.

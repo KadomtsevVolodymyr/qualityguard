@@ -1,0 +1,67 @@
+id: APL-PRV-007
+version: 1.0.0
+title: Request only data relevant to core functionality
+category: store-compliance
+subcategory: privacy
+status: active
+classification: mandatory
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+technologies:
+  - universal
+verificationMethods:
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appRequestsPrivateData: true
+intent: 5.1.1(iii) requires data minimization and prefers out-of-process pickers or the share sheet.
+checks:
+  - List requested permissions and entitlements; for each, identify the feature that needs it and whether a picker would suffice.
+acceptanceCriteria:
+  - No permission lacks a core feature justification; photo or contact access uses a picker where practicable.
+exceptions:
+  - Features whose function needs continuous or broad access, with the reason documented.
+falsePositiveIndicators:
+  - Permission requested lazily only when the feature is first used.
+evidence:
+  required:
+    - permissionList
+    - featureMapping
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-app-review-guidelines
+    section: 5.1.1(iii)
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+  - runtimePermissions
+audit:
+  mode: ai-assisted
+  discover:
+    - ios/Runner/Info.plist
+    - "**/*.swift"
+    - "**/*.dart"
+    - "**/*permission*"
+    - "**/*location*"
+    - "**/*contact*"
+    - "**/*photo*"
+  procedure:
+    - List each permission requested at runtime and the code that calls it.
+    - For each, identify the feature that uses it and check the feature is part of the core function.
+    - Report permissions requested at launch with no feature using them yet.
+  validEquivalents:
+    - Permission requested in context when the feature that needs it is first used.
+  failSignals:
+    - Permission requested at launch for a feature the user may never use.
+    - Data requested that no feature consumes.
+  passSignals:
+    - Each permission is requested in context and used by a feature.

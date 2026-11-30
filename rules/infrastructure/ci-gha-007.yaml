@@ -1,0 +1,65 @@
+id: CI-GHA-007
+version: 1.0.0
+title: Deployment protected by environments and approvals
+category: infrastructure
+subcategory: gha
+status: active
+classification: recommendation
+severity: low
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ci
+technologies:
+  - github-actions
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  deploysFromCi: true
+intent: Direct deployment from any branch bypasses review.
+checks:
+  - Check production deploys require protected environments, branch rules and optional reviewers.
+acceptanceCriteria:
+  - Only reviewed code on allowed branches deploys to production.
+exceptions:
+  - Preview environments.
+falsePositiveIndicators:
+  - Deployment tool enforces approvals outside the workflow.
+evidence:
+  required:
+    - fileLocation
+    - affectedWorkflowJob
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: github-actions-hardening
+requires:
+  - ciPipeline
+agentConditions:
+  - Workflow deploys to a production or other shared environment
+audit:
+  mode: ai-assisted
+  discover:
+    - "environment: keys in deploy jobs, on: push branches filters, on: workflow_dispatch and release triggers that run deploy steps"
+    - Branch protection evidence in repo docs or settings-as-code (rulesets, CODEOWNERS)
+  procedure:
+    - Find jobs that deploy to production and the triggers and branch filters that start them.
+    - Check the job declares an environment that has protection rules (required reviewers, deployment branch restrictions), or an equivalent approval step.
+    - Record that environment protection itself lives in repository settings and needs manual confirmation if it is not in code.
+  validEquivalents:
+    - "Deploy job with environment: production and required reviewers configured"
+    - Deploy triggered only by tags or releases on protected branches
+    - Deployment tool enforcing approvals outside the workflow
+  failSignals:
+    - Production deploy job on push to any branch with no environment
+    - Deploy runs on push to main with no reviewer gate and no branch rule
+  passSignals:
+    - Production deploys reference a protected environment or run only from protected branches or tags
+  manualEvidence: Repository Settings > Environments entry for production showing required reviewers and deployment branch rules, or the equivalent ruleset export.

@@ -1,0 +1,64 @@
+id: NET-RTY-005
+version: 1.0.0
+title: Only retry transient failures
+category: networking
+subcategory: retry-backoff
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  apiClient: true
+intent: Avoid retrying errors that cannot succeed.
+checks:
+  - Check retries exclude 4xx client errors except 408 and 429.
+acceptanceCriteria:
+  - 400, 401, 403 and 404 are not auto-retried.
+exceptions:
+  - Auth refresh flow retrying once after 401.
+falsePositiveIndicators:
+  - The behavior 'Only retry transient failures' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: rfc-http
+  - sourceId: idempotency-key
+  - sourceId: rfc-http-cache
+requires:
+  - httpClient
+audit:
+  mode: ai-assisted
+  discover:
+    - "Retry predicate or condition functions (identifiers: shouldRetry, isRetryable, retryIf, retryOn, statusCode >= 500, 408, 429, DioExceptionType, SocketException, URLError, IOException)"
+  procedure:
+    - Find the predicate that decides whether a failed attempt is retried.
+    - Check that 4xx responses other than 408 and 429 are not retried.
+    - Check that network-level transient errors (timeouts, connection reset) are retried, and that programming errors such as parse failures are not.
+  validEquivalents:
+    - Predicate that retries all 5xx and selected 4xx codes with a documented reason
+    - Auth refresh that retries once after 401 (NET-AUT-004)
+  failSignals:
+    - Retry applies to every error including 400, 401, 403 and 404
+    - Retry predicate returns true for all exceptions
+  passSignals:
+    - Only 408, 429, 5xx and transient network errors retried
+    - Client errors surfaced without retry

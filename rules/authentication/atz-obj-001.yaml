@@ -1,0 +1,69 @@
+id: ATZ-OBJ-001
+version: 1.0.0
+title: Object-level authorization on every resource by ID
+category: authentication
+subcategory: object-authorization
+status: active
+classification: conditional
+severity: critical
+fixRisk: high
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  exposesObjectIdEndpoints: true
+intent: BOLA and IDOR allow reading or changing other users records by swapping an ID.
+checks:
+  - Verify each handler checks the caller owns or may access the referenced object
+  - Test with another user's ID
+acceptanceCriteria:
+  - Access checks occur server-side per object
+  - Unauthorized access returns 403 or 404
+exceptions:
+  - Public resources by design
+falsePositiveIndicators:
+  - Authorization enforced in a shared repository layer
+evidence:
+  required:
+    - fileLocation
+    - endpoint
+    - checkMechanism
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-api-top10
+  - sourceId: owasp-top10
+  - sourceId: owasp-asvs
+requires:
+  - httpServer
+audit:
+  mode: ai-assisted
+  discover:
+    - "Routes with identifier parameters: /:id, /{id}, <int:pk>, req.params.id, findById, findOne({ id, get_object_or_404, .get(id="
+    - "Update and delete by ID: update where id, delete where id, destroy, remove(id)"
+  procedure:
+    - List handlers that load a resource by identifier from a path, query or body
+    - Confirm each handler checks ownership or an access rule against the authenticated caller
+    - Check whether that check sits in the handler, a shared repository or a policy layer
+    - Rule out resources that are public by design and documented as such
+  validEquivalents:
+    - Ownership filter in the query itself, such as owner_id equal to the caller
+    - Authorisation in a shared repository or policy layer that every handler calls
+  failSignals:
+    - Handler returns a record by ID with no owner or access check
+    - Update or delete by ID without verifying the caller owns the record
+  passSignals:
+    - Owner or access check runs per object before read or write
+    - Unauthorised access returns 403 or 404
+  runtimeCheck: Authenticate as user A and read, update and delete an object owned by user B by ID; expect 403 or 404 and no change.

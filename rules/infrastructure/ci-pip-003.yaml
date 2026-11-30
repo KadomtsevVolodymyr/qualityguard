@@ -1,0 +1,64 @@
+id: CI-PIP-003
+version: 1.0.0
+title: Build once, promote the same artifact
+category: infrastructure
+subcategory: pip
+status: active
+classification: recommendation
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ci
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  deploysFromCi: true
+intent: Rebuilding per environment means production runs code that was never tested.
+checks:
+  - Check the artifact or image deployed to production is the digest tested earlier.
+acceptanceCriteria:
+  - Production artifact digest matches the one that passed tests.
+exceptions:
+  - Environment-specific compile flags documented.
+falsePositiveIndicators:
+  - Build is reproducible and verified.
+evidence:
+  required:
+    - fileLocation
+    - affectedWorkflowJob
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: slsa
+requires:
+  - ciPipeline
+agentConditions:
+  - Pipeline deploys build outputs (containers, binaries, bundles) to environments
+audit:
+  mode: ai-assisted
+  discover:
+    - "Build steps in deploy workflows: docker build, docker push, flutter build, gradle assemble, npm run build, go build, release artifact uploads"
+    - "Deploy steps that reference artifact identifiers: image tags, digests, artifact names, --image, promote or retag commands"
+  procedure:
+    - "Find where deploy jobs obtain their artifact: rebuilt in the deploy job, or pulled by a digest or artifact id produced by the test job."
+    - Check the deploy step uses the same digest or artifact that the test stage verified (for example the image digest from the build job).
+    - Rule out environment-specific build flags that are documented and an artifact that is verified reproducible.
+  validEquivalents:
+    - Image promoted by digest from the tested build
+    - Artifact passed between jobs with the same checksum
+    - Environment-specific compile flags documented in the repo
+  failSignals:
+    - Production job runs docker build again instead of deploying the tested digest
+    - Deploy job runs flutter build for release without reusing the tested artifact
+  passSignals:
+    - Deploy steps reference the digest or checksum produced and tested earlier

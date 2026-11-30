@@ -1,0 +1,72 @@
+id: GPL-PRM-001
+version: 1.0.0
+title: SMS and Call Log permissions only for default handlers
+category: store-compliance
+subcategory: permissions
+status: active
+classification: mandatory
+severity: critical
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  androidAppDeclaresSmsOrCallLogPermissions: true
+intent: Apps may declare these permissions only as the default SMS, Phone or Assistant handler and must submit a declaration.
+checks:
+  - Search the manifest for SMS and call-log permissions including placeholders.
+  - Declaration form status is manual.
+acceptanceCriteria:
+  - Permissions appear only with a default-handler role.
+exceptions:
+  - None beyond handler exceptions.
+falsePositiveIndicators:
+  - Permission in an unshipped flavor.
+evidence:
+  required:
+    - manifestEntry
+    - declarationStatus
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: google-play-permissions-policy
+    section: SMS and Call Log Permissions
+    verifiedOn: 2026-11-30
+  - sourceId: google-play-sms-call-log-help
+    section: Use of SMS or Call Log permission groups
+    verifiedOn: 2026-11-30
+  - sourceId: google-play-permissions-declaration
+    section: Declare permissions for your app
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+agentConditions:
+  - App declares SMS or call log permissions
+audit:
+  mode: ai-assisted
+  discover:
+    - all AndroidManifest.xml files including flavor, build-type and library manifests
+    - READ_SMS, SEND_SMS, RECEIVE_SMS, RECEIVE_MMS, RECEIVE_WAP_PUSH, READ_CALL_LOG, WRITE_CALL_LOG, PROCESS_OUTGOING_CALLS, ANSWER_PHONE_CALLS
+    - RoleManager, ROLE_SMS, ROLE_DIALER, ROLE_ASSISTANT
+  procedure:
+    - Search every manifest, including flavor and build-type manifests and placeholders, for the SMS and call-log permissions.
+    - For each declared permission, check the app requests the matching default SMS, Phone or Assistant role at runtime.
+    - Record the declaration status for human review.
+  validEquivalents:
+    - Permission present only in an unshipped flavor (source false-positive indicator)
+    - Permission used by the app while it holds the matching default-handler role
+  failSignals:
+    - SMS or call-log permission declared while the app never requests the default-handler role
+  passSignals:
+    - Permissions appear only where the app holds the matching default-handler role
+  manualEvidence: "Play Console: sensitive permissions declaration for SMS and call log (App content; verify menu path). The declaration form page was not reachable when the rule was written, so confirm the location and record the submitted status."

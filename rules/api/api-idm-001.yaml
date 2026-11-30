@@ -1,0 +1,65 @@
+id: API-IDM-001
+version: 1.0.0
+title: Idempotency keys on create and payment operations
+category: api
+subcategory: idm
+status: active
+classification: recommendation
+severity: low
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  createsResourcesViaPost: true
+intent: A retried POST after a network timeout must not duplicate orders or charges.
+checks:
+  - Verify state-creating POST endpoints accept an Idempotency-Key and store the first result.
+acceptanceCriteria:
+  - Repeating a request with the same key returns the original response without a second effect.
+exceptions:
+  - Operations with a natural unique business key enforced by the database.
+falsePositiveIndicators:
+  - Key handling is delegated to an upstream gateway.
+evidence:
+  required:
+    - fileLocation
+    - affectedEndpoint
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: ietf-idempotency-key
+  - sourceId: stripe-idempotent-requests
+requires:
+  - httpServer
+audit:
+  mode: ai-assisted
+  discover:
+    - "Header reads: Idempotency-Key, idempotency-key, X-Idempotency-Key, Idempotency-Key header middleware"
+    - "Create and payment handlers: POST routes creating orders, payments, charges, transfers, subscriptions; calls to Stripe, PayPal or Adyen create-charge APIs with idempotency options"
+  procedure:
+    - List POST handlers that create resources or move money and the side effects they trigger.
+    - Check whether each accepts an Idempotency-Key (or the provider's idempotency option) and stores the first result under that key.
+    - Check whether a unique business key enforced by the database or an upstream gateway already prevents duplicates.
+    - Report only for operations whose duplicate execution causes money movement, double fulfilment or similar irreversible side effects; ordinary create endpoints without such consequences are not findings
+  validEquivalents:
+    - Idempotency middleware storing the first response per key
+    - Payment provider call passed its own idempotency key
+    - Database unique constraint on a natural business key
+  failSignals:
+    - POST /orders or POST /payments creates a record with no key and no unique constraint
+    - Charge call to a payment provider sends no idempotency key on a retried path
+  passSignals:
+    - Repeating a POST with the same key returns the stored response with no second effect
+    - Natural keys are enforced by unique constraints

@@ -1,0 +1,71 @@
+id: UX-GST-006
+version: 1.0.0
+title: Nested scroll conflicts
+category: usability
+subcategory: gestures
+status: active
+classification: conditional
+severity: low
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - runtime
+implementationStatus: ai-instructed
+applicability:
+  appHasNestedScroll: true
+intent: Avoid horizontal and vertical conflicts.
+checks:
+  - "Find nested scroll containers: a horizontal list or pager inside a vertical scroll, or the reverse"
+  - Check each axis drag reaches the intended container
+  - Check the outer scroll is not stopped mid-gesture by an inner horizontal control
+acceptanceCriteria:
+  - Vertical drags over a horizontal carousel scroll the outer page; horizontal drags scroll the carousel
+  - Nested scroll does not trap the user in an inner container
+exceptions:
+  - Platform-standard nested scroll behavior the framework handles (for example nested scroll views with coordinated scroll)
+falsePositiveIndicators:
+  - The nested scroll is handled by a library that coordinates axes (confirm the library setting before reporting)
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+    - reproductionSteps
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-hig-gestures
+  - sourceId: material-design
+audit:
+  mode: runtime
+  discover:
+    - "Dart: ListView or PageView inside Column or SingleChildScrollView, NestedScrollView, horizontal ListView inside vertical ScrollView"
+    - "Swift: ScrollView(.horizontal) inside ScrollView(.vertical), TabView with page style inside a scroll view"
+    - "Kotlin/Compose: LazyRow inside Column with verticalScroll, HorizontalPager inside LazyColumn"
+    - "Web: overflow-x and overflow-y containers nested, scroll-snap containers inside scrolling pages"
+  procedure:
+    - Find nested scroll containers and their axes from the layout code
+    - Check whether the inner container declares its own physics or scroll axis and whether the outer container is blocked
+    - Run the runtime check to confirm which container receives vertical and horizontal drags
+    - Report only when the run shows the outer or inner scroll is blocked on the wrong axis
+  validEquivalents:
+    - Inner horizontal carousel that lets vertical drags pass to the outer scroll
+    - Nested scroll views coordinated by the platform or a library with documented behavior
+  failSignals:
+    - Vertical drags that start over a horizontal carousel do not scroll the outer page
+    - Horizontal scroll inside a page is blocked by a vertical gesture recognizer
+  passSignals:
+    - Each axis scrolls the container it starts in and the outer page scrolls on vertical drags over carousels
+    - No nested container traps the user in the observed run
+  runtimeCheck: On a screen with a horizontal list, carousel or pager inside a vertical scroll, drag horizontally inside the inner area and vertically inside the inner area on a device or emulator. Record which container moves for each drag. Fail if a vertical drag over the inner area does not scroll the outer page, or if a horizontal drag scrolls the outer page instead of the carousel.

@@ -1,0 +1,64 @@
+id: SEC-INJ-008
+version: 1.0.0
+title: Log entries neutralize user-controlled newlines
+category: security
+subcategory: injection
+status: active
+classification: recommendation
+severity: low
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  logsUserInput: true
+intent: Log injection lets attackers forge entries or poison log viewers.
+checks:
+  - Check that user values in log lines are escaped or logged as structured fields
+  - Review log viewer rendering
+acceptanceCriteria:
+  - Structured logging is used or CR/LF are neutralized
+  - Log viewers escape HTML
+exceptions:
+  - Binary-safe structured log pipelines
+falsePositiveIndicators:
+  - JSON loggers that escape control characters
+evidence:
+  required:
+    - fileLocation
+    - logStatement
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-cheatsheets
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "Logging calls: logger., console., log., print, Log.d, NSLog, Timber, Logger.info, log.Printf, with request values interpolated"
+    - "Structured logger configuration: pino, winston, structlog, logback JSON encoder, zap"
+    - "Log viewer or admin UI that renders log lines: HTML templates, dashboards with innerHTML"
+  procedure:
+    - Find log statements that include request-derived values such as user names, query strings, headers, or body fields
+    - Check whether the value is passed as a structured field, which the JSON encoder escapes
+    - For plain-text loggers, check that CR and LF are removed or escaped before writing
+    - If a web log viewer exists, check it escapes HTML on render
+  validEquivalents:
+    - JSON logger that escapes control characters
+    - Values logged as structured key-value fields
+  failSignals:
+    - Plain text log line uses raw request header or username with no CR/LF handling
+    - Log viewer renders log text with innerHTML and no escaping
+  passSignals:
+    - Structured fields used for user values
+    - Control characters escaped before writing

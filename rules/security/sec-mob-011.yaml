@@ -1,0 +1,70 @@
+id: SEC-MOB-011
+version: 1.0.0
+title: Custom intent and URL inputs validated before use
+category: security
+subcategory: mobile-platform
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - ai-assisted
+implementationStatus: ai-instructed
+applicability:
+  acceptsExternalIntents: true
+intent: Extras and URIs from other apps can inject paths, URLs, and unexpected types.
+checks:
+  - Check intent extras validation, content URI path checks, and file provider scoping
+  - Verify type checks
+acceptanceCriteria:
+  - External inputs are validated and path-confined
+  - Provider paths are narrowly scoped
+exceptions:
+  - Intents from the system only
+falsePositiveIndicators:
+  - Library wrappers validating inputs
+evidence:
+  required:
+    - fileLocation
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-masvs
+  - sourceId: owasp-top10
+requires:
+  - mobileApp
+audit:
+  mode: ai-assisted
+  discover:
+    - Android exported activities and receivers reading getIntent().getStringExtra, getData, Intent extras
+    - Content providers and FileProvider paths in res/xml/file_paths.xml
+    - iOS URL handlers and Universal Link handlers reading query parameters; Flutter and RN link parsers
+  procedure:
+    - "List the entry points that accept data from other apps or the web: intent extras, URIs, query parameters"
+    - For each value, check it is validated for type, length, and allowed values before use
+    - For file or content URIs, check that FileProvider paths are narrow (specific subdirectories, not root-path) and that path inputs are canonicalized
+    - Confirm that URLs from inputs are allowlisted before loading or opening
+  validEquivalents:
+    - Input validated with a typed parser and allowlist
+    - FileProvider scoped to a single cache subdirectory
+  failSignals:
+    - Intent extra used as a file path or URL with no validation
+    - FileProvider root-path entry exposing the whole storage directory
+    - Content URI path concatenated without canonical check
+  passSignals:
+    - Each extra validated for type and bounds
+    - FileProvider paths narrowly scoped
+agentConditions:
+  - App accepts data from other apps through intents or URIs

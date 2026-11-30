@@ -1,0 +1,70 @@
+id: FLW-CMP-008
+version: 1.0.0
+title: Sign-in flow supports recovery
+category: usability
+subcategory: flow-completeness
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appHasAuthentication: true
+intent: Let users recover from forgotten credentials.
+checks:
+  - Inspect sign-in screens for a forgotten-password or account recovery entry point
+  - Check the reset path is reachable from the sign-in screen and completes (reset screen, email link handling, or identity provider UI)
+  - Check sign-in error messages do not reveal whether an account exists where the product policy forbids it
+acceptanceCriteria:
+  - Credential recovery is reachable from sign-in
+  - Sign-in errors do not reveal whether an account exists where policy forbids it
+exceptions:
+  - Passwordless or SSO-only apps where credential recovery does not apply, with no password field
+falsePositiveIndicators:
+  - Recovery handled entirely by an identity provider's hosted UI that the app opens (confirm the entry point)
+  - Account existence hidden by a generic message already shown for every failure
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-hig
+  - sourceId: material-design
+requires:
+  - userAuthentication
+audit:
+  mode: ai-assisted
+  discover:
+    - "Text and identifiers: forgot password, reset password, recover account, sendPasswordResetEmail, resetPassword, forgotPassword routes"
+    - "Auth: FirebaseAuth sendPasswordResetEmail, supabase.auth.resetPasswordForEmail, Cognito forgotPassword, Auth0 reset flow"
+    - "Error mapping: user-not-found, invalid-credential, wrong password messages in sign-in error handling"
+  procedure:
+    - Open the sign-in screen code and find a recovery entry point
+    - Trace the recovery entry point to a screen or request that completes the reset
+    - Read the error strings for sign-in and recovery and check whether they distinguish unknown accounts
+    - Skip apps with no password credential
+  validEquivalents:
+    - Forgot password link that opens the reset flow
+    - Generic sign-in error that does not reveal account existence
+  failSignals:
+    - Sign-in screen has no route to reset or recover credentials
+    - Reset route exists but completes with no visible result or no working request
+  passSignals:
+    - Recovery entry point is reachable and reaches a working reset
+    - Errors for unknown accounts match errors for wrong passwords where policy requires

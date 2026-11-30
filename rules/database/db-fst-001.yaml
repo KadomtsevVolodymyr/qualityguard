@@ -1,0 +1,62 @@
+id: DB-FST-001
+version: 1.0.0
+title: Avoid Firestore write hotspots
+category: database
+subcategory: fst
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - firestore
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  usesFirestore: true
+intent: Sequential document IDs and single-document counters exceed per-document write limits.
+checks:
+  - Check high-rate writes avoid monotonically increasing keys and single hot documents.
+acceptanceCriteria:
+  - Write rate per document stays below documented limits.
+exceptions:
+  - Low write volume.
+falsePositiveIndicators:
+  - Distributed counter pattern is used.
+evidence:
+  required:
+    - fileLocation
+    - affectedQueryOrSchema
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: firestore-docs
+requires:
+  - nosqlDatabase
+audit:
+  mode: ai-assisted
+  discover:
+    - "Firestore writes: collection(...).add(, .doc(id).set(, .update(, FieldValue.increment, runTransaction counters, doc IDs built from timestamps or sequences"
+    - "Counter and sequence patterns: counter documents, shards, numeric id generation, auto-increment emulation"
+  procedure:
+    - Find high-rate write paths (event logs, telemetry, per-item counters, chat messages) and their document ID scheme.
+    - Check that document IDs are not monotonically increasing (timestamps or sequences as the leading key) on high-rate collections.
+    - Check for single counter documents updated on every event and whether a distributed counter or sharding is used.
+  validEquivalents:
+    - Auto-generated Firestore IDs
+    - Distributed counter with N shard documents summed at read
+    - Low write volume collections
+  failSignals:
+    - Document ID set to Date.now() or a sequence number on a high-write collection
+    - Single document incremented on every request via FieldValue.increment
+  passSignals:
+    - High-rate collections use random or hashed IDs and sharded counters

@@ -1,0 +1,63 @@
+id: TQA-MCK-005
+version: 1.0.0
+title: Recorded or stubbed third-party responses are refreshed
+category: testing
+subcategory: mock-quality
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - ai-assisted
+  - static
+implementationStatus: ai-instructed
+applicability:
+  hasAutomatedTests: true
+requires:
+  - automatedTests
+audit:
+  mode: ai-assisted
+  discover:
+    - VCR cassettes (cassettes/*.yml), Polly recordings, MSW fixtures under __fixtures__ or mocks/, Stripe test fixtures for webhook payloads, Firebase emulator fixtures, recorded JSON under test/fixtures or testdata, Flutter fixtures for SDK responses
+  procedure:
+    - List recorded or stubbed third-party response files.
+    - Find the dependency version or API version they were recorded against (headers, fields, package lock).
+    - Compare with the version currently pinned in the lock file.
+    - Record fixtures older than the pinned version with no verification job.
+  validEquivalents:
+    - Versioned API pinned in config with a verification job
+  failSignals:
+    - Webhook fixture uses an event shape the current SDK version no longer emits
+    - Cassettes recorded under an older SDK major version with no refresh step
+  passSignals:
+    - Fixtures match the pinned version or are verified in CI
+intent: Recorded cassettes and fixtures from an old SDK version keep tests green after the provider has changed its response.
+checks:
+  - Find recorded fixtures and cassettes for third-party APIs.
+  - Compare their recording date and SDK version with the current dependency.
+acceptanceCriteria:
+  - Recorded fixtures are regenerated or verified against the current provider version on a documented schedule.
+exceptions:
+  - Fixtures for stable, versioned provider APIs pinned to a documented version
+falsePositiveIndicators:
+  - Fixtures verified by a scheduled contract job
+evidence:
+  required:
+    - fileLocation
+    - fixtureRecordingVersion
+    - currentDependencyVersion
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references: []

@@ -1,0 +1,64 @@
+id: PRV-LOG-003
+version: 1.0.0
+title: Personal data not placed in URLs
+category: privacy
+subcategory: pii-leakage
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - web
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - ai-assisted
+implementationStatus: ai-instructed
+applicability:
+  usesQueryParameters: true
+intent: URLs appear in logs and analytics.
+checks:
+  - Check emails and identifiers in paths and queries
+acceptanceCriteria:
+  - PII travels in bodies
+exceptions:
+  - Non-personal IDs
+falsePositiveIndicators:
+  - Opaque tokens
+evidence:
+  required:
+    - routeList
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: gdpr
+  - sourceId: owasp-cheatsheets
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "Route definitions: router, routes, app.get, app.post, @Get, path(, go_router, Navigator.pushNamed, Link href"
+    - "URL builders with query parameters: URLSearchParams, searchParams, ?email=, &token=, ?phone="
+  procedure:
+    - List routes and client navigation that place identifiers in path segments or query strings
+    - Check whether those values include email, phone, name or account identifiers
+    - Check for tokens, reset codes or session values in query parameters
+    - Rule out opaque random resource IDs, which carry no personal data
+  validEquivalents:
+    - Opaque random resource IDs in paths
+    - Personal data sent in JSON bodies or headers
+  failSignals:
+    - Email address in a URL path or query string
+    - Password reset or session token passed as a query parameter
+  passSignals:
+    - Personal data travels in request bodies
+    - Only opaque IDs appear in URLs
+  runtimeCheck: Complete a flow with a test account and check browser history and server access logs for email or token values.

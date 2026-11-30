@@ -1,0 +1,62 @@
+id: CI-GLB-002
+version: 1.0.0
+title: GitLab images and includes pinned
+category: infrastructure
+subcategory: glb
+status: active
+classification: conditional
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ci
+technologies:
+  - gitlab-ci
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  usesGitlabCi: true
+intent: Unpinned images and remote includes change pipeline behavior silently.
+checks:
+  - Check job images use tags or digests and includes reference fixed refs.
+acceptanceCriteria:
+  - Pipeline behavior is reproducible.
+exceptions:
+  - Internal templates under same-team control.
+falsePositiveIndicators:
+  - Mirror registry enforces versions.
+evidence:
+  required:
+    - fileLocation
+    - affectedWorkflowJob
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: gitlab-ci-docs
+requires:
+  - ciPipeline
+audit:
+  mode: ai-assisted
+  discover:
+    - "image: lines in .gitlab-ci.yml and included files (grep 'image:')"
+    - "include: blocks with remote:, project:, or ref: fields and component references"
+  procedure:
+    - List every image and include reference in the pipeline configuration.
+    - Check each image uses a version tag or digest rather than latest or an untagged name.
+    - Check remote includes and project includes pin a ref (tag or commit SHA) rather than a branch name.
+  validEquivalents:
+    - Image pinned by digest (@sha256)
+    - Include pinned to a tag or commit SHA
+    - Internal templates under the same team's control with a documented ref
+  failSignals:
+    - "image: node:latest or image: node with no tag"
+    - "include: remote URL pointing to a branch such as main"
+  passSignals:
+    - All images are tag- or digest-pinned and remote includes reference fixed refs

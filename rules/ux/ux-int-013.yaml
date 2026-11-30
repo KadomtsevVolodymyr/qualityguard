@@ -1,0 +1,73 @@
+id: UX-INT-013
+version: 1.0.0
+title: The same action behaves the same on every screen
+category: usability
+subcategory: interaction-quality
+status: active
+classification: recommendation
+severity: low
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appHasRepeatedActions: true
+intent: Use one interaction for one action so users do not have to guess which gesture a screen expects.
+checks:
+  - Find the same action (open, favourite, delete, share) on several screens or lists
+  - Compare the gesture bound to it (tap, long press, swipe, double tap)
+  - Check whether a visible hint explains a non-default gesture
+acceptanceCriteria:
+  - The same action uses the same gesture on each screen of the same entity type
+  - A non-default gesture has a visible alternative or hint
+exceptions:
+  - Different actions in different contexts with visible labels
+falsePositiveIndicators:
+  - A shared list component defines one gesture for the entity across screens
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+    - reproductionSteps
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: apple-hig-gestures
+  - sourceId: material-design
+requires: []
+agentConditions:
+  - The app has more than one list or screen for the same kind of item
+audit:
+  mode: ai-assisted
+  discover:
+    - "Flutter: onTap versus onLongPress or Dismissible on rows of the same entity in different files under lib/**/*.dart"
+    - "SwiftUI: onTapGesture versus contextMenu or swipeActions on the same entity in **/*.swift"
+    - "Compose: clickable versus combinedClickable on the same entity rows in **/*.kt"
+    - "Web: onClick versus onDoubleClick or contextmenu on the same entity rows in **/*.tsx"
+  procedure:
+    - List the main actions per entity type
+    - Compare the gesture bound to each action across screens
+    - Check whether the difference is intentional and visible
+    - Rule out actions that differ by context with visible labels
+  validEquivalents:
+    - One shared list-item component used everywhere for the entity
+    - Different gestures for different actions that each have a visible label
+  failSignals:
+    - The same action is triggered by a tap on one screen and by a long press or swipe on another with no visible hint
+    - Tapping an item opens its details on one screen but selects it on another
+  passSignals:
+    - Each action uses one gesture per entity type across screens
+  runtimeCheck: Open two lists of the same entity type and perform open, favourite and delete in each. Confirm each action uses the same gesture.

@@ -1,0 +1,67 @@
+id: STO-LOC-006
+version: 1.0.0
+title: Multi-step writes are transactional
+category: data
+subcategory: local-storage
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  localPersistence: true
+intent: Prevent partial updates.
+checks:
+  - Check related writes occur in a single transaction.
+acceptanceCriteria:
+  - Failure leaves no partial state.
+exceptions:
+  - Single-record writes.
+falsePositiveIndicators:
+  - The behavior 'Multi-step writes are transactional' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-masvs
+  - sourceId: android-data
+  - sourceId: apple-perf
+requires:
+  - localPersistence
+audit:
+  mode: ai-assisted
+  discover:
+    - Multi-write code (loops with insert, update, delete, saveAll, bulkWrite, batch, writeTxn, context.save after several changes, Firestore batch, IndexedDB transaction, multiple prefs writes in sequence)
+    - Transaction wrappers (transaction {, db.transaction, withTransaction, @Transaction, writeTxn, beginTransaction, performBackgroundTask, WriteBatch, runTransaction, BEGIN, COMMIT)
+  procedure:
+    - Find operations that write more than one record or more than one table to represent one change.
+    - Check the writes run inside one transaction or batch, or that a failure is rolled back.
+    - Check the sequence cannot leave the store with a half-applied change if the app is killed mid-write.
+  validEquivalents:
+    - Single-record writes
+    - Operations where partial state is harmless and documented
+    - Writes inside an existing framework transaction
+  failSignals:
+    - Parent row saved and child rows saved in separate awaits with no transaction
+    - Loop of inserts that can stop midway and leave partial data
+  passSignals:
+    - Related writes wrapped in a transaction or batch
+    - Failure path rolls back

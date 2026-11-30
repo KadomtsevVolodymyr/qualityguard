@@ -1,0 +1,72 @@
+id: NAV-STR-004
+version: 1.0.0
+title: Deep links to missing content fail gracefully
+category: usability
+subcategory: structure
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - runtime
+implementationStatus: ai-instructed
+applicability:
+  appSupportsDeepLinks: true
+intent: Avoid blank or crashing screens on stale links.
+checks:
+  - Open deep links for deleted items, unauthorized items, malformed ids and items the user cannot access
+  - Check the resulting screen shows a not-found or no-access message with a route home
+  - Check the app does not crash or show a blank screen
+acceptanceCriteria:
+  - Invalid or missing content shows a not-found message with a route to a safe screen
+  - No crash or blank screen for stale or invalid links
+exceptions:
+  - Deep links validated server-side that redirect to a documented fallback page
+falsePositiveIndicators:
+  - Router has a catch-all or error route that renders the not-found screen
+  - Detail screen handles a null or error result with its own error state
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+    - reproductionSteps
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: android-navigation
+  - sourceId: apple-hig
+requires:
+  - deepLinks
+audit:
+  mode: ai-assisted
+  discover:
+    - "Routes: GoRouter errorBuilder or errorPageBuilder, NavHost deep link arguments, catch-all routes, Next.js not-found.tsx, React Router errorElement"
+    - "Detail loading: repository calls by id that return null or throw on missing items, force unwrap of fetched entity, !! in Kotlin"
+    - "Handlers: onOpenURL, app_links or uni_links handlers, universal link parsers"
+  procedure:
+    - List deep link routes and the id parameters they read
+    - Trace the detail load for a missing or unauthorized id and the screen it renders
+    - Check a not-found or no-access branch exists with a route to a safe screen
+    - Check no force unwrap or unchecked null is used on the fetched entity
+  validEquivalents:
+    - Not-found screen with a button to the home screen
+    - Server-side redirect for invalid links to a documented fallback
+  failSignals:
+    - Stale link opens a blank detail screen
+    - Null entity from a missing id is force unwrapped and crashes the screen
+  passSignals:
+    - Invalid id shows a not-found message with a route home
+    - No crash or blank screen is reachable from a stale link

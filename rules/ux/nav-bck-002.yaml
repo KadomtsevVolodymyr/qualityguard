@@ -1,0 +1,67 @@
+id: NAV-BCK-002
+version: 1.0.0
+title: Predictive back compatibility
+category: usability
+subcategory: back-navigation
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  androidApp: true
+intent: Support the predictive back animation on Android 13+.
+checks:
+  - Check for deprecated onBackPressed overrides and key-event interception of KEYCODE_BACK in activities and fragments
+  - Check the app opts in to predictive back callbacks where the app targets Android 13 or newer
+  - Check custom back handling does not break the predictive back preview animation
+acceptanceCriteria:
+  - Back handling uses supported callback APIs (OnBackPressedCallback, BackHandler, PopScope)
+  - The predictive back preview animation is not broken by custom handling
+exceptions:
+  - Apps that target SDK levels below Android 13 only, where predictive back is not active
+falsePositiveIndicators:
+  - Framework wrapper (Navigation Compose, Flutter PopScope) already uses the supported APIs
+  - Custom key interception that applies only to hardware keyboards and not to the back gesture
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: android-predictive-back
+requires:
+  - mobileApp
+audit:
+  mode: ai-assisted
+  discover:
+    - "Manifest: android:enableOnBackInvokedCallback, targetSdkVersion in build.gradle"
+    - "Kotlin: override fun onBackPressed, onKeyDown with KEYCODE_BACK, OnBackPressedCallback, BackHandler, OnBackInvokedDispatcher"
+    - "Flutter: WillPopScope (deprecated path), PopScope canPop, onPopInvoked, android manifest enableOnBackInvokedCallback"
+  procedure:
+    - Check the target SDK and the manifest flag that controls predictive back
+    - Search for onBackPressed overrides and KEYCODE_BACK key interception in activities and fragments
+    - Check the replacement uses OnBackPressedCallback, BackHandler or PopScope
+    - Skip the finding when the app targets below Android 13
+  validEquivalents:
+    - Callbacks registered through OnBackPressedDispatcher with enabled flags
+    - PopScope with canPop bound to the dirty state
+  failSignals:
+    - Activity overrides onBackPressed without calling super on an app targeting Android 13 or newer, with predictive back enabled
+    - KEYCODE_BACK is consumed in onKeyDown so the system back animation never runs
+  passSignals:
+    - Back handling uses the supported callback APIs
+    - No key interception blocks the predictive back callback

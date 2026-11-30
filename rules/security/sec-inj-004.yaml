@@ -1,0 +1,68 @@
+id: SEC-INJ-004
+version: 1.0.0
+title: File paths from users are canonicalized and confined
+category: security
+subcategory: injection
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  readsOrWritesUserNamedFiles: true
+intent: Path traversal lets attackers read or overwrite files outside intended directories.
+checks:
+  - Trace user-provided names into filesystem calls
+  - Verify canonical path stays under the base directory
+acceptanceCriteria:
+  - Resolved paths are checked against an allowed root
+  - Filenames are generated or sanitized server-side
+exceptions:
+  - Paths chosen entirely by server logic
+falsePositiveIndicators:
+  - Library enforcing root confinement
+evidence:
+  required:
+    - fileLocation
+    - inputSource
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-top10
+  - sourceId: owasp-cheatsheets
+  - sourceId: cwe
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "Filesystem calls: open, readFile, createReadStream, sendFile, res.download, File(, os.path.join, Path.Combine, FileInputStream, fs.writeFile"
+    - "Uploaded file names: req.file.originalname, multipart filename, Content-Disposition values"
+    - Path join helpers that take a user segment, such as storage keys or user-id folders
+  procedure:
+    - Find filesystem reads and writes whose path includes a value from the request
+    - Trace the value back to its source and check whether it is sanitized or generated server-side
+    - Check that the resolved path (realpath or equivalent) starts with the allowed base directory
+    - Confirm that the sanitizer removes separators and .. or that the server generates the stored name
+  validEquivalents:
+    - Server-generated UUID file names with no user-controlled path segment
+    - Library that enforces root confinement such as send with root option or safe-path helpers
+    - Upload middleware that strips path components or generates the stored name (busboy basename handling, multer diskStorage with generated names)
+  failSignals:
+    - path.join(base, req.params.name) read with no realpath containment check
+    - Upload stored under the client-provided originalname with no sanitization
+    - Path contains user input that can include ../ and no check
+  passSignals:
+    - Resolved path verified to be inside the base directory
+    - File name generated server-side

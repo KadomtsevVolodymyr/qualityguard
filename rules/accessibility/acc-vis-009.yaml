@@ -1,0 +1,65 @@
+id: ACC-VIS-009
+version: 1.0.0
+title: Timeouts can be extended
+category: accessibility
+subcategory: visual
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appHasTimedInteractions: true
+intent: Allow users to adjust or extend time limits.
+checks:
+  - Find timed flows
+  - Check extension
+acceptanceCriteria:
+  - Users can extend or disable limits
+exceptions:
+  - Security-required limits
+falsePositiveIndicators:
+  - Platform warns
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: wcag22
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "Timeouts: Timer, Timer.periodic, setTimeout, setInterval, countdown, session expiry, OTP or code expiry, auto-logout in **/*.dart, **/*.swift, **/*.kt, **/*.ts, **/*.tsx"
+    - "Timed interactions: time-limited quizzes, carts or reservations, auto-advance, auto-submit in the same files"
+    - "Session and token handling: session timeout or refresh logic (see auth rules for security boundaries)"
+  procedure:
+    - List every timed flow or time limit that affects a user action (countdown, auto-submit, expiry, auto-advance).
+    - Check whether the user can extend the limit, get a warning before expiry, or disable it.
+    - Check whether the limit is set by a security requirement (which the rule lists as an exception) or is a product choice.
+    - Do not change security timeouts. Report only limits that are product choices with no warning or extension.
+  validEquivalents:
+    - Limit with a warning and an option to extend
+    - Security-required session limits listed as an exception
+    - Limits that the user can turn off
+  failSignals:
+    - A user-facing time limit expires without a warning or extension, and the user loses entered data
+    - An auto-submit or auto-advance fires before the user can finish, with no extension
+  passSignals:
+    - Time limits show a warning and let the user extend or disable them, or are a documented security requirement

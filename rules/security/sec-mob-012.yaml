@@ -1,0 +1,69 @@
+id: SEC-MOB-012
+version: 1.0.0
+title: Debug logging stripped from release
+category: security
+subcategory: mobile-platform
+status: active
+classification: recommendation
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - ai-assisted
+implementationStatus: ai-instructed
+applicability:
+  shipsMobileBinary: true
+intent: Verbose logs expose data to any app with log access on older devices and to bug reports.
+checks:
+  - Check logging calls in release path and removal rules
+  - Review print and debugPrint usage
+acceptanceCriteria:
+  - Release builds log minimally without secrets
+  - Logging is gated by build mode
+exceptions:
+  - Crash logging with scrubbing
+falsePositiveIndicators:
+  - Logger wrapper filtering by build type
+evidence:
+  required:
+    - fileLocation
+    - logCall
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-masvs
+requires:
+  - mobileApp
+audit:
+  mode: ai-assisted
+  discover:
+    - "Logging calls: Log.d, Log.v, Log.i, println, print, debugPrint, NSLog, os_log, Timber, logger.debug"
+    - "Logger wrappers and their build-mode gating: BuildConfig.DEBUG, kDebugMode, #if DEBUG"
+    - Crash reporters and analytics calls that send log text or request bodies
+  procedure:
+    - List logging calls in production code paths, not only test code
+    - Check whether they log tokens, passwords, personal data, full request or response bodies, or payment data
+    - Check that verbose logging is removed or gated by build mode, and that R8 or the Dart build strips debug prints where configured
+    - Check crash reporting scrubs personal data before sending
+  validEquivalents:
+    - Logger wrapper that drops debug and verbose levels in release
+    - Log calls with non-sensitive metadata only
+  failSignals:
+    - Token or password written to Log or print in a release path
+    - Full HTTP response body logged on every request in release
+    - Crash report payload includes user identifiers unscrubbed
+  passSignals:
+    - Release logging limited to warnings and errors without secrets
+    - Debug logs gated by build mode
+agentConditions: []

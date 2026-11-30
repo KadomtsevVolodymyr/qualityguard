@@ -1,0 +1,66 @@
+id: PAY-PUR-009
+version: 1.0.0
+title: Prices shown from store
+category: payments
+subcategory: purchases
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  inAppPurchases: true
+intent: Avoid wrong currencies or prices.
+checks:
+  - Check displayed prices come from store product details, not hardcoded strings.
+acceptanceCriteria:
+  - Price text is localized by store.
+exceptions:
+  - Marketing copy without prices.
+falsePositiveIndicators:
+  - The behavior 'Prices shown from store' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: storekit-docs
+  - sourceId: play-billing
+  - sourceId: app-store-review
+requires:
+  - purchases
+audit:
+  mode: ai-assisted
+  discover:
+    - "**/*.{dart,kt,java,swift,ts,tsx,js,vue,html}"
+    - displayPrice, formattedPrice, localizedPrice, priceString, priceLocale, skProduct.price
+    - ProductDetails.oneTimePurchaseOfferDetails, pricingPhases, subscriptionOfferDetails
+    - string literals containing currency symbols or codes such as '$', 'EUR' or 'USD' placed next to product names
+  procedure:
+    - Find every place a price is rendered on a paywall, product or offer screen.
+    - Trace each rendered price to a store product detail field (displayPrice, formattedPrice, localizedPrice or priceString).
+    - Flag currency symbols or numeric price literals in UI source that are attached to store products.
+    - Ignore marketing copy that mentions no price amount.
+  validEquivalents:
+    - Price text fetched from a backend that itself mirrors store product details
+    - Marketing copy that contains no price amount
+  failSignals:
+    - A numeric price with currency symbol is a string literal in UI code for an in-app product
+    - Price is computed from a hardcoded number and rendered without store product details
+  passSignals:
+    - Price text is rendered from displayPrice, formattedPrice, localizedPrice or priceString of the store product

@@ -1,0 +1,67 @@
+id: NET-RTY-003
+version: 1.0.0
+title: Retry attempts capped
+category: networking
+subcategory: retry-backoff
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  apiClient: true
+intent: Prevent infinite retry loops.
+checks:
+  - Check a maximum attempt count or deadline exists for every retry loop.
+acceptanceCriteria:
+  - Retries terminate and surface the final error.
+exceptions:
+  - User-driven manual retry buttons.
+falsePositiveIndicators:
+  - The behavior 'Retry attempts capped' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: rfc-http
+  - sourceId: idempotency-key
+  - sourceId: rfc-http-cache
+requires:
+  - httpClient
+audit:
+  mode: ai-assisted
+  discover:
+    - Retry loops and policies (same identifiers as NET-RTY-001, plus maxAttempts, maxRetries, retryCount, while (true), recursive calls to the request function)
+  procedure:
+    - Find every loop or recursive call that retries an HTTP request.
+    - Check that each loop has an attempt limit or an overall deadline that ends it.
+    - Check that the final error is returned or shown to the caller after the limit is reached.
+    - Exclude user-initiated manual retry buttons, which are bounded by user action.
+  validEquivalents:
+    - Library policy with a max attempt count
+    - Retry bounded by an overall deadline (NET-TMO-003)
+    - Manual retry control initiated by the user
+  failSignals:
+    - while (true) or recursion around a network call with no counter or deadline
+    - Retry counter reset inside the loop
+  passSignals:
+    - Attempt counter or deadline checked on each iteration
+    - Final error surfaced to the caller after the limit

@@ -1,0 +1,61 @@
+id: GPL-PRV-008
+version: 1.0.0
+title: Personal and sensitive data not sold
+category: store-compliance
+subcategory: privacy
+status: active
+classification: mandatory
+severity: critical
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - manual
+implementationStatus: manual-only
+applicability:
+  androidAppCollectsPersonalData: true
+intent: Personal and sensitive user data may not be sold; user-initiated transfers do not count as sale.
+checks:
+  - Review data partner agreements and SDK terms; code alone cannot show commercial arrangements.
+acceptanceCriteria:
+  - No sale.
+exceptions:
+  - User-initiated transfers.
+falsePositiveIndicators:
+  - None.
+evidence:
+  required:
+    - contractsReview
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: google-play-user-data-policy
+    section: Personal and Sensitive User Data
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+agentConditions:
+  - App collects personal or sensitive user data
+audit:
+  mode: manual
+  discover:
+    - "SDK dependencies that receive personal data: ads, analytics, attribution"
+    - data sharing or partner integration code
+  procedure:
+    - Identify from code and SDK documentation which third parties receive personal or sensitive data.
+    - Review the data partner agreements and SDK terms (human step) for any exchange of that data for money or other value.
+    - Confirm any transfer is user-initiated or is not a sale.
+  validEquivalents:
+    - User-initiated transfers (source exception)
+  failSignals:
+    - Personal data exchanged with a partner for money or other value
+  passSignals:
+    - No sale of personal or sensitive data is found in the agreements or SDK terms
+  manualEvidence: Data partner agreements and SDK terms held by the developer, plus the developer's written statement on whether any personal or sensitive data is sold. Code cannot show commercial arrangements.

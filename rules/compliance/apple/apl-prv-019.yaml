@@ -1,0 +1,69 @@
+id: APL-PRV-019
+version: 1.0.0
+title: Contacts-based messaging is user initiated with no Select All default
+category: store-compliance
+subcategory: privacy
+status: active
+classification: mandatory
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appContactsPeopleFromAddressBook: true
+intent: 5.1.2(v) allows contacting people only at the user's individualized initiative, with no Select All default and a preview of the message.
+checks:
+  - Inspect invite flows for default-selected recipients and a message preview.
+acceptanceCriteria:
+  - Recipients start unselected and a preview is shown.
+exceptions:
+  - None.
+falsePositiveIndicators:
+  - Invite flows built on the system share sheet.
+evidence:
+  required:
+    - fileLocation
+    - uiObservation
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-app-review-guidelines
+    section: 5.1.2(v)
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+  - runtimePermissions
+audit:
+  mode: ai-assisted
+  discover:
+    - "**/*.swift"
+    - "**/*.dart"
+    - "**/*.kt"
+    - "**/*contact*"
+    - "**/*invite*"
+    - "**/*friend*"
+    - "**/*message*"
+  procedure:
+    - Find code that reads the address book and sends invitations or messages to contacts.
+    - Check each send is initiated by the user for chosen recipients.
+    - Check the default selection is not Select All, and no contact is messaged without a user action.
+  validEquivalents:
+    - Invite flow where the user picks individual contacts.
+  failSignals:
+    - Select All default on the contact list.
+    - Automatic messaging to all contacts.
+  passSignals:
+    - Contacts are chosen individually by the user, with no automatic send.
+  runtimeCheck: Open the invite flow with contact permission granted and confirm no contact is pre-selected and nothing is sent without a tap.

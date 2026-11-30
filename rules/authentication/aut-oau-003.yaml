@@ -1,0 +1,67 @@
+id: AUT-OAU-003
+version: 1.0.0
+title: Redirect URIs exactly matched
+category: authentication
+subcategory: oauth
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - ai-assisted
+implementationStatus: ai-instructed
+applicability:
+  registersOauthClients: true
+intent: Wildcard redirect URIs leak codes to attackers.
+checks:
+  - Check registered redirect URI comparison is exact
+acceptanceCriteria:
+  - No wildcard or open redirect URIs are registered
+  - HTTPS or verified app links are used
+exceptions:
+  - Loopback redirects for native clients with port flexibility
+falsePositiveIndicators:
+  - Provider console config
+evidence:
+  required:
+    - clientRegistration
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: rfc-6749
+  - sourceId: rfc-9700
+requires: []
+agentConditions:
+  - Project registers OAuth redirect URIs with a provider
+audit:
+  mode: ai-assisted
+  discover:
+    - "Redirect URI values: redirect_uri, redirectUri, callbackUrl, CFBundleURLSchemes, applinks, android:scheme, associatedDomains"
+    - "Provider client configuration files: google-services, client registration JSON, oauth config, env files holding redirect values"
+  procedure:
+    - List every redirect URI value in code, configuration and platform manifests
+    - Check each for wildcard characters, open path prefixes or unverified custom schemes
+    - Check the comparison rule the provider applies (exact match expected)
+    - Rule out loopback redirects for native clients with port flexibility, as the rule's exception describes
+  validEquivalents:
+    - Exact HTTPS redirect URIs
+    - Verified app links or universal links
+    - Loopback redirect for native clients
+  failSignals:
+    - Wildcard or domain-wide redirect URI registered
+    - Custom scheme that other apps can also claim, used for code redirects
+  passSignals:
+    - Exact redirect URIs listed
+    - HTTPS or verified app links used
+  manualEvidence: Provider console client configuration showing the registered redirect URIs and the matching mode.

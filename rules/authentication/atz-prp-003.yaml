@@ -1,0 +1,66 @@
+id: ATZ-PRP-003
+version: 1.0.0
+title: Property-level authorization for sensitive fields
+category: authentication
+subcategory: property-authorization
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - ai-assisted
+implementationStatus: ai-instructed
+applicability:
+  hasFieldLevelSensitivity: true
+intent: Different roles may see or edit different fields of the same object.
+checks:
+  - Check per-role filtering of fields such as email, salary, or notes
+  - Test partial updates with PATCH
+acceptanceCriteria:
+  - Field visibility and writability depend on role and ownership
+  - Unauthorized field edits are rejected
+exceptions:
+  - Uniform sensitivity objects
+falsePositiveIndicators:
+  - Field policies in schema layer
+evidence:
+  required:
+    - fileLocation
+    - fieldPolicy
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-api-top10
+requires:
+  - httpServer
+audit:
+  mode: ai-assisted
+  discover:
+    - "Field-level policies: fieldPolicy, visibleFields, writableFields, canEdit(field), role-based serializers or DTOs, serializer context"
+    - "PATCH and partial update handlers: PATCH, partial update, update_fields, patch(, pick of updatable keys"
+  procedure:
+    - List objects with fields that differ by role or ownership (email, salary, notes, status)
+    - Check per-role filtering of those fields on read responses
+    - Check PATCH and update handlers for field-level write checks
+    - Rule out objects whose fields share one sensitivity level
+  validEquivalents:
+    - Field policy applied in a shared serializer or schema layer
+    - Separate response or request DTO per role
+  failSignals:
+    - Salary or internal notes returned to every role
+    - PATCH accepts a restricted field from a non-owner
+  passSignals:
+    - Field visibility depends on role and ownership
+    - Unauthorised field writes are rejected
+  runtimeCheck: As a non-admin user, send a PATCH that edits an admin-only field, then read the object as another role; expect rejection and filtered output.

@@ -1,0 +1,69 @@
+id: APL-TEC-011
+version: 1.0.0
+title: Large resource download on launch disclosed
+category: store-compliance
+subcategory: technical
+status: active
+classification: mandatory
+severity: low
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appDownloadsLargeResourcesOnLaunch: true
+intent: 4.2.3(ii) requires disclosure and prompt before downloading large resources on launch.
+checks:
+  - Detect on-launch downloads and a prompt.
+acceptanceCriteria:
+  - User is informed before large downloads.
+exceptions:
+  - None.
+falsePositiveIndicators:
+  - Small config payloads.
+evidence:
+  required:
+    - fileLocation
+    - downloadSize
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-app-review-guidelines
+    section: 4.2.3
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+audit:
+  mode: ai-assisted
+  discover:
+    - "**/*.swift"
+    - "**/*.dart"
+    - "**/*.kt"
+    - "**/*download*"
+    - "**/*asset*"
+    - "**/*resource*"
+    - "**/*ODR*"
+    - ios/Runner/Info.plist
+  procedure:
+    - "Find downloads that start at launch: URLSession or HTTP calls in app start, AppDelegate, main, or the first route."
+    - Check the size of each download and whether the user is told about it before it starts.
+    - Check whether a download runs over cellular data without a prompt, if the code checks network type.
+  validEquivalents:
+    - Small configuration fetch at launch.
+    - Large download started only after the user agrees, with its size shown.
+  failSignals:
+    - Large resource download at launch with no disclosure or size shown.
+  passSignals:
+    - No large launch download, or it is disclosed and user-approved.
+  runtimeCheck: On a fresh install, watch the first launch for downloads and confirm any large download is disclosed first.

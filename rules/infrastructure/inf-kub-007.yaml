@@ -1,0 +1,62 @@
+id: INF-KUB-007
+version: 1.0.0
+title: Graceful termination configuration
+category: infrastructure
+subcategory: kub
+status: active
+classification: conditional
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - infrastructure
+technologies:
+  - kubernetes
+verificationMethods:
+  - static
+  - ai-assisted
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  deploysToKubernetes: true
+intent: Short grace periods kill in-flight requests during rolling updates.
+checks:
+  - Check terminationGracePeriodSeconds and preStop hooks allow endpoint removal and request draining.
+acceptanceCriteria:
+  - Rolling updates complete without dropped requests.
+exceptions:
+  - Stateless batch pods.
+falsePositiveIndicators:
+  - Application drains within the default period.
+evidence:
+  required:
+    - fileLocation
+    - affectedResource
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: k8s-docs
+requires:
+  - kubernetes
+audit:
+  mode: ai-assisted
+  discover:
+    - terminationGracePeriodSeconds in pod specs (default 30 if unset)
+    - "lifecycle: preStop hooks in container specs; SIGTERM handling in app code (process.on('SIGTERM'), signal.signal, Dart ProcessSignal, Go signal.Notify) and drain or shutdown logic"
+  procedure:
+    - Read terminationGracePeriodSeconds and any preStop hook for each long-running workload.
+    - Check the application handles SIGTERM by stopping new work and draining in-flight requests within the grace period.
+    - Check a preStop sleep or similar allows endpoints to be removed before shutdown; rule out stateless batch pods and apps that drain within the default period.
+  validEquivalents:
+    - preStop sleep followed by app drain within grace period
+    - Application SIGTERM handler that drains and exits within the grace period
+  failSignals:
+    - Grace period 5 seconds on an API with long requests and no SIGTERM handler
+    - No SIGTERM handling so requests are cut off at shutdown
+  passSignals:
+    - Grace period covers the app's drain time and in-flight requests complete during rollouts

@@ -1,0 +1,69 @@
+id: UX-GST-008
+version: 1.0.0
+title: Long press has a discoverable path
+category: usability
+subcategory: gestures
+status: active
+classification: conditional
+severity: low
+fixRisk: low
+autofix: conditional
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appUsesLongPress: true
+intent: Do not hide key actions behind long press.
+checks:
+  - Find long-press handlers and context menus
+  - For each long-press action, find a visible control or menu entry that performs the same action
+  - Check any long-press-only action has a visible hint or a documented accessibility alternative
+acceptanceCriteria:
+  - Primary actions reachable without long press through a visible control or menu
+  - Long-press-only actions expose an accessibility action or hint
+exceptions:
+  - Context menus where the primary actions are also visible on screen
+falsePositiveIndicators:
+  - Visible overflow menu or button performs the same action
+  - Long press is a secondary shortcut for an action that is also visible
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: apple-hig-gestures
+  - sourceId: wcag22
+audit:
+  mode: ai-assisted
+  discover:
+    - "Dart: onLongPress, onLongPressStart, GestureDetector longPress, InkWell onLongPress, showMenu or PopupMenuButton"
+    - "Swift: .onLongPressGesture, UILongPressGestureRecognizer, .contextMenu"
+    - "Kotlin/Compose: combinedClickable with onLongClick, Modifier.combinedClickable, ContextMenu or DropdownMenu"
+    - "Web: oncontextmenu, contextmenu handlers, long-press timers on touchstart"
+  procedure:
+    - List every long-press handler and the action it runs
+    - Search the same screen for a visible button, menu or overflow entry that performs the same action
+    - If none exists, check for a visible hint or an accessibility custom action
+    - Exclude context menus whose primary actions are visible elsewhere on the screen
+  validEquivalents:
+    - Overflow or three-dot menu with the same action
+    - Long press that duplicates a visible button as a shortcut
+  failSignals:
+    - Delete, share, edit or move is reachable only by long press with no visible control or accessibility action
+    - Long press is the only way to enter a selection mode with no visible entry point
+  passSignals:
+    - Each long-press action has a visible control or menu entry
+    - Long press is a shortcut and the primary path remains visible

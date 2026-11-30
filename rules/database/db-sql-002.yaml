@@ -1,0 +1,63 @@
+id: DB-SQL-002
+version: 1.0.0
+title: SQLite foreign key enforcement enabled
+category: database
+subcategory: sql
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - sqlite
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  usesSqlite: true
+intent: SQLite ignores foreign keys unless PRAGMA foreign_keys is on for each connection.
+checks:
+  - Check the pragma is set on every opened connection.
+acceptanceCriteria:
+  - Foreign key violations raise errors.
+exceptions:
+  - Schemas with no foreign keys.
+falsePositiveIndicators:
+  - ORM enables the pragma on connect.
+evidence:
+  required:
+    - fileLocation
+    - affectedQueryOrSchema
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: sqlite-docs
+requires:
+  - sqlDatabase
+agentConditions:
+  - Project uses SQLite
+audit:
+  mode: ai-assisted
+  discover:
+    - "Pragma: PRAGMA foreign_keys = ON, PRAGMA foreign_keys=1, setForeignKeyConstraintsEnabled, foreign_keys=ON in connection string, onConfigure hooks, ORM sqlite options that enable FKs on connect"
+    - "Schema foreign keys: REFERENCES clauses in SQLite CREATE TABLE, ForeignKey definitions in ORM models"
+  procedure:
+    - Check whether the schema declares foreign keys (REFERENCES or ORM relations).
+    - Find where each SQLite connection is opened and whether PRAGMA foreign_keys is set on that connection, not just once.
+    - Check the ORM setting that enables the pragma on connect before reporting.
+  validEquivalents:
+    - ORM that enables foreign_keys on each connect
+    - Schema with no foreign keys
+  failSignals:
+    - REFERENCES clauses present while the connection never sets PRAGMA foreign_keys = ON
+    - Pragma set on one pooled connection only
+  passSignals:
+    - foreign_keys is enabled on every opened connection and violations raise errors

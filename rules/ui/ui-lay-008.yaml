@@ -1,0 +1,70 @@
+id: UI-LAY-008
+version: 1.0.0
+title: Touch targets meet minimum size
+category: usability
+subcategory: layout
+status: active
+classification: conditional
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appHasTouchControls: true
+intent: Keep controls comfortably tappable so mis-taps do not trigger a neighbouring action.
+checks:
+  - Inspect control sizes
+  - Check padding and hit areas
+acceptanceCriteria:
+  - Targets are at least about 44pt or 48dp where practical
+  - Adjacent targets are spaced
+exceptions:
+  - Dense desktop tables
+falsePositiveIndicators:
+  - Hit slop extends tap area
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: apple-hig-layout
+  - sourceId: material-a11y
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "Flutter: IconButton, InkWell, GestureDetector, SizedBox, minimumSize, padding in lib/**/*.dart"
+    - "SwiftUI: Button, .frame(width:height:), contentShape in **/*.swift"
+    - "Compose: IconButton, Modifier.size, minimumInteractiveComponentSize in **/*.kt"
+    - "Web: button, a, input CSS height, padding and width in **/*.css and component styles"
+  procedure:
+    - "Find icon-only controls and small buttons: icon buttons, close buttons, checkboxes, chips and inline actions."
+    - Read each control's declared size and padding, and check for hit-area extension (hit slop, contentShape, minimumInteractiveComponentSize, enlarged padding).
+    - Check spacing between adjacent targets.
+    - Rule out a shared button or icon component whose default size already meets the minimum before reporting.
+  validEquivalents:
+    - Targets at least about 44 pt or 48 dp, or extended to that by hit slop, contentShape or minimumInteractiveComponentSize
+    - Dense desktop tables listed as an exception
+    - Inline text links inside running text
+  failSignals:
+    - An icon-only or small control has a declared hit area clearly below about 44 pt or 48 dp, with no hit-area extension
+    - Two adjacent small targets have no spacing and are easy to mis-tap
+    - A small target sits next to a destructive or irreversible control, so a mis-tap deletes, pays or sends instead of the intended action
+  passSignals:
+    - Controls meet the size or have an extended hit area
+    - Adjacent targets are separated

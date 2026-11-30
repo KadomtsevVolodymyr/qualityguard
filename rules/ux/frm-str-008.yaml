@@ -1,0 +1,71 @@
+id: FRM-STR-008
+version: 1.0.0
+title: Disabled submit explains the blocker
+category: usability
+subcategory: structure
+status: active
+classification: conditional
+severity: medium
+fixRisk: low
+autofix: conditional
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  screenHasValidatedForm: true
+intent: Avoid a disabled submit button with no visible reason.
+checks:
+  - Find submit buttons disabled by form validity (disabled based on isValid, canSubmit, formState or a validator result)
+  - Check a visible hint explains what is missing (a message near the button or the field errors)
+  - Check the button becomes enabled when the form is valid
+acceptanceCriteria:
+  - Users can tell why submit is unavailable
+  - Submit becomes enabled when the form is valid
+exceptions:
+  - Forms that keep submit enabled and validate on tap, which show errors after the tap
+falsePositiveIndicators:
+  - Reason shown in field errors that are already visible on the screen
+  - Submit disabled only while a request is pending, with a loading indicator
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: wcag22
+  - sourceId: material-text-fields
+requires:
+  - validatedForm
+audit:
+  mode: ai-assisted
+  discover:
+    - "Dart: onPressed: isValid ? submit : null on submit buttons, Form key validate result, FormBuilder valid state"
+    - "Swift: .disabled(!isValid) on submit button, validation state in view model"
+    - "Kotlin/Compose: enabled = isValid on Button, validation state flows"
+    - "Web/React: disabled={!isValid} or disabled={!formState.isValid} on submit, form library valid flags"
+  procedure:
+    - Find submit controls whose enabled state depends on validity
+    - Check a message or field error on the same screen explains what is missing
+    - Check the control becomes enabled when the required values are valid
+    - Skip forms that keep submit enabled and report errors after a tap
+  validEquivalents:
+    - Submit enabled and field errors shown after a tap on a disabled-looking control
+    - Helper text that lists the missing requirement next to the disabled button
+  failSignals:
+    - Submit button is disabled and no field, helper text or message explains why
+    - Submit stays disabled after the form becomes valid
+  passSignals:
+    - A visible reason is present whenever submit is disabled by validity
+    - Submit enables when the required values are valid

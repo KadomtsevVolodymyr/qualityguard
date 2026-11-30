@@ -1,0 +1,68 @@
+id: APL-TEC-010
+version: 1.0.0
+title: App is more than a repackaged website
+category: store-compliance
+subcategory: technical
+status: active
+classification: mandatory
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+technologies:
+  - universal
+verificationMethods:
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appBuiltForAppStore: true
+intent: 4.2 requires apps to offer more than a repackaged website and 4.2.2 limits marketing, link collections and clippings.
+checks:
+  - Assess how much functionality is native versus a single WebView.
+acceptanceCriteria:
+  - Native functionality beyond a web wrapper exists.
+exceptions:
+  - Catalog apps.
+falsePositiveIndicators:
+  - Hybrid frameworks with native features.
+evidence:
+  required:
+    - architectureSummary
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-app-review-guidelines
+    section: "4.2"
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+  - webViewContent
+audit:
+  mode: ai-assisted
+  discover:
+    - "**/*.swift"
+    - "**/*.dart"
+    - "**/*.kt"
+    - "**/*webview*"
+    - "**/*WKWebView*"
+    - "**/*WebView*"
+    - pubspec.yaml
+    - lib/main.dart
+  procedure:
+    - Check whether the app's main screens render a web page or web app in a single web view.
+    - List native features used (push, camera, offline storage, device APIs, native navigation).
+    - "Judge whether the app is more than a wrapped website: native features and native UI must carry the core function."
+    - Rule out apps with native screens that use web views for a small part of the content.
+  validEquivalents:
+    - Native app whose content is partly loaded in a web view.
+    - App with native features beyond the web view.
+  failSignals:
+    - Entire app is one web view with no native features.
+  passSignals:
+    - Native UI and features carry the core function.

@@ -1,0 +1,69 @@
+id: APL-PRV-008
+version: 1.0.0
+title: Alternatives offered when the user declines access
+category: store-compliance
+subcategory: privacy
+status: active
+classification: mandatory
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appRequestsPrivateData: true
+intent: 5.1.1(iv) forbids forcing consent and expects alternatives such as manual address entry.
+checks:
+  - Exercise the denied-permission path for each prompt and confirm the app stays usable or offers an alternative.
+acceptanceCriteria:
+  - Denial never loops the prompt, blocks the whole app, or dead-ends.
+exceptions:
+  - Apps whose entire purpose is the denied capability, such as a camera-only scanner.
+falsePositiveIndicators:
+  - Denied state routes to a settings explainer that still lets other features work.
+evidence:
+  required:
+    - permissionName
+    - deniedFlowObservation
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-app-review-guidelines
+    section: 5.1.1(iv)
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+  - runtimePermissions
+audit:
+  mode: ai-assisted
+  discover:
+    - "**/*.swift"
+    - "**/*.dart"
+    - "**/*permission*"
+    - "**/*location*"
+    - "**/*camera*"
+    - "**/*photo*"
+    - "**/*contact*"
+  procedure:
+    - Find the handling for each permission's denied and restricted states.
+    - Check that the app offers an alternative path (manual entry, a different feature) rather than blocking the whole app.
+    - Check that a denied permission does not cause a crash or an infinite prompt loop.
+  validEquivalents:
+    - Denied state showing an explanatory message with a button to open settings, plus a working alternative.
+  failSignals:
+    - App unusable after denial with no alternative.
+    - Repeated permission prompts after denial.
+  passSignals:
+    - Denied state has an alternative path and no loop.
+  runtimeCheck: Deny each permission in turn and confirm the app stays usable through an alternative path.

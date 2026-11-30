@@ -1,0 +1,70 @@
+id: UI-MED-001
+version: 1.0.0
+title: Image load failure state
+category: usability
+subcategory: media-motion
+status: active
+classification: conditional
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - runtime
+implementationStatus: ai-instructed
+applicability:
+  appLoadsRemoteImages: true
+intent: Show a placeholder or fallback when images fail.
+checks:
+  - Inspect image widgets for error handling
+  - Block images
+acceptanceCriteria:
+  - Failed images show a fallback
+  - Layout does not collapse
+exceptions:
+  - Decorative images
+falsePositiveIndicators:
+  - Library supplies fallback
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+    - reproductionSteps
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: apple-hig-loading
+  - sourceId: material-design
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "Flutter: Image.network errorBuilder, CachedNetworkImage errorWidget, FadeInImage in lib/**/*.dart"
+    - "SwiftUI: AsyncImage phase switch, failure case in **/*.swift"
+    - "Compose: AsyncImage error parameter, Coil or Glide error placeholders in **/*.kt"
+    - "Web: img onerror, next/image fallback, picture element in **/*.tsx, **/*.html"
+  procedure:
+    - List every widget or component that loads a remote image (network URL, CDN, user upload).
+    - "Check for an error branch: errorBuilder, error or failure state, onerror handler, or a library error placeholder."
+    - Check that the fallback keeps the reserved size so the layout does not collapse.
+    - Rule out a shared image component that already provides an error state before reporting the call sites.
+  validEquivalents:
+    - Image library with a configured error placeholder used at the call site
+    - Decorative remote images listed as an exception, where a missing image has no meaning
+    - Shared image wrapper that applies the fallback
+  failSignals:
+    - A remote image has no error handling, so a failed load shows a blank or broken element
+    - Failed image collapses the containing row or card to zero height
+  passSignals:
+    - Each remote image has a fallback for the error state that keeps its dimensions

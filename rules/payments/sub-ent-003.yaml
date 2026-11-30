@@ -1,0 +1,68 @@
+id: SUB-ENT-003
+version: 1.0.0
+title: Subscription price and period disclosed on paywall
+category: subscriptions
+subcategory: entitlements-disclosure
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  subscriptions: true
+intent: Meet store rules.
+checks:
+  - Check paywall shows price, billing period and renewal terms.
+acceptanceCriteria:
+  - Price and period visible before purchase.
+exceptions:
+  - Hosted paywalls that render store-provided terms.
+falsePositiveIndicators:
+  - The behavior 'Subscription price and period disclosed on paywall' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: storekit-docs
+  - sourceId: play-billing
+  - sourceId: app-store-review
+agentConditions:
+  - App sells auto-renewing subscriptions or time-limited access plans
+audit:
+  mode: ai-assisted
+  discover:
+    - "**/*.{dart,kt,java,swift,ts,tsx,js,vue,html}"
+    - "paywall or subscription screens: Paywall, Subscribe, Premium, Pricing, upgrade"
+    - "price and period text: price, /month, /year, per month, per year, billed, renews, auto-renew"
+    - purchase or subscribe buttons and the widgets rendered above them
+  procedure:
+    - Locate every paywall and subscription screen.
+    - For each product offered, confirm the price, the billing period and the renewal wording are visible before the purchase action.
+    - Confirm the price text comes from store product details (see PAY-PUR-009) or the server catalog.
+  validEquivalents:
+    - Hosted paywall that renders store-provided terms
+    - Terms shown on an adjacent screen that the user must pass before purchase
+  failSignals:
+    - Purchase button is shown with no price or billing period
+    - Renewal terms appear only after the purchase action is tapped
+  passSignals:
+    - Price, billing period and auto-renewal wording are visible on the paywall before the purchase action
+  runtimeCheck: Open the paywall in a release build for each offered product and confirm price, period and renewal text are visible without further navigation.

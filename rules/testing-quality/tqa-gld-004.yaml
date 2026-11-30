@@ -1,0 +1,68 @@
+id: TQA-GLD-004
+version: 1.0.0
+title: Snapshots do not serialize volatile values
+category: testing
+subcategory: golden-snapshot
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+  - backend
+technologies:
+  - universal
+  - jest
+  - vitest
+  - pytest
+verificationMethods:
+  - ai-assisted
+  - static
+implementationStatus: ai-instructed
+applicability:
+  hasAutomatedTests: true
+requires:
+  - automatedTests
+audit:
+  mode: ai-assisted
+  discover:
+    - "Jest and Vitest: toMatchSnapshot, toMatchInlineSnapshot, expect.any and snapshotSerializers config"
+    - "pytest: syrupy snapshot assertions, Go testdata/*.golden files, RSpec match_snapshot, Flutter matchesGoldenFile on widgets showing DateTime, Playwright toMatchSnapshot with dates or uuids in fixtures"
+  procedure:
+    - Open each snapshot file in the change or in the suite that changed.
+    - Search for ISO dates, epoch numbers, UUIDs, random tokens, auto-increment ids, durations, absolute paths and usernames.
+    - Check whether the test fixes the value (injected clock, seeded random) or masks it with a serializer or property matcher.
+    - Rerun the test twice if run access exists and note values that change (runtime evidence only).
+  validEquivalents:
+    - Values replaced by placeholders through a serializer
+    - Property matchers used for dynamic fields
+  failSignals:
+    - Snapshot contains timestamps or UUIDs that differ on every run
+    - Snapshot contains absolute local paths or user names
+  passSignals:
+    - Volatile fields masked or fixed
+    - Snapshot diff shows only meaningful changes
+intent: Timestamps, random identifiers and machine paths in snapshots change on every run, so developers stop reading snapshot diffs.
+checks:
+  - Open snapshot files and search for values that change between runs.
+  - Check whether serializers or matchers mask them.
+acceptanceCriteria:
+  - Snapshots contain no timestamps, random identifiers, absolute local paths or durations unless they are masked or injected with fixed values.
+exceptions:
+  - Values fixed by an injected clock or seed
+falsePositiveIndicators:
+  - Identifiers that are fixed fixtures and are deterministic
+evidence:
+  required:
+    - fileLocation
+    - volatileValueExample
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references: []

@@ -1,0 +1,66 @@
+id: API-VER-002
+version: 1.0.0
+title: Breaking changes are gated
+category: api
+subcategory: ver
+status: active
+classification: conditional
+severity: high
+fixRisk: high
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  exposesPublicApi: true
+intent: Removing fields, tightening validation or changing types breaks deployed clients.
+checks:
+  - Compare the contract diff for removed fields, renamed paths, type changes and new required inputs.
+acceptanceCriteria:
+  - Any breaking change ships behind a new version or with an approved migration window.
+exceptions:
+  - APIs with all consumers under the same release train.
+falsePositiveIndicators:
+  - Change is additive only.
+evidence:
+  required:
+    - fileLocation
+    - affectedEndpoint
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: semver
+  - sourceId: openapi-spec
+requires:
+  - httpServer
+agentConditions:
+  - Project exposes an HTTP API consumed by external clients or clients on a different release cycle
+audit:
+  mode: ai-assisted
+  discover:
+    - "Contract history: openapi files, proto files and schema files in git history or changelogs, CHANGELOG.md entries mentioning removed, renamed or required"
+    - "Breaking-change gates in CI: oasdiff, openapi-diff, buf breaking, graphql-inspector, see API-CTR-002"
+  procedure:
+    - Compare the current contract with the last released one for removed fields, renamed paths, changed types and newly required inputs.
+    - For each breaking change, check it ships under a new version or is recorded with an approved migration window in the changelog.
+    - Check whether a CI gate from API-CTR-002 already enforces this before reporting.
+  validEquivalents:
+    - Additive-only change
+    - Breaking change released under a new version
+    - CI breaking-change gate that blocks the change
+  failSignals:
+    - Field removed from a response in the same version with no changelog or migration window
+    - Optional request field made required in a released version
+    - Path renamed with no alias or redirect
+  passSignals:
+    - Breaking changes appear only in new versions or with a documented migration window

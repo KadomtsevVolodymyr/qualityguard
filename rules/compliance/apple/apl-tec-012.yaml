@@ -1,0 +1,66 @@
+id: APL-TEC-012
+version: 1.0.0
+title: One app per bundle, no multiple bundle IDs of the same app
+category: store-compliance
+subcategory: technical
+status: active
+classification: mandatory
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+technologies:
+  - universal
+verificationMethods:
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  developerPublishesMultipleApps: true
+intent: 4.3(a) forbids multiple bundle IDs of the same app, such as one per city.
+checks:
+  - Compare sibling projects for near-identical code with different IDs.
+acceptanceCriteria:
+  - Variations use one app plus IAP.
+exceptions:
+  - None.
+falsePositiveIndicators:
+  - Distinct products.
+evidence:
+  required:
+    - bundleIdList
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-app-review-guidelines
+    section: "4.3"
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+audit:
+  mode: ai-assisted
+  discover:
+    - "*.xcodeproj/project.pbxproj"
+    - ios/Runner.xcodeproj/project.pbxproj
+    - "**/*.xcconfig"
+    - "**/flavors/**"
+    - fastlane/Fastfile
+    - codemagic.yaml
+    - pubspec.yaml
+  procedure:
+    - List bundle identifiers across targets, flavors and schemes (PRODUCT_BUNDLE_IDENTIFIER values).
+    - Check whether more than one bundle ID ships the same app experience to the store.
+    - Rule out flavors that are internal (dev, staging) and not submitted to the App Store.
+  validEquivalents:
+    - Single production bundle ID plus internal non-store flavors.
+    - Distinct apps with different functions and separate bundle IDs.
+  failSignals:
+    - Two or more store-submitted bundle IDs delivering the same app content.
+  passSignals:
+    - One store-submitted bundle ID per app.
+  manualEvidence: "App Store Connect app list for the developer account: a human confirms no duplicate app records deliver the same app. Screenshot of the app list with the check date."

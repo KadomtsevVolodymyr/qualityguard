@@ -1,0 +1,65 @@
+id: STO-LOC-002
+version: 1.0.0
+title: Storage schema versioned
+category: data
+subcategory: local-storage
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  localPersistence: true
+intent: Allow safe upgrades.
+checks:
+  - Check persisted formats or databases carry a version.
+acceptanceCriteria:
+  - Version is readable at startup.
+exceptions:
+  - Ephemeral caches rebuilt on launch.
+falsePositiveIndicators:
+  - The behavior 'Storage schema versioned' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-masvs
+  - sourceId: android-data
+  - sourceId: apple-perf
+requires:
+  - localPersistence
+audit:
+  mode: ai-assisted
+  discover:
+    - "Schema version markers (identifiers: schemaVersion, version:, onUpgrade, onCreate, PRAGMA user_version, Room version =, @Database(version, Realm schemaVersion, Core Data model version, IndexedDB onupgradeneeded, Hive typeId, storage version key)"
+  procedure:
+    - Find the local database or persisted store and its version declaration.
+    - Check a version value is written with the data and read at startup.
+    - Check a change to the persisted format increments the version.
+  validEquivalents:
+    - Ephemeral cache that is rebuilt on each launch (exception)
+    - Store whose format is versioned in the file name
+  failSignals:
+    - Persisted format changes with no version field or database version
+    - Version constant never incremented after a schema change
+  passSignals:
+    - Database or store version declared and read at startup
+    - Version bumped with each format change

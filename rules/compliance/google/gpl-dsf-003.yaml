@@ -1,0 +1,66 @@
+id: GPL-DSF-003
+version: 1.0.0
+title: SDK data collection included in declarations
+category: store-compliance
+subcategory: data-safety
+status: active
+classification: mandatory
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  androidAppBundlesThirdPartySdks: true
+intent: Collection includes data transmitted off device by libraries and SDKs.
+checks:
+  - Review each SDK's documented data practices and map to declared types.
+acceptanceCriteria:
+  - Every SDK's collection is represented.
+exceptions:
+  - SDKs fully disabled.
+falsePositiveIndicators:
+  - SDK only active in debug.
+evidence:
+  required:
+    - sdkList
+    - sdkDisclosureLinks
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: google-play-data-safety
+    section: Data collection
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+agentConditions:
+  - App bundles third-party SDKs that transmit data
+audit:
+  mode: ai-assisted
+  discover:
+    - dependencies in build.gradle and build.gradle.kts
+    - dependencies in pubspec.yaml
+    - Podfile and Podfile.lock
+    - "SDK init calls: Firebase, Crashlytics, ads, analytics, attribution SDKs"
+  procedure:
+    - List SDK dependencies from Gradle, pubspec and Pod files and identify which are active in release builds.
+    - For each active SDK that transmits data, take its data collection types from its own vendor documentation (not from the repository).
+    - Map each SDK's collected types to the declared types in Play Console.
+  validEquivalents:
+    - SDK fully disabled in release builds
+    - SDK active only in debug builds
+  failSignals:
+    - Active SDK collects a data type with no matching declaration
+  passSignals:
+    - Every active SDK's collected data types are represented in the declaration
+  manualEvidence: "Play Console: Data safety declared types and their SDK-related answers (verify menu path). Vendor data-collection documentation for each SDK must be supplied by the developer from the vendor site."

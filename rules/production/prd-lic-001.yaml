@@ -1,0 +1,65 @@
+id: PRD-LIC-001
+version: 1.0.0
+title: Dependency license compliance check
+category: production
+subcategory: lic
+status: active
+classification: recommendation
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - universal
+technologies:
+  - universal
+verificationMethods:
+  - manual
+  - ai-assisted
+implementationStatus: ai-instructed
+applicability:
+  shipsDistributedSoftware: true
+intent: Incompatible licenses create legal risk once software is distributed.
+checks:
+  - Check an inventory or scanner records dependency licenses and flags disallowed ones per project policy.
+acceptanceCriteria:
+  - All production dependencies have known licenses accepted by policy.
+exceptions:
+  - Internal-only tools never distributed.
+falsePositiveIndicators:
+  - Legal review documented for exceptions.
+evidence:
+  required:
+    - fileLocation
+    - affectedConfiguration
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: spdx
+requires: []
+agentConditions:
+  - Project distributes software to users or third parties
+audit:
+  mode: ai-assisted
+  discover:
+    - "license tooling: license-checker, license-report, pip-licenses, go-licenses, cargo-deny, flutter pub licenses, Gradle license plugins"
+    - committed license inventories or NOTICE and THIRD_PARTY files
+    - CI steps that run a license scan
+    - project allow or deny list of licenses
+  procedure:
+    - Find a committed license inventory, scanner config or a CI license step.
+    - If none exists, record that no license inventory is present, which is a finding for distributed software.
+    - If an inventory exists, compare the licenses it lists with the project's own allow or deny list.
+    - Do not infer legal policy beyond the project's written list; use manualEvidence for the policy itself.
+  validEquivalents:
+    - Internal-only tools never distributed (per exceptions)
+    - Legal review documented for a specific dependency exception
+  failSignals:
+    - Software is distributed and no license inventory or scanner exists
+    - Inventory lists a license the project's allow or deny list disallows, with no documented exception
+  passSignals:
+    - A license scan runs in CI or at release, and no disallowed license is listed without a documented exception
+  manualEvidence: The organization's written license allow list and any approved exceptions, which the repository cannot show.

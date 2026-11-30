@@ -1,0 +1,63 @@
+id: NET-TMO-007
+version: 1.0.0
+title: Cancellation not treated as error
+category: networking
+subcategory: timeouts-cancellation
+status: active
+classification: recommendation
+severity: low
+fixRisk: trivial
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  apiClient: true
+intent: Avoid error toasts and crash reports for user-initiated cancellation.
+checks:
+  - Check cancellation exceptions are distinguished from failures in handlers and logging.
+acceptanceCriteria:
+  - Cancelled requests show no error UI and are not reported as failures.
+exceptions:
+  - Telemetry that intentionally counts cancellations.
+falsePositiveIndicators:
+  - The behavior 'Cancellation not treated as error' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: rfc-http
+  - sourceId: rfc-http
+requires:
+  - httpClient
+audit:
+  mode: ai-assisted
+  discover:
+    - "Error handlers and logging around HTTP calls (identifiers: catch, on Error, DioExceptionType.cancel, CancelledException, AbortError, CancellationException, NSURLErrorCancelled, OperationCanceledException, Sentry.captureException, crashlytics.recordError)"
+  procedure:
+    - Find the handlers that display errors or report failures for HTTP calls.
+    - Check that cancellation exceptions (Dio cancel, AbortError, CancellationException, NSURLErrorCancelled) are filtered before showing UI or reporting an error.
+    - Check that logging or crash reporting does not count cancellations as failures unless telemetry deliberately counts them.
+  validEquivalents:
+    - Telemetry that intentionally records cancellations as a separate event
+    - Handler that ignores cancellation through a shared error mapper
+  failSignals:
+    - Cancelled request shows an error snackbar or dialog
+    - Cancellation exception reported to crash or error tracking as a failure
+  passSignals:
+    - Cancellation checked and ignored in the error path
+    - Cancellation logged at debug level only or not at all

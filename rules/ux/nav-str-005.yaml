@@ -1,0 +1,73 @@
+id: NAV-STR-005
+version: 1.0.0
+title: Deep links requiring auth resume after login
+category: usability
+subcategory: structure
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - runtime
+implementationStatus: ai-instructed
+applicability:
+  appSupportsDeepLinks: true
+intent: Return users to their intended destination after sign-in.
+checks:
+  - Open a deep link to a protected screen while signed out
+  - Check the app stores the intended destination before showing the sign-in screen
+  - Check the intended screen opens after sign-in, and stale or expired destinations are dropped
+acceptanceCriteria:
+  - The intended screen opens after authentication
+  - Stale destinations expire and do not open later unexpectedly
+exceptions:
+  - Apps without accounts or with all deep link destinations public
+falsePositiveIndicators:
+  - Redirect after login handled by the backend with a return URL that the app follows
+  - Router guard that stores the requested location and restores it after login
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+    - reproductionSteps
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: android-navigation
+  - sourceId: apple-hig
+requires:
+  - deepLinks
+  - userAuthentication
+audit:
+  mode: ai-assisted
+  discover:
+    - "Guards: GoRouter redirect with a from or return location, NavHost auth redirect with arguments, Next.js middleware redirects with callbackUrl, React Router protected route with state from"
+    - "Storage: pendingDeepLink, returnTo, redirectUrl, callbackUrl, intended route saved before sign-in"
+    - "Auth flows: post-login navigation handlers that read the saved location"
+  procedure:
+    - Trace a protected deep link through the auth guard while signed out
+    - Check the intended location is saved before the sign-in screen is shown
+    - Check the post-login navigation reads the saved location and clears it
+    - Check the saved location has an expiry or is cleared on sign-out
+  validEquivalents:
+    - Router redirect that carries the original location as a query parameter and restores it after sign-in
+    - Backend redirect with a return URL that the app honors
+  failSignals:
+    - Signed-out deep link lands on the home screen after login and the intended item is lost
+    - A saved destination from days earlier opens after sign-in
+  passSignals:
+    - Signed-out deep link opens the intended screen after sign-in
+    - Saved destinations expire or are cleared

@@ -1,0 +1,15 @@
+plugins {
+    id "com.android.application"
+}
+
+android {
+    namespace "com.example.flawed"
+    defaultConfig {
+        applicationId "com.example.flawed"
+    }
+    buildTypes {
+        release {
+            signingConfig signingConfigs.debug
+        }
+    }
+}

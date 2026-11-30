@@ -1,0 +1,58 @@
+id: APL-MET-004
+version: 1.0.0
+title: Notes for Review describe new features specifically
+category: store-compliance
+subcategory: metadata
+status: active
+classification: mandatory
+severity: low
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+technologies:
+  - universal
+verificationMethods:
+  - manual
+implementationStatus: manual-only
+applicability:
+  appSubmittedToAppStore: true
+intent: 2.3.1(a) says new features must be described specifically in Notes for Review.
+checks:
+  - Read the submission notes for specific feature descriptions.
+acceptanceCriteria:
+  - Notes list each new or non-obvious feature.
+exceptions:
+  - None.
+falsePositiveIndicators:
+  - Minor bug-fix releases.
+evidence:
+  required:
+    - reviewNotes
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-app-review-guidelines
+    section: 2.3.1
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+audit:
+  mode: manual
+  discover:
+    - "No source evidence; Notes for Review is entered in App Store Connect. Triage: CHANGELOG.md, release notes, git tags, feature flags."
+  procedure:
+    - Compare the new features in this version against the previous release notes.
+    - A human writes Notes for Review that name each new feature, where to find it, and any required setup.
+    - Confirm the notes do not describe features that are hidden or disabled in the build.
+  validEquivalents:
+    - Notes that list new features with the screen path to reach each one.
+  failSignals:
+    - Notes generic or missing new features that are present in the build.
+  passSignals:
+    - Notes name each new feature with its location in the app.
+  manualEvidence: The Notes for Review text in App Store Connect for this version, with the feature list it was checked against. A human writes and checks it.

@@ -1,0 +1,64 @@
+id: PRF-WEB-009
+version: 1.0.0
+title: Fonts loaded without invisible text
+category: performance
+subcategory: web-vitals-bundle
+status: active
+classification: recommendation
+severity: low
+fixRisk: trivial
+autofix: none
+owner: qualityguard-core
+platforms:
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  webApp: true
+intent: Avoid flash of invisible text and layout shift.
+checks:
+  - Check web fonts use font-display and preload for critical fonts.
+acceptanceCriteria:
+  - Text is visible during font load.
+exceptions:
+  - System font stacks.
+falsePositiveIndicators:
+  - The behavior 'Fonts loaded without invisible text' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: web-vitals
+  - sourceId: web-perf
+requires:
+  - webUi
+audit:
+  mode: ai-assisted
+  discover:
+    - "@font-face rules and font-display descriptors in CSS and styles"
+    - Font links (fonts.googleapis.com/css2 or css with display=swap, link rel="preload" as="font" crossorigin, preconnect to font origins)
+    - next/font, @fontsource, self-hosted font files (.woff2) in public or assets
+  procedure:
+    - List every @font-face and font stylesheet URL and check font-display is set (swap, optional or fallback).
+    - Check the critical font used for the first view is preloaded with crossorigin when it is self-hosted or from a third-party origin.
+    - Check a font loaded from a third-party origin has a preconnect hint.
+  validEquivalents:
+    - System font stack only
+    - Framework font loader (next/font) that applies display settings
+  failSignals:
+    - "@font-face without font-display"
+    - Google Fonts URL without display=swap
+    - Critical font loaded only through CSS with no preload
+  passSignals:
+    - font-display set on every face
+    - Critical font preloaded

@@ -1,0 +1,66 @@
+id: OBS-SHD-002
+version: 1.0.0
+title: Shutdown releases pools and flushes telemetry
+category: observability
+subcategory: shd
+status: active
+classification: recommendation
+severity: low
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - ai-assisted
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  runsLongLivedProcess: true
+intent: Unflushed logs, traces and open connections are lost or leaked at exit.
+checks:
+  - Check shutdown closes pools, consumers and flushes buffered telemetry.
+acceptanceCriteria:
+  - No data loss or connection leaks at exit.
+exceptions:
+  - Serverless functions.
+falsePositiveIndicators:
+  - Exit handlers are in a shared bootstrap module.
+evidence:
+  required:
+    - fileLocation
+    - affectedComponent
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: opentelemetry-docs
+  - sourceId: google-sre-book
+requires: []
+agentConditions:
+  - "Process is long-lived: HTTP server, worker, consumer or daemon"
+audit:
+  mode: ai-assisted
+  discover:
+    - "shutdown calls: pool.end, db.close, client.disconnect, consumer.close, producer.flush, disconnect, closeAsync, dispose"
+    - "telemetry flush calls: sdk.shutdown, tracerProvider.shutdown, Sentry.close, logger flush, meterProvider.shutdown"
+    - shutdown code in the shared bootstrap module or the entry point
+  procedure:
+    - Find the shutdown path in the entry point or shared bootstrap.
+    - Confirm connection pools, message consumers and producers are closed.
+    - Confirm log, trace, metric and error tracker providers flush before exit.
+  validEquivalents:
+    - Serverless functions with platform-managed teardown (per exceptions)
+    - Exit handlers in a shared bootstrap module that the entry point uses
+    - Process exit closes connections when no in-flight work can be lost
+  failSignals:
+    - Buffered telemetry is never flushed on shutdown
+    - Connection pool or producer is never closed on shutdown
+  passSignals:
+    - Shutdown closes pools and consumers and flushes telemetry providers before the process exits

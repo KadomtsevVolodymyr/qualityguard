@@ -1,0 +1,69 @@
+id: SEC-MOB-007
+version: 1.0.0
+title: Release builds not debuggable and without debug backdoors
+category: security
+subcategory: mobile-platform
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - ai-assisted
+implementationStatus: ai-instructed
+applicability:
+  shipsMobileBinary: true
+intent: Debuggable flags and test endpoints in release give attackers easy control.
+checks:
+  - Check debuggable attribute, test menus, and debug-only routes in release
+  - Verify logging verbosity
+acceptanceCriteria:
+  - Release is not debuggable and excludes dev tooling
+  - Debug features compiled out
+exceptions:
+  - Internal enterprise test builds
+falsePositiveIndicators:
+  - Flavor-specific configuration
+evidence:
+  required:
+    - manifestLocation
+    - buildConfig
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-masvs
+requires:
+  - mobileApp
+audit:
+  mode: ai-assisted
+  discover:
+    - AndroidManifest.xml android:debuggable and build.gradle buildTypes release debuggable setting
+    - "iOS Xcode build settings: DEBUG macro, get-task-allow entitlement in release"
+    - Debug menus, dev server URLs, test login, mock endpoints, or feature flags gated only by build type or a hardcoded boolean
+  procedure:
+    - Check the release buildType and release build config for debuggable=false (Android) and get-task-allow false (iOS)
+    - Search for debug menus, developer settings screens, and test accounts reachable in release code paths
+    - Check that base URLs for dev, staging, or mock servers are not selectable in release
+    - Confirm flavors or build defines exclude debug tooling from release
+  validEquivalents:
+    - Debug menu compiled out with a build-time flag that is false in release
+    - Internal enterprise test flavor distributed separately with its own signing
+  failSignals:
+    - android:debuggable="true" or debuggable true in the release buildType
+    - Developer menu reachable in release with no build-time exclusion
+    - Staging or mock base URL selectable in release
+  passSignals:
+    - Release buildType is not debuggable
+    - "Debug-only code excluded by kDebugMode or #if DEBUG or equivalent"
+agentConditions: []

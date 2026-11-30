@@ -1,0 +1,65 @@
+id: ATZ-FUN-002
+version: 1.0.0
+title: Authorization centralized and deny-by-default
+category: authentication
+subcategory: function-authorization
+status: active
+classification: recommendation
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  hasMultipleEndpoints: true
+intent: Scattered ad hoc checks are inconsistently applied.
+checks:
+  - Check for shared middleware, policies, or guards
+  - Look for unauthenticated-by-default routers
+acceptanceCriteria:
+  - New routes require explicit public annotation
+  - Policy logic is in one layer
+exceptions:
+  - Small apps with consistent inline checks
+falsePositiveIndicators:
+  - Framework conventions enforcing guard
+evidence:
+  required:
+    - policyLocation
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-asvs
+  - sourceId: owasp-cheatsheets
+requires:
+  - httpServer
+audit:
+  mode: ai-assisted
+  discover:
+    - "Shared guards: app.use(auth, @UseGuards, Depends(, authenticate, requireAuth, Route::middleware, permission classes, policy objects"
+    - "Router mounts and per-route auth: router.get, app.get, @Get, path(, APIRouter, group prefixes"
+  procedure:
+    - Locate the shared authentication and authorisation layer (middleware, guards, dependencies or policies)
+    - Enumerate routes and check that each is covered by that layer or explicitly marked public
+    - Look for routers or groups mounted outside the guarded prefix
+    - Rule out framework-level default guards only when the configuration confirms them
+  validEquivalents:
+    - Global guard with an explicit public-route allowlist
+    - Framework convention that enforces auth on all routes by default
+  failSignals:
+    - Router mounted outside the auth middleware that serves sensitive handlers
+    - Each handler implements its own check inconsistently with no shared layer
+  passSignals:
+    - A single guard covers all routes, and public routes are explicitly marked
+    - Policy logic lives in one module

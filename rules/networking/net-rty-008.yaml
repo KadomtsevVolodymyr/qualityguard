@@ -1,0 +1,65 @@
+id: NET-RTY-008
+version: 1.0.0
+title: Duplicate-tap submission guard
+category: networking
+subcategory: retry-backoff
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  apiClient: true
+intent: Prevent double submissions from fast repeated taps.
+checks:
+  - Check submit actions are disabled or deduplicated while in flight.
+acceptanceCriteria:
+  - Rapid taps produce one request.
+exceptions:
+  - Intentionally repeatable actions such as incrementing a counter.
+falsePositiveIndicators:
+  - The behavior 'Duplicate-tap submission guard' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: rfc-http
+  - sourceId: idempotency-key
+  - sourceId: rfc-http-cache
+requires:
+  - httpClient
+audit:
+  mode: ai-assisted
+  discover:
+    - "Submit button and form handlers (identifiers: onPressed, onClick, onTap, onSubmit, handleSubmit, submit(, isSubmitting, isLoading, disabled, debounce, throttle, mutex)"
+  procedure:
+    - Find the submit handler for each mutating action.
+    - Check that the control is disabled, or the handler returns early, while a request is in flight.
+    - Check for debounce or a lock on the handler when the control is not disabled.
+  validEquivalents:
+    - Button disabled while submitting state is true
+    - Form library isSubmitting guard
+    - Counter or toggle actions that are meant to repeat
+  failSignals:
+    - Submit handler sends a request on every tap with no in-flight state
+    - Disabled flag set after the request completes instead of before
+  passSignals:
+    - In-flight flag disables the control or short-circuits the handler
+    - Debounce or lock prevents overlap

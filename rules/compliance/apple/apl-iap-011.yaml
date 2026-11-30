@@ -1,0 +1,68 @@
+id: APL-IAP-011
+version: 1.0.0
+title: Apps using other purchase methods do not push alternatives in-app
+category: store-compliance
+subcategory: payments
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+technologies:
+  - universal
+verificationMethods:
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appClaimsSection313Exception: true
+intent: 3.1.3 lets qualifying apps use other methods but not encourage alternatives in-app, except under listed carve-outs.
+checks:
+  - Verify the claimed 3.1.3 category and review in-app text for steering language.
+acceptanceCriteria:
+  - Category is documented and in-app text does not steer to alternatives.
+exceptions:
+  - US storefront and 3.1.1(a)/3.1.3(a) paths.
+falsePositiveIndicators:
+  - Out-of-app communications are allowed.
+evidence:
+  required:
+    - category
+    - fileLocation
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-app-review-guidelines
+    section: 3.1.3
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+  - paymentProvider
+audit:
+  mode: ai-assisted
+  discover:
+    - "**/*.swift"
+    - "**/*.dart"
+    - "**/*.kt"
+    - "**/*.tsx"
+    - "**/*payment*"
+    - "**/*checkout*"
+    - "**/*alternative*"
+  procedure:
+    - Confirm whether the app uses any non-IAP payment method for digital goods (paymentProvider calls for digital features).
+    - If it does, search the app for in-app prompts that push the alternative method over IAP.
+    - Check whether the app presents the alternative method in a way that suggests it is the default.
+    - If no alternative payment is found for digital goods, the rule is not triggered.
+  validEquivalents:
+    - Payment providers used only for physical goods or services outside the app.
+  failSignals:
+    - Digital features bought through a non-IAP payment method with in-app prompts pushing that method.
+  passSignals:
+    - No non-IAP payment for digital goods, or no in-app promotion of it.
+  manualEvidence: If the app claims an exception to this rule, a human confirms the claim and its wording in the App Store Connect review notes. Do not automate App Store Connect.

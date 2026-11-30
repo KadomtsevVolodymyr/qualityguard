@@ -1,0 +1,61 @@
+id: TQA-MCK-003
+version: 1.0.0
+title: Mock return values are reachable by the real implementation
+category: testing
+subcategory: mock-quality
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - ai-assisted
+  - static
+implementationStatus: ai-instructed
+applicability:
+  hasAutomatedTests: true
+requires:
+  - automatedTests
+audit:
+  mode: ai-assisted
+  discover:
+    - mockReturnValue, mockResolvedValue, when(...).thenReturn, Mockito thenReturn, mocktail when with literal values, return_value in unittest.mock, gomock Return(, XCTest stubs returning nil or empty
+  procedure:
+    - List mock return values in the test.
+    - Read the real collaborator to find what values it can return.
+    - Record mocks returning values the collaborator cannot produce unless the test is about error injection.
+  validEquivalents:
+    - Injected error value to test error handling
+  failSignals:
+    - Mock returns a negative balance that the real ledger never produces and the test asserts a success path
+  passSignals:
+    - Mock values reachable by the real collaborator
+intent: A mock that returns an impossible value, such as a negative count or an empty id the code never produces, tests a state that cannot happen.
+checks:
+  - Find mock return values.
+  - Check whether the real collaborator can return that value.
+acceptanceCriteria:
+  - Each mocked return value is one the real collaborator can produce, and impossible states are removed or justified.
+exceptions:
+  - Error values deliberately injected to test error handling
+falsePositiveIndicators:
+  - Edge values from documented boundaries of the real collaborator
+evidence:
+  required:
+    - fileLocation
+    - mockReturnValue
+    - realCollaboratorBehavior
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references: []

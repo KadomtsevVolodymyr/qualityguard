@@ -1,0 +1,66 @@
+id: NTF-PRM-006
+version: 1.0.0
+title: Token refresh callback handled
+category: notifications
+subcategory: permission-token
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  pushNotifications: true
+intent: Keep delivery working after token rotation.
+checks:
+  - Check onNewToken or APNs token change updates the backend.
+acceptanceCriteria:
+  - Rotated tokens reach the server.
+exceptions:
+  - Apps using only topic subscriptions managed by the SDK.
+falsePositiveIndicators:
+  - The behavior 'Token refresh callback handled' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: fcm-docs
+  - sourceId: apns-docs
+  - sourceId: android-notif-perm
+requires:
+  - pushNotifications
+audit:
+  mode: ai-assisted
+  discover:
+    - "Refresh callbacks: onTokenRefresh, FirebaseMessaging.onNewToken, messaging().onTokenRefresh, application(_:didUpdatePushToken) or APNs token change handling in **/*.dart, **/*.kt, **/*.swift, **/*.ts"
+    - "Upload from callback: the same registration call used after login, invoked from the refresh callback"
+    - "SDK-managed tokens: topic subscriptions handled by the SDK only"
+  procedure:
+    - Find the token refresh callback for the platform SDK in use.
+    - Check the callback sends the new token to the same backend registration path used after login.
+    - Check the callback is skipped or deferred correctly when no user is signed in.
+    - Rule out apps that rely only on SDK-managed topic subscriptions, which the rule lists as an exception.
+  validEquivalents:
+    - Refresh callback that re-runs the registration call for the signed-in user
+    - Topic-only apps where the SDK manages subscriptions, listed as an exception
+  failSignals:
+    - No refresh callback exists, so a rotated token is never sent to the backend
+    - The refresh callback updates the local value only and does not reach the server
+  passSignals:
+    - A refresh callback registers the new token with the backend for the signed-in user

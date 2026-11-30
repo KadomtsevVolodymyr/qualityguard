@@ -1,0 +1,58 @@
+topics:
+  - name: observability-readiness
+    summary: structured logging, redaction, tracing, metrics, health endpoints, shutdown and alerting
+    rules:
+      - OBS-LOG-001
+      - OBS-LOG-002
+      - OBS-LOG-003
+      - OBS-LOG-004
+      - OBS-LOG-005
+      - OBS-TRC-001
+      - OBS-TRC-002
+      - OBS-MET-001
+      - OBS-MET-002
+      - OBS-HLT-001
+      - OBS-HLT-002
+      - OBS-SHD-001
+      - OBS-SHD-002
+      - OBS-ALR-001
+      - OBS-ERR-001
+      - TPS-RES-001
+      - CST-EVQ-001
+      - OBS-DBG-001
+      - OBS-FFL-001
+      - OBS-CRS-001
+  - name: production-readiness
+    summary: debug flags, exposed diagnostics, environment separation, crash reporting and dependency integrity before release
+    rules:
+      - PRD-DBG-001
+      - PRD-DBG-002
+      - PRD-ENV-001
+      - PRD-ENV-002
+      - PRD-ENV-003
+      - PRD-CRS-001
+      - PRD-LIC-001
+      - PRD-INT-001
+      - PRD-VUL-001
+      - PRD-SBM-001
+      - HYG-DED-001
+      - HYG-SDK-001
+      - HYG-STB-001
+      - HYG-CMT-001
+  - name: release-management
+    summary: version consistency, rollback plans, staged rollout, kill switches and release notes
+    rules:
+      - REL-VER-001
+      - REL-VER-002
+      - REL-RBK-001
+      - REL-RBK-002
+      - REL-CHG-001
+      - REL-STG-001
+      - REL-TAG-001
+      - REL-FLG-001
+      - REL-SMK-001
+      - REL-ART-001
+      - REL-API-001
+      - TST-SMK-001
+      - CI-GHA-007
+      - UPD-CFG-001

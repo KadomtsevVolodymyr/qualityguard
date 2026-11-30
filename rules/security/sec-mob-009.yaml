@@ -1,0 +1,68 @@
+id: SEC-MOB-009
+version: 1.0.0
+title: Root and jailbreak detection considered for high-risk apps
+category: security
+subcategory: mobile-platform
+status: active
+classification: optional
+severity: low
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - ai-assisted
+implementationStatus: ai-instructed
+applicability:
+  handlesHighRiskData: true
+intent: Compromised devices weaken local protections; detection is defense in depth only.
+checks:
+  - Check integrity signals such as Play Integrity or App Attest where risk warrants
+  - Verify server-side verification of attestation
+acceptanceCriteria:
+  - Attestation verdicts are verified server-side if used
+  - Client-only checks are not treated as security boundary
+exceptions:
+  - Low-risk apps
+falsePositiveIndicators:
+  - Managed attestation via backend
+evidence:
+  required:
+    - fileLocation
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-masvs
+requires:
+  - mobileApp
+audit:
+  mode: ai-assisted
+  discover:
+    - "Root and jailbreak checks: RootBeer, su binary checks, Magisk, Cydia, /private/var/lib/apt, isJailbroken, Play Integrity API, App Attest, DeviceCheck"
+    - Backend attestation verification endpoints that receive integrity tokens
+    - Client-only gating code that disables features when a device check fails
+  procedure:
+    - Check whether the app handles high-risk data or actions that warrant device integrity signals
+    - If detection exists, confirm the verdict is sent to the backend and verified server-side with the provider API
+    - Check that the client does not treat a local root check as the only security boundary
+    - Flag apps that rely only on a client-side boolean to protect sensitive data
+  validEquivalents:
+    - Play Integrity or App Attest verdict verified by backend
+    - No device integrity checks in a low-risk app
+  failSignals:
+    - Local root check result is the only gate on payments or token access
+    - Attestation token accepted by client without server verification
+  passSignals:
+    - Attestation verdict verified server-side
+    - Local checks used only for defense in depth
+agentConditions:
+  - App handles high-risk data or actions that warrant device integrity signals

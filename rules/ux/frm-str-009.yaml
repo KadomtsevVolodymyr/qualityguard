@@ -1,0 +1,69 @@
+id: FRM-STR-009
+version: 1.0.0
+title: Large forms are chunked
+category: usability
+subcategory: structure
+status: active
+classification: optional
+severity: informational
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  screenHasLongForm: true
+intent: Break very long forms into sections or steps.
+checks:
+  - Count visible input fields on a single screen
+  - Check related fields are grouped under headings or sections
+  - Check optional fields are separated from required ones or clearly marked
+acceptanceCriteria:
+  - Related fields are grouped with headings
+  - Optional fields can be skipped or are separated
+exceptions:
+  - Settings pages where long lists of grouped toggles and fields are the expected pattern
+falsePositiveIndicators:
+  - Form is short enough that grouping adds no value
+  - Sections provided by a design system form component
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-hig-entering-data
+  - sourceId: material-design
+requires:
+  - editableTextInput
+audit:
+  mode: ai-assisted
+  discover:
+    - "Long forms: Column or ListView with more than about ten TextField or TextFormField widgets, long form components with many inputs"
+    - "Grouping: section headers, Text with headline style, Card or Section containers, Form with Section, fieldset and legend"
+  procedure:
+    - Count the input fields rendered on each form screen
+    - Check the fields are grouped by section headings or containers when the count is large
+    - Check optional fields are marked or placed in a separate section
+    - Skip settings pages and short forms
+  validEquivalents:
+    - Form split into sections with headings and a Next or Continue step
+    - Long form with collapsible optional sections
+  failSignals:
+    - A single screen with a long list of unlabeled, ungrouped fields and no separation of optional fields
+    - Required and optional fields are mixed with no marker
+  passSignals:
+    - Long forms have grouped sections with headings
+    - Optional fields are separated or marked

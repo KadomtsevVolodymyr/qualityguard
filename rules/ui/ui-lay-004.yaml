@@ -1,0 +1,72 @@
+id: UI-LAY-004
+version: 1.0.0
+title: Scrollable when content may exceed viewport
+category: usability
+subcategory: layout
+status: active
+classification: conditional
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - runtime
+implementationStatus: ai-instructed
+applicability:
+  appHasScreens: true
+intent: Avoid clipped content on small screens and large text.
+checks:
+  - Check screens with fixed-height columns
+  - Test small device
+acceptanceCriteria:
+  - Content scrolls when needed
+  - No bottom controls are unreachable
+exceptions:
+  - Screens known to fit
+falsePositiveIndicators:
+  - Scroll wrapper supplied
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+    - reproductionSteps
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: apple-hig-layout
+  - sourceId: android-edge-to-edge
+requires: []
+audit:
+  mode: runtime
+  discover:
+    - "Flutter: Column with fixed-height SizedBox or Container, ListView vs SingleChildScrollView in lib/**/*.dart"
+    - "SwiftUI: VStack without ScrollView, .frame(height:) on content in **/*.swift"
+    - "Compose: Column without verticalScroll or LazyColumn in **/*.kt"
+    - "Web: height: 100vh, fixed height containers, overflow:hidden in **/*.css, **/*.tsx"
+  procedure:
+    - List screens whose content is a fixed-height column or a fixed-height container.
+    - Estimate whether the content can exceed the viewport at large text size or on small screens (many fields, long forms, bottom buttons).
+    - Check for a scroll wrapper (ScrollView, SingleChildScrollView, verticalScroll, overflow:auto) or a scrollable list.
+    - Confirm the finding by running the small-device and large-text test in runtimeCheck before reporting FAIL.
+  validEquivalents:
+    - Content inside ScrollView, SingleChildScrollView, verticalScroll, LazyColumn, ListView or overflow:auto
+    - Screens whose content is provably bounded and fits the smallest supported viewport
+    - A keyboard-aware scroll wrapper that is applied at the screen root
+  failSignals:
+    - A fixed-height column holds content that is cut off or unreachable on a small screen or at large text size
+    - A bottom action is pushed outside the viewport with no way to scroll to it
+  passSignals:
+    - Long or variable content scrolls within the screen
+    - All controls, including bottom buttons, are reachable at the smallest supported size
+  runtimeCheck: Open each screen on the smallest supported device size and at the largest system text size. Scroll to the bottom and confirm every control remains reachable and no content is clipped.

@@ -1,0 +1,70 @@
+id: UX-OFF-003
+version: 1.0.0
+title: Offline writes are queued or rejected explicitly
+category: usability
+subcategory: offline
+status: active
+classification: conditional
+severity: high
+fixRisk: high
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appAllowsWritesWhileOffline: true
+intent: Never silently lose user input made without connectivity.
+checks:
+  - Trace each create and update action from the tap to the network call and its failure branch
+  - Check a failed offline write is queued for retry or the user is told it did not save
+  - Check queued items remain visible as pending until they succeed
+acceptanceCriteria:
+  - "No offline action disappears without trace: it is queued or the user is told it failed"
+  - Queued items are visible as pending and can be retried or discarded
+exceptions:
+  - Apps that disable write controls when offline, with a visible explanation (see UX-OFF-005)
+falsePositiveIndicators:
+  - Sync engine or outbox queues writes outside the UI layer and the UI reads its pending state
+  - Failed write is shown by a global failure handler that keeps the input on screen (trace the handler)
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-hig
+  - sourceId: material-design
+requires:
+  - httpClient
+audit:
+  mode: ai-assisted
+  discover:
+    - "Write calls: POST, PUT, PATCH, DELETE in HTTP clients; repository save, create, update methods; Firestore or Supabase write calls"
+    - "Queues: outbox, pending, syncQueue, retry, WorkManager or BGTaskScheduler jobs, sqflite or Room pending tables"
+    - "Failure handling: catch blocks around writes that only log, showSnackBar on failure, setState error branches that clear the input"
+  procedure:
+    - List every write action reachable from the UI and the repository method it calls
+    - "For each write, read the failure branch: is the payload stored for later, shown as pending, or reported to the user"
+    - Check that the failure branch does not discard the user input before the data is stored or reported
+    - Trace the sync engine or outbox before reporting a missing queue
+  validEquivalents:
+    - Outbox table or queue persisted locally with a pending badge on the item
+    - Failure message that keeps the entered data on screen and offers retry
+  failSignals:
+    - Create or update failure is caught and only logged, and the entry disappears from the UI
+    - Write fails offline and the input is cleared with no message and no queued copy
+  passSignals:
+    - Failed offline writes are stored in a pending queue shown in the UI
+    - Failure keeps the input and reports that the save did not happen

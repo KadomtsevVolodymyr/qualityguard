@@ -1,0 +1,66 @@
+id: SEC-BAS-008
+version: 1.0.0
+title: Cloud functions and serverless endpoints authenticate callers
+category: security
+subcategory: backend-as-a-service
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  usesServerlessFunctions: true
+intent: Publicly invokable functions bypass client-side checks.
+checks:
+  - Check auth verification and authorization in each callable or HTTP function
+  - Review unauthenticated invoker settings
+acceptanceCriteria:
+  - Functions verify tokens and permissions
+  - Public invocation is deliberate
+exceptions:
+  - Public webhooks with signature checks
+falsePositiveIndicators:
+  - Gateway authentication
+evidence:
+  required:
+    - functionName
+    - authCheck
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-top10
+  - sourceId: owasp-api-top10
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "Cloud Functions: functions/ directory, exports.* onCall, onRequest, https.onRequest, https.onCall"
+    - "AWS Lambda handlers and API Gateway configs with authorizer: NONE"
+    - Vercel or Netlify functions under api/ or netlify/functions, Supabase Edge Functions under supabase/functions
+  procedure:
+    - List every callable and HTTP function from exports or handler registrations
+    - For onCall functions, confirm the handler checks context.auth and role before the action
+    - For onRequest or HTTP functions, confirm a token or signature verification occurs before the action
+    - Check the invoker or authorizer config for allUsers, public invocation, or authorizer NONE and confirm each public function is a webhook with signature verification
+  validEquivalents:
+    - Public webhook that verifies a provider signature before processing
+    - Gateway authorizer that validates JWTs before the function runs
+  failSignals:
+    - onRequest function performs writes with no token or signature check
+    - Public invoker on a function that reads or changes user data
+    - Authorization check missing after authentication
+  passSignals:
+    - Each function calls verifyIdToken or equivalent before the action
+    - Public functions are webhooks with HMAC or signature verification

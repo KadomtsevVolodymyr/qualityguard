@@ -1,0 +1,62 @@
+id: CI-GHA-003
+version: 1.0.0
+title: No untrusted code with pull_request_target
+category: infrastructure
+subcategory: gha
+status: active
+classification: conditional
+severity: critical
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ci
+technologies:
+  - github-actions
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: static-validator
+applicability:
+  usesGithubActions: true
+intent: pull_request_target runs with secrets, so checking out fork code there enables theft.
+checks:
+  - Check such workflows do not checkout or execute head code from forks.
+acceptanceCriteria:
+  - Fork code never runs with privileged tokens.
+exceptions:
+  - Workflows that only label or comment without running PR code.
+falsePositiveIndicators:
+  - Approval gates require maintainer review first.
+evidence:
+  required:
+    - fileLocation
+    - affectedWorkflowJob
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: github-actions-hardening
+requires:
+  - ciPipeline
+audit:
+  mode: ai-assisted
+  discover:
+    - "on: pull_request_target in .github/workflows/*.yml"
+    - "Checkout and run steps in those workflows: actions/checkout with ref: github.event.pull_request.head.sha or head.ref, run: steps executing npm, make, scripts from the checked-out tree"
+  procedure:
+    - List workflows triggered by pull_request_target.
+    - In each, check whether any step checks out the pull request head (ref or head.sha) or executes code from the working tree.
+    - Check whether the job runs only label, comment or metadata actions, or sits behind a maintainer approval gate.
+  validEquivalents:
+    - pull_request_target job that only labels or comments and never checks out PR code
+    - Workflow with pull_request_target where an environment requires maintainer approval before run
+  failSignals:
+    - pull_request_target with actions/checkout using github.event.pull_request.head.sha followed by npm install or npm test
+    - pull_request_target job that runs scripts from the PR branch
+  passSignals:
+    - No pull_request_target workflow executes head code from forks
+    - Pull request code runs only under the pull_request trigger without secrets

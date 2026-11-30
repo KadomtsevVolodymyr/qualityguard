@@ -1,0 +1,63 @@
+id: API-GRP-002
+version: 1.0.0
+title: Correct gRPC status codes
+category: api
+subcategory: grp
+status: active
+classification: conditional
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - grpc
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  usesGrpc: true
+intent: Mapping all failures to UNKNOWN or INTERNAL prevents clients from reacting correctly.
+checks:
+  - Check handlers map errors to INVALID_ARGUMENT, NOT_FOUND, UNAVAILABLE and similar codes.
+acceptanceCriteria:
+  - Clients can distinguish retryable from permanent failures.
+exceptions:
+  - Prototype services.
+falsePositiveIndicators:
+  - Interceptor performs the mapping centrally.
+evidence:
+  required:
+    - fileLocation
+    - affectedEndpoint
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: grpc-docs
+  - sourceId: protobuf-docs
+requires:
+  - grpc
+audit:
+  mode: ai-assisted
+  discover:
+    - "Status codes: grpc.Status, StatusCode., Status.INVALID_ARGUMENT, codes.NotFound, RpcException, StatusRuntimeException, status.Error(codes., grpc.StatusCode, Google.Rpc.Status"
+    - "Error mapping: interceptors or wrappers around handlers that convert exceptions to status codes"
+  procedure:
+    - List handler error paths and the status code each returns.
+    - Check validation maps to INVALID_ARGUMENT, missing entities to NOT_FOUND, conflicts to ALREADY_EXISTS or ABORTED, and transient dependency failures to UNAVAILABLE or DEADLINE_EXCEEDED.
+    - Check for a central interceptor performing this mapping before reporting.
+  validEquivalents:
+    - Central interceptor that maps domain errors to status codes
+    - Prototype service with a documented shortcut
+  failSignals:
+    - Every handler error returned as Status.UNKNOWN or INTERNAL, including validation failures
+    - Transient dependency failure returned as INTERNAL instead of UNAVAILABLE
+  passSignals:
+    - Each error class maps to a specific canonical status
+    - Clients can tell retryable (UNAVAILABLE) from permanent (INVALID_ARGUMENT) failures

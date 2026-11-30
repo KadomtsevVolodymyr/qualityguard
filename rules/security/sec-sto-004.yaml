@@ -1,0 +1,68 @@
+id: SEC-STO-004
+version: 1.0.0
+title: Sensitive data excluded from backups
+category: security
+subcategory: secure-storage
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - ai-assisted
+implementationStatus: ai-instructed
+applicability:
+  storesSensitiveDataLocally: true
+intent: Prevent tokens and private data from being copied into cloud or local device backups.
+checks:
+  - Check Android allowBackup and backup rules and iOS file backup exclusion flags
+  - Verify sensitive files are excluded
+acceptanceCriteria:
+  - Sensitive files are excluded from backup
+  - Android backup configuration is explicit
+exceptions:
+  - Apps where backup restore of the data is intended and the data is non-sensitive
+falsePositiveIndicators:
+  - Data stored in Keychain with ThisDeviceOnly
+evidence:
+  required:
+    - manifestLocation
+    - excludedPaths
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-masvs
+requires:
+  - localPersistence
+audit:
+  mode: ai-assisted
+  discover:
+    - "Android manifest: android:allowBackup, android:fullBackupContent, android:dataExtractionRules, backup rules XML"
+    - "iOS file attributes: isExcludedFromBackupKey, NSURLIsExcludedFromBackupKey, Application Support or Caches directories for sensitive files"
+    - Keychain items stored with ThisDeviceOnly accessibility, which are excluded from backup
+  procedure:
+    - Read allowBackup and backup or data extraction rules in the Android manifest and XML
+    - Check that files holding sensitive data are excluded by the backup rules or the iOS exclusion flag
+    - Check iOS sensitive files are marked excluded from backup or stored in a location not backed up
+    - Confirm secrets live in Keychain with ThisDeviceOnly or in Keystore where possible
+  validEquivalents:
+    - allowBackup=false when the app has no data worth backing up
+    - Sensitive files excluded through dataExtractionRules
+  failSignals:
+    - allowBackup true with no exclusion rules and a database containing tokens
+    - Sensitive file in Documents with no backup exclusion flag
+  passSignals:
+    - Backup rules exclude token and database files
+    - Credentials only in ThisDeviceOnly Keychain items
+agentConditions: []

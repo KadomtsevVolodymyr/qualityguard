@@ -1,0 +1,68 @@
+id: PRV-LOG-002
+version: 1.0.0
+title: Crash reports and analytics events scrubbed of PII
+category: privacy
+subcategory: pii-leakage
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - ai-assisted
+implementationStatus: ai-instructed
+applicability:
+  usesCrashReporting: true
+intent: Third-party crash tools can collect user identifiers.
+checks:
+  - Check user context and event properties for PII
+acceptanceCriteria:
+  - Only pseudonymous IDs attached
+  - Breadcrumbs scrubbed
+exceptions:
+  - Opt-in diagnostics
+falsePositiveIndicators:
+  - beforeSend scrubbing
+evidence:
+  required:
+    - configLocation
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: gdpr
+requires:
+  - analyticsSdk
+audit:
+  mode: ai-assisted
+  discover:
+    - "Crash and analytics SDK initialisation: Sentry, sentry_flutter, Crashlytics, FirebaseCrashlytics, bugsnag, Datadog, Instabug"
+    - "User context calls: setUser, identify(, setContext, setUserId, setTag"
+    - "Scrubbing hooks: beforeSend, beforeBreadcrumb, scrubber"
+  procedure:
+    - Locate crash and analytics SDK initialisation and the user context it attaches
+    - Check setUser, identify and setContext calls for email, name, phone or free-text fields
+    - Inspect breadcrumb or event capture for request bodies and form field values
+    - Confirm no beforeSend or equivalent scrubber exists before reporting missing scrubbing
+  validEquivalents:
+    - beforeSend hook that removes personal properties before upload
+    - Only pseudonymous user IDs attached to events
+    - Opt-in diagnostics with the same scrubbing applied
+  failSignals:
+    - setUser or identify called with email or name
+    - Breadcrumbs capture form field values and no scrubber exists
+  passSignals:
+    - Only opaque IDs attached to user context
+    - Scrubber applied before events are sent
+  runtimeCheck: Enter a test email in a form, trigger a test crash and an analytics event, then inspect the outgoing payload for that address.

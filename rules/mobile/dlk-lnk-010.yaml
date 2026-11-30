@@ -1,0 +1,64 @@
+id: DLK-LNK-010
+version: 1.0.0
+title: Intent filters not overly broad
+category: deep-links
+subcategory: link-handling
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  deepLinks: true
+intent: Prevent unintended handling.
+checks:
+  - Check manifest intent filters specify host and path patterns.
+acceptanceCriteria:
+  - Filters match only owned URLs.
+exceptions:
+  - Browsable catch-all intended by design.
+falsePositiveIndicators:
+  - The behavior 'Intent filters not overly broad' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: android-app-links
+  - sourceId: apple-universal-links
+  - sourceId: owasp-masvs
+requires:
+  - deepLinks
+audit:
+  mode: ai-assisted
+  discover:
+    - android/app/src/main/AndroidManifest.xml (intent-filter with BROWSABLE category, android:scheme, android:host, android:pathPrefix, android:pathPattern, android:pathPath)
+    - Merged manifest from libraries (build/intermediates/merged_manifests)
+  procedure:
+    - List every intent-filter that includes the BROWSABLE category or handles a view action.
+    - Check each filter sets android:host and a specific path or path prefix; flag filters with no host or a wildcard scheme.
+    - Check custom schemes are not generic names that other apps can also claim, and that the merged manifest does not add broader filters from libraries.
+  validEquivalents:
+    - Browsable catch-all filter documented as intentional
+    - Internal-only action filters that are not BROWSABLE
+  failSignals:
+    - BROWSABLE filter with no android:host
+    - Filter matches any path on a shared host the app does not own
+    - Generic custom scheme declared with no host
+  passSignals:
+    - Filters match only owned hosts and path patterns
+    - Library filters reviewed in the merged manifest

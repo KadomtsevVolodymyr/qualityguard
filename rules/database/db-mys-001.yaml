@@ -1,0 +1,63 @@
+id: DB-MYS-001
+version: 1.0.0
+title: MySQL utf8mb4 and strict SQL mode
+category: database
+subcategory: mys
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - mysql
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  usesMysql: true
+intent: Legacy utf8 truncates four-byte characters and non-strict mode silently coerces bad data.
+checks:
+  - Check charset is utf8mb4 and sql_mode includes strict modes.
+acceptanceCriteria:
+  - Emoji round-trip and invalid data raises errors.
+exceptions:
+  - Binary-only columns.
+falsePositiveIndicators:
+  - Managed defaults already enforce these settings.
+evidence:
+  required:
+    - fileLocation
+    - affectedQueryOrSchema
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: mysql-docs
+requires:
+  - sqlDatabase
+agentConditions:
+  - Database is MySQL or MariaDB
+audit:
+  mode: ai-assisted
+  discover:
+    - "Charset in DDL: CHARACTER SET utf8, utf8mb3, utf8mb4, DEFAULT CHARSET, COLLATE in migrations and schema dumps"
+    - "Session settings: sql_mode, SET SESSION sql_mode, STRICT_TRANS_TABLES, NO_ENGINE_SUBSTITUTION in config files, connection options (charset, sql_mode) in driver config"
+  procedure:
+    - Check the database and table charset in migrations or schema dumps; utf8mb3 (alias utf8) is not sufficient.
+    - Check the application connection sets or inherits sql_mode including STRICT_TRANS_TABLES or STRICT_ALL_TABLES.
+    - Check infrastructure config (parameter groups, my.cnf) before reporting a missing setting.
+  validEquivalents:
+    - Managed defaults in infrastructure code that set utf8mb4 and strict modes
+    - Binary-only columns (BLOB, VARBINARY) with no text
+  failSignals:
+    - CREATE TABLE with DEFAULT CHARSET=utf8
+    - sql_mode empty or without STRICT_TRANS_TABLES in configuration
+  passSignals:
+    - Charset is utf8mb4 and strict SQL mode is set for the application connection

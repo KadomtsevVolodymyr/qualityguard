@@ -1,0 +1,74 @@
+id: APL-PRV-001
+version: 1.0.0
+title: Privacy policy link present in the app
+category: store-compliance
+subcategory: privacy
+status: active
+classification: mandatory
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appCollectsOrProcessesUserData: true
+intent: Users must be able to reach the privacy policy from inside the app, as App Review Guideline 5.1.1(i) requires.
+checks:
+  - Find a settings, about or onboarding entry that opens the privacy policy URL.
+  - The App Store Connect privacy policy URL field cannot be read from source; confirm it manually.
+acceptanceCriteria:
+  - An in-app route to the policy exists and resolves to a live page.
+exceptions:
+  - Apps that collect no data at all still ship a policy link in practice; only waive with a documented review decision.
+falsePositiveIndicators:
+  - The link lives in a shared legal screen or a remote-config driven menu that static search misses.
+evidence:
+  required:
+    - fileLocation
+    - policyUrl
+    - manualConfirmationOfAppStoreConnectField
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-app-review-guidelines
+    section: 5.1.1(i)
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+audit:
+  mode: ai-assisted
+  discover:
+    - lib/**/*.dart
+    - "**/*.swift"
+    - "**/*.kt"
+    - "**/*.arb"
+    - "**/*.strings"
+    - "**/*settings*"
+    - "**/*about*"
+    - "**/*legal*"
+    - "**/*onboarding*"
+  procedure:
+    - "Search for privacy policy URL constants and routes: privacy, privacy_policy, privacyPolicy, policy, legal."
+    - Trace one entry point (settings, about, onboarding or a legal screen) to the URL constant and confirm it is reachable in the UI.
+    - Check the URL resolves to a production host and is not a placeholder.
+    - Rule out links inside a shared legal screen or remote-config menu before reporting absence; search remote config keys too.
+  validEquivalents:
+    - Policy link inside a shared legal or settings screen reached through navigation.
+    - Policy shown in a web view opened from the app.
+  failSignals:
+    - No reachable in-app route to a privacy policy URL in an app that collects user data.
+    - Route exists but the URL is a placeholder.
+  passSignals:
+    - A reachable in-app route opens the production privacy policy URL.
+  runtimeCheck: From the main screen, navigate to settings or about and open the privacy policy; confirm it loads.
+  manualEvidence: "App Store Connect App Information, privacy policy URL field: a human confirms the saved URL equals the URL found in the app."

@@ -1,0 +1,62 @@
+id: DB-TXN-004
+version: 1.0.0
+title: Retry on serialization failures and deadlocks
+category: database
+subcategory: txn
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - postgresql
+  - mysql
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  performsMultiStepWrites: true
+intent: Deadlock and serialization errors are expected under load and must be retried.
+checks:
+  - Check transactional code retries those specific errors a bounded number of times.
+acceptanceCriteria:
+  - Transient transaction aborts do not surface as user errors.
+exceptions:
+  - Workloads with no concurrent writers.
+falsePositiveIndicators:
+  - ORM wrapper performs retries.
+evidence:
+  required:
+    - fileLocation
+    - affectedQueryOrSchema
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: postgres-docs
+requires:
+  - sqlDatabase
+audit:
+  mode: ai-assisted
+  discover:
+    - "Error codes for retry: 40001 (serialization_failure), 40P01 (deadlock_detected), ER_LOCK_DEADLOCK 1213, ER_LOCK_WAIT_TIMEOUT 1205, isRetryable, retry_on serialization, TransactionRetry wrappers"
+    - "Retry helpers: withRetry, retryTransaction, backoff wrappers around transaction calls, ORM built-in retry options"
+  procedure:
+    - Find transactional code paths under concurrency (checkout, transfers, counters).
+    - Check whether serialization and deadlock errors are caught and retried a bounded number of times.
+    - Rule out workloads with no concurrent writers and ORMs that retry internally.
+  validEquivalents:
+    - ORM or driver wrapper performing bounded retries on 40001 and 40P01
+    - Single-writer workload
+  failSignals:
+    - Transaction catch block returns a 500 on deadlock with no retry
+    - Unbounded retry loop on serialization errors
+  passSignals:
+    - Serialization failures and deadlocks are retried a bounded number of times and do not surface to users

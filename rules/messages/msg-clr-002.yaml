@@ -1,0 +1,63 @@
+id: MSG-CLR-002
+version: 1.0.0
+title: "User-facing messages avoid internal jargon and blame-free wording"
+category: usability
+subcategory: text-readability
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - "ios"
+  - "android"
+  - "web"
+technologies:
+  - "universal"
+verificationMethods:
+  - "static"
+  - "manual"
+implementationStatus: ai-instructed
+applicability:
+  showsUserMessages: true
+intent: "Messages built from internal terms such as token, payload, null, schema or 'invalid state' are unreadable to users and often blame them for an app problem."
+checks:
+  - "Collect user-visible error, warning and status strings from localization files and literal strings in dialogs, snackbars and toasts"
+  - "Flag strings containing developer vocabulary: token, payload, null, undefined, schema, 'invalid state', 'unexpected', 'something went wrong' without a next step"
+  - "Check the wording does not state that the user caused a server fault"
+acceptanceCriteria:
+  - "User-visible messages use plain language, name the affected item, and do not expose developer vocabulary"
+exceptions:
+  - "Developer-facing tools and debug screens clearly restricted to developers"
+falsePositiveIndicators:
+  - "Strings are generic by design and paired with an actionable next step"
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references: []
+requires: []
+audit:
+  mode: ai-assisted
+  discover:
+    - "\"**/*.{arb,json,strings,xml,yaml,dart,ts,tsx,js,jsx,swift,kt}\""
+    - "Identifiers: SnackBar, showToast, Alert, Toast, ScaffoldMessenger, Text(, errorMessage, toast.error"
+  procedure:
+    - "Collect the user-visible error and status strings"
+    - "Mark those containing developer or internal vocabulary or no next step"
+    - "Check whether the wording makes the user responsible for a server or app fault"
+    - "Report only strings a typical user would fail to understand or act on"
+  validEquivalents:
+    - "Plain message with a retry or support path"
+    - "Developer-only log text not shown to users"
+  failSignals:
+    - "Snackbar reads 'Invalid payload: null user_id' to a customer"
+    - "Dialog says 'You entered an invalid token' when the stored session expired"
+  passSignals:
+    - "User-facing text is plain, specific and paired with a way forward"

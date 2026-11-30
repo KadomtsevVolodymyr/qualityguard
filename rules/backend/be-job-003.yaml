@@ -1,0 +1,62 @@
+id: BE-JOB-003
+version: 1.0.0
+title: Job locks and visibility timeouts exceed runtime
+category: backend
+subcategory: job
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  runsBackgroundJobs: true
+intent: A lock or visibility timeout shorter than the job runtime causes concurrent duplicate execution.
+checks:
+  - Compare configured lease or visibility timeouts with the longest observed job duration and check lease renewal.
+acceptanceCriteria:
+  - Long jobs renew leases or use timeouts with safe margin.
+exceptions:
+  - Jobs guaranteed to finish in seconds.
+falsePositiveIndicators:
+  - The framework extends the lease automatically while the worker is alive.
+evidence:
+  required:
+    - fileLocation
+    - affectedHandler
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: google-sre-book
+requires:
+  - backgroundJobs
+audit:
+  mode: ai-assisted
+  discover:
+    - "Lock and lease settings: visibilityTimeout, VisibilityTimeout, lockDuration, lock_timeout, lease, ttl on lock keys, SET NX PX, Redlock, advisory locks, job timeout options"
+    - "Long-running job code: loops over large data, external calls with long waits, batch processing functions"
+  procedure:
+    - List the lease, visibility or lock timeouts configured for each job type.
+    - Estimate the longest realistic job duration from code paths and any recorded metrics or timeouts.
+    - Check whether the timeout is longer than that duration, or whether the job renews its lease periodically.
+  validEquivalents:
+    - Worker framework that extends the lease automatically while alive (for example heartbeat renewal)
+    - Jobs with a hard, documented duration far below the timeout
+  failSignals:
+    - Visibility timeout or lock TTL shorter than a job that processes unbounded data or waits on slow external calls
+    - Lock acquired with a fixed TTL and no renewal inside a long loop
+  passSignals:
+    - Timeout exceeds the longest job duration with margin, or renewal runs during the job
+    - Job runtime bounds are documented next to the timeout setting

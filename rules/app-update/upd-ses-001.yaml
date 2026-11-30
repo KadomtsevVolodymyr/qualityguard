@@ -1,0 +1,67 @@
+id: UPD-SES-001
+version: 1.0.0
+title: "App update keeps the user signed in unless re-login is required"
+category: authentication
+subcategory: app-update
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - "ios"
+  - "android"
+  - "web"
+technologies:
+  - "universal"
+verificationMethods:
+  - "static"
+  - "manual"
+  - "runtime"
+implementationStatus: ai-instructed
+applicability:
+  hasUserAuthentication: true
+intent: "Shipping an update must not sign users out or discard stored tokens because a storage key, keychain service, access group, shared preference name or encryption alias changed."
+checks:
+  - "Find code that changes token storage keys, keychain service or access group, shared preference names, encryption key aliases or the app identifier relative to the previous release"
+  - "Check the new build reads tokens written by the previous build or migrates them before deleting the old item"
+  - "Check any deliberate forced sign-in after an update is documented as required"
+acceptanceCriteria:
+  - "Users with a valid session before the update remain signed in after it, unless the release notes document a required re-login"
+exceptions:
+  - "Releases that deliberately rotate credentials or consent, documented in release notes"
+falsePositiveIndicators:
+  - "Token storage keys unchanged across releases"
+  - "Old items read and migrated before the previous item is removed"
+evidence:
+  required:
+    - fileLocation
+    - affectedConfiguration
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references: []
+requires:
+  - "userAuthentication"
+  - "tokenSession"
+audit:
+  mode: ai-assisted
+  discover:
+    - "\"**/*.{dart,kt,java,swift,ts,tsx,js}\""
+    - "Identifiers: kSecAttrService, kSecAttrAccessGroup, flutter_secure_storage options, EncryptedSharedPreferences, Keystore alias, SharedPreferences name, keychain group, bundle identifier, applicationId"
+  procedure:
+    - "Compare token and key storage identifiers between the current code and the previous release"
+    - "Check whether a read path exists for items written under the old identifier"
+    - "Check whether any path deletes stored credentials on first launch of the new build"
+    - "Report only when a changed identifier leaves valid sessions unreadable without a migration"
+  validEquivalents:
+    - "Migration step reads old items then removes them"
+    - "Re-login required and documented for a security release"
+  failSignals:
+    - "Keychain service name changed in the new build, so the previous token is never found and every user is signed out after update"
+    - "Encryption key alias renamed, so the stored session cannot be decrypted and the first launch after update asks for sign-in"
+  passSignals:
+    - "Token storage identifiers are unchanged, or old items are read and migrated before deletion, so sessions survive the update"

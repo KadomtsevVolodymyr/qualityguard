@@ -1,0 +1,63 @@
+id: PRF-WEB-008
+version: 1.0.0
+title: Render-blocking resources minimized
+category: performance
+subcategory: web-vitals-bundle
+status: active
+classification: recommendation
+severity: low
+fixRisk: trivial
+autofix: none
+owner: qualityguard-core
+platforms:
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  webApp: true
+intent: Speed first paint.
+checks:
+  - Check blocking CSS and scripts are inlined, deferred or async where possible.
+acceptanceCriteria:
+  - Critical rendering path excludes unnecessary blockers.
+exceptions:
+  - Critical CSS required for first paint.
+falsePositiveIndicators:
+  - The behavior 'Render-blocking resources minimized' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: web-vitals
+  - sourceId: web-perf
+requires:
+  - webUi
+audit:
+  mode: ai-assisted
+  discover:
+    - HTML head (index.html, document head in layout or _document, head components) for link rel="stylesheet", script src without async, defer or type="module", link rel="import"
+    - CSS @import chains and blocking third-party scripts (analytics, tag managers, chat widgets, consent scripts)
+  procedure:
+    - List resources in the document head and their attributes.
+    - Check non-critical scripts have defer, async or type="module", and third-party tags are loaded after first render where possible.
+    - Check stylesheets that are not needed for first paint are loaded with a non-blocking pattern, and @import chains in CSS are removed.
+  validEquivalents:
+    - Inlined critical CSS for first paint
+    - Blocking script that must run before render (documented, such as a theme-flash prevention script)
+  failSignals:
+    - Synchronous third-party script in head with no defer or async
+    - CSS @import chain that serializes downloads
+    - Large unused stylesheet loaded blocking on every page
+  passSignals:
+    - Scripts deferred or async
+    - Only critical CSS blocks render

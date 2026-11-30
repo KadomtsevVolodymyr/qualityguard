@@ -1,0 +1,32 @@
+name: fastapi
+title: FastAPI
+kind: framework
+status: guidance
+detects:
+  files:
+    - pyproject.toml
+    - requirements.txt
+  dependencies:
+    - fastapi
+  content:
+    - "FastAPI("
+    - "APIRouter("
+capabilities:
+  detection: true
+  aiGuidance: true
+  staticValidators:
+    - AUT-PWD-001
+    - PRD-DBG-001
+    - SEC-INJ-001
+    - SEC-INJ-006
+    - SEC-WEB-005
+    - SES-LIF-007
+  runtime: false
+limitations:
+  - "Executable validators: AUT-PWD-001, PRD-DBG-001, SEC-INJ-001, SEC-INJ-006, SEC-WEB-005, SES-LIF-007. Executable checks are pattern-based (no language parser is used) and are limited to the listed rules. Everything else is review-only."
+  - "Server-level concerns (uvicorn, gunicorn) are summarized, not exhaustively covered."
+versionNotes:
+  - "FastAPI with Pydantic v2 is current; use model_config and Field, not v1 Config classes."
+  - "The lifespan context manager replaces deprecated on_event startup and shutdown handlers."
+  - "Verify slowapi and SQLAlchemy async APIs against the installed versions."
+guidance: guidance.md

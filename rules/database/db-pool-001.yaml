@@ -1,0 +1,64 @@
+id: DB-POOL-001
+version: 1.0.0
+title: Connection pool sized to database capacity
+category: database
+subcategory: pool
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - postgresql
+  - mysql
+verificationMethods:
+  - static
+  - ai-assisted
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  usesConnectionPool: true
+intent: Total pool size across instances can exceed database max connections and cause outages.
+checks:
+  - Compare pool size times instance count with database connection limits.
+acceptanceCriteria:
+  - Aggregate connections stay below the server limit with headroom.
+exceptions:
+  - Single-process development setups.
+falsePositiveIndicators:
+  - A connection proxy multiplexes sessions.
+evidence:
+  required:
+    - fileLocation
+    - affectedQueryOrSchema
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: postgres-docs
+requires:
+  - sqlDatabase
+audit:
+  mode: ai-assisted
+  discover:
+    - "Pool config: max, poolSize, pool_size, max_overflow, maximumPoolSize, connectionLimit, pool: { max }, Pool({ max }), HikariCP maximumPoolSize, SQLAlchemy create_engine pool_size"
+    - "Instance count: replicas or instances in Kubernetes Deployment, docker-compose scale, Procfile workers, autoscaling max, Cloud Run concurrency settings"
+  procedure:
+    - Read the configured pool size per process and the number of processes or instances from deployment config.
+    - Multiply and compare with the database max_connections or the managed tier limit documented in config.
+    - Check whether a connection proxy (PgBouncer, RDS Proxy, Cloud SQL proxy) multiplexes connections before reporting.
+  validEquivalents:
+    - Connection proxy multiplexing sessions
+    - Single-process development setup
+    - Pool sizes documented against the server limit
+  failSignals:
+    - Pool max 50 per instance times 20 instances against a database limit of 100
+    - Autoscaling max replicas times pool size exceeds the server connection limit
+  passSignals:
+    - Aggregate connections across all instances stay below the server limit with headroom

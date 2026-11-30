@@ -1,0 +1,67 @@
+id: NET-AUT-006
+version: 1.0.0
+title: Refresh token rotation persisted atomically
+category: networking
+subcategory: token-refresh
+status: active
+classification: conditional
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - runtime
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  tokenRefresh: true
+intent: Avoid losing a rotated refresh token.
+checks:
+  - Check new refresh token is stored before the old one is discarded.
+acceptanceCriteria:
+  - Crash mid-refresh leaves a usable token.
+exceptions:
+  - Providers without rotation.
+falsePositiveIndicators:
+  - The behavior 'Refresh token rotation persisted atomically' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: oauth-rfc6749
+  - sourceId: owasp-masvs
+requires:
+  - tokenSession
+audit:
+  mode: ai-assisted
+  discover:
+    - "Refresh response handling (identifiers: refresh_token, refreshToken, rotate, saveTokens, storeTokens, write, setItem, flutter_secure_storage, Keychain, EncryptedSharedPreferences, SecureStore)"
+    - Token storage wrappers in the auth layer
+  procedure:
+    - Find the code that parses the refresh response and writes the new refresh token to storage.
+    - "Check the order of operations: the new token is written and awaited before the old token is removed or before callers are resolved."
+    - Check that a failed write is handled and does not leave the app with neither token.
+    - Rule out an atomic replace performed by the storage API before reporting a delete-then-write sequence.
+  validEquivalents:
+    - Single atomic update of the stored token pair
+    - Server does not rotate refresh tokens (documented), so the old token stays valid
+  failSignals:
+    - Old refresh token is deleted before the new one is written
+    - Write is fire-and-forget (not awaited) before continuing
+    - Rotated token is kept only in memory
+  passSignals:
+    - New token persisted and awaited before the old one is discarded
+    - Storage write failure leads to a defined sign-out or retry path

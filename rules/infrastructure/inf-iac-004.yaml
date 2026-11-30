@@ -1,0 +1,63 @@
+id: INF-IAC-004
+version: 1.0.0
+title: Separate environments and credentials
+category: infrastructure
+subcategory: iac
+status: active
+classification: conditional
+severity: high
+fixRisk: high
+autofix: none
+owner: qualityguard-core
+platforms:
+  - infrastructure
+technologies:
+  - terraform
+  - universal
+verificationMethods:
+  - manual
+  - ai-assisted
+implementationStatus: ai-instructed
+applicability:
+  hasMultipleEnvironments: true
+intent: Shared accounts or credentials let a staging mistake damage production.
+checks:
+  - Check environments use separate accounts or projects, state and credentials.
+acceptanceCriteria:
+  - Staging credentials cannot modify production resources.
+exceptions:
+  - Small projects with a single environment.
+falsePositiveIndicators:
+  - Environments are isolated at the organisation level elsewhere.
+evidence:
+  required:
+    - fileLocation
+    - affectedResource
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: terraform-docs
+requires: []
+agentConditions:
+  - Project has more than one deployment environment (for example staging and production)
+audit:
+  mode: ai-assisted
+  discover:
+    - "Environment definitions: environments/, env/ folders, *.tfvars per environment, workspaces, Pulumi stacks, Helm values-staging.yaml and values-production.yaml, GitHub environment names"
+    - "Provider or account config: provider blocks with profile, account id, project id per environment; credentials in CI environment secrets"
+  procedure:
+    - List environments and the account, project or subscription each targets.
+    - Check whether staging and production use different accounts or projects, separate state, and separate credentials.
+    - Rule out small single-environment projects and organisation-level isolation documented elsewhere (manual confirmation).
+  validEquivalents:
+    - Separate AWS accounts or GCP projects per environment with separate state
+    - Environment-scoped CI secrets with separate roles
+  failSignals:
+    - Staging and production share one account, one state file and one credential
+    - Same project_id hard-coded for both environments
+  passSignals:
+    - Each environment has its own account or project, state and credentials
+  manualEvidence: Cloud organisation or account listing showing staging and production as separate accounts or projects, and the IAM bindings of the staging credentials.

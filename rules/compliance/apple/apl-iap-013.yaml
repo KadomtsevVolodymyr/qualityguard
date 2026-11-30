@@ -1,0 +1,60 @@
+id: APL-IAP-013
+version: 1.0.0
+title: IAP items complete and visible to App Review
+category: store-compliance
+subcategory: payments
+status: active
+classification: mandatory
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+technologies:
+  - universal
+verificationMethods:
+  - manual
+implementationStatus: manual-only
+applicability:
+  appHasIapOrSubscriptions: true
+intent: 2.1(b) requires IAP to be complete, up to date, visible and functional for the reviewer.
+checks:
+  - Confirm products are submitted, reachable in the review build and explained in notes. ASC product state is not in source.
+acceptanceCriteria:
+  - Reviewer can find and buy each item or notes explain why not.
+exceptions:
+  - None.
+falsePositiveIndicators:
+  - Products awaiting approval alongside the binary.
+evidence:
+  required:
+    - reviewNotes
+    - productStatus
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-app-review-guidelines
+    section: 2.1(b)
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+audit:
+  mode: manual
+  discover:
+    - "No source evidence; product records are in App Store Connect. Triage: purchase product IDs in code (StoreKit, in_app_purchase, RevenueCat configs)."
+  procedure:
+    - List every product ID used in code.
+    - "A human checks each product in the App Store Connect in-app purchase list: exists, has display name, description, price and a review screenshot."
+    - Confirm each product is submitted with the build or is already approved.
+    - Confirm the reviewer notes explain how to reach each purchase.
+  validEquivalents:
+    - Products submitted in the same version as the build, with a review note.
+  failSignals:
+    - A product ID in code missing from App Store Connect, or missing metadata or review screenshot.
+  passSignals:
+    - Every product ID in code has a complete record and a reviewer path.
+  manualEvidence: "App Store Connect in-app purchase list for the app: screenshot of the product list with each product ID, its status and review screenshot, and the reviewer note path. A human does this by hand."

@@ -1,0 +1,63 @@
+id: PRV-RTN-005
+version: 1.0.0
+title: Backups and logs have deletion handling
+category: privacy
+subcategory: retention-deletion
+status: active
+classification: recommendation
+severity: low
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - ai-assisted
+implementationStatus: manual-only
+applicability:
+  keepsBackups: true
+intent: Deleted data resurrected from backups or lingering in logs defeats erasure.
+checks:
+  - Check backup retention and restore re-deletion procedures
+acceptanceCriteria:
+  - Backups expire within a defined window
+  - Restores reapply deletions
+exceptions:
+  - Short backup windows
+falsePositiveIndicators:
+  - Provider managed
+evidence:
+  required:
+    - runbook
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: gdpr
+requires: []
+agentConditions:
+  - Project keeps backups or logs that contain personal data
+audit:
+  mode: manual
+  discover:
+    - "Backup configuration: backup, snapshot, backup_retention_period, pitr, point_in_time_recovery, lifecycle rules in IaC"
+    - "Restore runbooks: restore, runbook, disaster recovery, DR docs"
+  procedure:
+    - Locate backup retention settings and restore runbooks in repository docs or infrastructure code
+    - Check whether backup expiry is defined and falls within a stated window
+    - Check whether the restore runbook re-applies deletions or excludes deleted users
+    - Rule out managed backup retention only when the provider setting is evidenced
+  validEquivalents:
+    - Short backup windows that expire automatically
+    - Restore runbook that replays deletion requests before service resumes
+  failSignals:
+    - Backups retained with no expiry and no re-deletion step on restore
+  passSignals:
+    - Backup expiry defined and restore runbook re-applies deletions
+  manualEvidence: Provider console showing backup retention period and snapshot lifecycle, plus the restore runbook with its deletion re-application step.

@@ -1,0 +1,78 @@
+id: UX-DST-001
+version: 1.0.0
+title: Confirmation for irreversible deletion
+category: usability
+subcategory: destructive
+status: active
+classification: conditional
+severity: high
+fixRisk: low
+autofix: conditional
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+  - web
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appHasDestructiveActions: true
+intent: Prevent accidental permanent data loss.
+checks:
+  - Find delete, remove, clear, empty-trash and reset actions that make data unrecoverable
+  - Check each permanent action requires an explicit confirmation or offers undo before the data is gone
+  - Check the confirmation text names the item, or the item count, being deleted
+acceptanceCriteria:
+  - Permanent deletion needs explicit confirmation or an undo affordance
+  - Confirmation names the item being deleted or states the count
+  - The delete request or local removal is not sent or applied before the user confirms
+exceptions:
+  - Items already recoverable from a trash, archive or soft-delete with a visible restore action
+  - Deletion of unsaved drafts that exist only in memory
+falsePositiveIndicators:
+  - Confirmation is applied by a shared delete handler or dialog helper that every delete call routes through (trace the helper before reporting)
+  - The delete call is reached only from a screen that already shows a confirmation step
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: apple-hig-alerts
+  - sourceId: material-dialogs
+requires: []
+agentConditions:
+  - The app lets users delete, remove or clear data (local or server-side)
+audit:
+  mode: ai-assisted
+  discover:
+    - "Dart: onPressed or onTap next to delete, remove or clear; showDialog, AlertDialog, CupertinoAlertDialog, showModalBottomSheet; Dismissible onDismissed"
+    - "Swift: Button with role .destructive, .onDelete, confirmationDialog, UIAlertController with .destructive style, context menu delete actions"
+    - "Kotlin/Compose: onDelete, deleteItem, AlertDialog, SwipeToDismissBox; Android Views: AlertDialog.Builder, setPositiveButton"
+    - "Web/React: onDelete, DELETE fetch or axios calls, window.confirm, Modal or Dialog components, useMutation with delete keys"
+    - "Data layer: repository or DAO delete methods, DELETE routes in server handlers, file deletion calls"
+  procedure:
+    - "List every call site that removes persisted data: HTTP DELETE, repository or DAO delete, file removal, clear-all methods"
+    - For each call site, trace up to the UI control that triggers it, including swipe and context-menu entry points
+    - Check for a confirmation dialog, bottom sheet or confirm button between the tap and the delete call
+    - If the confirmation comes from a shared helper, confirm by reading the helper that every trigger reaches it before accepting it
+    - Check the confirmation text uses the item name or count; a generic message is a finding only when the item is not named anywhere in the dialog
+  validEquivalents:
+    - Undo snackbar or toast that restores the removed item within its visible window, with the delete deferred until the window closes
+    - Delete of an entry that the app keeps in a trash or archive with a restore action
+    - Platform-supplied destructive alert or AlertDialog whose title names the item
+  failSignals:
+    - A tap on a delete control calls the repository or DELETE endpoint directly with no dialog, sheet or undo
+    - A confirmation exists but its title and body never name the item or its count
+    - Clear-all or reset calls data removal without any confirmation on that path
+  passSignals:
+    - Every permanent delete path passes through a confirmation or undo step before the destructive call
+    - Confirmation text includes the item name, a count or the data category being removed

@@ -1,0 +1,65 @@
+id: INT-SGN-001
+version: 1.0.0
+title: "Responses arriving after sign-out do not write into the next session"
+category: authentication
+subcategory: interruptions
+status: active
+classification: conditional
+severity: high
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - "ios"
+  - "android"
+  - "web"
+technologies:
+  - "universal"
+verificationMethods:
+  - "static"
+  - "manual"
+implementationStatus: ai-instructed
+applicability:
+  userAuthentication: true
+intent: "An in-flight request from the previous account must not write its result into the cache or state of the account that signs in next."
+checks:
+  - "Find in-flight requests and async callbacks that write into shared state, caches or local storage keyed by user or session"
+  - "Check sign-out cancels or invalidates pending requests, or the result is tagged with the user id and discarded when it does not match the current user"
+  - "Check the user-scoped stores are cleared before the next account loads"
+acceptanceCriteria:
+  - "A response that returns after sign-out does not appear in the next signed-in account and does not persist into its local data"
+exceptions:
+  - "Apps with a single account per install and no sign-out path"
+falsePositiveIndicators:
+  - "Requests cancelled on sign-out"
+  - "Callbacks check the current user id before writing"
+evidence:
+  required:
+    - fileLocation
+    - affectedInteraction
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references: []
+requires:
+  - "userAuthentication"
+audit:
+  mode: ai-assisted
+  discover:
+    - "\"**/*.{dart,kt,java,swift,ts,tsx,js}\""
+    - "Identifiers: signOut, logout, clearSession, CancelToken, cancelAll, Task.cancel, AbortController, onDispose, invalidateQueries, cache.clear"
+  procedure:
+    - "Find the sign-out path and what it clears or cancels"
+    - "Find async calls that write to user-scoped data and check their completion handlers"
+    - "Check whether a completion after sign-out is guarded by a user or session check"
+    - "Report only when a late result can be written into a different user's data or view"
+  validEquivalents:
+    - "Pending requests cancelled in sign-out"
+    - "Result tagged with user id and dropped on mismatch"
+  failSignals:
+    - "Profile fetch started before logout completes after login as another user and overwrites the new user's cached profile"
+    - "Feed request from the previous account returns after logout and its items are shown until the next refresh"
+  passSignals:
+    - "Sign-out cancels or guards late results, and the next account loads only its own data"

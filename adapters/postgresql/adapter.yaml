@@ -1,0 +1,35 @@
+name: postgresql
+title: PostgreSQL
+kind: database
+status: guidance
+detects:
+  files:
+    - "**/migrations/**/*.sql"
+    - "**/docker-compose*.yml"
+  dependencies:
+    - pg
+    - postgres
+    - psycopg
+    - psycopg2
+    - asyncpg
+    - "@prisma/client"
+    - knex
+  content:
+    - "postgresql://"
+    - "CREATE TABLE"
+    - "ENABLE ROW LEVEL SECURITY"
+capabilities:
+  detection: true
+  aiGuidance: true
+  staticValidators:
+    - SEC-INJ-001
+  runtime: false
+limitations:
+  - "Covers PostgreSQL server-side schema, queries and operations; driver-specific APIs are summarized, not exhaustively listed."
+  - "Executable validators: SEC-INJ-001. Executable checks are pattern-based (no language parser is used) and are limited to the listed rules. Everything else is review-only."
+  - "Does not verify live server settings (max_connections, statement_timeout) unless the repo declares them."
+versionNotes:
+  - "PostgreSQL 13 and older are EOL; prefer the currently supported major versions listed on postgresql.org."
+  - "Row-level security is enforced for table owners only when FORCE ROW LEVEL SECURITY is set."
+  - "CREATE INDEX CONCURRENTLY cannot run inside a transaction block."
+guidance: guidance.md

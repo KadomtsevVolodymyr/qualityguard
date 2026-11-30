@@ -1,0 +1,64 @@
+id: SEC-MOB-006
+version: 1.0.0
+title: Implicit and mutable PendingIntents avoided
+category: security
+subcategory: mobile-platform
+status: active
+classification: recommendation
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+  - ai-assisted
+implementationStatus: ai-instructed
+applicability:
+  isAndroidApp: true
+intent: Mutable pending intents can be hijacked to perform actions with app identity.
+checks:
+  - Check FLAG_IMMUTABLE and explicit intents
+acceptanceCriteria:
+  - PendingIntents are immutable and explicit where possible
+exceptions:
+  - Cases requiring mutability for inline reply
+falsePositiveIndicators:
+  - Libraries pinned to safe versions
+evidence:
+  required:
+    - fileLocation
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: owasp-masvs
+requires:
+  - mobileApp
+audit:
+  mode: ai-assisted
+  discover:
+    - PendingIntent.getActivity, getBroadcast, getService calls in Kotlin and Java
+    - "Flags passed to PendingIntent: FLAG_MUTABLE, FLAG_IMMUTABLE, 0 flag"
+    - "Implicit Intent construction inside PendingIntent: Intent(action) without setPackage or component"
+  procedure:
+    - Find every PendingIntent creation site
+    - "Check the flags: FLAG_IMMUTABLE is preferred; FLAG_MUTABLE needed only for inline reply or bubbles or similar"
+    - Check that the wrapped Intent is explicit (component or package set)
+    - Confirm that where mutability is required, the wrapped intent has an explicit component
+  validEquivalents:
+    - FLAG_MUTABLE used for a notification inline reply with an explicit component
+    - Library-created PendingIntents with safe versions pinned
+  failSignals:
+    - FLAG_MUTABLE on a PendingIntent wrapping an implicit intent
+    - PendingIntent created with flags 0 on targetSdk 31 or higher, which fails at runtime, or with implicit intent
+  passSignals:
+    - FLAG_IMMUTABLE on all PendingIntents with explicit intents
+    - Mutability only where inline reply requires it, with explicit component
+agentConditions: []

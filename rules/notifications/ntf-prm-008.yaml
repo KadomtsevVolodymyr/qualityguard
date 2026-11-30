@@ -1,0 +1,66 @@
+id: NTF-PRM-008
+version: 1.0.0
+title: Invalid tokens pruned server-side
+category: notifications
+subcategory: permission-token
+status: active
+classification: recommendation
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  pushNotifications: true
+intent: Reduce failed sends.
+checks:
+  - Check backend removes tokens after unregistered or invalid errors.
+acceptanceCriteria:
+  - Invalid tokens stop being targeted.
+exceptions:
+  - Client-only repository audits with no backend.
+falsePositiveIndicators:
+  - The behavior 'Invalid tokens pruned server-side' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: fcm-docs
+  - sourceId: apns-docs
+  - sourceId: android-notif-perm
+requires:
+  - pushNotifications
+audit:
+  mode: ai-assisted
+  discover:
+    - "Backend send code: FCM send or sendEachForMulticast, APNs send calls with error handling in **/*.ts, **/*.js, **/*.py, **/*.go, **/*.java, **/*.php"
+    - "Error codes: UNREGISTERED, NotRegistered, InvalidRegistration, BadDeviceToken, Unregistered, HTTP 404 or 410 from APNs or FCM in the same files"
+    - "Token store: delete or update statements on the tokens table or collection after a failed send"
+  procedure:
+    - Find the code that sends pushes and its error handling for each batch or response.
+    - Check that unregistered or invalid token errors cause the token to be deleted or deactivated.
+    - Check the deletion is persisted (not only logged).
+    - If there is no backend in the repository (client-only audit), record NOT_APPLICABLE or UNVERIFIED with that reason rather than FAIL.
+  validEquivalents:
+    - Failed sends with invalid-token codes trigger deletion of the token record
+    - Managed push service that prunes tokens automatically, verified in its configuration
+    - Client-only repositories, listed as an exception
+  failSignals:
+    - Send errors for unregistered tokens are logged or ignored and the token stays in the store
+    - Invalid tokens are retried on every send
+  passSignals:
+    - Invalid-token responses remove or deactivate the token in persistent storage

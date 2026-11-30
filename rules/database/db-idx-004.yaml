@@ -1,0 +1,64 @@
+id: DB-IDX-004
+version: 1.0.0
+title: MongoDB compound indexes match query shape
+category: database
+subcategory: idx
+status: active
+classification: recommendation
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - mongodb
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  queriesMongoCollections: true
+intent: Single-field indexes and wrong field order force in-memory sorts and scans.
+checks:
+  - Check frequent queries have compound indexes ordered by equality, sort then range.
+acceptanceCriteria:
+  - Explain plans show index scans without blocking sorts.
+exceptions:
+  - Small collections.
+falsePositiveIndicators:
+  - Atlas index advisor recommendations are applied elsewhere.
+evidence:
+  required:
+    - fileLocation
+    - affectedQueryOrSchema
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: mongodb-docs
+requires:
+  - nosqlDatabase
+agentConditions:
+  - Database is MongoDB
+audit:
+  mode: ai-assisted
+  discover:
+    - "Index creation: createIndex, createIndexes, ensureIndex, create_index, IndexModel, @Indexed, @CompoundIndex, Mongoose schema.index(, Morphia @Indexes, Atlas index definitions in repo"
+    - "Queries: find(, aggregate(, $match, $sort, sort( calls with field combinations"
+  procedure:
+    - List frequent queries by collection and their filter and sort fields.
+    - Compare them with compound indexes; the order should be equality fields, then sort fields, then range fields.
+    - Check index definitions exist in code or migrations and not only in the Atlas console.
+  validEquivalents:
+    - Compound index matching equality, sort, range order
+    - Small collections documented as small
+    - Index recommendation applied through Atlas advisor with the index also recorded in repo
+  failSignals:
+    - "find({ userId, status }).sort({ createdAt: -1 }) with only a single-field index on userId"
+    - Aggregation $sort after a $match with no supporting index
+  passSignals:
+    - Frequent queries have compound indexes in equality, sort, range order and explain shows index scans

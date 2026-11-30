@@ -1,0 +1,70 @@
+id: APL-MET-001
+version: 1.0.0
+title: Submission is final with working URLs and no placeholder text
+category: store-compliance
+subcategory: metadata
+status: active
+classification: mandatory
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+technologies:
+  - universal
+verificationMethods:
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  appSubmittedToAppStore: true
+intent: 2.1(a) requires final versions with complete metadata and functional URLs; placeholders and empty sites are rejected.
+checks:
+  - Search release strings and config for placeholder text and non-production URLs.
+  - Confirm each user-reachable URL is a production host.
+  - The final submission state (no unfinished metadata) must be confirmed by a human in App Store Connect (see manualEvidence).
+acceptanceCriteria:
+  - No lorem ipsum, dead URLs or empty screens.
+exceptions:
+  - None.
+  - Reserved placeholder domains (example.com, example.test) inside sample or fixture content when the real listing metadata is supplied in the console
+falsePositiveIndicators:
+  - Placeholders confined to debug builds.
+evidence:
+  required:
+    - urlList
+    - screenshots
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: apple-app-review-guidelines
+    section: 2.1(a)
+    verifiedOn: 2026-11-30
+requires:
+  - mobileApp
+audit:
+  mode: ai-assisted
+  discover:
+    - "**/*.arb"
+    - "**/*.strings"
+    - "**/*.stringsdict"
+    - lib/**/*.dart
+    - "**/*.swift"
+    - "**/*.json"
+    - ios/Runner/Info.plist
+  procedure:
+    - "Search shipped strings and config for placeholder markers: lorem, TODO, FIXME, placeholder, example.com, localhost, staging hostnames."
+    - Check that every URL reachable from the app (support, privacy, terms) is a production host, not a placeholder.
+    - Report only placeholders that users can see or that are reachable at runtime.
+    - "Keep the store-side submission check separate: it is a human check in App Store Connect."
+  validEquivalents:
+    - Placeholder markers in test fixtures, mocks or dev-only build flavors excluded from release builds.
+  failSignals:
+    - Visible placeholder text or lorem ipsum in release strings.
+    - Production build pointing to a localhost or example URL.
+  passSignals:
+    - No visible placeholders and all user-reachable URLs point to production hosts.
+  manualEvidence: "App Store Connect version page: a human confirms no metadata field holds placeholder text and that the submission is final. Screenshot of the version page with the check date. Do not automate App Store Connect."

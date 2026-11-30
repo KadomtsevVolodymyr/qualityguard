@@ -1,0 +1,65 @@
+id: NTF-PRM-010
+version: 1.0.0
+title: Urgent delivery priority used correctly
+category: notifications
+subcategory: permission-token
+status: active
+classification: recommendation
+severity: low
+fixRisk: trivial
+autofix: none
+owner: qualityguard-core
+platforms:
+  - ios
+  - android
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  pushNotifications: true
+intent: Avoid abuse of high priority.
+checks:
+  - Check high priority or time-sensitive levels are used only for urgent content.
+acceptanceCriteria:
+  - Priority matches urgency.
+exceptions:
+  - Messaging apps where all messages are urgent.
+falsePositiveIndicators:
+  - The behavior 'Urgent delivery priority used correctly' is provided by a shared layer or library outside the inspected file.
+evidence:
+  required:
+    - fileLocation
+    - affectedFlow
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: fcm-docs
+  - sourceId: apns-docs
+  - sourceId: android-notif-perm
+requires:
+  - pushNotifications
+audit:
+  mode: ai-assisted
+  discover:
+    - "Priority settings: priority: 'high' or 'normal', apns-priority, PRIORITY_HIGH, Importance.max, setPriority in backend send code and client code"
+    - "iOS interruption levels: interruptionLevel timeSensitive or critical, relevance score in notification payloads"
+    - "Message builders: functions that create each notification type and set its priority or level"
+  procedure:
+    - List each notification type the backend or client sends and its priority or interruption level.
+    - Check that high priority, time-sensitive or critical levels are used only for urgent content (for example security alerts, a time-bound call, or an order that needs action).
+    - Check that routine content (marketing, digests, status updates) uses normal priority.
+    - Rule out messaging apps where every message is urgent, which the rule lists as an exception.
+  validEquivalents:
+    - High priority only on calls, security alerts or time-critical actions
+    - Messaging apps listed as an exception
+  failSignals:
+    - Marketing or routine digests are sent at high priority or time-sensitive level
+    - Every notification type uses the highest priority with no urgency distinction
+  passSignals:
+    - Priority and interruption level match the urgency of each notification type

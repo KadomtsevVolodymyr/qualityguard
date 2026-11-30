@@ -1,0 +1,63 @@
+id: DB-TXN-005
+version: 1.0.0
+title: Respect Firestore and MongoDB transaction limits
+category: database
+subcategory: txn
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - firestore
+  - mongodb
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  usesDocumentTransactions: true
+intent: Transactions have size, duration and contention limits that cause aborts when ignored.
+checks:
+  - Check transactions are short, keep writes within documented limits and avoid hot documents.
+acceptanceCriteria:
+  - Transactions complete without exceeding platform limits.
+exceptions:
+  - Single-document atomic operations.
+falsePositiveIndicators:
+  - Counters use sharding or distributed counter patterns.
+evidence:
+  required:
+    - fileLocation
+    - affectedQueryOrSchema
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: firestore-docs
+requires:
+  - nosqlDatabase
+audit:
+  mode: ai-assisted
+  discover:
+    - "Firestore transactions: runTransaction, Transaction.get, WriteBatch with many writes, batch.commit loops, transaction callbacks with network calls"
+    - "MongoDB transactions: startSession, withTransaction, session.startTransaction, transaction blocks with bulk writes over large collections"
+  procedure:
+    - List transactions and batches and the number of documents each reads or writes.
+    - Check for loops of unbounded size inside a transaction, network calls inside the callback, and reads of hot documents updated by many clients.
+    - Check the transaction stays within documented platform limits (Firestore 500 writes per transaction, time limits; MongoDB transaction time limits).
+  validEquivalents:
+    - Single-document atomic operation
+    - Counters implemented with sharded or distributed counters
+  failSignals:
+    - runTransaction that loops over all user documents and writes each one
+    - Mongo transaction that bulk-updates tens of thousands of documents
+    - Transaction callback that calls an HTTP API
+  passSignals:
+    - Transactions are short, bounded in writes and avoid hot documents

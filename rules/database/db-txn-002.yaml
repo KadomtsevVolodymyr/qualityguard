@@ -1,0 +1,62 @@
+id: DB-TXN-002
+version: 1.0.0
+title: No network calls inside open transactions
+category: database
+subcategory: txn
+status: active
+classification: conditional
+severity: medium
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - postgresql
+  - mysql
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  performsMultiStepWrites: true
+intent: Waiting on remote services while holding locks causes contention and deadlocks.
+checks:
+  - Check transaction scopes do not call HTTP APIs, queues or sleeps.
+acceptanceCriteria:
+  - Transactions contain only database work and are short.
+exceptions:
+  - Same-database stored procedures.
+falsePositiveIndicators:
+  - Outbox pattern records the message inside the transaction and sends after commit.
+evidence:
+  required:
+    - fileLocation
+    - affectedQueryOrSchema
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: postgres-docs
+requires:
+  - sqlDatabase
+audit:
+  mode: ai-assisted
+  discover:
+    - "Transaction scopes: transaction blocks, BEGIN/COMMIT regions, $transaction callbacks, withTransaction callbacks, @Transactional methods"
+    - "Network and sleep calls: fetch, axios, http.request, requests., sendMessage, publish, queue.add, sleep, setTimeout, time.sleep inside those blocks"
+  procedure:
+    - List every transaction scope and the calls it makes.
+    - Flag HTTP calls, queue publishes, sleeps or other remote work that occurs inside the scope.
+    - Check whether the outbox pattern records the message inside the transaction and sends after commit, which is acceptable.
+  validEquivalents:
+    - Outbox record written in the transaction and published after commit
+    - Same-database stored procedure
+  failSignals:
+    - HTTP call to a payment API inside a $transaction callback
+    - Queue publish inside a transaction before commit
+  passSignals:
+    - Transaction scopes contain only database work and are short

@@ -1,0 +1,63 @@
+id: BE-VAL-002
+version: 1.0.0
+title: Request body size limits
+category: backend
+subcategory: val
+status: active
+classification: conditional
+severity: medium
+fixRisk: low
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - universal
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  acceptsRequestBodies: true
+intent: Unbounded request bodies let one client exhaust memory or bandwidth.
+checks:
+  - Check that the HTTP server or framework sets a maximum body size and JSON depth for each route class.
+acceptanceCriteria:
+  - Oversized requests receive 413 without being fully buffered.
+exceptions:
+  - Dedicated upload routes that stream to storage with their own cap.
+falsePositiveIndicators:
+  - Limit is enforced by a reverse proxy configuration in the repository.
+evidence:
+  required:
+    - fileLocation
+    - affectedHandler
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: false
+references:
+  - sourceId: owasp-api-top10
+requires:
+  - httpServer
+audit:
+  mode: ai-assisted
+  discover:
+    - "Body parser limits: express.json({ limit }), bodyParser limit, body-parser, MAX_CONTENT_LENGTH, client_max_body_size, FastAPI/Starlette body size middleware, Spring spring.servlet.multipart.max-request-size, server.max-http-request-header-size, ASP.NET MaxRequestBodySize"
+    - "Reverse proxy and gateway config in the repo: nginx client_max_body_size, Ingress annotations, API gateway request limits"
+  procedure:
+    - Find the body parser or server setup and check whether a maximum body size is configured.
+    - Check whether route classes (uploads, JSON APIs) have different limits and whether the JSON parser sets depth or item limits where available.
+    - Check the reverse proxy config in the repo before reporting a missing limit.
+  validEquivalents:
+    - Framework default body limit that is explicitly documented
+    - Reverse proxy limit defined in repo infrastructure
+    - Upload route that streams to storage with its own cap
+  failSignals:
+    - Body parser with no limit option on a JSON route
+    - Server accepts unbounded request bodies and buffers them fully
+  passSignals:
+    - A maximum body size is set for JSON routes and larger for upload routes
+    - Oversized requests receive 413 without being buffered in full

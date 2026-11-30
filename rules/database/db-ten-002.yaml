@@ -1,0 +1,63 @@
+id: DB-TEN-002
+version: 1.0.0
+title: Row-level security as defence in depth
+category: database
+subcategory: ten
+status: active
+classification: recommendation
+severity: high
+fixRisk: moderate
+autofix: none
+owner: qualityguard-core
+platforms:
+  - backend
+technologies:
+  - postgresql
+verificationMethods:
+  - static
+  - ai-assisted
+  - manual
+implementationStatus: ai-instructed
+applicability:
+  isMultiTenant: true
+intent: Database-enforced policies protect against application bugs that forget a filter.
+checks:
+  - Check RLS policies exist, are enabled and forced for application roles and connections set the tenant context.
+acceptanceCriteria:
+  - The application role cannot read other tenants' rows even with a missing WHERE clause.
+exceptions:
+  - Separate database per tenant.
+falsePositiveIndicators:
+  - The app role is a superuser or bypass role by deliberate admin use.
+evidence:
+  required:
+    - fileLocation
+    - affectedQueryOrSchema
+remediation:
+  preserveBusinessLogic: true
+  preserveDesignSystem: true
+  allowNewDependencies: false
+  requiresApproval: true
+references:
+  - sourceId: postgres-docs
+requires:
+  - multiTenant
+  - sqlDatabase
+audit:
+  mode: ai-assisted
+  discover:
+    - "RLS DDL: ENABLE ROW LEVEL SECURITY, FORCE ROW LEVEL SECURITY, CREATE POLICY, current_setting('app.tenant_id'), set_config('app.tenant', ...) calls"
+    - "Connection role config: GRANT statements, BYPASSRLS, superuser connection strings, SET ROLE in migrations"
+  procedure:
+    - Check migrations enable and force RLS on tenant tables and define policies that compare tenant_id with the session tenant setting.
+    - Check the application role used at runtime does not have BYPASSRLS or superuser, and that each connection or transaction sets the tenant context.
+    - Rule out separate database per tenant and deliberate admin bypass roles documented as such.
+  validEquivalents:
+    - Separate database per tenant
+    - Admin tooling on a documented bypass role that the app runtime does not use
+  failSignals:
+    - Tenant tables with no RLS policy
+    - Application connects as the table owner or a superuser, so RLS does not apply
+    - Tenant context never set on the connection
+  passSignals:
+    - RLS is enabled and forced on tenant tables and the runtime role is subject to it with tenant context set
